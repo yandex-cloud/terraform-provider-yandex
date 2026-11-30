@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -303,9 +302,6 @@ func ClusterResourceSchema(ctx context.Context) schema.Schema {
 				Required:            true,
 				Description:         "The list of VPC subnets identifiers which resource is attached.",
 				MarkdownDescription: "The list of VPC subnets identifiers which resource is attached.",
-				PlanModifiers: []planmodifier.Set{
-					setplanmodifier.RequiresReplace(),
-				},
 			},
 			"tls": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{

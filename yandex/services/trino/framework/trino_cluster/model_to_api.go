@@ -26,12 +26,6 @@ func BuildCreateClusterRequest(ctx context.Context, clusterModel *ClusterModel, 
 		return nil, diags
 	}
 
-	subnetIds := make([]string, 0, len(clusterModel.SubnetIds.Elements()))
-	diags.Append(clusterModel.SubnetIds.ElementsAs(ctx, &subnetIds, false)...)
-	if diags.HasError() {
-		return nil, diags
-	}
-
 	common, _, dd := buildCommonForCreateAndUpdate(ctx, clusterModel, nil)
 	diags.Append(dd...)
 	if diags.HasError() {
@@ -54,7 +48,7 @@ func BuildCreateClusterRequest(ctx context.Context, clusterModel *ClusterModel, 
 			EventListeners:       common.EventListeners,
 		},
 		Network: &trino.NetworkConfig{
-			SubnetIds:        subnetIds,
+			SubnetIds:        common.SubnetIds,
 			SecurityGroupIds: common.SecurityGroupIds,
 			PrivateAccess:    common.PrivateAccess,
 		},
@@ -71,6 +65,7 @@ type CommonForCreateAndUpdate struct {
 	Name               string
 	Description        string
 	Labels             map[string]string
+	SubnetIds          []string
 	SecurityGroupIds   []string
 	PrivateAccess      *trino.PrivateAccessConfig
 	DeletionProtection bool
@@ -142,6 +137,17 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 	}
 	if state != nil && !mapsAreEqual(plan.Labels, state.Labels) {
 		updateMaskPaths = append(updateMaskPaths, "labels")
+	}
+
+	var subnetIds []string
+	if state == nil || !setsAreEqual(plan.SubnetIds, state.SubnetIds) {
+		diags.Append(plan.SubnetIds.ElementsAs(ctx, &subnetIds, false)...)
+		if diags.HasError() {
+			return nil, nil, diags
+		}
+		if state != nil {
+			updateMaskPaths = append(updateMaskPaths, "network_spec.subnet_ids")
+		}
 	}
 
 	securityGroupIds := make([]string, 0, len(plan.SecurityGroupIds.Elements()))
@@ -417,6 +423,7 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 		Name:                 plan.Name.ValueString(),
 		Description:          plan.Description.ValueString(),
 		Labels:               labels,
+		SubnetIds:            subnetIds,
 		SecurityGroupIds:     securityGroupIds,
 		PrivateAccess:        privateAccess,
 		DeletionProtection:   plan.DeletionProtection.ValueBool(),
@@ -476,6 +483,7 @@ func BuildUpdateClusterRequest(ctx context.Context, state *ClusterModel, plan *C
 			},
 		},
 		NetworkSpec: &trino.UpdateNetworkConfigSpec{
+			SubnetIds:        common.SubnetIds,
 			SecurityGroupIds: common.SecurityGroupIds,
 			PrivateAccess:    common.PrivateAccess,
 		},
