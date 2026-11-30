@@ -214,6 +214,8 @@ resource "yandex_metastore_cluster" "metastore_cluster" {
 	delete = "50m"
   }
   depends_on = [
+    # The load balancer keeps its IP in the original subnet after relocation.
+    yandex_vpc_subnet.metastore-d,
     yandex_resourcemanager_folder_iam_member.metastore-sa-bindings-{{ .RandSuffix }},
     {{ if .WarehouseConfig }}
     yandex_storage_bucket.metastore-wh-{{ .RandSuffix }},
