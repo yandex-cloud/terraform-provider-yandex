@@ -109,6 +109,14 @@ func BuildUpdateClusterRequest(ctx context.Context, state *ClusterModel, plan *C
 		updateMaskPaths = append(updateMaskPaths, "network_spec.security_group_ids")
 	}
 
+	if !setsAreEqual(plan.SubnetIds, state.SubnetIds) {
+		if updateClusterRequest.NetworkSpec == nil {
+			updateClusterRequest.NetworkSpec = &metastore.UpdateNetworkConfigSpec{}
+		}
+		updateClusterRequest.NetworkSpec.SubnetIds = expandCollection[types.Set, []string](ctx, plan.SubnetIds, diags)
+		updateMaskPaths = append(updateMaskPaths, "network_spec.subnet_ids")
+	}
+
 	if !plan.MaintenanceWindow.Equal(state.MaintenanceWindow) {
 		updateClusterRequest.SetMaintenanceWindow(expandMaintenanceWindow(plan.MaintenanceWindow, diags))
 		updateMaskPaths = append(updateMaskPaths, "maintenance_window")
