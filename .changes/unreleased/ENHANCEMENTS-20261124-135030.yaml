@@ -1,3 +1,0 @@
-kind: ENHANCEMENTS
-body: 'metastore: support updating subnet_ids in place for yandex_metastore_cluster'
-time: 2026-11-24T13:50:30.167152+03:00

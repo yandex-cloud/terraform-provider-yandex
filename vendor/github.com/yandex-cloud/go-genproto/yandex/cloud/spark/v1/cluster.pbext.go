@@ -251,6 +251,12 @@ func (m *LoggingConfig) SetLogGroupId(v string) {
 	}
 }
 
+func (m *LoggingConfig) SetMonium(v *LoggingConfig_MoniumLoggingConfig) {
+	m.Destination = &LoggingConfig_Monium{
+		Monium: v,
+	}
+}
+
 func (m *UILink) SetName(v string) {
 	m.Name = v
 }

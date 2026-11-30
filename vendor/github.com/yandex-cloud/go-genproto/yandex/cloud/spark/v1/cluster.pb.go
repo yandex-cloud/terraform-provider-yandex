@@ -480,7 +480,7 @@ type Cluster struct {
 	DeletionProtection bool `protobuf:"varint,10,opt,name=deletion_protection,json=deletionProtection,proto3" json:"deletion_protection,omitempty"`
 	// Service account that will be used to access a YC resources.
 	ServiceAccountId string `protobuf:"bytes,11,opt,name=service_account_id,json=serviceAccountId,proto3" json:"service_account_id,omitempty"`
-	// Cloud logging configuration.
+	// Logging configuration.
 	Logging *LoggingConfig `protobuf:"bytes,12,opt,name=logging,proto3" json:"logging,omitempty"`
 	// Aggregated cluster health.
 	Health Health `protobuf:"varint,13,opt,name=health,proto3,enum=yandex.cloud.spark.v1.Health" json:"health,omitempty"`
@@ -1288,7 +1288,10 @@ func (x *Metastore) GetClusterId() string {
 // Logging Config.
 type LoggingConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Logging is enabled.
+	// Unsupported. Ignored. Configure monium to enable delivery.
+	// To disable delivery on update, clear logging with the logging update mask.
+	//
+	// Deprecated: Marked as deprecated in yandex/cloud/spark/v1/cluster.proto.
 	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	// Destination.
 	//
@@ -1296,6 +1299,7 @@ type LoggingConfig struct {
 	//
 	//	*LoggingConfig_FolderId
 	//	*LoggingConfig_LogGroupId
+	//	*LoggingConfig_Monium
 	Destination   isLoggingConfig_Destination `protobuf_oneof:"destination"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1331,6 +1335,7 @@ func (*LoggingConfig) Descriptor() ([]byte, []int) {
 	return file_yandex_cloud_spark_v1_cluster_proto_rawDescGZIP(), []int{13}
 }
 
+// Deprecated: Marked as deprecated in yandex/cloud/spark/v1/cluster.proto.
 func (x *LoggingConfig) GetEnabled() bool {
 	if x != nil {
 		return x.Enabled
@@ -1345,6 +1350,7 @@ func (x *LoggingConfig) GetDestination() isLoggingConfig_Destination {
 	return nil
 }
 
+// Deprecated: Marked as deprecated in yandex/cloud/spark/v1/cluster.proto.
 func (x *LoggingConfig) GetFolderId() string {
 	if x != nil {
 		if x, ok := x.Destination.(*LoggingConfig_FolderId); ok {
@@ -1354,6 +1360,7 @@ func (x *LoggingConfig) GetFolderId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in yandex/cloud/spark/v1/cluster.proto.
 func (x *LoggingConfig) GetLogGroupId() string {
 	if x != nil {
 		if x, ok := x.Destination.(*LoggingConfig_LogGroupId); ok {
@@ -1363,23 +1370,45 @@ func (x *LoggingConfig) GetLogGroupId() string {
 	return ""
 }
 
+func (x *LoggingConfig) GetMonium() *LoggingConfig_MoniumLoggingConfig {
+	if x != nil {
+		if x, ok := x.Destination.(*LoggingConfig_Monium); ok {
+			return x.Monium
+		}
+	}
+	return nil
+}
+
 type isLoggingConfig_Destination interface {
 	isLoggingConfig_Destination()
 }
 
 type LoggingConfig_FolderId struct {
-	// Folder ID.
+	// Logs should be written to default log group for specified folder.
+	// Unsupported. Requests specifying this destination are rejected. Use monium instead.
+	//
+	// Deprecated: Marked as deprecated in yandex/cloud/spark/v1/cluster.proto.
 	FolderId string `protobuf:"bytes,2,opt,name=folder_id,json=folderId,proto3,oneof"`
 }
 
 type LoggingConfig_LogGroupId struct {
 	// Logging Group ID.
+	// Unsupported. Requests specifying this destination are rejected. Use monium instead.
+	//
+	// Deprecated: Marked as deprecated in yandex/cloud/spark/v1/cluster.proto.
 	LogGroupId string `protobuf:"bytes,3,opt,name=log_group_id,json=logGroupId,proto3,oneof"`
+}
+
+type LoggingConfig_Monium struct {
+	// Required to enable log delivery. An empty Monium configuration uses the default cluster.
+	Monium *LoggingConfig_MoniumLoggingConfig `protobuf:"bytes,4,opt,name=monium,proto3,oneof"`
 }
 
 func (*LoggingConfig_FolderId) isLoggingConfig_Destination() {}
 
 func (*LoggingConfig_LogGroupId) isLoggingConfig_Destination() {}
+
+func (*LoggingConfig_Monium) isLoggingConfig_Destination() {}
 
 // UI URL.
 type UILink struct {
@@ -1537,6 +1566,43 @@ func (x *ScalePolicy_AutoScale) GetMaxSize() int64 {
 	return 0
 }
 
+// Monium logging configuration.
+type LoggingConfig_MoniumLoggingConfig struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoggingConfig_MoniumLoggingConfig) Reset() {
+	*x = LoggingConfig_MoniumLoggingConfig{}
+	mi := &file_yandex_cloud_spark_v1_cluster_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoggingConfig_MoniumLoggingConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoggingConfig_MoniumLoggingConfig) ProtoMessage() {}
+
+func (x *LoggingConfig_MoniumLoggingConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_spark_v1_cluster_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoggingConfig_MoniumLoggingConfig.ProtoReflect.Descriptor instead.
+func (*LoggingConfig_MoniumLoggingConfig) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_spark_v1_cluster_proto_rawDescGZIP(), []int{13, 0}
+}
+
 var File_yandex_cloud_spark_v1_cluster_proto protoreflect.FileDescriptor
 
 const file_yandex_cloud_spark_v1_cluster_proto_rawDesc = "" +
@@ -1648,12 +1714,14 @@ const file_yandex_cloud_spark_v1_cluster_proto_rawDesc = "" +
 	"\fdeb_packages\x18\x02 \x03(\tR\vdebPackages\"4\n" +
 	"\tMetastore\x12'\n" +
 	"\n" +
-	"cluster_id\x18\x01 \x01(\tB\b\x8a\xc81\x04<=50R\tclusterId\"\xc5\x01\n" +
-	"\rLoggingConfig\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12B\n" +
-	"\tfolder_id\x18\x02 \x01(\tB#\xf2\xc71\x1f([a-zA-Z][-a-zA-Z0-9_.]{0,63})?H\x00R\bfolderId\x12G\n" +
-	"\flog_group_id\x18\x03 \x01(\tB#\xf2\xc71\x1f([a-zA-Z][-a-zA-Z0-9_.]{0,63})?H\x00R\n" +
-	"logGroupIdB\r\n" +
+	"cluster_id\x18\x01 \x01(\tB\b\x8a\xc81\x04<=50R\tclusterId\"\xb8\x02\n" +
+	"\rLoggingConfig\x12\x1c\n" +
+	"\aenabled\x18\x01 \x01(\bB\x02\x18\x01R\aenabled\x12D\n" +
+	"\tfolder_id\x18\x02 \x01(\tB%\xf2\xc71\x1f([a-zA-Z][-a-zA-Z0-9_.]{0,63})?\x18\x01H\x00R\bfolderId\x12I\n" +
+	"\flog_group_id\x18\x03 \x01(\tB%\xf2\xc71\x1f([a-zA-Z][-a-zA-Z0-9_.]{0,63})?\x18\x01H\x00R\n" +
+	"logGroupId\x12R\n" +
+	"\x06monium\x18\x04 \x01(\v28.yandex.cloud.spark.v1.LoggingConfig.MoniumLoggingConfigH\x00R\x06monium\x1a\x15\n" +
+	"\x13MoniumLoggingConfigB\r\n" +
 	"\vdestination\".\n" +
 	"\x06UILink\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
@@ -1678,36 +1746,37 @@ func file_yandex_cloud_spark_v1_cluster_proto_rawDescGZIP() []byte {
 }
 
 var file_yandex_cloud_spark_v1_cluster_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_yandex_cloud_spark_v1_cluster_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_yandex_cloud_spark_v1_cluster_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_yandex_cloud_spark_v1_cluster_proto_goTypes = []any{
-	(Health)(0),                     // 0: yandex.cloud.spark.v1.Health
-	(DetailedHealthCheck_Status)(0), // 1: yandex.cloud.spark.v1.DetailedHealthCheck.Status
-	(HealthDetail_Status)(0),        // 2: yandex.cloud.spark.v1.HealthDetail.Status
-	(HealthDetail_CauseType)(0),     // 3: yandex.cloud.spark.v1.HealthDetail.CauseType
-	(Cluster_Status)(0),             // 4: yandex.cloud.spark.v1.Cluster.Status
-	(*DetailedHealthCheck)(nil),     // 5: yandex.cloud.spark.v1.DetailedHealthCheck
-	(*HealthDetail)(nil),            // 6: yandex.cloud.spark.v1.HealthDetail
-	(*Cluster)(nil),                 // 7: yandex.cloud.spark.v1.Cluster
-	(*ClusterConfig)(nil),           // 8: yandex.cloud.spark.v1.ClusterConfig
-	(*UpdateClusterConfigSpec)(nil), // 9: yandex.cloud.spark.v1.UpdateClusterConfigSpec
-	(*HistoryServerConfig)(nil),     // 10: yandex.cloud.spark.v1.HistoryServerConfig
-	(*NetworkConfig)(nil),           // 11: yandex.cloud.spark.v1.NetworkConfig
-	(*UpdateNetworkConfigSpec)(nil), // 12: yandex.cloud.spark.v1.UpdateNetworkConfigSpec
-	(*ResourcePools)(nil),           // 13: yandex.cloud.spark.v1.ResourcePools
-	(*ResourcePool)(nil),            // 14: yandex.cloud.spark.v1.ResourcePool
-	(*ScalePolicy)(nil),             // 15: yandex.cloud.spark.v1.ScalePolicy
-	(*Dependencies)(nil),            // 16: yandex.cloud.spark.v1.Dependencies
-	(*Metastore)(nil),               // 17: yandex.cloud.spark.v1.Metastore
-	(*LoggingConfig)(nil),           // 18: yandex.cloud.spark.v1.LoggingConfig
-	(*UILink)(nil),                  // 19: yandex.cloud.spark.v1.UILink
-	nil,                             // 20: yandex.cloud.spark.v1.DetailedHealthCheck.DetailsEntry
-	nil,                             // 21: yandex.cloud.spark.v1.Cluster.LabelsEntry
-	(*ScalePolicy_FixedScale)(nil),  // 22: yandex.cloud.spark.v1.ScalePolicy.FixedScale
-	(*ScalePolicy_AutoScale)(nil),   // 23: yandex.cloud.spark.v1.ScalePolicy.AutoScale
-	(*timestamppb.Timestamp)(nil),   // 24: google.protobuf.Timestamp
-	(*MaintenanceWindow)(nil),       // 25: yandex.cloud.spark.v1.MaintenanceWindow
-	(*MaintenanceOperation)(nil),    // 26: yandex.cloud.spark.v1.MaintenanceOperation
-	(*v1.MaintenanceWindows)(nil),   // 27: yandex.cloud.mdb.v1.MaintenanceWindows
+	(Health)(0),                               // 0: yandex.cloud.spark.v1.Health
+	(DetailedHealthCheck_Status)(0),           // 1: yandex.cloud.spark.v1.DetailedHealthCheck.Status
+	(HealthDetail_Status)(0),                  // 2: yandex.cloud.spark.v1.HealthDetail.Status
+	(HealthDetail_CauseType)(0),               // 3: yandex.cloud.spark.v1.HealthDetail.CauseType
+	(Cluster_Status)(0),                       // 4: yandex.cloud.spark.v1.Cluster.Status
+	(*DetailedHealthCheck)(nil),               // 5: yandex.cloud.spark.v1.DetailedHealthCheck
+	(*HealthDetail)(nil),                      // 6: yandex.cloud.spark.v1.HealthDetail
+	(*Cluster)(nil),                           // 7: yandex.cloud.spark.v1.Cluster
+	(*ClusterConfig)(nil),                     // 8: yandex.cloud.spark.v1.ClusterConfig
+	(*UpdateClusterConfigSpec)(nil),           // 9: yandex.cloud.spark.v1.UpdateClusterConfigSpec
+	(*HistoryServerConfig)(nil),               // 10: yandex.cloud.spark.v1.HistoryServerConfig
+	(*NetworkConfig)(nil),                     // 11: yandex.cloud.spark.v1.NetworkConfig
+	(*UpdateNetworkConfigSpec)(nil),           // 12: yandex.cloud.spark.v1.UpdateNetworkConfigSpec
+	(*ResourcePools)(nil),                     // 13: yandex.cloud.spark.v1.ResourcePools
+	(*ResourcePool)(nil),                      // 14: yandex.cloud.spark.v1.ResourcePool
+	(*ScalePolicy)(nil),                       // 15: yandex.cloud.spark.v1.ScalePolicy
+	(*Dependencies)(nil),                      // 16: yandex.cloud.spark.v1.Dependencies
+	(*Metastore)(nil),                         // 17: yandex.cloud.spark.v1.Metastore
+	(*LoggingConfig)(nil),                     // 18: yandex.cloud.spark.v1.LoggingConfig
+	(*UILink)(nil),                            // 19: yandex.cloud.spark.v1.UILink
+	nil,                                       // 20: yandex.cloud.spark.v1.DetailedHealthCheck.DetailsEntry
+	nil,                                       // 21: yandex.cloud.spark.v1.Cluster.LabelsEntry
+	(*ScalePolicy_FixedScale)(nil),            // 22: yandex.cloud.spark.v1.ScalePolicy.FixedScale
+	(*ScalePolicy_AutoScale)(nil),             // 23: yandex.cloud.spark.v1.ScalePolicy.AutoScale
+	(*LoggingConfig_MoniumLoggingConfig)(nil), // 24: yandex.cloud.spark.v1.LoggingConfig.MoniumLoggingConfig
+	(*timestamppb.Timestamp)(nil),             // 25: google.protobuf.Timestamp
+	(*MaintenanceWindow)(nil),                 // 26: yandex.cloud.spark.v1.MaintenanceWindow
+	(*MaintenanceOperation)(nil),              // 27: yandex.cloud.spark.v1.MaintenanceOperation
+	(*v1.MaintenanceWindows)(nil),             // 28: yandex.cloud.mdb.v1.MaintenanceWindows
 }
 var file_yandex_cloud_spark_v1_cluster_proto_depIdxs = []int32{
 	1,  // 0: yandex.cloud.spark.v1.DetailedHealthCheck.status:type_name -> yandex.cloud.spark.v1.DetailedHealthCheck.Status
@@ -1715,7 +1784,7 @@ var file_yandex_cloud_spark_v1_cluster_proto_depIdxs = []int32{
 	2,  // 2: yandex.cloud.spark.v1.HealthDetail.status:type_name -> yandex.cloud.spark.v1.HealthDetail.Status
 	3,  // 3: yandex.cloud.spark.v1.HealthDetail.cause_type:type_name -> yandex.cloud.spark.v1.HealthDetail.CauseType
 	5,  // 4: yandex.cloud.spark.v1.HealthDetail.checks:type_name -> yandex.cloud.spark.v1.DetailedHealthCheck
-	24, // 5: yandex.cloud.spark.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
+	25, // 5: yandex.cloud.spark.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
 	21, // 6: yandex.cloud.spark.v1.Cluster.labels:type_name -> yandex.cloud.spark.v1.Cluster.LabelsEntry
 	8,  // 7: yandex.cloud.spark.v1.Cluster.config:type_name -> yandex.cloud.spark.v1.ClusterConfig
 	4,  // 8: yandex.cloud.spark.v1.Cluster.status:type_name -> yandex.cloud.spark.v1.Cluster.Status
@@ -1723,9 +1792,9 @@ var file_yandex_cloud_spark_v1_cluster_proto_depIdxs = []int32{
 	18, // 10: yandex.cloud.spark.v1.Cluster.logging:type_name -> yandex.cloud.spark.v1.LoggingConfig
 	0,  // 11: yandex.cloud.spark.v1.Cluster.health:type_name -> yandex.cloud.spark.v1.Health
 	19, // 12: yandex.cloud.spark.v1.Cluster.links:type_name -> yandex.cloud.spark.v1.UILink
-	25, // 13: yandex.cloud.spark.v1.Cluster.maintenance_window:type_name -> yandex.cloud.spark.v1.MaintenanceWindow
-	26, // 14: yandex.cloud.spark.v1.Cluster.planned_operation:type_name -> yandex.cloud.spark.v1.MaintenanceOperation
-	27, // 15: yandex.cloud.spark.v1.Cluster.maintenance_windows:type_name -> yandex.cloud.mdb.v1.MaintenanceWindows
+	26, // 13: yandex.cloud.spark.v1.Cluster.maintenance_window:type_name -> yandex.cloud.spark.v1.MaintenanceWindow
+	27, // 14: yandex.cloud.spark.v1.Cluster.planned_operation:type_name -> yandex.cloud.spark.v1.MaintenanceOperation
+	28, // 15: yandex.cloud.spark.v1.Cluster.maintenance_windows:type_name -> yandex.cloud.mdb.v1.MaintenanceWindows
 	13, // 16: yandex.cloud.spark.v1.ClusterConfig.resource_pools:type_name -> yandex.cloud.spark.v1.ResourcePools
 	10, // 17: yandex.cloud.spark.v1.ClusterConfig.history_server:type_name -> yandex.cloud.spark.v1.HistoryServerConfig
 	16, // 18: yandex.cloud.spark.v1.ClusterConfig.dependencies:type_name -> yandex.cloud.spark.v1.Dependencies
@@ -1739,11 +1808,12 @@ var file_yandex_cloud_spark_v1_cluster_proto_depIdxs = []int32{
 	15, // 26: yandex.cloud.spark.v1.ResourcePool.scale_policy:type_name -> yandex.cloud.spark.v1.ScalePolicy
 	22, // 27: yandex.cloud.spark.v1.ScalePolicy.fixed_scale:type_name -> yandex.cloud.spark.v1.ScalePolicy.FixedScale
 	23, // 28: yandex.cloud.spark.v1.ScalePolicy.auto_scale:type_name -> yandex.cloud.spark.v1.ScalePolicy.AutoScale
-	29, // [29:29] is the sub-list for method output_type
-	29, // [29:29] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	24, // 29: yandex.cloud.spark.v1.LoggingConfig.monium:type_name -> yandex.cloud.spark.v1.LoggingConfig.MoniumLoggingConfig
+	30, // [30:30] is the sub-list for method output_type
+	30, // [30:30] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_spark_v1_cluster_proto_init() }
@@ -1759,6 +1829,7 @@ func file_yandex_cloud_spark_v1_cluster_proto_init() {
 	file_yandex_cloud_spark_v1_cluster_proto_msgTypes[13].OneofWrappers = []any{
 		(*LoggingConfig_FolderId)(nil),
 		(*LoggingConfig_LogGroupId)(nil),
+		(*LoggingConfig_Monium)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1766,7 +1837,7 @@ func file_yandex_cloud_spark_v1_cluster_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_spark_v1_cluster_proto_rawDesc), len(file_yandex_cloud_spark_v1_cluster_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   19,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -229,7 +229,7 @@ type CreateClusterRequest struct {
 	DeletionProtection bool `protobuf:"varint,7,opt,name=deletion_protection,json=deletionProtection,proto3" json:"deletion_protection,omitempty"`
 	// Service account that will be used to access YC resources.
 	ServiceAccountId string `protobuf:"bytes,8,opt,name=service_account_id,json=serviceAccountId,proto3" json:"service_account_id,omitempty"`
-	// Cloud logging configuration.
+	// Logging configuration.
 	Logging *LoggingConfig `protobuf:"bytes,9,opt,name=logging,proto3" json:"logging,omitempty"`
 	// Deprecated. Use maintenance_windows instead.
 	// Window of maintenance operations.
@@ -416,7 +416,7 @@ type UpdateClusterRequest struct {
 	DeletionProtection bool `protobuf:"varint,8,opt,name=deletion_protection,json=deletionProtection,proto3" json:"deletion_protection,omitempty"`
 	// Service account used to access Cloud resources.
 	ServiceAccountId string `protobuf:"bytes,9,opt,name=service_account_id,json=serviceAccountId,proto3" json:"service_account_id,omitempty"`
-	// Cloud logging configuration.
+	// Logging configuration.
 	Logging *LoggingConfig `protobuf:"bytes,10,opt,name=logging,proto3" json:"logging,omitempty"`
 	// Deprecated. Use maintenance_windows instead.
 	// Window of maintenance operations.
