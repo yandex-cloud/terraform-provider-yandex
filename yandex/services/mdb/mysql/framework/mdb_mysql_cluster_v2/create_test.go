@@ -17,8 +17,11 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
+	"google.golang.org/genproto/googleapis/type/dayofweek"
 	"google.golang.org/genproto/googleapis/type/timeofday"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 )
@@ -59,6 +62,7 @@ var (
 		"labels":                    types.MapType{ElemType: types.StringType},
 		"environment":               types.StringType,
 		"network_id":                types.StringType,
+		"maintenance_windows":       types.ObjectType{AttrTypes: maintenance.AttrTypes},
 		"maintenance_window":        types.ObjectType{AttrTypes: expectedMWAttrs},
 		"security_group_ids":        types.SetType{ElemType: types.StringType},
 		"deletion_protection":       types.BoolType,
@@ -178,7 +182,8 @@ func TestYandexProvider_MDBMySQLClusterPrepareCreateRequest(t *testing.T) {
 					"disk_size_autoscaling": types.ObjectNull(
 						expectedDSAAttrs,
 					),
-					"access": types.ObjectNull(AccessAttrTypes),
+					"access":              types.ObjectNull(AccessAttrTypes),
+					"maintenance_windows": types.ObjectNull(maintenance.AttrTypes),
 					"maintenance_window": types.ObjectValueMust(
 						expectedMWAttrs,
 						map[string]attr.Value{
@@ -245,17 +250,10 @@ func TestYandexProvider_MDBMySQLClusterPrepareCreateRequest(t *testing.T) {
 						},
 					},
 				},
-				SecurityGroupIds:   []string{"test-sg"},
-				DeletionProtection: true,
-				FolderId:           "test-folder",
-				MaintenanceWindow: &mysql.MaintenanceWindow{
-					Policy: &mysql.MaintenanceWindow_WeeklyMaintenanceWindow{
-						WeeklyMaintenanceWindow: &mysql.WeeklyMaintenanceWindow{
-							Day:  mysql.WeeklyMaintenanceWindow_MON,
-							Hour: 1,
-						},
-					},
-				},
+				SecurityGroupIds:    []string{"test-sg"},
+				DeletionProtection:  true,
+				FolderId:            "test-folder",
+				MaintenanceWindows:  expectedMondayMaintenanceWindows(),
 				DiskEncryptionKeyId: wrapperspb.String("test-key"),
 			},
 		},
@@ -295,6 +293,7 @@ func TestYandexProvider_MDBMySQLClusterPrepareCreateRequest(t *testing.T) {
 						expectedDSAAttrs,
 					),
 					"access":              types.ObjectNull(AccessAttrTypes),
+					"maintenance_windows": types.ObjectNull(maintenance.AttrTypes),
 					"maintenance_window":  types.ObjectNull(expectedMWAttrs),
 					"deletion_protection": types.BoolNull(),
 					"restore": types.ObjectValueMust(expectedRestoreAttrTypes, map[string]attr.Value{
@@ -466,7 +465,8 @@ func TestYandexProvider_MDBMySQLClusterPrepareRestoreRequest(t *testing.T) {
 					"disk_size_autoscaling": types.ObjectNull(
 						expectedDSAAttrs,
 					),
-					"access": types.ObjectNull(AccessAttrTypes),
+					"access":              types.ObjectNull(AccessAttrTypes),
+					"maintenance_windows": types.ObjectNull(maintenance.AttrTypes),
 					"maintenance_window": types.ObjectValueMust(
 						expectedMWAttrs,
 						map[string]attr.Value{
@@ -523,17 +523,10 @@ func TestYandexProvider_MDBMySQLClusterPrepareRestoreRequest(t *testing.T) {
 						},
 					},
 				},
-				SecurityGroupIds:   []string{"test-sg"},
-				DeletionProtection: true,
-				FolderId:           "test-folder",
-				MaintenanceWindow: &mysql.MaintenanceWindow{
-					Policy: &mysql.MaintenanceWindow_WeeklyMaintenanceWindow{
-						WeeklyMaintenanceWindow: &mysql.WeeklyMaintenanceWindow{
-							Day:  mysql.WeeklyMaintenanceWindow_MON,
-							Hour: 1,
-						},
-					},
-				},
+				SecurityGroupIds:    []string{"test-sg"},
+				DeletionProtection:  true,
+				FolderId:            "test-folder",
+				MaintenanceWindows:  expectedMondayMaintenanceWindows(),
 				DiskEncryptionKeyId: wrapperspb.String("test-key"),
 			},
 		},
@@ -574,7 +567,8 @@ func TestYandexProvider_MDBMySQLClusterPrepareRestoreRequest(t *testing.T) {
 					"disk_size_autoscaling": types.ObjectNull(
 						expectedDSAAttrs,
 					),
-					"access": types.ObjectNull(AccessAttrTypes),
+					"access":              types.ObjectNull(AccessAttrTypes),
+					"maintenance_windows": types.ObjectNull(maintenance.AttrTypes),
 					"maintenance_window": types.ObjectValueMust(
 						expectedMWAttrs,
 						map[string]attr.Value{
@@ -631,17 +625,10 @@ func TestYandexProvider_MDBMySQLClusterPrepareRestoreRequest(t *testing.T) {
 						},
 					},
 				},
-				SecurityGroupIds:   []string{"test-sg"},
-				DeletionProtection: true,
-				FolderId:           "test-folder",
-				MaintenanceWindow: &mysql.MaintenanceWindow{
-					Policy: &mysql.MaintenanceWindow_WeeklyMaintenanceWindow{
-						WeeklyMaintenanceWindow: &mysql.WeeklyMaintenanceWindow{
-							Day:  mysql.WeeklyMaintenanceWindow_MON,
-							Hour: 1,
-						},
-					},
-				},
+				SecurityGroupIds:    []string{"test-sg"},
+				DeletionProtection:  true,
+				FolderId:            "test-folder",
+				MaintenanceWindows:  expectedMondayMaintenanceWindows(),
 				DiskEncryptionKeyId: wrapperspb.String("test-key"),
 			},
 		},
@@ -682,7 +669,8 @@ func TestYandexProvider_MDBMySQLClusterPrepareRestoreRequest(t *testing.T) {
 					"disk_size_autoscaling": types.ObjectNull(
 						expectedDSAAttrs,
 					),
-					"access": types.ObjectNull(AccessAttrTypes),
+					"access":              types.ObjectNull(AccessAttrTypes),
+					"maintenance_windows": types.ObjectNull(maintenance.AttrTypes),
 					"maintenance_window": types.ObjectValueMust(
 						expectedMWAttrs,
 						map[string]attr.Value{
@@ -738,17 +726,10 @@ func TestYandexProvider_MDBMySQLClusterPrepareRestoreRequest(t *testing.T) {
 						},
 					},
 				},
-				SecurityGroupIds:   []string{"test-sg"},
-				DeletionProtection: true,
-				FolderId:           "test-folder",
-				MaintenanceWindow: &mysql.MaintenanceWindow{
-					Policy: &mysql.MaintenanceWindow_WeeklyMaintenanceWindow{
-						WeeklyMaintenanceWindow: &mysql.WeeklyMaintenanceWindow{
-							Day:  mysql.WeeklyMaintenanceWindow_MON,
-							Hour: 1,
-						},
-					},
-				},
+				SecurityGroupIds:    []string{"test-sg"},
+				DeletionProtection:  true,
+				FolderId:            "test-folder",
+				MaintenanceWindows:  expectedMondayMaintenanceWindows(),
 				DiskEncryptionKeyId: wrapperspb.String("test-key"),
 			},
 		},
@@ -843,4 +824,13 @@ func TestMySQL97CreateAndRefresh(t *testing.T) {
 	req, diags = prepareCreateRequest(ctx, &plan, &config.State{}, nil)
 	require.False(t, diags.HasError(), "%v", diags)
 	require.True(t, proto.Equal(&msconfig.MysqlConfig9_7{}, req.ConfigSpec.GetMysqlConfig_9_7()))
+}
+
+func expectedMondayMaintenanceWindows() *mdbv1.MaintenanceWindows {
+	return &mdbv1.MaintenanceWindows{Policy: &mdbv1.MaintenanceWindows_WeeklyMaintenanceSchedule{
+		WeeklyMaintenanceSchedule: &mdbv1.WeeklyMaintenanceSchedule{Slots: []*mdbv1.MaintenanceWindowSlot{{
+			Day: dayofweek.DayOfWeek_MONDAY, StartTime: &timeofday.TimeOfDay{},
+			Duration: durationpb.New(time.Hour), AllowTemporaryUnavailability: true,
+		}}},
+	}}
 }

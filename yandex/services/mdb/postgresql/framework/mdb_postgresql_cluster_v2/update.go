@@ -12,6 +12,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/proto"
 )
@@ -99,9 +100,9 @@ func prepareUpdateRequest(ctx context.Context, state, plan *Cluster) (*postgresq
 	}
 
 	if !plan.MaintenanceWindow.Equal(state.MaintenanceWindow) || !plan.MaintenanceWindows.Equal(state.MaintenanceWindows) {
-		target := expandMaintenance(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags)
+		target := maintenance.Expand(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags)
 		var priorDiagnostics diag.Diagnostics
-		prior := expandMaintenance(ctx, state.MaintenanceWindows, state.MaintenanceWindow, &priorDiagnostics)
+		prior := maintenance.Expand(ctx, state.MaintenanceWindows, state.MaintenanceWindow, &priorDiagnostics)
 		// Flattened drift may be valid API data outside today's input rules.
 		// A changed representation still writes the full explicitly planned schedule.
 		if target != nil && (priorDiagnostics.HasError() || !proto.Equal(prior, target)) {

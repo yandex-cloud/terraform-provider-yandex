@@ -3,6 +3,8 @@ package airflow_cluster
 import (
 	"context"
 
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -194,6 +196,7 @@ func ClusterDataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				MarkdownDescription: "Cloud Logging configuration.",
 			},
+			"maintenance_windows": maintenance.DataSourceSchema(),
 			"maintenance_window": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"day": schema.StringAttribute{

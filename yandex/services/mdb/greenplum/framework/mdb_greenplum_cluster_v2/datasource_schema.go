@@ -4,6 +4,8 @@ import (
 	"context"
 	"regexp"
 
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -1036,6 +1038,7 @@ func YandexMdbGreenplumClusterV2DatasourceSchema(ctx context.Context) schema.Sch
 				Computed: true,
 			},
 
+			"maintenance_windows": maintenance.DataSourceSchema(),
 			"maintenance_window": schema.SingleNestedAttribute{
 
 				Attributes: map[string]schema.Attribute{

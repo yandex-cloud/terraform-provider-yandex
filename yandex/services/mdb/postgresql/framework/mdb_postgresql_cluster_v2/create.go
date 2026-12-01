@@ -11,6 +11,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 )
@@ -33,7 +34,7 @@ func prepareCreateRequest(
 		ConfigSpec:          expandConfig(ctx, plan.Config, &diags),
 		DeletionProtection:  plan.DeletionProtection.ValueBool(),
 		SecurityGroupIds:    mdbcommon.ExpandSecurityGroupIds(ctx, plan.SecurityGroupIds, &diags),
-		MaintenanceWindows:  expandMaintenance(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags),
+		MaintenanceWindows:  maintenance.Expand(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags),
 		DiskEncryptionKeyId: mdbcommon.ExpandStringWrapper(ctx, plan.DiskEncryptionKeyId, &diags),
 	}
 	return request, diags
@@ -95,7 +96,7 @@ func prepareRestoreRequest(
 		ConfigSpec:          expandConfig(ctx, plan.Config, &diags),
 		DeletionProtection:  plan.DeletionProtection.ValueBool(),
 		SecurityGroupIds:    mdbcommon.ExpandSecurityGroupIds(ctx, plan.SecurityGroupIds, &diags),
-		MaintenanceWindows:  expandMaintenance(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags),
+		MaintenanceWindows:  maintenance.Expand(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags),
 		DiskEncryptionKeyId: mdbcommon.ExpandStringWrapper(ctx, plan.DiskEncryptionKeyId, &diags),
 	}
 

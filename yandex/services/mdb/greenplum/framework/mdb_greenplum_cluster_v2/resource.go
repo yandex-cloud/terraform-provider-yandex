@@ -24,6 +24,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 )
@@ -269,7 +270,7 @@ func prepareCreateRequest(ctx context.Context, plan *yandexMdbGreenplumClusterV2
 	createReq.SetSecurityGroupIds(expandYandexMdbGreenplumClusterV2SecurityGroupIds(ctx, plan.SecurityGroupIds, &diags))
 	createReq.SetDeletionProtection(plan.DeletionProtection.ValueBool())
 	createReq.SetHostGroupIds(expandYandexMdbGreenplumClusterV2HostGroupIds(ctx, plan.HostGroupIds, &diags))
-	createReq.SetMaintenanceWindow(expandYandexMdbGreenplumClusterV2MaintenanceWindow(ctx, plan.MaintenanceWindow, &diags))
+	createReq.MaintenanceWindows = maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, legacyMaintenanceWindow(plan.MaintenanceWindow), &diags)
 	createReq.SetConfigSpec(expandYandexMdbGreenplumClusterV2ClusterConfig_create(ctx, plan.ClusterConfig, &diags))
 	createReq.SetCloudStorage(expandYandexMdbGreenplumClusterV2CloudStorage(ctx, plan.CloudStorage, &diags))
 	createReq.SetMasterHostGroupIds(expandYandexMdbGreenplumClusterV2HostGroupIds(ctx, plan.MasterHostGroupIds, &diags))
@@ -354,7 +355,7 @@ func prepareRestoreRequest(
 		SecurityGroupIds:    mdbcommon.ExpandSecurityGroupIds(ctx, plan.SecurityGroupIds, &diags),
 		DeletionProtection:  plan.DeletionProtection.ValueBool(),
 		HostGroupIds:        expandYandexMdbGreenplumClusterV2HostGroupIds(ctx, plan.HostGroupIds, &diags),
-		MaintenanceWindow:   expandYandexMdbGreenplumClusterV2MaintenanceWindow(ctx, plan.MaintenanceWindow, &diags),
+		MaintenanceWindows:  maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, legacyMaintenanceWindow(plan.MaintenanceWindow), &diags),
 		SegmentHostCount:    plan.SegmentHostCount.ValueInt64(),
 		SegmentInHost:       plan.SegmentInHost.ValueInt64(),
 		RestoreOnly:         expandYandexMdbGreenplumClusterV2RestoreOnly(ctx, restoreConf.RestoreOnly, &diags),
@@ -469,13 +470,15 @@ func (r *clusterResource) Delete(ctx context.Context, req resource.DeleteRequest
 }
 
 func (r *clusterResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	maintenance.ModifyPlan[types.Object](ctx, req, resp)
+
 	if req.Plan.Raw.IsNull() || req.State.Raw.IsNull() {
 		return
 	}
 	var plan yandexMdbGreenplumClusterV2Model
 	var state yandexMdbGreenplumClusterV2Model
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(resp.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -868,25 +871,16 @@ func (r *clusterResource) Update(ctx context.Context, req resource.UpdateRequest
 		updatePaths = append(updatePaths, "logging.pooler_enabled")
 	}
 
-	var yandexMdbGreenplumClusterV2MaintenanceWindowState, yandexMdbGreenplumClusterV2MaintenanceWindowPlan yandexMdbGreenplumClusterV2MaintenanceWindowModel
-	resp.Diagnostics.Append(plan.MaintenanceWindow.As(ctx, &yandexMdbGreenplumClusterV2MaintenanceWindowPlan, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
-	resp.Diagnostics.Append(state.MaintenanceWindow.As(ctx, &yandexMdbGreenplumClusterV2MaintenanceWindowState, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
+	windows := maintenance.ChangedSchedule(ctx,
+		state.MaintenanceWindows, legacyMaintenanceWindow(state.MaintenanceWindow),
+		plan.MaintenanceWindows, legacyMaintenanceWindow(plan.MaintenanceWindow),
+		&resp.Diagnostics,
+	)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-
-	var yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowState, yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowPlan yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowModel
-	resp.Diagnostics.Append(yandexMdbGreenplumClusterV2MaintenanceWindowPlan.WeeklyMaintenanceWindow.As(ctx, &yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowPlan, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
-	resp.Diagnostics.Append(yandexMdbGreenplumClusterV2MaintenanceWindowState.WeeklyMaintenanceWindow.As(ctx, &yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowState, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	if !yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowPlan.Day.Equal(yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowState.Day) {
-		updatePaths = append(updatePaths, "maintenance_window.weekly_maintenance_window.day")
-	}
-	if !yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowPlan.Hour.Equal(yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowState.Hour) {
-		updatePaths = append(updatePaths, "maintenance_window.weekly_maintenance_window.hour")
+	if windows != nil {
+		updatePaths = append(updatePaths, "maintenance_windows")
 	}
 
 	var yandexMdbGreenplumClusterV2MasterConfigState, yandexMdbGreenplumClusterV2MasterConfigPlan yandexMdbGreenplumClusterV2MasterConfigModel
@@ -988,7 +982,7 @@ func (r *clusterResource) Update(ctx context.Context, req resource.UpdateRequest
 		updateReq.SetSegmentConfig(expandYandexMdbGreenplumClusterV2SegmentConfig(ctx, plan.SegmentConfig, &diags))
 		updateReq.SetUserPassword(password)
 		updateReq.SetNetworkId(plan.NetworkId.ValueString())
-		updateReq.SetMaintenanceWindow(expandYandexMdbGreenplumClusterV2MaintenanceWindow(ctx, plan.MaintenanceWindow, &diags))
+		updateReq.MaintenanceWindows = windows
 		updateReq.SetSecurityGroupIds(expandYandexMdbGreenplumClusterV2SecurityGroupIds(ctx, plan.SecurityGroupIds, &diags))
 		updateReq.SetDeletionProtection(plan.DeletionProtection.ValueBool())
 		updateReq.SetConfigSpec(expandYandexMdbGreenplumClusterV2ClusterConfig_update(ctx, plan.ClusterConfig, &diags))
@@ -1067,4 +1061,8 @@ func (r *clusterResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
+}
+
+func (r *clusterResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	maintenance.ValidateConfig[types.Object](ctx, req, resp)
 }

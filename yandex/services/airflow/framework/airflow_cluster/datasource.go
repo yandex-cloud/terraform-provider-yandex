@@ -60,7 +60,10 @@ func (a *airflowClusterDatasource) Read(ctx context.Context, req datasource.Read
 		state.Id = types.StringValue(id)
 	}
 
-	updateState(ctx, a.providerConfig.SDKv2, &state)
+	resp.Diagnostics.Append(updateState(ctx, a.providerConfig.SDKv2, &state, true)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }

@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 )
 
 type yandexMdbGreenplumClusterV2DatasourceModel struct {
@@ -25,6 +26,7 @@ type yandexMdbGreenplumClusterV2DatasourceModel struct {
 	HostGroupIds        types.Set      `tfsdk:"host_group_ids"`
 	Labels              types.Map      `tfsdk:"labels"`
 	Logging             types.Object   `tfsdk:"logging"`
+	MaintenanceWindows  types.Object   `tfsdk:"maintenance_windows"`
 	MaintenanceWindow   types.Object   `tfsdk:"maintenance_window"`
 	MasterConfig        types.Object   `tfsdk:"master_config"`
 	MasterHostCount     types.Int64    `tfsdk:"master_host_count"`
@@ -140,6 +142,7 @@ func NewYandexMdbGreenplumClusterV2DatasourceModel() yandexMdbGreenplumClusterV2
 		Labels:              types.MapNull(types.StringType),
 		Logging:             types.ObjectNull(yandexMdbGreenplumClusterV2LoggingModelType.AttrTypes),
 		MaintenanceWindow:   types.ObjectNull(yandexMdbGreenplumClusterV2MaintenanceWindowModelType.AttrTypes),
+		MaintenanceWindows:  types.ObjectNull(maintenance.AttrTypes),
 		MasterConfig:        types.ObjectNull(yandexMdbGreenplumClusterV2MasterConfigModelType.AttrTypes),
 		MasterHostCount:     types.Int64Null(),
 		MasterHostGroupIds:  types.SetNull(types.StringType),
@@ -256,6 +259,7 @@ var yandexMdbGreenplumClusterV2DatasourceModelType = types.ObjectType{
 		"host_group_ids":         types.SetType{ElemType: types.StringType},
 		"labels":                 types.MapType{ElemType: types.StringType},
 		"logging":                yandexMdbGreenplumClusterV2LoggingModelType,
+		"maintenance_windows":    types.ObjectType{AttrTypes: maintenance.AttrTypes},
 		"maintenance_window":     yandexMdbGreenplumClusterV2MaintenanceWindowModelType,
 		"master_config":          yandexMdbGreenplumClusterV2MasterConfigModelType,
 		"master_host_count":      types.Int64Type,
@@ -283,6 +287,7 @@ func flattenYandexMdbGreenplumClusterV2Datasource(ctx context.Context,
 	if yandexMdbGreenplumClusterV2Datasource == nil {
 		return types.ObjectNull(yandexMdbGreenplumClusterV2DatasourceModelType.AttrTypes)
 	}
+	windows, window := flattenClusterMaintenance(ctx, yandexMdbGreenplumClusterV2Datasource, state.MaintenanceWindows, true, diags)
 	value, diag := types.ObjectValueFrom(ctx, yandexMdbGreenplumClusterV2DatasourceModelType.AttrTypes, yandexMdbGreenplumClusterV2DatasourceModel{
 		CloudStorage:        flattenYandexMdbGreenplumClusterV2CloudStorage(ctx, yandexMdbGreenplumClusterV2Datasource.GetCloudStorage(), diags),
 		ClusterConfig:       flattenGreenplumDatasourceClusterConfig(ctx, yandexMdbGreenplumClusterV2Datasource.GetClusterConfig(), diags),
@@ -296,7 +301,8 @@ func flattenYandexMdbGreenplumClusterV2Datasource(ctx context.Context,
 		HostGroupIds:        flattenYandexMdbGreenplumClusterV2HostGroupIds(ctx, yandexMdbGreenplumClusterV2Datasource.GetHostGroupIds(), state.HostGroupIds, diags),
 		Labels:              flattenYandexMdbGreenplumClusterV2Labels(ctx, yandexMdbGreenplumClusterV2Datasource.GetLabels(), state.Labels, diags),
 		Logging:             flattenYandexMdbGreenplumClusterV2Logging(ctx, yandexMdbGreenplumClusterV2Datasource.GetLogging(), diags),
-		MaintenanceWindow:   flattenYandexMdbGreenplumClusterV2MaintenanceWindow(ctx, yandexMdbGreenplumClusterV2Datasource.GetMaintenanceWindow(), diags),
+		MaintenanceWindow:   window,
+		MaintenanceWindows:  windows,
 		MasterConfig:        flattenYandexMdbGreenplumClusterV2MasterConfig(ctx, yandexMdbGreenplumClusterV2Datasource.GetMasterConfig(), diags),
 		MasterHostCount:     types.Int64Value(yandexMdbGreenplumClusterV2Datasource.GetMasterHostCount()),
 		MasterHostGroupIds:  flattenYandexMdbGreenplumClusterV2HostGroupIds(ctx, yandexMdbGreenplumClusterV2Datasource.GetMasterHostGroupIds(), state.MasterHostGroupIds, diags),

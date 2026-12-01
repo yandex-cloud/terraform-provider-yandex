@@ -10,6 +10,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/timestamp"
 )
 
@@ -31,6 +32,7 @@ type OpenSearch struct {
 	SecurityGroupIDs    types.Set      `tfsdk:"security_group_ids"`
 	ServiceAccountID    types.String   `tfsdk:"service_account_id"`
 	DeletionProtection  types.Bool     `tfsdk:"deletion_protection"`
+	MaintenanceWindows  types.Object   `tfsdk:"maintenance_windows"`
 	MaintenanceWindow   types.Object   `tfsdk:"maintenance_window"`
 	AuthSettings        types.Object   `tfsdk:"auth_settings"`
 	DiskEncryptionKeyID types.String   `tfsdk:"disk_encryption_key_id"`
@@ -76,7 +78,7 @@ var dataSourceConfigAttrTypes = map[string]attr.Type{
 	"audit_log":      types.ObjectType{AttrTypes: AuditLogTypes},
 }
 
-func ClusterToState(ctx context.Context, cluster *opensearch.Cluster, state *OpenSearch) diag.Diagnostics {
+func ClusterToState(ctx context.Context, cluster *opensearch.Cluster, state *OpenSearch, datasource bool) diag.Diagnostics {
 	state.FolderID = types.StringValue(cluster.GetFolderId())
 	state.CreatedAt = types.StringValue(timestamp.Get(cluster.GetCreatedAt()))
 	state.Name = types.StringValue(cluster.GetName())
@@ -120,7 +122,12 @@ func ClusterToState(ctx context.Context, cluster *opensearch.Cluster, state *Ope
 	}
 
 	state.DeletionProtection = types.BoolValue(cluster.GetDeletionProtection())
-	state.MaintenanceWindow, diags = maintenanceWindowToObject(ctx, cluster.MaintenanceWindow)
+	if windows := cluster.GetMaintenanceWindows(); windows != nil {
+		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.Flatten(ctx, state.MaintenanceWindows, windows, datasource, &diags)
+	} else {
+		state.MaintenanceWindows = types.ObjectNull(maintenance.AttrTypes)
+		state.MaintenanceWindow, diags = maintenanceWindowToObject(ctx, cluster.MaintenanceWindow)
+	}
 	state.DiskEncryptionKeyID = mdbcommon.FlattenStringWrapper(ctx, cluster.GetDiskEncryptionKeyId(), &diags)
 	return diags
 }

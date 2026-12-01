@@ -21,6 +21,7 @@ import (
 	config "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1/config"
 	mdbv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/hashcode"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
@@ -1092,7 +1093,7 @@ func expandPGParamsUpdatePath(d *schema.ResourceData, settingNames []string) ([]
 		}
 	}
 
-	if (d.HasChange("maintenance_window") || d.HasChange("maintenance_windows")) && rawPGMaintenanceForm(d) != "" {
+	if maintenancesdk.HasChange(d) {
 		updatePath = append(updatePath, "maintenance_windows")
 	}
 

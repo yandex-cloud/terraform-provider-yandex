@@ -2,13 +2,11 @@ package mdb_sharded_postgresql_cluster
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	protobuf_adapter "github.com/yandex-cloud/terraform-provider-yandex/pkg/adapters/protobuf"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 )
@@ -98,47 +96,4 @@ func expandLabels(ctx context.Context, labels types.Map, diags *diag.Diagnostics
 		}
 	}
 	return lMap
-}
-
-const (
-	anytimeType = "ANYTIME"
-	weeklyType  = "WEEKLY"
-)
-
-func expandClusterMaintenanceWindow(ctx context.Context, mw types.Object, diags *diag.Diagnostics) *spqr.MaintenanceWindow {
-	if mw.IsNull() || mw.IsUnknown() {
-		return nil
-	}
-
-	out := &spqr.MaintenanceWindow{}
-	var mwConf MaintenanceWindow
-
-	diags.Append(mw.As(ctx, &mwConf, datasize.DefaultOpts)...)
-	if diags.HasError() {
-		return nil
-	}
-
-	if mwType := mwConf.Type.ValueString(); mwType == anytimeType {
-		out.Policy = &spqr.MaintenanceWindow_Anytime{
-			Anytime: &spqr.AnytimeMaintenanceWindow{},
-		}
-	} else if mwType == weeklyType {
-		mwDay, mwHour := mwConf.Day.ValueString(), mwConf.Hour.ValueInt64()
-		day := spqr.WeeklyMaintenanceWindow_WeekDay_value[mwDay]
-
-		out.Policy = &spqr.MaintenanceWindow_WeeklyMaintenanceWindow{
-			WeeklyMaintenanceWindow: &spqr.WeeklyMaintenanceWindow{
-				Hour: mwHour,
-				Day:  spqr.WeeklyMaintenanceWindow_WeekDay(day),
-			},
-		}
-	} else {
-		diags.AddError(
-			"Failed to expand maintenance window.",
-			fmt.Sprintf("maintenance_window.type should be %s or %s", anytimeType, weeklyType),
-		)
-		return nil
-	}
-
-	return out
 }

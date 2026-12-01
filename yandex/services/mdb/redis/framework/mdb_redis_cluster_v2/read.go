@@ -9,6 +9,7 @@ import (
 	redisproto "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/timestamp"
 )
 
@@ -18,6 +19,7 @@ type clusterReadModel interface {
 }
 
 func clusterRead(ctx context.Context, sdk *ycsdk.SDK, diagnostics *diag.Diagnostics, state clusterReadModel) {
+	_, datasource := state.(*dataSourceCluster)
 	clusterState := state.commonCluster()
 	configState := state.commonConfig()
 	cid := clusterState.ID.ValueString()
@@ -62,12 +64,17 @@ func clusterRead(ctx context.Context, sdk *ycsdk.SDK, diagnostics *diag.Diagnost
 	clusterState.Modules, diags = flattenModules(ctx, cluster.GetConfig().GetModules())
 	diagnostics.Append(diags...)
 
-	clusterState.MaintenanceWindow = mdbcommon.FlattenMaintenanceWindow[
-		redis.MaintenanceWindow,
-		redis.WeeklyMaintenanceWindow,
-		redis.AnytimeMaintenanceWindow,
-		redis.WeeklyMaintenanceWindow_WeekDay,
-	](ctx, cluster.MaintenanceWindow, diagnostics)
+	if windows := cluster.GetMaintenanceWindows(); windows != nil {
+		clusterState.MaintenanceWindows, clusterState.MaintenanceWindow = maintenance.Flatten(ctx, clusterState.MaintenanceWindows, windows, datasource, diagnostics)
+	} else {
+		clusterState.MaintenanceWindows = types.ObjectNull(maintenance.AttrTypes)
+		clusterState.MaintenanceWindow = mdbcommon.FlattenMaintenanceWindow[
+			redis.MaintenanceWindow,
+			redis.WeeklyMaintenanceWindow,
+			redis.AnytimeMaintenanceWindow,
+			redis.WeeklyMaintenanceWindow_WeekDay,
+		](ctx, cluster.MaintenanceWindow, diagnostics)
+	}
 
 	clusterState.Access, diags = flattenAccess(ctx, cluster.GetConfig().GetAccess())
 	diagnostics.Append(diags...)

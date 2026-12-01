@@ -17,6 +17,7 @@ import (
 
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
@@ -40,6 +41,9 @@ func ResourceYandexMDBGreenplumCluster() *schema.Resource {
 			State: schema.ImportStatePassthrough,
 		},
 		CustomizeDiff: func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+			if err := maintenancesdk.CustomizeDiff(d); err != nil {
+				return err
+			}
 			return ValidateGreenplumClusterPasswordConflict(d)
 		},
 
@@ -322,12 +326,14 @@ func ResourceYandexMDBGreenplumCluster() *schema.Resource {
 				Set:         schema.HashString,
 				Optional:    true,
 			},
+			"maintenance_windows": maintenancesdk.Schema(),
 			"maintenance_window": {
-				Type:        schema.TypeList,
-				Description: "Maintenance policy of the Greenplum cluster.",
-				MaxItems:    1,
-				Optional:    true,
-				Computed:    true,
+				ConflictsWith: []string{"maintenance_windows"},
+				Type:          schema.TypeList,
+				Description:   "Maintenance policy of the Greenplum cluster.",
+				MaxItems:      1,
+				Optional:      true,
+				Computed:      true,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
@@ -344,7 +350,7 @@ func ResourceYandexMDBGreenplumCluster() *schema.Resource {
 						},
 						"hour": {
 							Type:         schema.TypeInt,
-							Description:  "Hour of the day in UTC (in `HH` format). Allowed value is between 0 and 23.",
+							Description:  "Hour of the weekly window. Values 1 through 24 correspond to 00:00 through 23:00 UTC.",
 							ValidateFunc: validation.IntBetween(1, 24),
 							Optional:     true,
 						},
@@ -865,7 +871,7 @@ func PrepareRestoreGreenplumClusterRequest(d *schema.ResourceData, createReq *gr
 		NetworkId:           createReq.NetworkId,
 		SecurityGroupIds:    createReq.SecurityGroupIds,
 		DeletionProtection:  createReq.DeletionProtection,
-		MaintenanceWindow:   createReq.MaintenanceWindow,
+		MaintenanceWindows:  createReq.MaintenanceWindows,
 		ServiceAccountId:    createReq.ServiceAccountId,
 		SegmentHostCount:    createReq.SegmentHostCount,
 		SegmentInHost:       createReq.SegmentInHost,
@@ -918,7 +924,7 @@ func PrepareCreateGreenplumClusterRequest(d *schema.ResourceData, meta *provider
 		return nil, fmt.Errorf("error while expanding config spec on Greenplum Cluster create: %s", err)
 	}
 
-	maintenanceWindow, err := expandGreenplumMaintenanceWindow(d)
+	maintenanceWindow, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, fmt.Errorf("error while expanding maintenance_window on Greenplum Cluster create: %s", err)
 	}
@@ -938,7 +944,7 @@ func PrepareCreateGreenplumClusterRequest(d *schema.ResourceData, meta *provider
 		Labels:              labels,
 		SecurityGroupIds:    sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids")),
 		DeletionProtection:  d.Get("deletion_protection").(bool),
-		MaintenanceWindow:   maintenanceWindow,
+		MaintenanceWindows:  maintenanceWindow,
 		ServiceAccountId:    d.Get("service_account_id").(string),
 		Logging:             expandGreenplumLogging(d),
 
@@ -980,6 +986,10 @@ func PrepareCreateGreenplumClusterRequest(d *schema.ResourceData, meta *provider
 }
 
 func resourceYandexMDBGreenplumClusterRead(d *schema.ResourceData, meta interface{}) error {
+	return readGreenplumClusterRead(d, meta, false)
+}
+
+func readGreenplumClusterRead(d *schema.ResourceData, meta interface{}, datasource bool) error {
 	config := meta.(*providerconfig.Config)
 
 	ctx, cancel := config.ContextWithTimeout(d.Timeout(schema.TimeoutRead))
@@ -1084,12 +1094,7 @@ func resourceYandexMDBGreenplumClusterRead(d *schema.ResourceData, meta interfac
 		return err
 	}
 
-	maintenanceWindow, err := flattenGreenplumMaintenanceWindow(cluster.MaintenanceWindow)
-	if err != nil {
-		return err
-	}
-
-	if err := d.Set("maintenance_window", maintenanceWindow); err != nil {
+	if err := maintenancesdk.SetClusterState(d, cluster, datasource); err != nil {
 		return err
 	}
 
@@ -1255,7 +1260,7 @@ func prepareUpdateGreenplumClusterRequest(d *schema.ResourceData, config *provid
 	}
 	configMask := ExpandGreenplumConfigUpdateMask(d, settingNames)
 
-	maintenanceWindow, err := expandGreenplumMaintenanceWindow(d)
+	maintenanceWindow, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, fmt.Errorf("error while expanding maintenance_window on Greenplum Cluster update: %s", err)
 	}
@@ -1274,7 +1279,7 @@ func prepareUpdateGreenplumClusterRequest(d *schema.ResourceData, config *provid
 		NetworkId:          networkID,
 		SecurityGroupIds:   sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids")),
 		DeletionProtection: d.Get("deletion_protection").(bool),
-		MaintenanceWindow:  maintenanceWindow,
+		MaintenanceWindows: maintenanceWindow,
 		ServiceAccountId:   d.Get("service_account_id").(string),
 		Logging:            expandGreenplumLogging(d),
 

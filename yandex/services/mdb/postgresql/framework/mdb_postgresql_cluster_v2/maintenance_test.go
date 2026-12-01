@@ -2,6 +2,7 @@ package mdb_postgresql_cluster_v2
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
@@ -22,15 +23,16 @@ import (
 	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 func maintenanceSlot(day, start, duration string, allow bool) types.Object {
-	return types.ObjectValueMust(maintenanceSlotTypes, map[string]attr.Value{"day": types.StringValue(day), "start_time": types.StringValue(start), "duration": types.StringValue(duration), "allow_temporary_unavailability": types.BoolValue(allow)})
+	return types.ObjectValueMust(maintenance.SlotAttrTypes, map[string]attr.Value{"day": types.StringValue(day), "start_time": types.StringValue(start), "duration": types.StringValue(duration), "allow_temporary_unavailability": types.BoolValue(allow)})
 }
 func maintenanceWeekly(slots ...attr.Value) types.Object {
-	return types.ObjectValueMust(maintenanceTypes, map[string]attr.Value{"type": types.StringValue("WEEKLY"), "slot": types.SetValueMust(types.ObjectType{AttrTypes: maintenanceSlotTypes}, slots)})
+	return types.ObjectValueMust(maintenance.AttrTypes, map[string]attr.Value{"type": types.StringValue("WEEKLY"), "slot": types.SetValueMust(types.ObjectType{AttrTypes: maintenance.SlotAttrTypes}, slots)})
 }
 func maintenanceLegacy(hour int64) types.Object {
 	return types.ObjectValueMust(mdbcommon.MaintenanceWindowType.AttrTypes, map[string]attr.Value{"type": types.StringValue("WEEKLY"), "day": types.StringValue("MON"), "hour": types.Int64Value(hour)})
@@ -62,14 +64,14 @@ func TestMaintenanceLegacyConversion(t *testing.T) {
 	for _, hour := range []int64{1, 3, 24} {
 		var d diag.Diagnostics
 		old := maintenanceLegacy(hour)
-		w := expandMaintenance(ctx, types.ObjectNull(maintenanceTypes), old, &d)
+		w := maintenance.Expand(ctx, types.ObjectNull(maintenance.AttrTypes), old, &d)
 		require.False(t, d.HasError(), "%v", d)
 		s := w.GetWeeklyMaintenanceSchedule().Slots[0]
 		require.Equal(t, int32(hour-1), s.StartTime.Hours)
 		require.Equal(t, time.Hour, s.Duration.AsDuration())
 		require.True(t, s.AllowTemporaryUnavailability)
-		state := Cluster{MaintenanceWindow: old, MaintenanceWindows: types.ObjectNull(maintenanceTypes)}
-		flattenMaintenance(ctx, &state, w, &d)
+		state := Cluster{MaintenanceWindow: old, MaintenanceWindows: types.ObjectNull(maintenance.AttrTypes)}
+		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.Flatten(ctx, state.MaintenanceWindows, w, false, &d)
 		require.True(t, state.MaintenanceWindow.Equal(old))
 		require.True(t, state.MaintenanceWindows.IsNull())
 	}
@@ -94,7 +96,7 @@ func TestMaintenanceValidation(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := expandModernMaintenance(context.Background(), maintenanceWeekly(tc.slots...))
+			_, err := expandTestSchedule(context.Background(), maintenanceWeekly(tc.slots...))
 			require.Equal(t, tc.valid, err == nil, "%v", err)
 		})
 	}
@@ -104,7 +106,7 @@ func TestMaintenancePlanForms(t *testing.T) {
 	ctx := context.Background()
 	legacy := maintenanceLegacy(3)
 	modern := maintenanceWeekly(maintenanceSlot("THU", "01:30:00", "2h", true))
-	ln, mn := types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), types.ObjectNull(maintenanceTypes)
+	ln, mn := types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), types.ObjectNull(maintenance.AttrTypes)
 	for _, tc := range []struct {
 		name                                                 string
 		configModern, configLegacy, priorModern, priorLegacy types.Object
@@ -165,18 +167,18 @@ func TestMaintenanceRequestsAndSemanticDurations(t *testing.T) {
 func TestMaintenanceDriftImportAndAnytimeEmpty(t *testing.T) {
 	ctx := context.Background()
 	var d diag.Diagnostics
-	w := expandMaintenance(ctx, maintenanceWeekly(maintenanceSlot("MON", "02:30:00", "3h", true)), types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), &d)
+	w := maintenance.Expand(ctx, maintenanceWeekly(maintenanceSlot("MON", "02:30:00", "3h", true)), types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), &d)
 	for _, old := range []types.Object{maintenanceLegacy(3), types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes)} {
-		state := Cluster{MaintenanceWindow: old, MaintenanceWindows: types.ObjectNull(maintenanceTypes)}
-		flattenMaintenance(ctx, &state, w, &d)
+		state := Cluster{MaintenanceWindow: old, MaintenanceWindows: types.ObjectNull(maintenance.AttrTypes)}
+		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.Flatten(ctx, state.MaintenanceWindows, w, false, &d)
 		require.False(t, d.HasError(), "%v", d)
 		require.True(t, state.MaintenanceWindow.IsNull())
 		require.False(t, state.MaintenanceWindows.IsNull())
 	}
-	for _, slots := range []types.Set{types.SetNull(types.ObjectType{AttrTypes: maintenanceSlotTypes}), types.SetValueMust(types.ObjectType{AttrTypes: maintenanceSlotTypes}, []attr.Value{})} {
-		modern := types.ObjectValueMust(maintenanceTypes, map[string]attr.Value{"type": types.StringValue("ANYTIME"), "slot": slots})
+	for _, slots := range []types.Set{types.SetNull(types.ObjectType{AttrTypes: maintenance.SlotAttrTypes}), types.SetValueMust(types.ObjectType{AttrTypes: maintenance.SlotAttrTypes}, []attr.Value{})} {
+		modern := types.ObjectValueMust(maintenance.AttrTypes, map[string]attr.Value{"type": types.StringValue("ANYTIME"), "slot": slots})
 		state := Cluster{MaintenanceWindows: modern}
-		flattenMaintenance(ctx, &state, maintenanceAnytime(), &d)
+		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.Flatten(ctx, state.MaintenanceWindows, &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_Anytime{Anytime: &mdb.AnytimeMaintenanceWindow{}}}, false, &d)
 		require.True(t, state.MaintenanceWindows.Equal(modern))
 	}
 }
@@ -189,13 +191,13 @@ func TestMaintenanceConfigUnknownConflictAndAutoscaling(t *testing.T) {
 	} {
 		attrs := maintenanceSlot("MON", "02:00:00", "3h", false).Attributes()
 		attrs[field] = value
-		modern := maintenanceWeekly(types.ObjectValueMust(maintenanceSlotTypes, attrs))
+		modern := maintenanceWeekly(types.ObjectValueMust(maintenance.SlotAttrTypes, attrs))
 		state := maintenanceTestState(t, modern, types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes))
 		response := resource.ValidateConfigResponse{}
 		validateMaintenanceConfig(ctx, resource.ValidateConfigRequest{Config: tfsdk.Config{Schema: state.Schema, Raw: state.Raw}}, &response)
 		require.False(t, response.Diagnostics.HasError(), "unknown %s must defer cross-slot validation: %v", field, response.Diagnostics)
 		var diagnostics diag.Diagnostics
-		require.Nil(t, expandMaintenance(ctx, modern, types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), &diagnostics))
+		require.Nil(t, maintenance.Expand(ctx, modern, types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), &diagnostics))
 		require.True(t, diagnostics.HasError(), "unknown %s must never be sent to the API", field)
 	}
 	modern := maintenanceWeekly(maintenanceSlot("MON", "02:00:00", "3h", true))
@@ -207,10 +209,10 @@ func TestMaintenanceConfigUnknownConflictAndAutoscaling(t *testing.T) {
 		valid          bool
 	}{
 		{"modern weekly autoscaling", modern, types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), 70, true},
-		{"legacy weekly autoscaling", types.ObjectNull(maintenanceTypes), legacy, 70, true},
-		{"no schedule autoscaling", types.ObjectNull(maintenanceTypes), types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), 70, false},
+		{"legacy weekly autoscaling", types.ObjectNull(maintenance.AttrTypes), legacy, 70, true},
+		{"no schedule autoscaling", types.ObjectNull(maintenance.AttrTypes), types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), 70, false},
 		{"conflicting", modern, legacy, 0, false},
-		{"unknown", types.ObjectUnknown(maintenanceTypes), types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), 70, true},
+		{"unknown", types.ObjectUnknown(maintenance.AttrTypes), types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), 70, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			state := maintenanceTestState(t, tc.modern, tc.legacy)
@@ -251,7 +253,7 @@ func (r *maintenanceProtocolResource) Read(ctx context.Context, req resource.Rea
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	flattenMaintenance(ctx, &model, r.api, &resp.Diagnostics)
+	model.MaintenanceWindows, model.MaintenanceWindow = maintenance.Flatten(ctx, model.MaintenanceWindows, r.api, false, &resp.Diagnostics)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("maintenance_windows"), model.MaintenanceWindows)...)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("maintenance_window"), model.MaintenanceWindow)...)
 }
@@ -274,7 +276,7 @@ func TestMaintenanceProtocolRead(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			modern := maintenanceWeekly(maintenanceSlot("MON", "02:00:00", "180m", true), maintenanceSlot("THU", "01:30:00", "3h0m", false))
 			state := maintenanceTestState(t, modern, types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes))
-			api, err := expandModernMaintenance(ctx, modern)
+			api, err := expandTestSchedule(ctx, modern)
 			require.NoError(t, err)
 			slots := api.GetWeeklyMaintenanceSchedule().Slots
 			switch mode {
@@ -307,8 +309,8 @@ func TestMaintenanceProtocolRead(t *testing.T) {
 			require.False(t, result.GetAttribute(ctx, path.Root("maintenance_windows"), &windows).HasError())
 			for _, raw := range windows.Attributes()["slot"].(types.Set).Elements() {
 				slot := raw.(types.Object)
-				day := maintenanceString(ctx, slot, "day")
-				duration := maintenanceString(ctx, slot, "duration")
+				day := slot.Attributes()["day"].(types.String).ValueString()
+				duration := slot.Attributes()["duration"].(types.String).ValueString()
 				if day == "MON" && mode != "changed-duration" {
 					require.Equal(t, "180m", duration)
 				}
@@ -348,10 +350,10 @@ func TestMaintenanceProtocolPlanUnknownStability(t *testing.T) {
 				prior := maintenanceWeekly(maintenanceSlot("MON", "02:00:00", "180m", true), maintenanceSlot("THU", "01:30:00", priorOther, false))
 				configuredAttrs := maintenanceSlot("MON", "02:00:00", "3h", true).Attributes()
 				configuredAttrs[field] = unknown
-				configured := maintenanceWeekly(types.ObjectValueMust(maintenanceSlotTypes, configuredAttrs), maintenanceSlot("THU", "01:30:00", configuredOther, false))
+				configured := maintenanceWeekly(types.ObjectValueMust(maintenance.SlotAttrTypes, configuredAttrs), maintenanceSlot("THU", "01:30:00", configuredOther, false))
 				wantAttrs := maintenanceSlot("MON", "02:00:00", wantDuration, true).Attributes()
 				wantAttrs[field] = unknown
-				want := maintenanceWeekly(types.ObjectValueMust(maintenanceSlotTypes, wantAttrs), maintenanceSlot("THU", "01:30:00", wantOther, false))
+				want := maintenanceWeekly(types.ObjectValueMust(maintenance.SlotAttrTypes, wantAttrs), maintenanceSlot("THU", "01:30:00", wantOther, false))
 				require.True(t, want.Equal(maintenanceProtocolPlanWindows(t, prior, configured)), "initial plan must preserve unknown fields and normalize only known durations")
 
 				resolved := maintenanceWeekly(maintenanceSlot("MON", "02:00:00", "3h", true), maintenanceSlot("THU", "01:30:00", configuredOther, false))
@@ -392,4 +394,17 @@ func maintenanceProtocolPlan(t *testing.T, prior, configured tfsdk.State) tfsdk.
 	raw, err := response.PlannedState.Unmarshal(prior.Raw.Type())
 	require.NoError(t, err)
 	return tfsdk.Plan{Schema: prior.Schema, Raw: raw}
+}
+
+func expandTestSchedule(ctx context.Context, value types.Object) (*mdb.MaintenanceWindows, error) {
+	var diagnostics diag.Diagnostics
+	w := maintenance.Expand(ctx, value, types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes), &diagnostics)
+	if diagnostics.HasError() {
+		return nil, fmt.Errorf("%v", diagnostics)
+	}
+	return w, nil
+}
+
+func maintenanceAnytime() *mdb.MaintenanceWindows {
+	return &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_Anytime{Anytime: &mdb.AnytimeMaintenanceWindow{}}}
 }

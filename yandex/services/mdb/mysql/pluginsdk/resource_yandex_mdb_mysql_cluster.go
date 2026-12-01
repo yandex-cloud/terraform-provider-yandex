@@ -16,6 +16,7 @@ import (
 	mysqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	mysqlcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/mysql/common"
@@ -38,6 +39,9 @@ func ResourceYandexMDBMySQLCluster() *schema.Resource {
 			State: schema.ImportStatePassthrough,
 		},
 		CustomizeDiff: func(ctx context.Context, d *schema.ResourceDiff, meta interface{}) error {
+			if err := maintenancesdk.CustomizeDiff(d); err != nil {
+				return err
+			}
 			return mdbcommon.CustomizeDiffClusterConnectionManager(ctx, d, "connection_manager")
 		},
 
@@ -426,12 +430,14 @@ func ResourceYandexMDBMySQLCluster() *schema.Resource {
 				Description: "Deprecated field. You can safely remove this option. There is no need to recreate host if assign_public_ip is changed.\nRegenerate hosts after changing the assign_public_ip parameter.",
 				Deprecated:  "You can safely remove this option. There is no need to recreate host if assign_public_ip is changed.",
 			},
+			"maintenance_windows": maintenancesdk.Schema(),
 			"maintenance_window": {
-				Type:        schema.TypeList,
-				Description: "Maintenance policy of the MySQL cluster.",
-				MaxItems:    1,
-				Optional:    true,
-				Computed:    true,
+				ConflictsWith: []string{"maintenance_windows"},
+				Type:          schema.TypeList,
+				Description:   "Maintenance policy of the MySQL cluster.",
+				MaxItems:      1,
+				Optional:      true,
+				Computed:      true,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
@@ -629,7 +635,7 @@ func resourceYandexMDBMySQLClusterRestore(d *schema.ResourceData, meta interface
 		DeletionProtection:  req.DeletionProtection,
 		HostGroupIds:        req.HostGroupIds,
 		FolderId:            req.FolderId,
-		MaintenanceWindow:   req.MaintenanceWindow,
+		MaintenanceWindows:  req.MaintenanceWindows,
 		DiskEncryptionKeyId: req.DiskEncryptionKeyId,
 	}
 
@@ -718,7 +724,7 @@ func prepareCreateMySQLRequest(d *schema.ResourceData, meta *providerconfig.Conf
 		return nil, fmt.Errorf("Error while expanding network id on MySQL Cluster create: %s", err)
 	}
 
-	maintenanceWindow, err := expandMySQLMaintenanceWindow(d)
+	maintenanceWindow, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, fmt.Errorf("Error while expanding maintenance_window on MySQL Cluster create: %s", err)
 	}
@@ -744,7 +750,7 @@ func prepareCreateMySQLRequest(d *schema.ResourceData, meta *providerconfig.Conf
 		SecurityGroupIds:    sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids")),
 		DeletionProtection:  d.Get("deletion_protection").(bool),
 		HostGroupIds:        sdkcommon.ExpandHostGroupIds(d.Get("host_group_ids")),
-		MaintenanceWindow:   maintenanceWindow,
+		MaintenanceWindows:  maintenanceWindow,
 		DiskEncryptionKeyId: diskEncryptionKeyId,
 	}, nil
 }
@@ -882,12 +888,7 @@ func resourceYandexMDBMySQLClusterRead(d *schema.ResourceData, meta interface{})
 		return err
 	}
 
-	maintenanceWindow, err := flattenMysqlMaintenanceWindow(cluster.MaintenanceWindow)
-	if err != nil {
-		return err
-	}
-
-	if err := d.Set("maintenance_window", maintenanceWindow); err != nil {
+	if err := maintenancesdk.SetClusterState(d, cluster, false); err != nil {
 		return err
 	}
 
@@ -977,8 +978,8 @@ var mdbMysqlUpdateFieldsMap = map[string]string{
 	"performance_diagnostics.0.enabled": "config_spec.performance_diagnostics.enabled",
 	"performance_diagnostics.0.sessions_sampling_interval":   "config_spec.performance_diagnostics.sessions_sampling_interval",
 	"performance_diagnostics.0.statements_sampling_interval": "config_spec.performance_diagnostics.statements_sampling_interval",
-	"security_group_ids":    "security_group_ids",
-	"maintenance_window":    "maintenance_window",
+	"security_group_ids": "security_group_ids",
+
 	"deletion_protection":   "deletion_protection",
 	"disk_size_autoscaling": "config_spec.disk_size_autoscaling",
 }
@@ -1051,7 +1052,7 @@ func prepareMySQLClusterUpdateRequest(d *schema.ResourceData, config *providerco
 		return nil, fmt.Errorf("host_group_ids change is not supported yet")
 	}
 
-	maintenanceWindow, err := expandMySQLMaintenanceWindow(d)
+	maintenanceWindow, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, fmt.Errorf("error expanding maintenance_window while updating MySQL cluster: %s", err)
 	}
@@ -1073,6 +1074,9 @@ func prepareMySQLClusterUpdateRequest(d *schema.ResourceData, config *providerco
 		if d.HasChange(field) {
 			updatePaths = append(updatePaths, path)
 		}
+	}
+	if maintenancesdk.HasChange(d) {
+		updatePaths = append(updatePaths, "maintenance_windows")
 	}
 	for field, path := range mdbcommon.ClusterConnectionManagerUpdateFields("connection_manager", "config_spec.connection_manager.") {
 		if d.HasChange(field) {
@@ -1117,7 +1121,7 @@ func prepareMySQLClusterUpdateRequest(d *schema.ResourceData, config *providerco
 		Labels:             labels,
 		NetworkId:          networkID,
 		SecurityGroupIds:   sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids")),
-		MaintenanceWindow:  maintenanceWindow,
+		MaintenanceWindows: maintenanceWindow,
 		DeletionProtection: d.Get("deletion_protection").(bool),
 		ConfigSpec:         configSpec,
 		UpdateMask:         &field_mask.FieldMask{Paths: updatePaths},

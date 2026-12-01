@@ -11,6 +11,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 )
@@ -26,21 +27,16 @@ func prepareCreateRequest(
 	cfg := getConfigSpecFromState(plan)
 
 	request := &mysql.CreateClusterRequest{
-		Name:               plan.Name.ValueString(),
-		Description:        plan.Description.ValueString(),
-		FolderId:           mdbcommon.ExpandFolderId(ctx, plan.FolderId, providerConfig, &diags),
-		NetworkId:          plan.NetworkId.ValueString(),
-		Environment:        mdbcommon.ExpandEnvironment[mysql.Cluster_Environment](ctx, plan.Environment, &diags),
-		Labels:             mdbcommon.ExpandLabels(ctx, plan.Labels, &diags),
-		ConfigSpec:         expandConfig(ctx, cfg, &diags),
-		DeletionProtection: plan.DeletionProtection.ValueBool(),
-		HostSpecs:          hostSpecsSlice,
-		MaintenanceWindow: mdbcommon.ExpandClusterMaintenanceWindow[
-			mysql.MaintenanceWindow,
-			mysql.WeeklyMaintenanceWindow,
-			mysql.AnytimeMaintenanceWindow,
-			mysql.WeeklyMaintenanceWindow_WeekDay,
-		](ctx, plan.MaintenanceWindow, &diags),
+		Name:                plan.Name.ValueString(),
+		Description:         plan.Description.ValueString(),
+		FolderId:            mdbcommon.ExpandFolderId(ctx, plan.FolderId, providerConfig, &diags),
+		NetworkId:           plan.NetworkId.ValueString(),
+		Environment:         mdbcommon.ExpandEnvironment[mysql.Cluster_Environment](ctx, plan.Environment, &diags),
+		Labels:              mdbcommon.ExpandLabels(ctx, plan.Labels, &diags),
+		ConfigSpec:          expandConfig(ctx, cfg, &diags),
+		DeletionProtection:  plan.DeletionProtection.ValueBool(),
+		HostSpecs:           hostSpecsSlice,
+		MaintenanceWindows:  maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags),
 		SecurityGroupIds:    mdbcommon.ExpandSecurityGroupIds(ctx, plan.SecurityGroupIds, &diags),
 		DiskEncryptionKeyId: mdbcommon.ExpandStringWrapper(ctx, plan.DiskEncryptionKeyId, &diags),
 	}
@@ -85,24 +81,19 @@ func prepareRestoreRequest(
 	cfg := getConfigSpecFromState(plan)
 
 	request := &mysql.RestoreClusterRequest{
-		BackupId:           restoreConf.BackupId.ValueString(),
-		SourceClusterId:    restoreConf.SourceClusterId.ValueString(),
-		Time:               timeBackup,
-		Name:               plan.Name.ValueString(),
-		Description:        plan.Description.ValueString(),
-		FolderId:           mdbcommon.ExpandFolderId(ctx, plan.FolderId, providerConfig, &diags),
-		NetworkId:          plan.NetworkId.ValueString(),
-		Environment:        mdbcommon.ExpandEnvironment[mysql.Cluster_Environment](ctx, plan.Environment, &diags),
-		Labels:             mdbcommon.ExpandLabels(ctx, plan.Labels, &diags),
-		ConfigSpec:         expandConfig(ctx, cfg, &diags),
-		DeletionProtection: plan.DeletionProtection.ValueBool(),
-		HostSpecs:          hostSpecsSlice,
-		MaintenanceWindow: mdbcommon.ExpandClusterMaintenanceWindow[
-			mysql.MaintenanceWindow,
-			mysql.WeeklyMaintenanceWindow,
-			mysql.AnytimeMaintenanceWindow,
-			mysql.WeeklyMaintenanceWindow_WeekDay,
-		](ctx, plan.MaintenanceWindow, &diags),
+		BackupId:            restoreConf.BackupId.ValueString(),
+		SourceClusterId:     restoreConf.SourceClusterId.ValueString(),
+		Time:                timeBackup,
+		Name:                plan.Name.ValueString(),
+		Description:         plan.Description.ValueString(),
+		FolderId:            mdbcommon.ExpandFolderId(ctx, plan.FolderId, providerConfig, &diags),
+		NetworkId:           plan.NetworkId.ValueString(),
+		Environment:         mdbcommon.ExpandEnvironment[mysql.Cluster_Environment](ctx, plan.Environment, &diags),
+		Labels:              mdbcommon.ExpandLabels(ctx, plan.Labels, &diags),
+		ConfigSpec:          expandConfig(ctx, cfg, &diags),
+		DeletionProtection:  plan.DeletionProtection.ValueBool(),
+		HostSpecs:           hostSpecsSlice,
+		MaintenanceWindows:  maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags),
 		SecurityGroupIds:    mdbcommon.ExpandSecurityGroupIds(ctx, plan.SecurityGroupIds, &diags),
 		DiskEncryptionKeyId: mdbcommon.ExpandStringWrapper(ctx, plan.DiskEncryptionKeyId, &diags),
 	}

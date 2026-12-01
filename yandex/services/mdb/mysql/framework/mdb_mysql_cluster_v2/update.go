@@ -9,6 +9,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	mysqlcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/mysql/common"
 	"google.golang.org/genproto/protobuf/field_mask"
 )
@@ -241,14 +242,9 @@ func prepareUpdateRequest(ctx context.Context, state, plan *Cluster) (*mysql.Upd
 		request.UpdateMask.Paths = append(request.UpdateMask.Paths, "security_group_ids")
 	}
 
-	if !plan.MaintenanceWindow.Equal(state.MaintenanceWindow) {
-		request.SetMaintenanceWindow(mdbcommon.ExpandClusterMaintenanceWindow[
-			mysql.MaintenanceWindow,
-			mysql.WeeklyMaintenanceWindow,
-			mysql.AnytimeMaintenanceWindow,
-			mysql.WeeklyMaintenanceWindow_WeekDay,
-		](ctx, plan.MaintenanceWindow, &diags))
-		request.UpdateMask.Paths = append(request.UpdateMask.Paths, "maintenance_window")
+	if windows := maintenance.ChangedSchedule(ctx, state.MaintenanceWindows, state.MaintenanceWindow, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags); windows != nil {
+		request.MaintenanceWindows = windows
+		request.UpdateMask.Paths = append(request.UpdateMask.Paths, "maintenance_windows")
 	}
 
 	return request, diags

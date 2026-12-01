@@ -10,6 +10,7 @@ import (
 	sparksdk "github.com/yandex-cloud/go-sdk/services/spark/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/objectid"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 )
@@ -33,6 +34,7 @@ func (a *sparkClusterDatasource) Metadata(ctx context.Context, req datasource.Me
 
 func (a *sparkClusterDatasource) Schema(ctx context.Context, req datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = ClusterDataSourceSchema(ctx)
+	resp.Schema.Attributes["maintenance_windows"] = maintenance.DataSourceSchema()
 	resp.Schema.Blocks["timeouts"] = timeouts.Block(ctx, timeouts.Opts{
 		Read: true,
 	})
@@ -64,7 +66,10 @@ func (a *sparkClusterDatasource) Read(ctx context.Context, req datasource.ReadRe
 		state.Id = types.StringValue(id)
 	}
 
-	updateState(ctx, a.providerConfig.SDKv2, &state)
+	resp.Diagnostics.Append(updateState(ctx, a.providerConfig.SDKv2, &state, true)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/model"
 	"google.golang.org/genproto/protobuf/field_mask"
 )
@@ -15,6 +16,7 @@ import (
 func PrepareUpdateParamsRequest(ctx context.Context, state, plan *model.OpenSearch, adminPasswordWo types.String) (*opensearch.UpdateClusterRequest, diag.Diagnostics) {
 	clusterID := state.ID.ValueString()
 
+	var diags diag.Diagnostics
 	req := &opensearch.UpdateClusterRequest{
 		ClusterId:  clusterID,
 		UpdateMask: &field_mask.FieldMask{},
@@ -77,16 +79,14 @@ func PrepareUpdateParamsRequest(ctx context.Context, state, plan *model.OpenSear
 		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "deletion_protection")
 	}
 
-	if !plan.MaintenanceWindow.Equal(state.MaintenanceWindow) {
-		mw, diags := prepareMaintenanceWindow(ctx, plan)
-		if diags.HasError() {
-			return nil, diags
-		}
-
-		req.MaintenanceWindow = mw
-		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "maintenance_window")
+	if windows := maintenance.ChangedSchedule(ctx, state.MaintenanceWindows, state.MaintenanceWindow, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags); windows != nil {
+		req.MaintenanceWindows = windows
+		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "maintenance_windows")
 	}
 
+	if diags.HasError() {
+		return nil, diags
+	}
 	if len(req.UpdateMask.Paths) == 0 {
 		return nil, diag.Diagnostics{}
 	}

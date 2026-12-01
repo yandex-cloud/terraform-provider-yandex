@@ -2,10 +2,12 @@ package acceptance
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"reflect"
 	"sort"
 	"testing"
+	"time"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
 
@@ -26,13 +28,18 @@ import (
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
+	ctyjson "github.com/hashicorp/go-cty/cty/json"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
+	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
 	kafkasdk "github.com/yandex-cloud/go-sdk/services/mdb/kafka/v1"
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/mocks"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	svc_kafka "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/kafka/pluginsdk"
+	"google.golang.org/genproto/googleapis/type/dayofweek"
+	"google.golang.org/genproto/googleapis/type/timeofday"
+	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 const (
@@ -486,14 +493,12 @@ func TestExpandKafkaClusterConfig(t *testing.T) {
 		},
 		SecurityGroupIds: []string{"security-group-x", "security-group-y"},
 		HostGroupIds:     []string{"hg2", "hg1", "hg3"},
-		MaintenanceWindow: &kafka.MaintenanceWindow{
-			Policy: &kafka.MaintenanceWindow_WeeklyMaintenanceWindow{
-				WeeklyMaintenanceWindow: &kafka.WeeklyMaintenanceWindow{
-					Day:  kafka.WeeklyMaintenanceWindow_WED,
-					Hour: 2,
-				},
-			},
-		},
+		MaintenanceWindows: &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_WeeklyMaintenanceSchedule{
+			WeeklyMaintenanceSchedule: &mdb.WeeklyMaintenanceSchedule{Slots: []*mdb.MaintenanceWindowSlot{{
+				Day: dayofweek.DayOfWeek_WEDNESDAY, StartTime: &timeofday.TimeOfDay{Hours: 1},
+				Duration: durationpb.New(time.Hour), AllowTemporaryUnavailability: true,
+			}}},
+		}},
 	}
 
 	assert.Equal(t, expected, req)
@@ -795,6 +800,23 @@ func TestPrepareKafkaCreateRequestWhenTopicConfigHasNotAllFieldsShouldConvertItP
 	}, req.TopicSpecs[0])
 }
 
+// Supply the raw configuration carried by Terraform so the SDK can distinguish
+// the configured maintenance policy from computed values in state.
+func kafkaClusterUpdateData(t *testing.T, raw map[string]interface{}) *schema.ResourceData {
+	t.Helper()
+	r := svc_kafka.ResourceYandexMDBKafkaCluster()
+	encoded, err := json.Marshal(raw)
+	require.NoError(t, err)
+	config, err := ctyjson.Unmarshal(encoded, r.CoreConfigSchema().ImpliedType())
+	require.NoError(t, err)
+	state := &terraform2.InstanceState{RawConfig: config}
+	diff, err := r.Diff(context.Background(), state, terraform2.NewResourceConfigRaw(raw), nil)
+	require.NoError(t, err)
+	data, err := schema.InternalMap(r.Schema).Data(state, diff)
+	require.NoError(t, err)
+	return data
+}
+
 func TestKafkaClusterUpdateRequest(t *testing.T) {
 	raw := map[string]interface{}{
 		"name":        "new-name",
@@ -880,7 +902,7 @@ func TestKafkaClusterUpdateRequest(t *testing.T) {
 			},
 		},
 	}
-	resourceData := schema.TestResourceDataRaw(t, svc_kafka.ResourceYandexMDBKafkaCluster().Schema, raw)
+	resourceData := kafkaClusterUpdateData(t, raw)
 
 	config := &providerconfig.Config{}
 	req, err := svc_kafka.KafkaClusterUpdateRequestWithMask(resourceData, config)
@@ -948,13 +970,9 @@ func TestKafkaClusterUpdateRequest(t *testing.T) {
 				Enabled: true,
 			},
 		},
-		SecurityGroupIds: []string{"security-group-x", "security-group-y"},
-		MaintenanceWindow: &kafka.MaintenanceWindow{
-			Policy: &kafka.MaintenanceWindow_Anytime{
-				Anytime: &kafka.AnytimeMaintenanceWindow{},
-			},
-		},
-		SubnetIds: []string{"rc1a-subnet", "rc1b-subnet", "rc1c-subnet"},
+		SecurityGroupIds:   []string{"security-group-x", "security-group-y"},
+		MaintenanceWindows: &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_Anytime{Anytime: &mdb.AnytimeMaintenanceWindow{}}},
+		SubnetIds:          []string{"rc1a-subnet", "rc1b-subnet", "rc1c-subnet"},
 		UpdateMask: &field_mask.FieldMask{Paths: []string{
 			"config_spec.brokers_count",
 			"config_spec.disk_size_autoscaling.disk_size_limit",
@@ -992,7 +1010,7 @@ func TestKafkaClusterUpdateRequest(t *testing.T) {
 			"config_spec.zookeeper.resources.resource_preset_id",
 			"description",
 			"labels",
-			"maintenance_window",
+			"maintenance_windows",
 			"name",
 			"network_id",
 			"security_group_ids",
@@ -1089,7 +1107,7 @@ func TestKafka3xClusterUpdateRequest(t *testing.T) {
 				},
 			},
 		}
-		resourceData := schema.TestResourceDataRaw(t, svc_kafka.ResourceYandexMDBKafkaCluster().Schema, raw)
+		resourceData := kafkaClusterUpdateData(t, raw)
 
 		config := &providerconfig.Config{}
 		req, err := svc_kafka.KafkaClusterUpdateRequestWithMask(resourceData, config)
@@ -1157,13 +1175,9 @@ func TestKafka3xClusterUpdateRequest(t *testing.T) {
 					EmergencyUsageThreshold: 70,
 				},
 			},
-			SecurityGroupIds: []string{"security-group-x", "security-group-y"},
-			MaintenanceWindow: &kafka.MaintenanceWindow{
-				Policy: &kafka.MaintenanceWindow_Anytime{
-					Anytime: &kafka.AnytimeMaintenanceWindow{},
-				},
-			},
-			SubnetIds: []string{"rc1a-subnet", "rc1b-subnet", "rc1c-subnet"},
+			SecurityGroupIds:   []string{"security-group-x", "security-group-y"},
+			MaintenanceWindows: &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_Anytime{Anytime: &mdb.AnytimeMaintenanceWindow{}}},
+			SubnetIds:          []string{"rc1a-subnet", "rc1b-subnet", "rc1c-subnet"},
 			UpdateMask: &field_mask.FieldMask{Paths: []string{
 				"config_spec.brokers_count",
 				"config_spec.disk_size_autoscaling.disk_size_limit",
@@ -1202,7 +1216,7 @@ func TestKafka3xClusterUpdateRequest(t *testing.T) {
 				"config_spec.zookeeper.resources.resource_preset_id",
 				"description",
 				"labels",
-				"maintenance_window",
+				"maintenance_windows",
 				"name",
 				"security_group_ids",
 				"subnet_ids",

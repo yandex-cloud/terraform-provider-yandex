@@ -13,6 +13,7 @@ import (
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/objectid"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/timestamp"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
@@ -151,12 +152,17 @@ func refreshDataSourceState(ctx context.Context, prevState, state *models.Cluste
 	}
 
 	state.DeletionProtection = types.BoolValue(cluster.GetDeletionProtection())
-	state.MaintenanceWindow = mdbcommon.FlattenMaintenanceWindow[
-		clickhouse.MaintenanceWindow,
-		clickhouse.WeeklyMaintenanceWindow,
-		clickhouse.AnytimeMaintenanceWindow,
-		clickhouse.WeeklyMaintenanceWindow_WeekDay,
-	](ctx, cluster.MaintenanceWindow, diags)
+	if windows := cluster.GetMaintenanceWindows(); windows != nil {
+		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.Flatten(ctx, state.MaintenanceWindows, windows, true, diags)
+	} else {
+		state.MaintenanceWindows = types.ObjectNull(maintenance.AttrTypes)
+		state.MaintenanceWindow = mdbcommon.FlattenMaintenanceWindow[
+			clickhouse.MaintenanceWindow,
+			clickhouse.WeeklyMaintenanceWindow,
+			clickhouse.AnytimeMaintenanceWindow,
+			clickhouse.WeeklyMaintenanceWindow_WeekDay,
+		](ctx, cluster.MaintenanceWindow, diags)
+	}
 	newSecurityGroupIds := mdbcommon.FlattenSetString(ctx, cluster.SecurityGroupIds, diags)
 	if !utils.SetsAreEqual(state.SecurityGroupIds, newSecurityGroupIds) {
 		state.SecurityGroupIds = newSecurityGroupIds

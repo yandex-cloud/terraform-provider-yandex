@@ -8,7 +8,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 )
 
 type MaintenanceWindow struct {
@@ -45,14 +44,4 @@ func maintenanceWindowToObject(ctx context.Context, mw *opensearch.MaintenanceWi
 	}
 
 	return res, diags
-}
-
-func ParseMaintenanceWindow(ctx context.Context, model *OpenSearch) (*MaintenanceWindow, diag.Diagnostics) {
-	res := &MaintenanceWindow{}
-	diags := model.MaintenanceWindow.As(ctx, res, datasize.DefaultOpts)
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return res, diag.Diagnostics{}
 }

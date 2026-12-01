@@ -29,6 +29,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/planmodifiers"
 )
 
@@ -1878,6 +1879,7 @@ func YandexMdbGreenplumClusterV2ResourceSchema(ctx context.Context) schema.Schem
 				},
 			},
 
+			"maintenance_windows": maintenance.Schema(),
 			"maintenance_window": schema.SingleNestedAttribute{
 
 				Attributes: map[string]schema.Attribute{

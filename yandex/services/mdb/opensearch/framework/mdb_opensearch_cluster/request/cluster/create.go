@@ -9,6 +9,7 @@ import (
 	osconfig "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/model"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/request/nodegroups"
@@ -54,11 +55,6 @@ func PrepareCreateRequest(ctx context.Context, plan *model.OpenSearch, adminPass
 		return nil, diags
 	}
 
-	mw, diags := prepareMaintenanceWindow(ctx, plan)
-	if diags.HasError() {
-		return nil, diags
-	}
-
 	diskEncryptionKeyID := mdbcommon.ExpandStringWrapper(ctx, plan.DiskEncryptionKeyID, &diags)
 	if diags.HasError() {
 		return nil, diags
@@ -75,11 +71,11 @@ func PrepareCreateRequest(ctx context.Context, plan *model.OpenSearch, adminPass
 		SecurityGroupIds:    securityGroupIds,
 		ServiceAccountId:    plan.ServiceAccountID.ValueString(),
 		DeletionProtection:  plan.DeletionProtection.ValueBool(),
-		MaintenanceWindow:   mw,
+		MaintenanceWindows:  maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags),
 		DiskEncryptionKeyId: diskEncryptionKeyID,
 	}
 
-	return req, diag.Diagnostics{}
+	return req, diags
 }
 
 func prepareConfigCreateSpec(ctx context.Context, plan *model.OpenSearch, adminPasswordWo types.String) (*opensearch.ConfigCreateSpec, diag.Diagnostics) {

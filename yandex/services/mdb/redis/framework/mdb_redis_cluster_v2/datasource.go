@@ -12,6 +12,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 )
 
 func NewDataSource() datasource.DataSource {
@@ -398,6 +399,7 @@ func (o *redisClusterDataSource) Schema(ctx context.Context, _ datasource.Schema
 					},
 				},
 			},
+			"maintenance_windows": maintenance.DataSourceSchema(),
 			"maintenance_window": schema.SingleNestedAttribute{
 				Computed:            true,
 				MarkdownDescription: "Maintenance window settings of the Redis cluster.",

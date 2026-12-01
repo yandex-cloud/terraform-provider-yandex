@@ -28,6 +28,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/common/defaultschema"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 	mysqlcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/mysql/common"
 )
@@ -252,6 +253,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 						Validators: []validator.Int64{
 							int64validator.Any(
 								int64validator.OneOf(0),
+								maintenance.WeeklyScheduleValidator(),
 								int64validator.AlsoRequires(
 									path.MatchRoot("maintenance_window"),
 									path.MatchRoot("maintenance_window").AtName("type"),
@@ -384,6 +386,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			"security_group_ids": defaultschema.SecurityGroupIds(),
 			// Optional nested attribute maintenance_window required all optional nested attributes
 			// But if the block is specified explicitly, then the type attribute is required
+			"maintenance_windows": maintenance.Schema(),
 			"maintenance_window": schema.SingleNestedAttribute{
 				Description: "Maintenance policy of the MySQL cluster.",
 				Optional:    true,
@@ -447,6 +450,8 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 }
 
 func (r *clusterResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	maintenance.ValidateConfig[types.Object](ctx, req, resp)
+
 	mdbcommon.ValidateClusterConnectionManagerFromConfig(ctx, req.Config, path.Root("connection_manager"), &resp.Diagnostics)
 }
 
@@ -469,13 +474,15 @@ func (r *clusterResource) Read(ctx context.Context, req resource.ReadRequest, re
 }
 
 func (r *clusterResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	maintenance.ModifyPlan[types.Object](ctx, req, resp)
+
 	if req.Plan.Raw.IsNull() || req.State.Raw.IsNull() {
 		return
 	}
 	var plan Cluster
 	var state Cluster
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(resp.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -835,12 +842,17 @@ func (r *clusterResource) refreshResourceState(ctx context.Context, state *Clust
 	state.Environment = types.StringValue(cluster.Environment.String())
 	state.Labels = mdbcommon.FlattenMapString(ctx, cluster.Labels, respDiagnostics)
 	state.DeletionProtection = types.BoolValue(cluster.GetDeletionProtection())
-	state.MaintenanceWindow = mdbcommon.FlattenMaintenanceWindow[
-		mysql.MaintenanceWindow,
-		mysql.WeeklyMaintenanceWindow,
-		mysql.AnytimeMaintenanceWindow,
-		mysql.WeeklyMaintenanceWindow_WeekDay,
-	](ctx, cluster.MaintenanceWindow, respDiagnostics)
+	if windows := cluster.GetMaintenanceWindows(); windows != nil {
+		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.Flatten(ctx, state.MaintenanceWindows, windows, false, respDiagnostics)
+	} else {
+		state.MaintenanceWindows = types.ObjectNull(maintenance.AttrTypes)
+		state.MaintenanceWindow = mdbcommon.FlattenMaintenanceWindow[
+			mysql.MaintenanceWindow,
+			mysql.WeeklyMaintenanceWindow,
+			mysql.AnytimeMaintenanceWindow,
+			mysql.WeeklyMaintenanceWindow_WeekDay,
+		](ctx, cluster.MaintenanceWindow, respDiagnostics)
+	}
 	state.SecurityGroupIds = mdbcommon.FlattenSetString(ctx, cluster.SecurityGroupIds, respDiagnostics)
 
 	settings := state.MySQLConfig

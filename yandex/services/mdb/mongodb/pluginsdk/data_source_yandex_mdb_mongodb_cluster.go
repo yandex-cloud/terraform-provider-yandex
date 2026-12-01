@@ -8,16 +8,20 @@ import (
 
 	mongodbsdk "github.com/yandex-cloud/go-sdk/services/mdb/mongodb/v1"
 	sdkresolversv2 "github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
 func DataSourceYandexMDBMongodbCluster() *schema.Resource {
+	dataSourceSchema := sdkcommon.ConvertToOptional(ResourceYandexMDBMongodbCluster().Schema)
+	dataSourceSchema["maintenance_windows"] = maintenancesdk.DataSourceSchema()
+	dataSourceSchema["maintenance_window"].ConflictsWith = nil
 	return &schema.Resource{
 		Description: "Get information about a Yandex Managed MongoDB cluster. For more information, see [the official documentation](https://yandex.cloud/docs/managed-mongodb/concepts).\n\n~> Either `cluster_id` or `name` should be specified.\n",
 
 		ReadContext: dataSourceYandexMDBMongodbClusterRead,
-		Schema:      sdkcommon.ConvertToOptional(ResourceYandexMDBMongodbCluster().Schema),
+		Schema:      dataSourceSchema,
 	}
 }
 
@@ -51,5 +55,5 @@ func dataSourceYandexMDBMongodbClusterRead(ctx context.Context, d *schema.Resour
 
 	d.SetId(clusterID)
 
-	return resourceYandexMDBMongodbClusterRead(ctx, d, meta)
+	return readMongodbClusterRead(ctx, d, meta, true)
 }

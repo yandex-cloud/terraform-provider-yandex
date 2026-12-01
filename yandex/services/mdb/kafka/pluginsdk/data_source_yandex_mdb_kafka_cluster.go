@@ -10,6 +10,7 @@ import (
 	kafkasdk "github.com/yandex-cloud/go-sdk/services/mdb/kafka/v1"
 	sdkresolversv2 "github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
@@ -131,6 +132,7 @@ func DataSourceYandexMDBKafkaCluster() *schema.Resource {
 				Computed:    true,
 				Optional:    true,
 			},
+			"maintenance_windows": maintenancesdk.DataSourceSchema(),
 			"maintenance_window": {
 				Type:        schema.TypeList,
 				Description: "Maintenance policy of the Kafka cluster.",
@@ -260,11 +262,7 @@ func dataSourceYandexMDBKafkaClusterRead(d *schema.ResourceData, meta interface{
 
 	d.Set("deletion_protection", cluster.DeletionProtection)
 
-	maintenanceWindow, err := flattenKafkaMaintenanceWindow(cluster.MaintenanceWindow)
-	if err != nil {
-		return err
-	}
-	if err := d.Set("maintenance_window", maintenanceWindow); err != nil {
+	if err := maintenancesdk.SetClusterState(d, cluster, true); err != nil {
 		return err
 	}
 

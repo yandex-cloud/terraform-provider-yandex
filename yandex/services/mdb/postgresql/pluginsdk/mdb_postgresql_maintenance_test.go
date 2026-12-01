@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/stretchr/testify/require"
 	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	svc_postgresql "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/postgresql/pluginsdk"
 	"google.golang.org/protobuf/proto"
@@ -23,7 +24,7 @@ func pgMaintenanceTestResource() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{"maintenance_window": r.Schema["maintenance_window"], "maintenance_windows": r.Schema["maintenance_windows"]},
 		CustomizeDiff: func(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
-			return svc_postgresql.CustomizePGMaintenanceWindowsDiff(d)
+			return maintenancesdk.CustomizeDiff(d)
 		},
 	}
 }
@@ -61,14 +62,14 @@ func TestPGMaintenanceAPILegacyConversion(t *testing.T) {
 	r := pgMaintenanceTestResource()
 	for _, hour := range []int{1, 3, 24} {
 		d := pgMaintenanceTestData(t, r, pgLegacyConfig(hour))
-		w, err := svc_postgresql.ExpandPGMaintenanceWindows(d)
+		w, err := maintenancesdk.Expand(d)
 		require.NoError(t, err)
 		slots := w.GetWeeklyMaintenanceSchedule().GetSlots()
 		require.Len(t, slots, 1)
 		require.Equal(t, int32(hour-1), slots[0].GetStartTime().GetHours())
 		require.Equal(t, time.Hour, slots[0].GetDuration().AsDuration())
 		require.True(t, slots[0].GetAllowTemporaryUnavailability())
-		require.NoError(t, svc_postgresql.SetPGMaintenanceWindowsState(d, w, false))
+		require.NoError(t, maintenancesdk.SetState(d, w, false))
 		require.Equal(t, hour, d.Get("maintenance_window.0.hour"))
 		require.Empty(t, d.Get("maintenance_windows"))
 		state := d.State()
@@ -79,21 +80,21 @@ func TestPGMaintenanceAPILegacyConversion(t *testing.T) {
 	}
 	config := map[string]interface{}{"maintenance_window": []interface{}{map[string]interface{}{"type": "ANYTIME"}}}
 	d := pgMaintenanceTestData(t, r, config)
-	w, err := svc_postgresql.ExpandPGMaintenanceWindows(d)
+	w, err := maintenancesdk.Expand(d)
 	require.NoError(t, err)
 	require.NotNil(t, w.GetAnytime())
-	require.NoError(t, svc_postgresql.SetPGMaintenanceWindowsState(d, w, false))
+	require.NoError(t, maintenancesdk.SetState(d, w, false))
 	require.Equal(t, "ANYTIME", d.Get("maintenance_window.0.type"))
 }
 
 func TestPGMaintenanceAPIModernRoundtripAndDrift(t *testing.T) {
 	r := pgMaintenanceTestResource()
 	d := pgMaintenanceTestData(t, r, pgModernConfig())
-	w, err := svc_postgresql.ExpandPGMaintenanceWindows(d)
+	w, err := maintenancesdk.Expand(d)
 	require.NoError(t, err)
 	require.Len(t, w.GetWeeklyMaintenanceSchedule().GetSlots(), 2)
-	require.NoError(t, svc_postgresql.SetPGMaintenanceWindowsState(d, w, false))
-	got, err := svc_postgresql.ExpandPGMaintenanceWindows(d)
+	require.NoError(t, maintenancesdk.SetState(d, w, false))
+	got, err := maintenancesdk.Expand(d)
 	require.NoError(t, err)
 	require.True(t, proto.Equal(w, got))
 	state := d.State()
@@ -103,7 +104,7 @@ func TestPGMaintenanceAPIModernRoundtripAndDrift(t *testing.T) {
 	require.True(t, diff == nil || diff.Empty(), "%#v", diff)
 
 	legacy := pgMaintenanceTestData(t, r, pgLegacyConfig(3))
-	require.NoError(t, svc_postgresql.SetPGMaintenanceWindowsState(legacy, w, false))
+	require.NoError(t, maintenancesdk.SetState(legacy, w, false))
 	require.Empty(t, legacy.Get("maintenance_window"))
 	require.Equal(t, 2, legacy.Get("maintenance_windows.0.slot").(*schema.Set).Len())
 	state = legacy.State()
@@ -116,23 +117,23 @@ func TestPGMaintenanceAPIModernRoundtripAndDrift(t *testing.T) {
 func TestPGMaintenanceAPIImportAndUnmanaged(t *testing.T) {
 	r := pgMaintenanceTestResource()
 	legacy := pgMaintenanceTestData(t, r, pgLegacyConfig(24))
-	w, err := svc_postgresql.ExpandPGMaintenanceWindows(legacy)
+	w, err := maintenancesdk.Expand(legacy)
 	require.NoError(t, err)
 	imported := r.Data(&terraform.InstanceState{ID: "pg-test"})
-	require.NoError(t, svc_postgresql.SetPGMaintenanceWindowsState(imported, w, false))
+	require.NoError(t, maintenancesdk.SetState(imported, w, false))
 	require.Equal(t, 24, imported.Get("maintenance_window.0.hour"))
 	modern := pgMaintenanceTestData(t, r, pgModernConfig())
-	w, err = svc_postgresql.ExpandPGMaintenanceWindows(modern)
+	w, err = maintenancesdk.Expand(modern)
 	require.NoError(t, err)
 	imported = r.Data(&terraform.InstanceState{ID: "pg-test"})
-	require.NoError(t, svc_postgresql.SetPGMaintenanceWindowsState(imported, w, false))
+	require.NoError(t, maintenancesdk.SetState(imported, w, false))
 	require.Equal(t, 2, imported.Get("maintenance_windows.0.slot").(*schema.Set).Len())
 	state := imported.State()
 	state.RawConfig = pgMaintenanceRawConfig(t, r, map[string]interface{}{})
 	diff, err := r.Diff(context.Background(), state, terraform.NewResourceConfigRaw(map[string]interface{}{}), nil)
 	require.NoError(t, err)
 	require.True(t, diff == nil || diff.Empty(), "omitting both blocks must leave schedule unmanaged")
-	w, err = svc_postgresql.ExpandPGMaintenanceWindows(r.Data(state))
+	w, err = maintenancesdk.Expand(r.Data(state))
 	require.NoError(t, err)
 	require.Nil(t, w, "unmanaged schedule must not be sent on unrelated updates")
 }
@@ -141,9 +142,9 @@ func TestPGMaintenanceAPISwitchRepresentations(t *testing.T) {
 	r := pgMaintenanceTestResource()
 	for _, configs := range [][2]map[string]interface{}{{pgLegacyConfig(1), pgModernConfig()}, {pgModernConfig(), pgLegacyConfig(24)}} {
 		d := pgMaintenanceTestData(t, r, configs[0])
-		w, err := svc_postgresql.ExpandPGMaintenanceWindows(d)
+		w, err := maintenancesdk.Expand(d)
 		require.NoError(t, err)
-		require.NoError(t, svc_postgresql.SetPGMaintenanceWindowsState(d, w, false))
+		require.NoError(t, maintenancesdk.SetState(d, w, false))
 		state := d.State()
 		state.RawConfig = pgMaintenanceRawConfig(t, r, configs[1])
 		diff, err := r.Diff(context.Background(), state, terraform.NewResourceConfigRaw(configs[1]), nil)
@@ -152,9 +153,9 @@ func TestPGMaintenanceAPISwitchRepresentations(t *testing.T) {
 		planned := state.MergeDiff(diff)
 		planned.RawConfig = state.RawConfig
 		pd := r.Data(planned)
-		w, err = svc_postgresql.ExpandPGMaintenanceWindows(pd)
+		w, err = maintenancesdk.Expand(pd)
 		require.NoError(t, err)
-		require.NoError(t, svc_postgresql.SetPGMaintenanceWindowsState(pd, w, false))
+		require.NoError(t, maintenancesdk.SetState(pd, w, false))
 		finalState := pd.State()
 		finalState.RawConfig = state.RawConfig
 		finalDiff, err := r.Diff(context.Background(), finalState, terraform.NewResourceConfigRaw(configs[1]), nil)
@@ -167,19 +168,19 @@ func TestPGMaintenanceAPIDataSource(t *testing.T) {
 	r := svc_postgresql.DataSourceYandexMDBPostgreSQLCluster()
 	require.NoError(t, r.InternalValidate(nil, false))
 	d := schema.TestResourceDataRaw(t, r.Schema, map[string]interface{}{})
-	w, err := svc_postgresql.ExpandPGMaintenanceWindows(pgMaintenanceTestData(t, pgMaintenanceTestResource(), pgModernConfig()))
+	w, err := maintenancesdk.Expand(pgMaintenanceTestData(t, pgMaintenanceTestResource(), pgModernConfig()))
 	require.NoError(t, err)
-	require.NoError(t, svc_postgresql.SetPGMaintenanceWindowsState(d, w, true))
+	require.NoError(t, maintenancesdk.SetState(d, w, true))
 	require.Equal(t, 2, d.Get("maintenance_windows.0.slot").(*schema.Set).Len())
 	require.Empty(t, d.Get("maintenance_window"))
-	require.NoError(t, svc_postgresql.SetPGMaintenanceWindowsState(d, &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_Anytime{Anytime: &mdb.AnytimeMaintenanceWindow{}}}, true))
+	require.NoError(t, maintenancesdk.SetState(d, &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_Anytime{Anytime: &mdb.AnytimeMaintenanceWindow{}}}, true))
 	require.Equal(t, "ANYTIME", d.Get("maintenance_window.0.type"))
 	require.Equal(t, "ANYTIME", d.Get("maintenance_windows.0.type"))
 }
 
 func TestPGMaintenanceAPISingleSlotDrift(t *testing.T) {
 	r := pgMaintenanceTestResource()
-	base, err := svc_postgresql.ExpandPGMaintenanceWindows(pgMaintenanceTestData(t, r, pgLegacyConfig(3)))
+	base, err := maintenancesdk.Expand(pgMaintenanceTestData(t, r, pgLegacyConfig(3)))
 	require.NoError(t, err)
 	for _, mutate := range []func(*mdb.MaintenanceWindowSlot){
 		func(s *mdb.MaintenanceWindowSlot) { s.Duration = durationpb.New(2 * time.Hour) },
@@ -188,11 +189,11 @@ func TestPGMaintenanceAPISingleSlotDrift(t *testing.T) {
 	} {
 		w := proto.Clone(base).(*mdb.MaintenanceWindows)
 		mutate(w.GetWeeklyMaintenanceSchedule().Slots[0])
-		legacy, exact := svc_postgresql.FlattenPGLegacyMaintenanceWindows(w)
+		legacy, exact := maintenancesdk.FlattenLegacy(w)
 		require.False(t, exact)
 		require.Nil(t, legacy)
 		d := pgMaintenanceTestData(t, r, pgLegacyConfig(3))
-		require.NoError(t, svc_postgresql.SetPGMaintenanceWindowsState(d, w, false))
+		require.NoError(t, maintenancesdk.SetState(d, w, false))
 		require.Empty(t, d.Get("maintenance_window"))
 		require.Equal(t, 1, d.Get("maintenance_windows.0.slot").(*schema.Set).Len())
 	}
@@ -379,11 +380,11 @@ func TestPGMaintenanceWindowsValidation(t *testing.T) {
 		{"non padded", "WEEKLY", []interface{}{slot("MON", "2:00:00", "1h", true)}, false},
 		{"24 hours", "WEEKLY", []interface{}{slot("MON", "24:00:00", "1h", true)}, false},
 	}
-	slotSchema := svc_postgresql.PgMaintenanceWindowsSchema().Elem.(*schema.Resource).Schema["slot"].Elem.(*schema.Resource)
+	slotSchema := maintenancesdk.Schema().Elem.(*schema.Resource).Schema["slot"].Elem.(*schema.Resource)
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			w := map[string]interface{}{"type": tc.policy, "slot": schema.NewSet(schema.HashResource(slotSchema), tc.slots)}
-			err := svc_postgresql.ValidatePGMaintenanceWindows(w)
+			err := maintenancesdk.Validate(w)
 			if (err == nil) != tc.valid {
 				t.Fatalf("valid=%v, error=%v", tc.valid, err)
 			}

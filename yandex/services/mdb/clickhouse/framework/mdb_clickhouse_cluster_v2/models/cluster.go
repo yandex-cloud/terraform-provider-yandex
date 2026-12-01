@@ -5,6 +5,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 )
 
 type ClusterResource struct {
@@ -18,6 +19,7 @@ type ClusterResource struct {
 	Environment         types.String `tfsdk:"environment"`
 	NetworkId           types.String `tfsdk:"network_id"`
 	ServiceAccountId    types.String `tfsdk:"service_account_id"`
+	MaintenanceWindows  types.Object `tfsdk:"maintenance_windows"`
 	MaintenanceWindow   types.Object `tfsdk:"maintenance_window"`
 	SecurityGroupIds    types.Set    `tfsdk:"security_group_ids"`
 	DeletionProtection  types.Bool   `tfsdk:"deletion_protection"`
@@ -67,6 +69,7 @@ var ClusterResourceAttrTypes = map[string]attr.Type{
 	"environment":               types.StringType,
 	"network_id":                types.StringType,
 	"service_account_id":        types.StringType,
+	"maintenance_windows":       types.ObjectType{AttrTypes: maintenance.AttrTypes},
 	"maintenance_window":        types.ObjectType{AttrTypes: MaintenanceWindowAttrTypes},
 	"security_group_ids":        types.SetType{ElemType: types.StringType},
 	"deletion_protection":       types.BoolType,
@@ -115,6 +118,7 @@ type ClusterDataSource struct {
 	Environment         types.String `tfsdk:"environment"`
 	NetworkId           types.String `tfsdk:"network_id"`
 	ServiceAccountId    types.String `tfsdk:"service_account_id"`
+	MaintenanceWindows  types.Object `tfsdk:"maintenance_windows"`
 	MaintenanceWindow   types.Object `tfsdk:"maintenance_window"`
 	SecurityGroupIds    types.Set    `tfsdk:"security_group_ids"`
 	DeletionProtection  types.Bool   `tfsdk:"deletion_protection"`
@@ -160,6 +164,7 @@ var ClusterDataSourceTypes = map[string]attr.Type{
 	"environment":               types.StringType,
 	"network_id":                types.StringType,
 	"service_account_id":        types.StringType,
+	"maintenance_windows":       types.ObjectType{AttrTypes: maintenance.AttrTypes},
 	"maintenance_window":        types.ObjectType{AttrTypes: MaintenanceWindowAttrTypes},
 	"security_group_ids":        types.SetType{ElemType: types.StringType},
 	"deletion_protection":       types.BoolType,

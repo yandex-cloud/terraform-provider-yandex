@@ -3321,63 +3321,6 @@ func parseClickHouseWeekDay(wd string) (clickhouse.WeeklyMaintenanceWindow_WeekD
 	return clickhouse.WeeklyMaintenanceWindow_WeekDay(val), nil
 }
 
-func expandClickHouseMaintenanceWindow(d *schema.ResourceData) (*clickhouse.MaintenanceWindow, error) {
-	mwType, ok := d.GetOk("maintenance_window.0.type")
-	if !ok {
-		return nil, nil
-	}
-
-	result := &clickhouse.MaintenanceWindow{}
-
-	switch mwType {
-	case "ANYTIME":
-		timeSet := false
-		if _, ok := d.GetOk("maintenance_window.0.day"); ok {
-			timeSet = true
-		}
-		if _, ok := d.GetOk("maintenance_window.0.hour"); ok {
-			timeSet = true
-		}
-		if timeSet {
-			return nil, fmt.Errorf("with ANYTIME type of maintenance window both DAY and HOUR should be omitted")
-		}
-		result.SetAnytime(&clickhouse.AnytimeMaintenanceWindow{})
-
-	case "WEEKLY":
-		weekly := &clickhouse.WeeklyMaintenanceWindow{}
-		if val, ok := d.GetOk("maintenance_window.0.day"); ok {
-			var err error
-			weekly.Day, err = parseClickHouseWeekDay(val.(string))
-			if err != nil {
-				return nil, err
-			}
-		}
-		if v, ok := d.GetOk("maintenance_window.0.hour"); ok {
-			weekly.Hour = int64(v.(int))
-		}
-
-		result.SetWeeklyMaintenanceWindow(weekly)
-	}
-
-	return result, nil
-}
-
-func flattenClickHouseMaintenanceWindow(mw *clickhouse.MaintenanceWindow) []map[string]interface{} {
-	result := map[string]interface{}{}
-
-	if val := mw.GetAnytime(); val != nil {
-		result["type"] = "ANYTIME"
-	}
-
-	if val := mw.GetWeeklyMaintenanceWindow(); val != nil {
-		result["type"] = "WEEKLY"
-		result["day"] = val.Day.String()
-		result["hour"] = val.Hour
-	}
-
-	return []map[string]interface{}{result}
-}
-
 func flattenClickHouseHosts(hs []*clickhouse.Host) ([]map[string]interface{}, error) {
 	res := []map[string]interface{}{}
 

@@ -10,6 +10,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"golang.org/x/net/context"
 	"google.golang.org/genproto/googleapis/type/timeofday"
 	"google.golang.org/protobuf/proto"
@@ -43,6 +44,7 @@ var (
 		"labels":              types.MapType{ElemType: types.StringType},
 		"environment":         types.StringType,
 		"network_id":          types.StringType,
+		"maintenance_windows": types.ObjectType{AttrTypes: maintenance.AttrTypes},
 		"maintenance_window":  types.ObjectType{AttrTypes: expectedMWAttrs},
 		"security_group_ids":  types.SetType{ElemType: types.StringType},
 		"config":              types.ObjectType{AttrTypes: expectedConfigAttrs},
@@ -115,6 +117,7 @@ func TestYandexProvider_MDBSPQRClusterPrepareCreateRequest(t *testing.T) {
 						"host1": types.StringValue("host1"),
 						"host2": types.StringValue("host2"),
 					}),
+					"maintenance_windows": types.ObjectNull(maintenance.AttrTypes),
 					"maintenance_window":  types.ObjectNull(expectedMWAttrs),
 					"deletion_protection": types.BoolNull(),
 					"security_group_ids":  types.SetNull(types.StringType),

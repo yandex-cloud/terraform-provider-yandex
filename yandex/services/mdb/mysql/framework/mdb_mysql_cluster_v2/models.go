@@ -16,6 +16,7 @@ type Cluster struct {
 	Environment            types.String               `tfsdk:"environment"`
 	Labels                 types.Map                  `tfsdk:"labels"`
 	HostSpecs              types.Map                  `tfsdk:"hosts"`
+	MaintenanceWindows     types.Object               `tfsdk:"maintenance_windows"`
 	MaintenanceWindow      types.Object               `tfsdk:"maintenance_window"`
 	DeletionProtection     types.Bool                 `tfsdk:"deletion_protection"`
 	SecurityGroupIds       types.Set                  `tfsdk:"security_group_ids"`

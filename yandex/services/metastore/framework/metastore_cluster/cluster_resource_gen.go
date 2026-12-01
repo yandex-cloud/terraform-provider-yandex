@@ -5,6 +5,8 @@ package metastore_cluster
 import (
 	"context"
 	"fmt"
+	"strings"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -16,7 +18,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
-	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -176,6 +177,13 @@ func ClusterResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Cloud Logging configuration.",
 				MarkdownDescription: "Cloud Logging configuration.",
 			},
+			"maintenance_windows": schema.SingleNestedAttribute{
+				Description:         "Maintenance schedule in UTC.",
+				MarkdownDescription: "Maintenance schedule in UTC.",
+				CustomType:          types.ObjectType{},
+				Optional:            true,
+				Computed:            true,
+			},
 			"maintenance_window": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"day": schema.StringAttribute{
@@ -286,6 +294,7 @@ type ClusterModel struct {
 	Id                 types.String           `tfsdk:"id"`
 	Labels             types.Map              `tfsdk:"labels"`
 	Logging            LoggingValue           `tfsdk:"logging"`
+	MaintenanceWindows types.Object           `tfsdk:"maintenance_windows"`
 	MaintenanceWindow  MaintenanceWindowValue `tfsdk:"maintenance_window"`
 	Name               types.String           `tfsdk:"name"`
 	NetworkId          types.String           `tfsdk:"network_id"`

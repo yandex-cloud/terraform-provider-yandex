@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	metastoresdk "github.com/yandex-cloud/go-sdk/services/metastore/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/objectid"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 
@@ -60,7 +61,7 @@ func (d *metastoreClusterDatasource) Read(ctx context.Context, req datasource.Re
 		state.Id = types.StringValue(id)
 	}
 
-	refreshState(ctx, d.providerConfig.SDKv2, &state, &resp.Diagnostics)
+	refreshState(ctx, d.providerConfig.SDKv2, &state, &resp.Diagnostics, true)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -211,6 +212,7 @@ func (d *metastoreClusterDatasource) Schema(ctx context.Context, req datasource.
 				Description:         "Cloud Logging configuration.",
 				MarkdownDescription: "Cloud Logging configuration.",
 			},
+			"maintenance_windows": maintenance.DataSourceSchema(),
 			"maintenance_window": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"day": schema.StringAttribute{

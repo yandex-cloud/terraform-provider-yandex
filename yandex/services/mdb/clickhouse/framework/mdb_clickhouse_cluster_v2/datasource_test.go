@@ -103,7 +103,19 @@ func testAccDataSourceMDBClickHouseClusterAttributesCheck(
 	datasourceName string,
 	resourceName string,
 ) resource.TestCheckFunc {
+	// Both fixtures configure the legacy ANYTIME block. The data source also
+	// exposes the equivalent maintenance_windows schedule.
+	checkMaintenance := resource.ComposeTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceName, "maintenance_window.type", "ANYTIME"),
+		resource.TestCheckNoResourceAttr(resourceName, "maintenance_windows"),
+		resource.TestCheckResourceAttr(datasourceName, "maintenance_windows.type", "ANYTIME"),
+		resource.TestCheckResourceAttr(datasourceName, "maintenance_windows.slot.#", "0"),
+	)
 	return func(s *terraform.State) error {
+		if err := checkMaintenance(s); err != nil {
+			return err
+		}
+
 		ds, ok := s.RootModule().Resources[datasourceName]
 		if !ok {
 			return fmt.Errorf("root module has no resource called %s", datasourceName)
@@ -140,6 +152,10 @@ func testAccDataSourceMDBClickHouseClusterAttributesCheck(
 		for k, dv := range dsAttrs {
 			if shouldIgnoreAttrKey(k) {
 				continue
+			}
+			switch k {
+			case "maintenance_windows.%", "maintenance_windows.type", "maintenance_windows.slot.#":
+				continue // The data-source-only representation is checked above.
 			}
 
 			rv, ok := rsAttrs[k]

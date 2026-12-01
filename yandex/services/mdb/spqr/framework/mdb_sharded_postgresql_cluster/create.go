@@ -8,6 +8,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 )
 
 func prepareCreateRequest(ctx context.Context, plan *Cluster, providerConfig *config.State) (*spqr.CreateClusterRequest, diag.Diagnostics) {
@@ -26,12 +27,7 @@ func prepareCreateRequest(ctx context.Context, plan *Cluster, providerConfig *co
 		ConfigSpec:         expandConfig(ctx, configSpec, &diags),
 		DeletionProtection: plan.DeletionProtection.ValueBool(),
 		SecurityGroupIds:   mdbcommon.ExpandSecurityGroupIds(ctx, plan.SecurityGroupIds, &diags),
-		MaintenanceWindow: mdbcommon.ExpandClusterMaintenanceWindow[
-			spqr.MaintenanceWindow,
-			spqr.WeeklyMaintenanceWindow,
-			spqr.AnytimeMaintenanceWindow,
-			spqr.WeeklyMaintenanceWindow_WeekDay,
-		](ctx, plan.MaintenanceWindow, &diags),
+		MaintenanceWindows: maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags),
 	}
 	return request, diags
 }

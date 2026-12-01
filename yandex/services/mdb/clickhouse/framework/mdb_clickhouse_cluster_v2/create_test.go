@@ -22,6 +22,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/framework/mdb_clickhouse_cluster_v2/models"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/framework/mdb_clickhouse_cluster_v2/utils"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/internal/chcommon/usersettings"
@@ -56,6 +57,7 @@ var (
 			"environment":               types.StringValue("PRESTABLE"),
 			"network_id":                types.StringValue("test-network"),
 			"version":                   types.StringValue("26.3"),
+			"maintenance_windows":       types.ObjectNull(maintenance.AttrTypes),
 			"maintenance_window":        types.ObjectNull(models.MaintenanceWindowAttrTypes),
 			"clickhouse":                types.ObjectNull(models.ClickhouseAttrTypes),
 			"zookeeper":                 types.ObjectNull(models.ZookeeperAttrTypes),
@@ -107,9 +109,10 @@ var (
 			"labels": types.MapValueMust(types.StringType, map[string]attr.Value{
 				"key": types.StringValue("value"),
 			}),
-			"environment": types.StringValue("PRESTABLE"),
-			"network_id":  types.StringValue("test-network"),
-			"version":     types.StringValue("25.8"),
+			"environment":         types.StringValue("PRESTABLE"),
+			"network_id":          types.StringValue("test-network"),
+			"version":             types.StringValue("25.8"),
+			"maintenance_windows": types.ObjectNull(maintenance.AttrTypes),
 			"maintenance_window": types.ObjectValueMust(
 				mdbcommon.MaintenanceWindowType.AttrTypes,
 				map[string]attr.Value{
@@ -1265,11 +1268,9 @@ func TestYandexProvider_MDBClickHouseClusterPrepareCreateRequests(t *testing.T) 
 				},
 				DeletionProtection: true,
 				SecurityGroupIds:   []string{"test-sg"},
-				MaintenanceWindow: &clickhouse.MaintenanceWindow{
-					Policy: &clickhouse.MaintenanceWindow_Anytime{
-						Anytime: &clickhouse.AnytimeMaintenanceWindow{},
-					},
-				},
+				MaintenanceWindows: &mdbv1.MaintenanceWindows{Policy: &mdbv1.MaintenanceWindows_Anytime{
+					Anytime: &mdbv1.AnytimeMaintenanceWindow{},
+				}},
 				DiskEncryptionKeyId: wrapperspb.String("test-key"),
 			},
 			expectedFormatSchemaRequests: []*clickhouse.CreateFormatSchemaRequest{

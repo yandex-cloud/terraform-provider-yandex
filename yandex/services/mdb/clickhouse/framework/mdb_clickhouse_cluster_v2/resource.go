@@ -18,6 +18,7 @@ import (
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/timestamp"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/framework/mdb_clickhouse_cluster_v2/models"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/framework/mdb_clickhouse_cluster_v2/utils"
@@ -568,6 +569,8 @@ func (r *clusterResource) Delete(ctx context.Context, req resource.DeleteRequest
 // - shards[*].<resources|disk_size_autoscaling> changed  => clickhouse.<resources|disk_size_autoscaling> = Unknown
 // - version changed                                      => clickhouse.config.<absent in config>         = Unknown
 func (r *clusterResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	maintenance.ModifyPlan[types.Object](ctx, req, resp)
+
 	if req.Plan.Raw.IsNull() || req.Config.Raw.IsNull() {
 		return
 	}
@@ -585,7 +588,7 @@ func (r *clusterResource) ModifyPlan(ctx context.Context, req resource.ModifyPla
 
 	var config, plan, state models.ClusterResource
 	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(resp.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -733,6 +736,8 @@ func (r *clusterResource) ConfigValidators(ctx context.Context) []resource.Confi
 }
 
 func (r *clusterResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	maintenance.ValidateConfig[types.Object](ctx, req, resp)
+
 	mdbcommon.ValidateClusterConnectionManagerFromConfig(ctx, req.Config, path.Root("connection_manager"), &resp.Diagnostics)
 }
 
@@ -777,12 +782,17 @@ func refreshState(ctx context.Context, prevState, state *models.ClusterResource,
 	}
 
 	state.DeletionProtection = types.BoolValue(cluster.GetDeletionProtection())
-	state.MaintenanceWindow = mdbcommon.FlattenMaintenanceWindow[
-		clickhouse.MaintenanceWindow,
-		clickhouse.WeeklyMaintenanceWindow,
-		clickhouse.AnytimeMaintenanceWindow,
-		clickhouse.WeeklyMaintenanceWindow_WeekDay,
-	](ctx, cluster.MaintenanceWindow, diags)
+	if windows := cluster.GetMaintenanceWindows(); windows != nil {
+		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.Flatten(ctx, state.MaintenanceWindows, windows, false, diags)
+	} else {
+		state.MaintenanceWindows = types.ObjectNull(maintenance.AttrTypes)
+		state.MaintenanceWindow = mdbcommon.FlattenMaintenanceWindow[
+			clickhouse.MaintenanceWindow,
+			clickhouse.WeeklyMaintenanceWindow,
+			clickhouse.AnytimeMaintenanceWindow,
+			clickhouse.WeeklyMaintenanceWindow_WeekDay,
+		](ctx, cluster.MaintenanceWindow, diags)
+	}
 	newSecurityGroupIds := mdbcommon.FlattenSetString(ctx, cluster.SecurityGroupIds, diags)
 	if !utils.SetsAreEqual(state.SecurityGroupIds, newSecurityGroupIds) {
 		state.SecurityGroupIds = newSecurityGroupIds

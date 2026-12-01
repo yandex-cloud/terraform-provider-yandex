@@ -14,6 +14,7 @@ import (
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
 
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 )
 
 // Ensure provider defined types fully satisfy framework interfaces.
@@ -88,7 +89,7 @@ func (r *metastoreClusterResource) Create(ctx context.Context, req resource.Crea
 	}
 
 	plan.Id = types.StringValue(clusterID)
-	refreshState(ctx, r.providerConfig.SDKv2, &plan, &resp.Diagnostics)
+	refreshState(ctx, r.providerConfig.SDKv2, &plan, &resp.Diagnostics, false)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -147,7 +148,7 @@ func (r *metastoreClusterResource) Read(ctx context.Context, req resource.ReadRe
 		return
 	}
 
-	refreshState(ctx, r.providerConfig.SDKv2, &state, &resp.Diagnostics)
+	refreshState(ctx, r.providerConfig.SDKv2, &state, &resp.Diagnostics, false)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -193,7 +194,7 @@ func (r *metastoreClusterResource) Update(ctx context.Context, req resource.Upda
 		return
 	}
 
-	refreshState(ctx, r.providerConfig.SDKv2, &plan, &resp.Diagnostics)
+	refreshState(ctx, r.providerConfig.SDKv2, &plan, &resp.Diagnostics, false)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -205,6 +206,7 @@ func (r *metastoreClusterResource) Update(ctx context.Context, req resource.Upda
 // Schema implements resource.Resource.
 func (r *metastoreClusterResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = ClusterResourceSchema(ctx)
+	resp.Schema.Attributes["maintenance_windows"] = maintenance.Schema()
 	resp.Schema.Blocks["timeouts"] = timeouts.Block(ctx, timeouts.Opts{
 		Create: true,
 		Update: true,
@@ -213,6 +215,8 @@ func (r *metastoreClusterResource) Schema(ctx context.Context, req resource.Sche
 }
 
 func (r *metastoreClusterResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	maintenance.ValidateConfig[MaintenanceWindowValue](ctx, req, resp)
+
 	var cluster ClusterModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &cluster)...)
 	if resp.Diagnostics.HasError() {
@@ -220,7 +224,7 @@ func (r *metastoreClusterResource) ValidateConfig(ctx context.Context, req resou
 	}
 }
 
-func refreshState(ctx context.Context, sdk *ycsdk.SDK, state *ClusterModel, diags *diag.Diagnostics) {
+func refreshState(ctx context.Context, sdk *ycsdk.SDK, state *ClusterModel, diags *diag.Diagnostics, datasource bool) {
 	clusterID := state.Id.ValueString()
 	tflog.Debug(ctx, "Reading Metastore cluster", clusterIDLogField(clusterID))
 	cluster, d := GetClusterByID(ctx, sdk, clusterID)
@@ -262,7 +266,12 @@ func refreshState(ctx context.Context, sdk *ycsdk.SDK, state *ClusterModel, diag
 		state.Logging = logging
 	}
 
-	state.MaintenanceWindow = flattenMaintenanceWindow(cluster.GetMaintenanceWindow(), diags)
+	if windows := cluster.GetMaintenanceWindows(); windows != nil {
+		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.FlattenTyped(ctx, state.MaintenanceWindows, state.MaintenanceWindow, windows, datasource, diags)
+	} else {
+		state.MaintenanceWindows = types.ObjectNull(maintenance.AttrTypes)
+		state.MaintenanceWindow = flattenMaintenanceWindow(cluster.GetMaintenanceWindow(), diags)
+	}
 	state.Name = types.StringValue(cluster.GetName())
 	state.NetworkId = types.StringValue(cluster.GetNetworkId())
 
@@ -286,4 +295,8 @@ func clusterIDLogField(cid string) map[string]interface{} {
 	return map[string]interface{}{
 		"cluster_id": cid,
 	}
+}
+
+func (r *metastoreClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	maintenance.ModifyPlan[MaintenanceWindowValue](ctx, req, resp)
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"google.golang.org/genproto/googleapis/type/timeofday"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -49,7 +50,7 @@ var (
 		"labels":                 types.MapType{ElemType: types.StringType},
 		"environment":            types.StringType,
 		"network_id":             types.StringType,
-		"maintenance_windows":    types.ObjectType{AttrTypes: maintenanceTypes},
+		"maintenance_windows":    types.ObjectType{AttrTypes: maintenance.AttrTypes},
 		"maintenance_window":     types.ObjectType{AttrTypes: mdbcommon.MaintenanceWindowType.AttrTypes},
 		"security_group_ids":     types.SetType{ElemType: types.StringType},
 		"restore":                types.ObjectType{AttrTypes: expectedRestoreAttrTypes},
@@ -141,7 +142,7 @@ func TestYandexProvider_MDBPostgresClusterPrepareCreateRequest(t *testing.T) {
 					}),
 					"environment":         types.StringValue("PRESTABLE"),
 					"network_id":          types.StringValue("test-network"),
-					"maintenance_windows": types.ObjectNull(maintenanceTypes),
+					"maintenance_windows": types.ObjectNull(maintenance.AttrTypes),
 					"maintenance_window": types.ObjectValueMust(
 						mdbcommon.MaintenanceWindowType.AttrTypes,
 						map[string]attr.Value{
@@ -220,7 +221,7 @@ func TestYandexProvider_MDBPostgresClusterPrepareCreateRequest(t *testing.T) {
 					"environment":         types.StringValue("PRODUCTION"),
 					"network_id":          types.StringValue("test-network"),
 					"config":              baseConfig,
-					"maintenance_windows": types.ObjectNull(maintenanceTypes),
+					"maintenance_windows": types.ObjectNull(maintenance.AttrTypes),
 					"maintenance_window":  types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes),
 					"deletion_protection": types.BoolNull(),
 					"security_group_ids":  types.SetNull(types.StringType),
@@ -330,7 +331,7 @@ func TestYandexProvider_MDBPostgresClusterPrepareRestoreRequest(t *testing.T) {
 					}),
 					"environment":         types.StringValue("PRESTABLE"),
 					"network_id":          types.StringValue("test-network"),
-					"maintenance_windows": types.ObjectNull(maintenanceTypes),
+					"maintenance_windows": types.ObjectNull(maintenance.AttrTypes),
 					"maintenance_window": types.ObjectValueMust(
 						mdbcommon.MaintenanceWindowType.AttrTypes,
 						map[string]attr.Value{

@@ -230,6 +230,12 @@ func ClusterDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Cloud Logging configuration.",
 				MarkdownDescription: "Cloud Logging configuration.",
 			},
+			"maintenance_windows": schema.SingleNestedAttribute{
+				Description:         "Maintenance schedule in UTC.",
+				MarkdownDescription: "Maintenance schedule in UTC.",
+				CustomType:          types.ObjectType{},
+				Computed:            true,
+			},
 			"maintenance_window": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"day": schema.StringAttribute{

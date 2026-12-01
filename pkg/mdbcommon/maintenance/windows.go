@@ -1,10 +1,13 @@
-package mdb_postgresql_cluster_v2
+package maintenance
 
 import (
 	"context"
 	"fmt"
 	"sort"
 	"time"
+
+	dsschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -25,21 +28,21 @@ import (
 )
 
 var maintenanceDays = []string{"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"}
-var maintenanceSlotTypes = map[string]attr.Type{
+var SlotAttrTypes = map[string]attr.Type{
 	"day": types.StringType, "start_time": types.StringType, "duration": types.StringType, "allow_temporary_unavailability": types.BoolType,
 }
-var maintenanceTypes = map[string]attr.Type{"type": types.StringType, "slot": types.SetType{ElemType: types.ObjectType{AttrTypes: maintenanceSlotTypes}}}
+var AttrTypes = map[string]attr.Type{"type": types.StringType, "slot": types.SetType{ElemType: types.ObjectType{AttrTypes: SlotAttrTypes}}}
 
-func maintenanceSchema() schema.SingleNestedAttribute {
+func Schema() schema.SingleNestedAttribute {
 	return schema.SingleNestedAttribute{
 		Optional: true, Computed: true, Description: "Maintenance schedule. Conflicts with maintenance_window. Times are UTC. Omitting both attributes preserves the existing schedule; set ANYTIME explicitly to remove time restrictions.",
 		Attributes: map[string]schema.Attribute{
 			"type": schema.StringAttribute{Required: true, Description: "ANYTIME or WEEKLY. ANYTIME forbids slots; WEEKLY requires at least one.", Validators: []validator.String{stringvalidator.OneOf("ANYTIME", "WEEKLY")}},
-			"slot": schema.SetNestedAttribute{Optional: true, Description: "Unordered weekly slots. Must not overlap, including across the end of the week. At least one slot must permit temporary write unavailability.", NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
+			"slot": schema.SetNestedAttribute{Optional: true, Description: "Unordered weekly slots. Must not overlap, including across the end of the week. At least one slot must permit temporary unavailability.", NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
 				"day":                            schema.StringAttribute{Required: true, Description: "UTC weekday: MON, TUE, WED, THU, FRI, SAT or SUN.", Validators: []validator.String{stringvalidator.OneOf(maintenanceDays...)}},
 				"start_time":                     schema.StringAttribute{Required: true, Description: "UTC start time in HH:MM:00 format, with minute precision."},
 				"duration":                       schema.StringAttribute{Required: true, PlanModifiers: []planmodifier.String{maintenanceDurationPlanModifier{}}, Description: "Duration from 1h through 24h with minute precision, for example 3h or 90m."},
-				"allow_temporary_unavailability": schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false), Description: "Allow maintenance that may temporarily interrupt writes. Defaults to false; at least one weekly slot must allow this."},
+				"allow_temporary_unavailability": schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false), Description: "Whether temporary unavailability is allowed during this maintenance slot. Defaults to false. Must be true for at least one weekly slot."},
 			}}},
 		},
 	}
@@ -80,7 +83,8 @@ func maintenanceAnytime() *mdb.MaintenanceWindows {
 	return &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_Anytime{Anytime: &mdb.AnytimeMaintenanceWindow{}}}
 }
 
-func expandMaintenance(ctx context.Context, modern, legacy types.Object, diagnostics *diag.Diagnostics) *mdb.MaintenanceWindows {
+// Expand converts either Terraform representation to the current API policy.
+func Expand(ctx context.Context, modern types.Object, legacy basetypes.ObjectValuable, diagnostics *diag.Diagnostics) *mdb.MaintenanceWindows {
 	if !modern.IsNull() {
 		if !maintenanceKnown(modern) {
 			diagnostics.AddError("Unknown maintenance schedule", "maintenance_windows must be known before sending it to the API")
@@ -95,16 +99,21 @@ func expandMaintenance(ctx context.Context, modern, legacy types.Object, diagnos
 	if legacy.IsNull() || legacy.IsUnknown() {
 		return nil
 	}
-	if !maintenanceKnown(legacy) {
+	window, diags := legacy.ToObjectValue(ctx)
+	diagnostics.Append(diags...)
+	if diags.HasError() {
+		return nil
+	}
+	if !maintenanceKnown(window) {
 		diagnostics.AddError("Unknown maintenance window", "maintenance_window must be known before sending it to the API")
 		return nil
 	}
-	switch maintenanceString(ctx, legacy, "type") {
+	switch maintenanceString(ctx, window, "type") {
 	case "ANYTIME":
 		return maintenanceAnytime()
 	case "WEEKLY":
-		day := maintenanceDay(maintenanceString(ctx, legacy, "day"))
-		hour := legacy.Attributes()["hour"].(types.Int64).ValueInt64()
+		day := maintenanceDay(maintenanceString(ctx, window, "day"))
+		hour := window.Attributes()["hour"].(types.Int64).ValueInt64()
 		if day == 0 || hour < 1 || hour > 24 {
 			diagnostics.AddError("Invalid maintenance window", "WEEKLY requires a weekday and hour between 1 and 24")
 			return nil
@@ -184,18 +193,17 @@ func expandModernMaintenance(ctx context.Context, object types.Object) (*mdb.Mai
 	return &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_WeeklyMaintenanceSchedule{WeeklyMaintenanceSchedule: result}}, nil
 }
 
-func flattenMaintenance(ctx context.Context, state *Cluster, w *mdb.MaintenanceWindows, diagnostics *diag.Diagnostics) {
-	legacy := types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes)
-	modern := types.ObjectNull(maintenanceTypes)
+func Flatten(ctx context.Context, prior types.Object, w *mdb.MaintenanceWindows, datasource bool, diagnostics *diag.Diagnostics) (modern, legacy types.Object) {
+	legacy = types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes)
+	modern = types.ObjectNull(AttrTypes)
 	if w == nil {
-		state.MaintenanceWindow, state.MaintenanceWindows = legacy, modern
 		return
 	}
-	attrs := map[string]attr.Value{"type": types.StringValue("ANYTIME"), "slot": types.SetNull(types.ObjectType{AttrTypes: maintenanceSlotTypes})}
+	attrs := map[string]attr.Value{"type": types.StringValue("ANYTIME"), "slot": types.SetNull(types.ObjectType{AttrTypes: SlotAttrTypes})}
 	switch p := w.GetPolicy().(type) {
 	case *mdb.MaintenanceWindows_Anytime:
-		if !state.MaintenanceWindows.IsNull() && !state.MaintenanceWindows.IsUnknown() {
-			if slots, ok := state.MaintenanceWindows.Attributes()["slot"].(types.Set); ok && !slots.IsNull() && !slots.IsUnknown() && len(slots.Elements()) == 0 {
+		if !prior.IsNull() && !prior.IsUnknown() {
+			if slots, ok := prior.Attributes()["slot"].(types.Set); ok && !slots.IsNull() && !slots.IsUnknown() && len(slots.Elements()) == 0 {
 				attrs["slot"] = slots
 			}
 		}
@@ -210,15 +218,15 @@ func flattenMaintenance(ctx context.Context, state *Cluster, w *mdb.MaintenanceW
 				diagnostics.AddError("Invalid maintenance schedule", "API returned an invalid maintenance slot")
 				return
 			}
-			slot := types.ObjectValueMust(maintenanceSlotTypes, map[string]attr.Value{
+			slot := types.ObjectValueMust(SlotAttrTypes, map[string]attr.Value{
 				"day":                            types.StringValue(maintenanceDays[int(s.Day)-1]),
 				"start_time":                     types.StringValue(fmt.Sprintf("%02d:%02d:00", t.Hours, t.Minutes)),
 				"duration":                       types.StringValue(d.AsDuration().String()),
 				"allow_temporary_unavailability": types.BoolValue(s.AllowTemporaryUnavailability),
 			})
-			slots = append(slots, preserveMaintenanceSlotDuration(ctx, state.MaintenanceWindows, slot))
+			slots = append(slots, preserveMaintenanceSlotDuration(ctx, prior, slot))
 		}
-		attrs["slot"] = types.SetValueMust(types.ObjectType{AttrTypes: maintenanceSlotTypes}, slots)
+		attrs["slot"] = types.SetValueMust(types.ObjectType{AttrTypes: SlotAttrTypes}, slots)
 		if len(slots) == 1 {
 			s := p.WeeklyMaintenanceSchedule.Slots[0]
 			if s.StartTime.Minutes == 0 && s.Duration.AsDuration() == time.Hour && s.AllowTemporaryUnavailability {
@@ -229,31 +237,47 @@ func flattenMaintenance(ctx context.Context, state *Cluster, w *mdb.MaintenanceW
 		diagnostics.AddError("Invalid maintenance schedule", "API returned an unsupported maintenance policy")
 		return
 	}
-	modern = types.ObjectValueMust(maintenanceTypes, attrs)
+	modern = types.ObjectValueMust(AttrTypes, attrs)
 	// A selected modern representation stays modern. Import/default use the
 	// legacy representation only when it represents the complete API schedule.
-	if !state.MaintenanceWindows.IsNull() || legacy.IsNull() {
-		state.MaintenanceWindow = types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes)
-		state.MaintenanceWindows = modern
-	} else {
-		state.MaintenanceWindow = legacy
-		state.MaintenanceWindows = types.ObjectNull(maintenanceTypes)
+	if datasource {
+		return modern, legacy
 	}
+	if !prior.IsNull() || legacy.IsNull() {
+		return modern, types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes)
+	}
+	return types.ObjectNull(AttrTypes), legacy
 }
 
-func modifyMaintenancePlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	var modern, legacy types.Object
+func ModifyPlan[T attr.Value](ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	if req.Plan.Raw.IsNull() || req.Config.Raw.IsNull() || resp.Diagnostics.HasError() {
+		return
+	}
+	var modern types.Object
+	var legacy T
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("maintenance_windows"), &modern)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("maintenance_window"), &legacy)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 	if !modern.IsNull() {
-		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("maintenance_window"), types.ObjectNull(mdbcommon.MaintenanceWindowType.AttrTypes))...)
+		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("maintenance_window"), legacy)...)
 		return
 	}
 	if !legacy.IsNull() {
-		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("maintenance_windows"), types.ObjectNull(maintenanceTypes))...)
+		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("maintenance_windows"), types.ObjectNull(AttrTypes))...)
+		return
+	}
+	// A legacy block cannot hold a computed API default. When both forms are
+	// omitted, keep that block absent and read the schedule into the computed attribute.
+	if _, isBlock := req.Config.Schema.GetBlocks()["maintenance_window"]; isBlock {
+		if !req.State.Raw.IsNull() {
+			resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("maintenance_windows"), &modern)...)
+		}
+		if modern.IsNull() {
+			modern = types.ObjectUnknown(AttrTypes)
+		}
+		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("maintenance_windows"), modern)...)
 		return
 	}
 	if !req.State.Raw.IsNull() {
@@ -262,12 +286,13 @@ func modifyMaintenancePlan(ctx context.Context, req resource.ModifyPlanRequest, 
 		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("maintenance_windows"), modern)...)
 		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("maintenance_window"), legacy)...)
 	} else {
-		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("maintenance_windows"), types.ObjectNull(maintenanceTypes))...)
+		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("maintenance_windows"), types.ObjectNull(AttrTypes))...)
 	}
 }
 
-func validateMaintenanceConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
-	var modern, legacy types.Object
+func ValidateConfig[T attr.Value](ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	var modern types.Object
+	var legacy T
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("maintenance_windows"), &modern)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("maintenance_window"), &legacy)...)
 	if resp.Diagnostics.HasError() {
@@ -282,8 +307,13 @@ func validateMaintenanceConfig(ctx context.Context, req resource.ValidateConfigR
 			resp.Diagnostics.AddAttributeError(path.Root("maintenance_windows"), "Invalid maintenance schedule", err.Error())
 		}
 	}
+}
+func ValidateWeeklyThreshold(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse, thresholdPath path.Path) {
+	var modern, legacy types.Object
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("maintenance_windows"), &modern)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("maintenance_window"), &legacy)...)
 	var threshold types.Int64
-	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("config").AtName("disk_size_autoscaling").AtName("planned_usage_threshold"), &threshold)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, thresholdPath, &threshold)...)
 	if threshold.IsNull() || threshold.IsUnknown() || threshold.ValueInt64() == 0 {
 		return
 	}
@@ -295,7 +325,7 @@ func validateMaintenanceConfig(ctx context.Context, req resource.ValidateConfigR
 		return
 	}
 	if selected.IsNull() || maintenanceString(ctx, selected, "type") != "WEEKLY" {
-		resp.Diagnostics.AddAttributeError(path.Root("config").AtName("disk_size_autoscaling").AtName("planned_usage_threshold"), "Missing weekly maintenance schedule", "A nonzero planned_usage_threshold requires a WEEKLY maintenance_window or maintenance_windows")
+		resp.Diagnostics.AddAttributeError(thresholdPath, "Missing weekly maintenance schedule", "A nonzero planned_usage_threshold requires a WEEKLY maintenance_window or maintenance_windows")
 	}
 }
 
@@ -327,7 +357,7 @@ func preserveMaintenanceSlotDuration(ctx context.Context, prior types.Object, sl
 		previousDuration, err := time.ParseDuration(maintenanceString(ctx, previous, "duration"))
 		if err == nil && previousDuration == duration {
 			attrs["duration"] = previousAttrs["duration"]
-			return types.ObjectValueMust(maintenanceSlotTypes, attrs)
+			return types.ObjectValueMust(SlotAttrTypes, attrs)
 		}
 	}
 	return slot
@@ -382,4 +412,90 @@ func (maintenanceDurationPlanModifier) PlanModifyString(ctx context.Context, req
 	if spelling != "" {
 		resp.PlanValue = types.StringValue(spelling)
 	}
+}
+
+// ExpandSchedule also handles an API-selected schedule carried as an unknown plan value.
+func ExpandSchedule(ctx context.Context, modern types.Object, legacy basetypes.ObjectValuable, diags *diag.Diagnostics) *mdb.MaintenanceWindows {
+	if modern.IsUnknown() {
+		return nil
+	}
+	return Expand(ctx, modern, legacy, diags)
+}
+
+func DataSourceSchema() dsschema.SingleNestedAttribute {
+	return dsschema.SingleNestedAttribute{
+		Computed: true, Description: "Maintenance schedule in UTC.",
+		Attributes: map[string]dsschema.Attribute{
+			"type": dsschema.StringAttribute{Computed: true, Description: "ANYTIME or WEEKLY."},
+			"slot": dsschema.SetNestedAttribute{Computed: true, Description: "Weekly maintenance slots.", NestedObject: dsschema.NestedAttributeObject{Attributes: map[string]dsschema.Attribute{
+				"day":                            dsschema.StringAttribute{Computed: true, Description: "UTC weekday."},
+				"start_time":                     dsschema.StringAttribute{Computed: true, Description: "UTC start time in HH:MM:00 format."},
+				"duration":                       dsschema.StringAttribute{Computed: true, Description: "Slot duration."},
+				"allow_temporary_unavailability": dsschema.BoolAttribute{Computed: true, Description: "Whether temporary unavailability is allowed during this maintenance slot."},
+			}}},
+		},
+	}
+}
+
+// ChangedSchedule returns a replacement only for a semantic change to a managed schedule.
+func ChangedSchedule(
+	ctx context.Context,
+	prior types.Object, priorLegacy basetypes.ObjectValuable,
+	planned types.Object, plannedLegacy basetypes.ObjectValuable,
+	diags *diag.Diagnostics,
+) *mdb.MaintenanceWindows {
+	if planned.Equal(prior) && plannedLegacy.Equal(priorLegacy) {
+		return nil
+	}
+	target := ExpandSchedule(ctx, planned, plannedLegacy, diags)
+	if target == nil {
+		return nil
+	}
+	// Compare the API policies so switching Terraform representations alone is a no-op.
+	var priorDiagnostics diag.Diagnostics
+	previous := ExpandSchedule(ctx, prior, priorLegacy, &priorDiagnostics)
+	if !priorDiagnostics.HasError() && proto.Equal(previous, target) {
+		return nil
+	}
+	return target
+}
+
+// WeeklyScheduleValidator is an alternative to the legacy day/hour requirement for disk autoscaling.
+type weeklyScheduleValidator struct{}
+
+func WeeklyScheduleValidator() validator.Int64 { return weeklyScheduleValidator{} }
+func (weeklyScheduleValidator) Description(context.Context) string {
+	return "Requires a WEEKLY maintenance_windows schedule."
+}
+func (v weeklyScheduleValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+func (weeklyScheduleValidator) ValidateInt64(ctx context.Context, req validator.Int64Request, resp *validator.Int64Response) {
+	var windows types.Object
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("maintenance_windows"), &windows)...)
+	if resp.Diagnostics.HasError() || windows.IsUnknown() {
+		return
+	}
+	if !windows.IsNull() {
+		policy := windows.Attributes()["type"].(types.String)
+		if policy.IsUnknown() || policy.ValueString() == "WEEKLY" {
+			return
+		}
+	}
+	resp.Diagnostics.AddAttributeError(req.Path, "Missing weekly maintenance schedule", "Planned disk autoscaling requires a weekly maintenance schedule.")
+}
+
+// FlattenTyped preserves a service's custom Terraform type for its legacy window.
+func FlattenTyped[T basetypes.ObjectValuable](ctx context.Context, prior types.Object, legacyType T, windows *mdb.MaintenanceWindows, datasource bool, diags *diag.Diagnostics) (types.Object, T) {
+	modern, legacy := Flatten(ctx, prior, windows, datasource, diags)
+	raw, err := legacy.ToTerraformValue(ctx)
+	if err == nil {
+		var value attr.Value
+		value, err = legacyType.Type(ctx).ValueFromTerraform(ctx, raw)
+		if err == nil {
+			return modern, value.(T)
+		}
+	}
+	diags.AddError("Invalid maintenance window", err.Error())
+	return modern, legacyType
 }

@@ -1,4 +1,4 @@
-package pluginsdk
+package maintenancesdk
 
 import (
 	"fmt"
@@ -14,9 +14,9 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 
-// rawPGMaintenanceForm distinguishes configured blocks from Optional+Computed
+// configuredForm distinguishes configured blocks from Optional+Computed
 // values inherited from state. Unknown blocks still select their representation.
-func rawPGMaintenanceForm(d mdbcommon.RawConfigProvider) string {
+func configuredForm(d mdbcommon.RawConfigProvider) string {
 	raw := d.GetRawConfig()
 	if raw.IsNull() || !raw.IsKnown() {
 		return ""
@@ -33,8 +33,16 @@ func rawPGMaintenanceForm(d mdbcommon.RawConfigProvider) string {
 	return ""
 }
 
-func CustomizePGMaintenanceWindowsDiff(d *schema.ResourceDiff) error {
-	form := rawPGMaintenanceForm(d)
+func CustomizeDiff(d *schema.ResourceDiff) error {
+	form := configuredForm(d)
+	// Older SDK callers provide the merged values without the raw configuration.
+	if form == "" && d.GetRawConfig().IsNull() {
+		if _, ok := d.GetOk("maintenance_windows"); ok {
+			form = "maintenance_windows"
+		} else if _, ok := d.GetOk("maintenance_window"); ok {
+			form = "maintenance_window"
+		}
+	}
 	if form == "" {
 		return nil
 	}
@@ -51,14 +59,14 @@ func CustomizePGMaintenanceWindowsDiff(d *schema.ResourceDiff) error {
 			return nil
 		}
 		if blocks := d.Get(form).([]interface{}); len(blocks) > 0 {
-			return ValidatePGMaintenanceWindows(blocks[0].(map[string]interface{}))
+			return Validate(blocks[0].(map[string]interface{}))
 		}
 	}
 	return nil
 }
 
-func ExpandPGMaintenanceWindows(d *schema.ResourceData) (*mdb.MaintenanceWindows, error) {
-	form := rawPGMaintenanceForm(d)
+func Expand(d *schema.ResourceData) (*mdb.MaintenanceWindows, error) {
+	form := configuredForm(d)
 	// ResourceData built by legacy SDK helpers has no raw configuration. This
 	// fallback is also useful for restored state; explicit configuration wins.
 	if form == "" {
@@ -77,11 +85,11 @@ func ExpandPGMaintenanceWindows(d *schema.ResourceData) (*mdb.MaintenanceWindows
 	}
 	w := blocks[0].(map[string]interface{})
 	if form == "maintenance_windows" {
-		if err := ValidatePGMaintenanceWindows(w); err != nil {
+		if err := Validate(w); err != nil {
 			return nil, err
 		}
 		if w["type"] == "ANYTIME" {
-			return pgAnytimeMaintenanceWindows(), nil
+			return anytime(), nil
 		}
 		slots := w["slot"].(*schema.Set).List()
 		schedule := &mdb.WeeklyMaintenanceSchedule{}
@@ -90,7 +98,7 @@ func ExpandPGMaintenanceWindows(d *schema.ResourceData) (*mdb.MaintenanceWindows
 			t, _ := time.Parse("15:04:05", s["start_time"].(string))
 			duration, _ := time.ParseDuration(s["duration"].(string))
 			day := 0
-			for i, name := range pgMaintenanceDays {
+			for i, name := range weekdays {
 				if name == s["day"] {
 					day = i + 1
 					break
@@ -107,10 +115,10 @@ func ExpandPGMaintenanceWindows(d *schema.ResourceData) (*mdb.MaintenanceWindows
 		if w["day"].(string) != "" || w["hour"].(int) != 0 {
 			return nil, fmt.Errorf("maintenance_window: ANYTIME must not specify day or hour")
 		}
-		return pgAnytimeMaintenanceWindows(), nil
+		return anytime(), nil
 	}
 	day := 0
-	for i, name := range pgMaintenanceDays {
+	for i, name := range weekdays {
 		if name == w["day"] {
 			day = i + 1
 			break
@@ -120,17 +128,21 @@ func ExpandPGMaintenanceWindows(d *schema.ResourceData) (*mdb.MaintenanceWindows
 	if w["type"] != "WEEKLY" || day == 0 || hour < 1 || hour > 24 {
 		return nil, fmt.Errorf("maintenance_window: WEEKLY requires a weekday and hour between 1 and 24")
 	}
-	return &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_WeeklyMaintenanceSchedule{WeeklyMaintenanceSchedule: &mdb.WeeklyMaintenanceSchedule{Slots: []*mdb.MaintenanceWindowSlot{{
-		Day: dayofweek.DayOfWeek(day), StartTime: &timeofday.TimeOfDay{Hours: int32(hour - 1)},
-		Duration: durationpb.New(time.Hour), AllowTemporaryUnavailability: true,
-	}}}}}, nil
+	return legacyWeekly(dayofweek.DayOfWeek(day), hour), nil
 }
 
-func pgAnytimeMaintenanceWindows() *mdb.MaintenanceWindows {
+func legacyWeekly(day dayofweek.DayOfWeek, hour int) *mdb.MaintenanceWindows {
+	return &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_WeeklyMaintenanceSchedule{WeeklyMaintenanceSchedule: &mdb.WeeklyMaintenanceSchedule{Slots: []*mdb.MaintenanceWindowSlot{{
+		Day: day, StartTime: &timeofday.TimeOfDay{Hours: int32(hour - 1)},
+		Duration: durationpb.New(time.Hour), AllowTemporaryUnavailability: true,
+	}}}}}
+}
+
+func anytime() *mdb.MaintenanceWindows {
 	return &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_Anytime{Anytime: &mdb.AnytimeMaintenanceWindow{}}}
 }
 
-func flattenPGMaintenanceWindows(w *mdb.MaintenanceWindows) ([]interface{}, error) {
+func flatten(w *mdb.MaintenanceWindows) ([]interface{}, error) {
 	if w == nil {
 		return nil, nil
 	}
@@ -141,28 +153,28 @@ func flattenPGMaintenanceWindows(w *mdb.MaintenanceWindows) ([]interface{}, erro
 		slots := make([]interface{}, 0, len(policy.WeeklyMaintenanceSchedule.GetSlots()))
 		for _, s := range policy.WeeklyMaintenanceSchedule.GetSlots() {
 			if s.GetDay() < 1 || s.GetDay() > 7 || s.GetStartTime() == nil || s.GetDuration() == nil {
-				return nil, fmt.Errorf("invalid PostgreSQL maintenance slot returned by API")
+				return nil, fmt.Errorf("invalid maintenance slot returned by API")
 			}
 			if err := s.GetDuration().CheckValid(); err != nil {
 				return nil, err
 			}
 			t := s.GetStartTime()
 			if t.GetSeconds() != 0 || t.GetNanos() != 0 {
-				return nil, fmt.Errorf("PostgreSQL maintenance start_time returned by API must have minute precision")
+				return nil, fmt.Errorf("maintenance start_time returned by API must have minute precision")
 			}
 			slots = append(slots, map[string]interface{}{
-				"day": pgMaintenanceDays[int(s.GetDay())-1], "start_time": fmt.Sprintf("%02d:%02d:00", t.GetHours(), t.GetMinutes()),
+				"day": weekdays[int(s.GetDay())-1], "start_time": fmt.Sprintf("%02d:%02d:00", t.GetHours(), t.GetMinutes()),
 				"duration": s.GetDuration().AsDuration().String(), "allow_temporary_unavailability": s.GetAllowTemporaryUnavailability(),
 			})
 		}
 		return []interface{}{map[string]interface{}{"type": "WEEKLY", "slot": slots}}, nil
 	default:
-		return nil, fmt.Errorf("unsupported PostgreSQL maintenance policy type")
+		return nil, fmt.Errorf("unsupported maintenance policy type")
 	}
 }
 
 // Exact projection only: a lossy first-slot projection would hide external drift.
-func FlattenPGLegacyMaintenanceWindows(w *mdb.MaintenanceWindows) ([]interface{}, bool) {
+func FlattenLegacy(w *mdb.MaintenanceWindows) ([]interface{}, bool) {
 	if w == nil {
 		return nil, true
 	}
@@ -179,18 +191,18 @@ func FlattenPGLegacyMaintenanceWindows(w *mdb.MaintenanceWindows) ([]interface{}
 		if s.GetDay() < 1 || s.GetDay() > 7 || t == nil || t.GetHours() < 0 || t.GetHours() > 23 || t.GetMinutes() != 0 || t.GetSeconds() != 0 || t.GetNanos() != 0 || s.GetDuration() == nil || s.GetDuration().AsDuration() != time.Hour || !s.GetAllowTemporaryUnavailability() {
 			return nil, false
 		}
-		return []interface{}{map[string]interface{}{"type": "WEEKLY", "day": pgMaintenanceDays[int(s.GetDay())-1], "hour": int(t.GetHours()) + 1}}, true
+		return []interface{}{map[string]interface{}{"type": "WEEKLY", "day": weekdays[int(s.GetDay())-1], "hour": int(t.GetHours()) + 1}}, true
 	}
 	return nil, false
 }
 
-func SetPGMaintenanceWindowsState(d *schema.ResourceData, w *mdb.MaintenanceWindows, datasource bool) error {
-	modern, err := flattenPGMaintenanceWindows(w)
+func SetState(d *schema.ResourceData, w *mdb.MaintenanceWindows, datasource bool) error {
+	modern, err := flatten(w)
 	if err != nil {
 		return err
 	}
-	legacy, exact := FlattenPGLegacyMaintenanceWindows(w)
-	form := rawPGMaintenanceForm(d)
+	legacy, exact := FlattenLegacy(w)
+	form := configuredForm(d)
 	if form == "" && !datasource {
 		if old := d.Get("maintenance_window").([]interface{}); len(old) > 0 {
 			form = "maintenance_window"
@@ -221,8 +233,8 @@ func SetPGMaintenanceWindowsState(d *schema.ResourceData, w *mdb.MaintenanceWind
 	return d.Set("maintenance_windows", modern)
 }
 
-func pgMaintenanceWindowsDataSourceSchema() *schema.Schema {
-	s := PgMaintenanceWindowsSchema()
+func DataSourceSchema() *schema.Schema {
+	s := Schema()
 	var computed func(*schema.Schema)
 	computed = func(s *schema.Schema) {
 		s.Optional, s.Required, s.Computed = false, false, true
@@ -239,9 +251,9 @@ func pgMaintenanceWindowsDataSourceSchema() *schema.Schema {
 	return s
 }
 
-var pgMaintenanceDays = []string{"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"}
+var weekdays = []string{"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"}
 
-func PgMaintenanceWindowsSchema() *schema.Schema {
+func Schema() *schema.Schema {
 	result := &schema.Schema{
 		Type: schema.TypeList, Optional: true, Computed: true, MaxItems: 1,
 		Description:   "Maintenance schedule. Conflicts with maintenance_window. Times are UTC. To remove time restrictions, explicitly select ANYTIME.",
@@ -254,16 +266,16 @@ func PgMaintenanceWindowsSchema() *schema.Schema {
 			},
 			"slot": {
 				Type: schema.TypeSet, Optional: true,
-				Description: "Non-overlapping weekly slots. At least one slot must allow temporary write unavailability. Slot order is insignificant.",
+				Description: "Non-overlapping weekly slots. At least one slot must allow temporary unavailability. Slot order is insignificant.",
 				Elem: &schema.Resource{Schema: map[string]*schema.Schema{
 					"day": {Type: schema.TypeString, Required: true,
-						ValidateFunc: validation.StringInSlice(pgMaintenanceDays, false),
+						ValidateFunc: validation.StringInSlice(weekdays, false),
 						Description:  "UTC weekday: MON, TUE, WED, THU, FRI, SAT or SUN."},
 					"start_time": {Type: schema.TypeString, Required: true,
-						ValidateFunc: validatePGMaintenanceStartTime,
+						ValidateFunc: validateStartTime,
 						Description:  "Start time in UTC, in HH:MM:00 format (minute precision)."},
 					"duration": {Type: schema.TypeString, Required: true,
-						ValidateFunc: validatePGMaintenanceDuration,
+						ValidateFunc: validateDuration,
 						DiffSuppressFunc: func(_ string, old, new string, _ *schema.ResourceData) bool {
 							oldDuration, oldErr := time.ParseDuration(old)
 							newDuration, newErr := time.ParseDuration(new)
@@ -271,7 +283,7 @@ func PgMaintenanceWindowsSchema() *schema.Schema {
 						},
 						Description: "Duration between 1h and 24h, with minute precision, for example 3h or 90m."},
 					"allow_temporary_unavailability": {Type: schema.TypeBool, Optional: true, Default: false,
-						Description: "Allow maintenance that may temporarily interrupt writes. Must be true for at least one weekly slot."},
+						Description: "Whether temporary unavailability is allowed during this maintenance slot. Must be true for at least one weekly slot."},
 				}},
 			},
 		}},
@@ -296,7 +308,7 @@ func PgMaintenanceWindowsSchema() *schema.Schema {
 	return result
 }
 
-func validatePGMaintenanceStartTime(v interface{}, key string) ([]string, []error) {
+func validateStartTime(v interface{}, key string) ([]string, []error) {
 	s := v.(string)
 	t, err := time.Parse("15:04:05", s)
 	if err != nil || t.Format("15:04:05") != s || t.Second() != 0 {
@@ -305,7 +317,7 @@ func validatePGMaintenanceStartTime(v interface{}, key string) ([]string, []erro
 	return nil, nil
 }
 
-func validatePGMaintenanceDuration(v interface{}, key string) ([]string, []error) {
+func validateDuration(v interface{}, key string) ([]string, []error) {
 	d, err := time.ParseDuration(v.(string))
 	if err != nil || d < time.Hour || d > 24*time.Hour || d%time.Minute != 0 {
 		return nil, []error{fmt.Errorf("%s must be a duration between 1h and 24h with minute precision", key)}
@@ -315,7 +327,7 @@ func validatePGMaintenanceDuration(v interface{}, key string) ([]string, []error
 
 // Called only once all slot values are known; unknown computed expressions must
 // not be mistaken for zero values while Terraform is planning.
-func ValidatePGMaintenanceWindows(w map[string]interface{}) error {
+func Validate(w map[string]interface{}) error {
 	slots := w["slot"].(*schema.Set).List()
 	if w["type"] == "ANYTIME" {
 		if len(slots) != 0 {
@@ -331,14 +343,14 @@ func ValidatePGMaintenanceWindows(w map[string]interface{}) error {
 	allowsUnavailability := false
 	for _, raw := range slots {
 		s := raw.(map[string]interface{})
-		if _, errs := validatePGMaintenanceStartTime(s["start_time"], "start_time"); len(errs) != 0 {
+		if _, errs := validateStartTime(s["start_time"], "start_time"); len(errs) != 0 {
 			return errs[0]
 		}
-		if _, errs := validatePGMaintenanceDuration(s["duration"], "duration"); len(errs) != 0 {
+		if _, errs := validateDuration(s["duration"], "duration"); len(errs) != 0 {
 			return errs[0]
 		}
 		day := -1
-		for i, name := range pgMaintenanceDays {
+		for i, name := range weekdays {
 			if name == s["day"] {
 				day = i
 				break
@@ -366,4 +378,35 @@ func ValidatePGMaintenanceWindows(w map[string]interface{}) error {
 		return fmt.Errorf("maintenance_windows: weekly slots must not overlap across the end of the week")
 	}
 	return nil
+}
+
+func HasChange(d *schema.ResourceData) bool {
+	return (d.HasChange("maintenance_window") || d.HasChange("maintenance_windows")) && configuredForm(d) != ""
+}
+
+// SetClusterState also accepts responses from endpoints that only return the singular window.
+func SetClusterState[C interface {
+	GetMaintenanceWindows() *mdb.MaintenanceWindows
+	GetMaintenanceWindow() L
+}, L interface {
+	GetAnytime() *Anytime
+	GetWeeklyMaintenanceWindow() W
+}, Anytime, Weekly any, W interface {
+	*Weekly
+	GetDay() Day
+	GetHour() int64
+}, Day ~int32](d *schema.ResourceData, cluster C, datasource bool) error {
+	w := cluster.GetMaintenanceWindows()
+	if w == nil {
+		legacy := cluster.GetMaintenanceWindow()
+		if legacy.GetAnytime() != nil {
+			w = anytime()
+		} else if weekly := legacy.GetWeeklyMaintenanceWindow(); weekly != nil {
+			if weekly.GetDay() < 1 || weekly.GetDay() > 7 || weekly.GetHour() < 1 || weekly.GetHour() > 24 {
+				return fmt.Errorf("invalid legacy maintenance window returned by API")
+			}
+			w = legacyWeekly(dayofweek.DayOfWeek(weekly.GetDay()), int(weekly.GetHour()))
+		}
+	}
+	return SetState(d, w, datasource)
 }

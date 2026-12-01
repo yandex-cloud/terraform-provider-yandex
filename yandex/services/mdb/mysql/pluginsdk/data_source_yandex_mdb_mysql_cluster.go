@@ -12,6 +12,7 @@ import (
 	sdkresolversv2 "github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
@@ -340,6 +341,7 @@ func DataSourceYandexMDBMySQLCluster() *schema.Resource {
 					},
 				},
 			},
+			"maintenance_windows": maintenancesdk.DataSourceSchema(),
 			"maintenance_window": {
 				Type:        schema.TypeList,
 				Description: resourceSchema["maintenance_window"].Description,
@@ -573,12 +575,7 @@ func dataSourceYandexMDBMySQLClusterRead(d *schema.ResourceData, meta interface{
 		return err
 	}
 
-	maintenanceWindow, err := flattenMysqlMaintenanceWindow(cluster.MaintenanceWindow)
-	if err != nil {
-		return err
-	}
-
-	if err := d.Set("maintenance_window", maintenanceWindow); err != nil {
+	if err := maintenancesdk.SetClusterState(d, cluster, true); err != nil {
 		return err
 	}
 

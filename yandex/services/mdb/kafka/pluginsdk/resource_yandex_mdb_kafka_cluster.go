@@ -18,6 +18,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
 	kafkasdk "github.com/yandex-cloud/go-sdk/services/mdb/kafka/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
@@ -32,6 +33,9 @@ const (
 
 func ResourceYandexMDBKafkaCluster() *schema.Resource {
 	return &schema.Resource{
+		CustomizeDiff: func(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+			return maintenancesdk.CustomizeDiff(d)
+		},
 		Description: "Manages a Kafka cluster within the Yandex Cloud. For more information, see [the official documentation](https://yandex.cloud/docs/managed-kafka/concepts).\n\n~> Historically, `topic` blocks of the `yandex_mdb_kafka_cluster` resource were used to manage topics of the Kafka cluster. However, this approach has a number of disadvantages. In particular, when adding and removing topics from the tf recipe, terraform generates a diff that misleads the user about the planned changes. Also, this approach turned out to be inconvenient when managing topics through the Kafka Admin API. Therefore, topic management through a separate resource type `yandex_mdb_kafka_topic` was implemented and is now recommended.\n",
 
 		Create: resourceYandexMDBKafkaClusterCreate,
@@ -164,12 +168,14 @@ func ResourceYandexMDBKafkaCluster() *schema.Resource {
 				Optional:    true,
 				Computed:    true,
 			},
+			"maintenance_windows": maintenancesdk.Schema(),
 			"maintenance_window": {
-				Type:        schema.TypeList,
-				Description: "Maintenance policy of the Kafka cluster.",
-				MaxItems:    1,
-				Optional:    true,
-				Computed:    true,
+				ConflictsWith: []string{"maintenance_windows"},
+				Type:          schema.TypeList,
+				Description:   "Maintenance policy of the Kafka cluster.",
+				MaxItems:      1,
+				Optional:      true,
+				Computed:      true,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
@@ -923,7 +929,7 @@ func PrepareKafkaCreateRequest(d *schema.ResourceData, meta *providerconfig.Conf
 		return nil, fmt.Errorf("Error while expanding network id on Kafka Cluster create: %s", err)
 	}
 
-	maintenanceWindow, err := expandKafkaMaintenanceWindow(d)
+	maintenanceWindow, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, fmt.Errorf("error while expanding maintenance window settings on Kafka Cluster create: %s", err)
 	}
@@ -949,7 +955,7 @@ func PrepareKafkaCreateRequest(d *schema.ResourceData, meta *providerconfig.Conf
 		SecurityGroupIds:    securityGroupIds,
 		HostGroupIds:        hostGroupIds,
 		DeletionProtection:  d.Get("deletion_protection").(bool),
-		MaintenanceWindow:   maintenanceWindow,
+		MaintenanceWindows:  maintenanceWindow,
 		DiskEncryptionKeyId: diskEncryptionKeyId,
 	}
 	return &req, nil
@@ -1048,11 +1054,7 @@ func resourceYandexMDBKafkaClusterRead(d *schema.ResourceData, meta interface{})
 
 	d.Set("deletion_protection", cluster.DeletionProtection)
 
-	maintenanceWindow, err := flattenKafkaMaintenanceWindow(cluster.MaintenanceWindow)
-	if err != nil {
-		return err
-	}
-	if err := d.Set("maintenance_window", maintenanceWindow); err != nil {
+	if err := maintenancesdk.SetClusterState(d, cluster, false); err != nil {
 		return err
 	}
 
@@ -1195,13 +1197,13 @@ func listKafkaHosts(ctx context.Context, config *providerconfig.Config, id strin
 }
 
 var mdbKafkaUpdateFieldsMap = map[string]string{
-	"name":                      "name",
-	"description":               "description",
-	"labels":                    "labels",
-	"network_id":                "network_id",
-	"security_group_ids":        "security_group_ids",
-	"deletion_protection":       "deletion_protection",
-	"maintenance_window":        "maintenance_window",
+	"name":                "name",
+	"description":         "description",
+	"labels":              "labels",
+	"network_id":          "network_id",
+	"security_group_ids":  "security_group_ids",
+	"deletion_protection": "deletion_protection",
+
 	"subnet_ids":                "subnet_ids",
 	"config.0.zones":            "config_spec.zone_id",
 	"config.0.version":          "config_spec.version",
@@ -1264,7 +1266,7 @@ func kafkaClusterUpdateRequest(d *schema.ResourceData, config *providerconfig.Co
 		return nil, fmt.Errorf("error expanding network_id settings while updating Kafka cluster: %s", err)
 	}
 
-	maintenanceWindow, err := expandKafkaMaintenanceWindow(d)
+	maintenanceWindow, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, fmt.Errorf("error expanding maintenance window settings while updating Kafka cluster: %s", err)
 	}
@@ -1286,7 +1288,7 @@ func kafkaClusterUpdateRequest(d *schema.ResourceData, config *providerconfig.Co
 		SecurityGroupIds:   sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids")),
 		DeletionProtection: d.Get("deletion_protection").(bool),
 		SubnetIds:          subnets,
-		MaintenanceWindow:  maintenanceWindow,
+		MaintenanceWindows: maintenanceWindow,
 	}
 	return req, nil
 }
@@ -1313,6 +1315,9 @@ func KafkaClusterUpdateRequestWithMask(d *schema.ResourceData, config *providerc
 			}
 		}
 		updatePath = append(updatePath, strings.Replace(path, "{version}", getSuffixVersion(d), -1))
+	}
+	if maintenancesdk.HasChange(d) {
+		updatePath = append(updatePath, "maintenance_windows")
 	}
 
 	if len(updatePath) == 0 {

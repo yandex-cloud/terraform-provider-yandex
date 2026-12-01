@@ -10,6 +10,7 @@ import (
 	sdkresolversv2 "github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
@@ -107,7 +108,7 @@ func DataSourceYandexMDBPostgreSQLCluster() *schema.Resource {
 				Elem:        &schema.Schema{Type: schema.TypeString},
 				Set:         schema.HashString,
 			},
-			"maintenance_windows": pgMaintenanceWindowsDataSourceSchema(),
+			"maintenance_windows": maintenancesdk.DataSourceSchema(),
 			"maintenance_window": {
 				Type:        schema.TypeList,
 				Description: ResourceYandexMDBPostgreSQLCluster().Schema["maintenance_window"].Description,
@@ -590,7 +591,7 @@ func dataSourceYandexMDBPostgreSQLClusterRead(d *schema.ResourceData, meta inter
 		return err
 	}
 
-	if err := SetPGMaintenanceWindowsState(d, cluster.GetMaintenanceWindows(), true); err != nil {
+	if err := maintenancesdk.SetClusterState(d, cluster, true); err != nil {
 		return err
 	}
 

@@ -11,6 +11,7 @@ import (
 	config "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1/config"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 	"google.golang.org/genproto/protobuf/field_mask"
 )
@@ -149,15 +150,9 @@ func updateRedisClusterParams(ctx context.Context, sdk *ycsdk.SDK, diagnostics *
 		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "deletion_protection")
 	}
 
-	if !plan.MaintenanceWindow.Equal(state.MaintenanceWindow) {
-		req.MaintenanceWindow = mdbcommon.ExpandClusterMaintenanceWindow[
-			redis.MaintenanceWindow,
-			redis.WeeklyMaintenanceWindow,
-			redis.AnytimeMaintenanceWindow,
-			redis.WeeklyMaintenanceWindow_WeekDay,
-		](ctx, plan.MaintenanceWindow, diagnostics)
-		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "maintenance_window")
-
+	if windows := maintenance.ChangedSchedule(ctx, state.MaintenanceWindows, state.MaintenanceWindow, plan.MaintenanceWindows, plan.MaintenanceWindow, diagnostics); windows != nil {
+		req.MaintenanceWindows = windows
+		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "maintenance_windows")
 	}
 
 	if !plan.Access.Equal(state.Access) {

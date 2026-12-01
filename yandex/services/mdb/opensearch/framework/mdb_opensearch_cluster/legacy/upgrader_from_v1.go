@@ -20,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	clusterlog "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/log"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/model"
 	common_schema "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/schema"
@@ -436,6 +437,7 @@ func NewUpgraderFromV1(ctx context.Context) resource.StateUpgrader {
 				SecurityGroupIDs:   oldModel.SecurityGroupIDs,
 				ServiceAccountID:   oldModel.ServiceAccountID,
 				DeletionProtection: oldModel.DeletionProtection,
+				MaintenanceWindows: types.ObjectNull(maintenance.AttrTypes),
 				MaintenanceWindow:  oldModel.MaintenanceWindow,
 				AuthSettings:       newAuthSettings,
 				Timeouts:           oldModel.Timeouts,

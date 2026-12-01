@@ -10,11 +10,14 @@ import (
 	greenplumsdk "github.com/yandex-cloud/go-sdk/services/mdb/greenplum/v1"
 	sdkresolversv2 "github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
 func DataSourceYandexMDBGreenplumCluster() *schema.Resource {
+	window := ResourceYandexMDBGreenplumCluster().Schema["maintenance_window"]
+	windowFields := window.Elem.(*schema.Resource).Schema
 	return &schema.Resource{
 		Description: "Get information about a Yandex Managed Greenplum cluster. For more information, see [the official documentation](https://yandex.cloud/docs/managed-greenplum/).\n\n~> Either `cluster_id` or `name` should be specified.\n",
 
@@ -247,22 +250,27 @@ func DataSourceYandexMDBGreenplumCluster() *schema.Resource {
 				Set:         schema.HashString,
 				Computed:    true,
 			},
+			"maintenance_windows": maintenancesdk.DataSourceSchema(),
 			"maintenance_window": {
-				Type:     schema.TypeList,
-				Computed: true,
+				Description: window.Description,
+				Type:        schema.TypeList,
+				Computed:    true,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
-							Type:     schema.TypeString,
-							Computed: true,
+							Description: windowFields["type"].Description,
+							Type:        schema.TypeString,
+							Computed:    true,
 						},
 						"day": {
-							Type:     schema.TypeString,
-							Computed: true,
+							Description: windowFields["day"].Description,
+							Type:        schema.TypeString,
+							Computed:    true,
 						},
 						"hour": {
-							Type:     schema.TypeInt,
-							Computed: true,
+							Description: windowFields["hour"].Description,
+							Type:        schema.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
@@ -584,5 +592,5 @@ func dataSourceYandexMDBGreenplumClusterRead(d *schema.ResourceData, meta interf
 	}
 
 	d.SetId(cluster.Id)
-	return resourceYandexMDBGreenplumClusterRead(d, meta)
+	return readGreenplumClusterRead(d, meta, true)
 }

@@ -26,6 +26,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/common/defaultschema"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 	"golang.org/x/exp/maps"
 )
@@ -541,6 +542,7 @@ func (r *redisClusterResource) Schema(ctx context.Context,
 					},
 				},
 			},
+			"maintenance_windows": maintenance.Schema(),
 			"maintenance_window": schema.SingleNestedAttribute{
 				Optional:            true,
 				Computed:            true,
@@ -585,13 +587,15 @@ func (r *redisClusterResource) Read(ctx context.Context, req resource.ReadReques
 }
 
 func (r *redisClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	maintenance.ModifyPlan[types.Object](ctx, req, resp)
+
 	if req.Plan.Raw.IsNull() || req.State.Raw.IsNull() {
 		return
 	}
 	var plan Cluster
 	var state Cluster
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(resp.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -743,4 +747,8 @@ func (r *redisClusterResource) ImportState(ctx context.Context, req resource.Imp
 		"you need to run `terraform apply` to fully",
 	)
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
+}
+
+func (r *redisClusterResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	maintenance.ValidateConfig[types.Object](ctx, req, resp)
 }

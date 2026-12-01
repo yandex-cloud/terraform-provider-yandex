@@ -8,6 +8,7 @@ import (
 
 	redissdk "github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	"google.golang.org/protobuf/types/known/wrapperspb"
@@ -41,6 +42,9 @@ func ResourceYandexMDBRedisCluster() *schema.Resource {
 			State: schema.ImportStatePassthrough,
 		},
 		CustomizeDiff: func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+			if err := maintenancesdk.CustomizeDiff(d); err != nil {
+				return err
+			}
 			return ValidateRedisClusterPasswordConflict(d)
 		},
 
@@ -438,12 +442,14 @@ func ResourceYandexMDBRedisCluster() *schema.Resource {
 				Set:         schema.HashString,
 				Optional:    true,
 			},
+			"maintenance_windows": maintenancesdk.Schema(),
 			"maintenance_window": {
-				Type:        schema.TypeList,
-				Description: "Maintenance window settings.",
-				MaxItems:    1,
-				Optional:    true,
-				Computed:    true,
+				ConflictsWith: []string{"maintenance_windows"},
+				Type:          schema.TypeList,
+				Description:   "Maintenance window settings.",
+				MaxItems:      1,
+				Optional:      true,
+				Computed:      true,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
@@ -615,7 +621,7 @@ func prepareCreateRedisRequest(d *schema.ResourceData, meta *providerconfig.Conf
 		return nil, fmt.Errorf("Error resolving persistence_mode while creating Redis Cluster: %s", err)
 	}
 
-	mw, err := expandRedisMaintenanceWindow(d)
+	mw, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, fmt.Errorf("Error while expanding maintenance window on Redis Cluster create: %s", err)
 	}
@@ -642,7 +648,7 @@ func prepareCreateRedisRequest(d *schema.ResourceData, meta *providerconfig.Conf
 		AnnounceHostnames:   d.Get("announce_hostnames").(bool),
 		SecurityGroupIds:    securityGroupIds,
 		DeletionProtection:  d.Get("deletion_protection").(bool),
-		MaintenanceWindow:   mw,
+		MaintenanceWindows:  mw,
 		AuthSentinel:        d.Get("auth_sentinel").(bool),
 		DiskEncryptionKeyId: diskEncryptionKeyId,
 	}
@@ -744,8 +750,7 @@ func resourceYandexMDBRedisClusterRead(d *schema.ResourceData, meta interface{})
 		return err
 	}
 
-	mw := flattenRedisMaintenanceWindow(cluster.MaintenanceWindow)
-	if err := d.Set("maintenance_window", mw); err != nil {
+	if err := maintenancesdk.SetClusterState(d, cluster, false); err != nil {
 		return err
 	}
 
@@ -991,13 +996,13 @@ func updateRedisClusterParams(d *schema.ResourceData, meta interface{}) error {
 
 	}
 
-	if d.HasChange("maintenance_window") {
-		mw, err := expandRedisMaintenanceWindow(d)
+	if maintenancesdk.HasChange(d) {
+		mw, err := maintenancesdk.Expand(d)
 		if err != nil {
 			return err
 		}
-		req.MaintenanceWindow = mw
-		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "maintenance_window")
+		req.MaintenanceWindows = mw
+		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "maintenance_windows")
 
 	}
 	if d.HasChange("access") {
@@ -1155,25 +1160,6 @@ func updateRedisClusterHosts(d *schema.ResourceData, meta interface{}) error {
 		return err
 	}
 
-	return nil
-}
-
-//nolint:unused
-func updateRedisMaintenanceWindow(ctx context.Context, config *providerconfig.Config, d *schema.ResourceData, mw *redis.MaintenanceWindow) error {
-	op, err :=
-		redissdk.NewClusterClient(config.SDK).Update(ctx, &redis.UpdateClusterRequest{
-			ClusterId:         d.Id(),
-			MaintenanceWindow: mw,
-			UpdateMask:        &field_mask.FieldMask{Paths: []string{"maintenance_window"}},
-		})
-
-	if err != nil {
-		return fmt.Errorf("error while requesting API to update maintenance window in Redis Cluster %q: %s", d.Id(), err)
-	}
-	_, err = op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("error while updating maintenance window in Redis Cluster %q: %s", d.Id(), err)
-	}
 	return nil
 }
 

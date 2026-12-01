@@ -4,12 +4,22 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/stretchr/testify/require"
+	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
+	"google.golang.org/genproto/googleapis/type/dayofweek"
+	"google.golang.org/genproto/googleapis/type/timeofday"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
+
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkresource "github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 )
 
@@ -175,5 +185,69 @@ func TestGreenplumClusterPasswordRedaction(t *testing.T) {
 	}
 	if dump := validate.ProtoDump(redactedUpdate); strings.Contains(dump, "update-secret") {
 		t.Fatalf("redacted update request contains the password: %s", dump)
+	}
+}
+
+func TestMaintenanceWindowsLegacyProjection(t *testing.T) {
+	ctx := context.Background()
+	var diags diag.Diagnostics
+	prior := types.ObjectNull(maintenance.AttrTypes)
+	slot := &mdb.MaintenanceWindowSlot{
+		Day: dayofweek.DayOfWeek_MONDAY, StartTime: &timeofday.TimeOfDay{Hours: 23},
+		Duration: durationpb.New(time.Hour), AllowTemporaryUnavailability: true,
+	}
+	cluster := &greenplum.Cluster{MaintenanceWindows: &mdb.MaintenanceWindows{Policy: &mdb.MaintenanceWindows_WeeklyMaintenanceSchedule{
+		WeeklyMaintenanceSchedule: &mdb.WeeklyMaintenanceSchedule{Slots: []*mdb.MaintenanceWindowSlot{slot}},
+	}}}
+	modern, legacy := flattenClusterMaintenance(ctx, cluster, prior, false, &diags)
+	require.False(t, diags.HasError(), "%v", diags)
+	require.True(t, modern.IsNull())
+	weekly := legacy.Attributes()["weekly_maintenance_window"].(types.Object)
+	require.Equal(t, int64(24), weekly.Attributes()["hour"].(types.Int64).ValueInt64())
+
+	roundTrip := maintenance.Expand(ctx, modern, legacyMaintenanceWindow(legacy), &diags)
+	require.False(t, diags.HasError(), "%v", diags)
+	require.True(t, proto.Equal(cluster.MaintenanceWindows, roundTrip))
+
+	modern, legacy = flattenClusterMaintenance(ctx, cluster, prior, true, &diags)
+	require.False(t, modern.IsNull())
+	require.False(t, legacy.IsNull())
+
+	slot.StartTime.Minutes = 30
+	modern, legacy = flattenClusterMaintenance(ctx, cluster, prior, false, &diags)
+	require.False(t, diags.HasError(), "%v", diags)
+	require.False(t, modern.IsNull())
+	require.True(t, legacy.IsNull())
+}
+
+func TestLegacyMaintenanceWindowUnknownSibling(t *testing.T) {
+	ctx := context.Background()
+	anytime := types.ObjectValueMust(yandexMdbGreenplumClusterV2MaintenanceWindowAnytimeModelType.AttrTypes, map[string]attr.Value{})
+	weekly := types.ObjectValueMust(yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowModelType.AttrTypes, map[string]attr.Value{
+		"day": types.StringValue("SUN"), "hour": types.Int64Value(1),
+	})
+	for _, tc := range []struct {
+		name            string
+		anytime, weekly types.Object
+	}{
+		{"anytime", anytime, types.ObjectUnknown(weekly.AttributeTypes(ctx))},
+		{"weekly", types.ObjectUnknown(anytime.AttributeTypes(ctx)), weekly},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			window := types.ObjectValueMust(yandexMdbGreenplumClusterV2MaintenanceWindowModelType.AttrTypes, map[string]attr.Value{
+				"anytime": tc.anytime, "weekly_maintenance_window": tc.weekly,
+			})
+			var diags diag.Diagnostics
+			policy := maintenance.ExpandSchedule(ctx, types.ObjectNull(maintenance.AttrTypes), legacyMaintenanceWindow(window), &diags)
+			require.False(t, diags.HasError(), "%v", diags)
+			if tc.name == "anytime" {
+				require.NotNil(t, policy.GetAnytime())
+			} else {
+				slots := policy.GetWeeklyMaintenanceSchedule().GetSlots()
+				require.Len(t, slots, 1)
+				require.Equal(t, dayofweek.DayOfWeek_SUNDAY, slots[0].GetDay())
+				require.Zero(t, slots[0].GetStartTime().GetHours())
+			}
+		})
 	}
 }

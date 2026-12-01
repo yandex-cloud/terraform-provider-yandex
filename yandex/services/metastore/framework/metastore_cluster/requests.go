@@ -12,6 +12,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/metastore/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
@@ -40,7 +41,7 @@ func BuildCreateClusterRequest(ctx context.Context, plan *ClusterModel, provider
 			SubnetIds:        expandCollection[types.Set, []string](ctx, plan.SubnetIds, diags),
 			SecurityGroupIds: expandCollection[types.Set, []string](ctx, plan.SecurityGroupIds, diags),
 		},
-		MaintenanceWindow: expandMaintenanceWindow(plan.MaintenanceWindow, diags),
+		MaintenanceWindows: maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, diags),
 	}
 
 	return clusterCreateRequest, *diags
@@ -117,9 +118,9 @@ func BuildUpdateClusterRequest(ctx context.Context, state *ClusterModel, plan *C
 		updateMaskPaths = append(updateMaskPaths, "network_spec.subnet_ids")
 	}
 
-	if !plan.MaintenanceWindow.Equal(state.MaintenanceWindow) {
-		updateClusterRequest.SetMaintenanceWindow(expandMaintenanceWindow(plan.MaintenanceWindow, diags))
-		updateMaskPaths = append(updateMaskPaths, "maintenance_window")
+	if windows := maintenance.ChangedSchedule(ctx, state.MaintenanceWindows, state.MaintenanceWindow, plan.MaintenanceWindows, plan.MaintenanceWindow, diags); windows != nil {
+		updateClusterRequest.MaintenanceWindows = windows
+		updateMaskPaths = append(updateMaskPaths, "maintenance_windows")
 	}
 
 	if !stringsAreEqual(plan.Version, state.Version) {
@@ -280,46 +281,4 @@ func expandWarehouseConfig(wc basetypes.ObjectValue) *metastore.WarehouseConfig 
 	return &metastore.WarehouseConfig{
 		Warehouse: &metastore.WarehouseConfig_S3{S3: s3},
 	}
-}
-
-func expandMaintenanceWindow(mw MaintenanceWindowValue, diags *diag.Diagnostics) *metastore.MaintenanceWindow {
-	if mw.IsNull() {
-		return nil
-	}
-
-	maintenanceWindow := &metastore.MaintenanceWindow{}
-
-	switch mw.MaintenanceWindowType.ValueString() {
-	case "ANYTIME":
-		if !mw.Day.IsNull() || !mw.Hour.IsNull() {
-			diags.AddError(
-				"Invalid Metastore maintenance window configuration",
-				"Any of attributes `day` and `hour` must not be specified for `ANYTIME` window type",
-			)
-			return nil
-		}
-		maintenanceWindow.SetAnytime(&metastore.AnytimeMaintenanceWindow{})
-	case "WEEKLY":
-		if mw.Day.IsNull() || mw.Hour.IsNull() {
-			diags.AddError(
-				"Invalid Metastore maintenance window configuration",
-				"Attributes `day` and `hour` booth must be specified for `WEEKLY` window type",
-			)
-			return nil
-		}
-
-		day := mw.Day.ValueString()
-		maintenanceWindow.SetWeeklyMaintenanceWindow(&metastore.WeeklyMaintenanceWindow{
-			Day:  metastore.WeeklyMaintenanceWindow_WeekDay(metastore.WeeklyMaintenanceWindow_WeekDay_value[day]),
-			Hour: mw.Hour.ValueInt64(),
-		})
-	default:
-		diags.AddError(
-			"Invalid Metastore maintenance window configuration",
-			fmt.Sprintf("Type must be `ANYTIME` or `WEEKLY`, but '%s' given", mw.MaintenanceWindowType.ValueString()),
-		)
-		return nil
-	}
-
-	return maintenanceWindow
 }

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 
+	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
+
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/airflow/v1"
@@ -12,6 +14,7 @@ import (
 	"google.golang.org/genproto/protobuf/field_mask"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 )
 
@@ -62,7 +65,7 @@ func BuildCreateClusterRequest(ctx context.Context, clusterModel *ClusterModel, 
 		ServiceAccountId:   common.ServiceAccountId,
 		Logging:            common.Logging,
 		AdminPassword:      clusterModel.AdminPassword.ValueString(),
-		MaintenanceWindow:  common.MaintenanceWindow,
+		MaintenanceWindows: common.MaintenanceWindows,
 	}
 	if common.DagProcessor != nil {
 		clusterCreateRequest.Config.DagProcessor = common.DagProcessor
@@ -83,16 +86,17 @@ type CommonForCreateAndUpdate struct {
 	AirflowVersion     string
 	PythonVersion      string
 
-	AirflowConfig     *airflow.AirflowConfig
-	Webserver         *airflow.WebserverConfig
-	Scheduler         *airflow.SchedulerConfig
-	DagProcessor      *airflow.DagProcessorConfig
-	Worker            *airflow.WorkerConfig
-	Triggerer         *airflow.TriggererConfig
-	Dependencies      *airflow.Dependencies
-	Lockbox           *airflow.LockboxConfig
-	Datacatalog       *airflow.DatacatalogConfig
-	MaintenanceWindow *airflow.MaintenanceWindow
+	AirflowConfig *airflow.AirflowConfig
+	Webserver     *airflow.WebserverConfig
+	Scheduler     *airflow.SchedulerConfig
+	DagProcessor  *airflow.DagProcessorConfig
+	Worker        *airflow.WorkerConfig
+	Triggerer     *airflow.TriggererConfig
+	Dependencies  *airflow.Dependencies
+	Lockbox       *airflow.LockboxConfig
+	Datacatalog   *airflow.DatacatalogConfig
+
+	MaintenanceWindows *mdb.MaintenanceWindows
 }
 
 func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterModel) (*CommonForCreateAndUpdate, []string, diag.Diagnostics) {
@@ -332,44 +336,11 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 		updateMaskPaths = append(updateMaskPaths, "config_spec.triggerer")
 	}
 
-	var maintenanceWindow *airflow.MaintenanceWindow
-	if !plan.MaintenanceWindow.IsNull() && !plan.MaintenanceWindow.IsUnknown() {
-		maintenanceWindow = &airflow.MaintenanceWindow{}
-
-		switch plan.MaintenanceWindow.MaintenanceWindowType.ValueString() {
-		case "ANYTIME":
-			if !plan.MaintenanceWindow.Day.IsNull() || !plan.MaintenanceWindow.Hour.IsNull() {
-				diags.AddError(
-					"Invalid Airflow maintenance window configuration",
-					"Any of attributes `day` and `hour` must not be specified for `ANYTIME` window type",
-				)
-				return nil, nil, diags
-			}
-			maintenanceWindow.SetAnytime(&airflow.AnytimeMaintenanceWindow{})
-		case "WEEKLY":
-			if plan.MaintenanceWindow.Day.IsNull() || plan.MaintenanceWindow.Hour.IsNull() {
-				diags.AddError(
-					"Invalid Airflow maintenance window configuration",
-					"Attributes `day` and `hour` booth must be specified for `WEEKLY` window type",
-				)
-				return nil, nil, diags
-			}
-
-			day := plan.MaintenanceWindow.Day.ValueString()
-			maintenanceWindow.SetWeeklyMaintenanceWindow(&airflow.WeeklyMaintenanceWindow{
-				Day:  airflow.WeeklyMaintenanceWindow_WeekDay(airflow.WeeklyMaintenanceWindow_WeekDay_value[day]),
-				Hour: plan.MaintenanceWindow.Hour.ValueInt64(),
-			})
-		default:
-			diags.AddError(
-				"Invalid Airflow maintenance window configuration",
-				fmt.Sprintf("Type must be `ANYTIME` or `WEEKLY`, but '%s' given", plan.MaintenanceWindow.MaintenanceWindowType.ValueString()),
-			)
-			return nil, nil, diags
-		}
-	}
-	if state != nil && !plan.MaintenanceWindow.Equal(state.MaintenanceWindow) {
-		updateMaskPaths = append(updateMaskPaths, "maintenance_window")
+	var windows *mdb.MaintenanceWindows
+	if state == nil {
+		windows = maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags)
+	} else if windows = maintenance.ChangedSchedule(ctx, state.MaintenanceWindows, state.MaintenanceWindow, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags); windows != nil {
+		updateMaskPaths = append(updateMaskPaths, "maintenance_windows")
 	}
 
 	params := &CommonForCreateAndUpdate{
@@ -393,9 +364,9 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 			PipPackages: pipPackages,
 			DebPackages: debPackages,
 		},
-		Lockbox:           lockboxConfig,
-		Datacatalog:       datacatalogConfig,
-		MaintenanceWindow: maintenanceWindow,
+		Lockbox:            lockboxConfig,
+		Datacatalog:        datacatalogConfig,
+		MaintenanceWindows: windows,
 	}
 
 	return params, updateMaskPaths, diags
@@ -448,7 +419,7 @@ func BuildUpdateClusterRequest(ctx context.Context, state *ClusterModel, plan *C
 		DeletionProtection: common.DeletionProtection,
 		ServiceAccountId:   common.ServiceAccountId,
 		Logging:            common.Logging,
-		MaintenanceWindow:  common.MaintenanceWindow,
+		MaintenanceWindows: common.MaintenanceWindows,
 	}
 	if common.DagProcessor != nil {
 		updateClusterRequest.ConfigSpec.DagProcessor = common.DagProcessor

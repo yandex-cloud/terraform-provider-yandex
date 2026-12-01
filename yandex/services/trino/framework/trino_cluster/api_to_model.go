@@ -13,10 +13,15 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
 
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/timestamp"
 )
 
 func ClusterToState(ctx context.Context, cluster *trino.Cluster, state *ClusterModel) diag.Diagnostics {
+	return clusterToState(ctx, cluster, state, false)
+}
+
+func clusterToState(ctx context.Context, cluster *trino.Cluster, state *ClusterModel, datasource bool) diag.Diagnostics {
 	tflog.Debug(ctx, fmt.Sprintf("clusterToState: Trino cluster state: %+v", state))
 	tflog.Debug(ctx, fmt.Sprintf("clusterToState: Received Trino cluster data: %+v", cluster))
 
@@ -108,11 +113,19 @@ func ClusterToState(ctx context.Context, cluster *trino.Cluster, state *ClusterM
 		state.Logging = loggingConfig
 	}
 
-	maintenanceWindow, diags := maintenanceWindowFromAPI(cluster.GetMaintenanceWindow())
-	if diags.HasError() {
-		return diags
+	if windows := cluster.GetMaintenanceWindows(); windows != nil {
+		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.FlattenTyped(ctx, state.MaintenanceWindows, state.MaintenanceWindow, windows, datasource, &diags)
+		if diags.HasError() {
+			return diags
+		}
+	} else {
+		state.MaintenanceWindows = types.ObjectNull(maintenance.AttrTypes)
+		maintenanceWindow, diags := maintenanceWindowFromAPI(cluster.GetMaintenanceWindow())
+		if diags.HasError() {
+			return diags
+		}
+		state.MaintenanceWindow = maintenanceWindow
 	}
-	state.MaintenanceWindow = maintenanceWindow
 
 	newResourceGroupsModel := ResourceGroupsFromAPI(cluster.GetTrino().GetResourceManagement().GetResourceGroups())
 	equal, diags := resourceGroupsAreEqual(state.ResourceGroupsJson, newResourceGroupsModel)

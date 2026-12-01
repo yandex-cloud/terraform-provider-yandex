@@ -12,10 +12,15 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/airflow/v1"
 
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/timestamp"
 )
 
 func ClusterToState(ctx context.Context, cluster *airflow.Cluster, state *ClusterModel) diag.Diagnostics {
+	return clusterToState(ctx, cluster, state, false)
+}
+
+func clusterToState(ctx context.Context, cluster *airflow.Cluster, state *ClusterModel, datasource bool) diag.Diagnostics {
 	tflog.Debug(ctx, fmt.Sprintf("clusterToState: Airflow cluster state: %+v", state))
 	tflog.Debug(ctx, fmt.Sprintf("clusterToState: Received Airflow cluster data: %+v", cluster))
 
@@ -114,11 +119,19 @@ func ClusterToState(ctx context.Context, cluster *airflow.Cluster, state *Cluste
 		state.AirflowConfig = airflowConfig
 	}
 
-	maintenanceWindow, diags := maintenanceWindowFromAPI(cluster.GetMaintenanceWindow())
-	if diags.HasError() {
-		return diags
+	if windows := cluster.GetMaintenanceWindows(); windows != nil {
+		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.FlattenTyped(ctx, state.MaintenanceWindows, state.MaintenanceWindow, windows, datasource, &diags)
+		if diags.HasError() {
+			return diags
+		}
+	} else {
+		state.MaintenanceWindows = types.ObjectNull(maintenance.AttrTypes)
+		maintenanceWindow, diags := maintenanceWindowFromAPI(cluster.GetMaintenanceWindow())
+		if diags.HasError() {
+			return diags
+		}
+		state.MaintenanceWindow = maintenanceWindow
 	}
-	state.MaintenanceWindow = maintenanceWindow
 
 	return diags
 }

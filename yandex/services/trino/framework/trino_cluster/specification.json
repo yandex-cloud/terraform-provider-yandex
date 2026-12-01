@@ -424,6 +424,19 @@
             }
           },
           {
+            "name": "maintenance_windows",
+            "single_nested": {
+              "computed_optional_required": "computed_optional",
+              "description": "Maintenance schedule in UTC.",
+              "custom_type": {
+                "import": {"path": "github.com/hashicorp/terraform-plugin-framework/types"},
+                "type": "types.ObjectType{}",
+                "value_type": "types.Object"
+              },
+              "attributes": []
+            }
+          },
+          {
             "name": "maintenance_window",
             "single_nested": {
               "computed_optional_required": "computed_optional",

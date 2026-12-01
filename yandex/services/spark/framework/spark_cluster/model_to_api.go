@@ -3,12 +3,15 @@ package spark_cluster
 import (
 	"context"
 
+	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
+
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/spark/v1"
 	"google.golang.org/genproto/protobuf/field_mask"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 )
 
@@ -52,7 +55,7 @@ func BuildCreateClusterRequest(ctx context.Context, clusterModel *ClusterModel, 
 		DeletionProtection: common.DeletionProtection,
 		ServiceAccountId:   common.ServiceAccountId,
 		Logging:            common.Logging,
-		MaintenanceWindow:  common.MaintenanceWindow,
+		MaintenanceWindows: common.MaintenanceWindows,
 	}
 
 	return clusterCreateRequest, diags
@@ -67,7 +70,8 @@ type CommonForCreateAndUpdate struct {
 	DeletionProtection bool
 	ServiceAccountId   string
 	Logging            *spark.LoggingConfig
-	MaintenanceWindow  *spark.MaintenanceWindow
+
+	MaintenanceWindows *mdb.MaintenanceWindows
 }
 
 func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterModel) (*CommonForCreateAndUpdate, []string, diag.Diagnostics) {
@@ -343,35 +347,11 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 		updateMaskPaths = append(updateMaskPaths, "logging")
 	}
 
-	maintenanceWindow := &spark.MaintenanceWindow{}
-
-	if !plan.MaintenanceWindow.IsNull() {
-		if mwType := plan.MaintenanceWindow.MaintenanceWindowType.ValueString(); mwType == "ANYTIME" {
-			maintenanceWindow.Policy = &spark.MaintenanceWindow_Anytime{
-				Anytime: &spark.AnytimeMaintenanceWindow{},
-			}
-		} else if mwType == "WEEKLY" {
-			mwDay := plan.MaintenanceWindow.Day.ValueString()
-			mwHour := plan.MaintenanceWindow.Hour.ValueInt64()
-
-			day := spark.WeeklyMaintenanceWindow_WeekDay_value[mwDay]
-
-			maintenanceWindow.Policy = &spark.MaintenanceWindow_WeeklyMaintenanceWindow{
-				WeeklyMaintenanceWindow: &spark.WeeklyMaintenanceWindow{
-					Hour: mwHour,
-					Day:  spark.WeeklyMaintenanceWindow_WeekDay(day),
-				},
-			}
-		} else {
-			diags.AddError(
-				"Invalid maintenance window configuration.",
-				"maintenance_window.type should be ANYTIME or WEEKLY",
-			)
-			return nil, nil, diags
-		}
-	}
-	if state != nil && !maintenanceWindowsAreEqual(plan.MaintenanceWindow, state.MaintenanceWindow) {
-		updateMaskPaths = append(updateMaskPaths, "maintenance_window")
+	var windows *mdb.MaintenanceWindows
+	if state == nil {
+		windows = maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags)
+	} else if windows = maintenance.ChangedSchedule(ctx, state.MaintenanceWindows, state.MaintenanceWindow, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags); windows != nil {
+		updateMaskPaths = append(updateMaskPaths, "maintenance_windows")
 	}
 
 	params := &CommonForCreateAndUpdate{
@@ -383,7 +363,7 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 		DeletionProtection: plan.DeletionProtection.ValueBool(),
 		ServiceAccountId:   plan.ServiceAccountId.ValueString(),
 		Logging:            loggingConfig,
-		MaintenanceWindow:  maintenanceWindow,
+		MaintenanceWindows: windows,
 	}
 
 	return params, updateMaskPaths, diags
@@ -439,7 +419,7 @@ func BuildUpdateClusterRequest(ctx context.Context, state *ClusterModel, plan *C
 		DeletionProtection: common.DeletionProtection,
 		ServiceAccountId:   common.ServiceAccountId,
 		Logging:            common.Logging,
-		MaintenanceWindow:  common.MaintenanceWindow,
+		MaintenanceWindows: common.MaintenanceWindows,
 	}
 
 	return updateClusterRequest, diags

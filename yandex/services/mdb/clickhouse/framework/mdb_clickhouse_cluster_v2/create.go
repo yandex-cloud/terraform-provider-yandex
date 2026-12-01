@@ -11,6 +11,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/framework/mdb_clickhouse_cluster_v2/models"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/framework/mdb_clickhouse_cluster_v2/utils"
 )
@@ -64,25 +65,20 @@ func prepareClusterCreateRequest(
 		}
 	}
 	return &clickhouse.CreateClusterRequest{
-		Name:               plan.Name.ValueString(),
-		Description:        plan.Description.ValueString(),
-		FolderId:           mdbcommon.ExpandFolderId(ctx, plan.FolderId, providerConfig, diags),
-		NetworkId:          plan.NetworkId.ValueString(),
-		Environment:        mdbcommon.ExpandEnvironment[clickhouse.Cluster_Environment](ctx, plan.Environment, diags),
-		Labels:             mdbcommon.ExpandLabels(ctx, plan.Labels, diags),
-		HostSpecs:          hostSpecsSlice,
-		ShardSpecs:         models.ExpandListShard(ctx, plan.Shards, plan.Id.ValueString(), diags),
-		ServiceAccountId:   plan.ServiceAccountId.ValueString(),
-		DatabaseSpecs:      databaseSpec,
-		ConfigSpec:         configSpec,
-		DeletionProtection: plan.DeletionProtection.ValueBool(),
-		SecurityGroupIds:   mdbcommon.ExpandSecurityGroupIds(ctx, plan.SecurityGroupIds, diags),
-		MaintenanceWindow: mdbcommon.ExpandClusterMaintenanceWindow[
-			clickhouse.MaintenanceWindow,
-			clickhouse.WeeklyMaintenanceWindow,
-			clickhouse.AnytimeMaintenanceWindow,
-			clickhouse.WeeklyMaintenanceWindow_WeekDay,
-		](ctx, plan.MaintenanceWindow, diags),
+		Name:                plan.Name.ValueString(),
+		Description:         plan.Description.ValueString(),
+		FolderId:            mdbcommon.ExpandFolderId(ctx, plan.FolderId, providerConfig, diags),
+		NetworkId:           plan.NetworkId.ValueString(),
+		Environment:         mdbcommon.ExpandEnvironment[clickhouse.Cluster_Environment](ctx, plan.Environment, diags),
+		Labels:              mdbcommon.ExpandLabels(ctx, plan.Labels, diags),
+		HostSpecs:           hostSpecsSlice,
+		ShardSpecs:          models.ExpandListShard(ctx, plan.Shards, plan.Id.ValueString(), diags),
+		ServiceAccountId:    plan.ServiceAccountId.ValueString(),
+		DatabaseSpecs:       databaseSpec,
+		ConfigSpec:          configSpec,
+		DeletionProtection:  plan.DeletionProtection.ValueBool(),
+		SecurityGroupIds:    mdbcommon.ExpandSecurityGroupIds(ctx, plan.SecurityGroupIds, diags),
+		MaintenanceWindows:  maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, diags),
 		DiskEncryptionKeyId: mdbcommon.ExpandStringWrapper(ctx, plan.DiskEncryptionKeyId, diags),
 	}
 }
@@ -366,13 +362,8 @@ func prepareRestoreRequest(
 		},
 		DeletionProtection: plan.DeletionProtection.ValueBool(),
 		SecurityGroupIds:   mdbcommon.ExpandSecurityGroupIds(ctx, plan.SecurityGroupIds, &diags),
-		MaintenanceWindow: mdbcommon.ExpandClusterMaintenanceWindow[
-			clickhouse.MaintenanceWindow,
-			clickhouse.WeeklyMaintenanceWindow,
-			clickhouse.AnytimeMaintenanceWindow,
-			clickhouse.WeeklyMaintenanceWindow_WeekDay,
-		](ctx, plan.MaintenanceWindow, &diags),
-		PartialRestore: partialRestore,
+		MaintenanceWindows: maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags),
+		PartialRestore:     partialRestore,
 	}, diags
 
 }

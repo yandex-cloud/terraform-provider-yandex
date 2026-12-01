@@ -21,6 +21,7 @@ import (
 	postgresqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/postgresql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/operationcompat"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
@@ -156,10 +157,10 @@ func ResourceYandexMDBPostgreSQLCluster() *schema.Resource {
 				ForceNew:    true,
 				Elem:        resourceYandexMDBPostgreSQLClusterRestoreBlock(),
 			},
-			"maintenance_windows": PgMaintenanceWindowsSchema(),
+			"maintenance_windows": maintenancesdk.Schema(),
 			"maintenance_window": {
 				Type:          schema.TypeList,
-				Description:   "Legacy maintenance policy. Conflicts with maintenance_windows. Weekly hour 1 means 00:00 UTC and hour 24 means 23:00 UTC; the window lasts one hour and permits temporary write unavailability.",
+				Description:   "Legacy maintenance policy. Conflicts with maintenance_windows. Weekly hour 1 means 00:00 UTC and hour 24 means 23:00 UTC; the window lasts one hour and permits temporary unavailability.",
 				ConflictsWith: []string{"maintenance_windows"},
 				MaxItems:      1,
 				Optional:      true,
@@ -747,7 +748,7 @@ func resourceYandexMDBPostgreSQLClusterRead(d *schema.ResourceData, meta interfa
 		return err
 	}
 
-	if err := SetPGMaintenanceWindowsState(d, cluster.GetMaintenanceWindows(), false); err != nil {
+	if err := maintenancesdk.SetClusterState(d, cluster, false); err != nil {
 		return err
 	}
 
@@ -1003,7 +1004,7 @@ func PrepareCreatePostgreSQLRequest(d *schema.ResourceData, meta *providerconfig
 		return nil, fmt.Errorf("Error while expanding network id on PostgreSQL Cluster create: %s", err)
 	}
 
-	maintenanceWindow, err := ExpandPGMaintenanceWindows(d)
+	maintenanceWindow, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, fmt.Errorf("Error while expanding maintenance window id on PostgreSQL Cluster create: %s", err)
 	}
@@ -1130,7 +1131,7 @@ func PrepareUpdatePostgreSQLClusterParamsRequest(d *schema.ResourceData, config 
 		return nil, fmt.Errorf("host_group_ids change is not supported yet")
 	}
 
-	maintenanceWindow, err := ExpandPGMaintenanceWindows(d)
+	maintenanceWindow, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, fmt.Errorf("error expanding maintenance_window while updating PostgreSQL cluster: %s", err)
 	}
@@ -1512,7 +1513,7 @@ func resourceYandexMDBPostgreSQLClusterCustomizeDiff(ctx context.Context, d *sch
 	if err := validatePGHostPriorityRequiresName(d); err != nil {
 		return err
 	}
-	if err := CustomizePGMaintenanceWindowsDiff(d); err != nil {
+	if err := maintenancesdk.CustomizeDiff(d); err != nil {
 		return err
 	}
 	postgresqlConfig, ok := d.GetOkExists("config.0.postgresql_config")

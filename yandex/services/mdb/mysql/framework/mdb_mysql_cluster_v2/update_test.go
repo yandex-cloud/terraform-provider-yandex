@@ -22,6 +22,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	msconfig "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1/config"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/mysql/testfixtures"
 	"google.golang.org/genproto/googleapis/type/timeofday"
 	"google.golang.org/protobuf/proto"
@@ -88,7 +89,6 @@ func TestYandexProvider_MDBMySQLClusterPrepateUpdateRequestBasic(t *testing.T) {
 				"config_spec.mysql_config_8_0.innodb_print_all_deadlocks",
 				"security_group_ids",
 				"deletion_protection",
-				"maintenance_window",
 			},
 		},
 	}
@@ -455,4 +455,29 @@ func mysqlResourcePlan(t *testing.T, state, configured, proposed tfsdk.State) tf
 	raw, err := response.PlannedState.Unmarshal(state.Raw.Type())
 	require.NoError(t, err)
 	return tfsdk.Plan{Schema: state.Schema, Raw: raw}
+}
+
+func TestMaintenanceWindowUpdateUsesOnlyWindows(t *testing.T) {
+	ctx := context.Background()
+	legacy := baseCluster
+	unmanaged := legacy
+	unmanaged.MaintenanceWindow = types.ObjectNull(expectedMWAttrs)
+	req, diags := prepareUpdateRequest(ctx, &unmanaged, &legacy)
+	require.False(t, diags.HasError(), "%v", diags)
+	require.Equal(t, []string{"maintenance_windows"}, req.GetUpdateMask().GetPaths())
+	require.Nil(t, req.GetMaintenanceWindow())
+	require.True(t, proto.Equal(expectedMondayMaintenanceWindows(), req.GetMaintenanceWindows()))
+
+	modern := unmanaged
+	modern.MaintenanceWindows, _ = maintenance.Flatten(ctx, types.ObjectNull(maintenance.AttrTypes), req.GetMaintenanceWindows(), true, &diags)
+	require.False(t, diags.HasError(), "%v", diags)
+	for _, tc := range []struct{ prior, plan *Cluster }{
+		{&legacy, &modern}, {&modern, &legacy}, {&legacy, &unmanaged},
+	} {
+		req, diags := prepareUpdateRequest(ctx, tc.prior, tc.plan)
+		require.False(t, diags.HasError(), "%v", diags)
+		require.Empty(t, req.GetUpdateMask().GetPaths())
+		require.Nil(t, req.GetMaintenanceWindow())
+		require.Nil(t, req.GetMaintenanceWindows())
+	}
 }

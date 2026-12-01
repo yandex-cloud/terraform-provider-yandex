@@ -29,6 +29,7 @@ import (
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"google.golang.org/genproto/protobuf/field_mask"
 )
 
@@ -145,6 +146,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			},
 			"deletion_protection": defaultschema.DeletionProtection(),
 			"security_group_ids":  defaultschema.SecurityGroupIds(),
+			"maintenance_windows": maintenance.Schema(),
 			"maintenance_window": schema.SingleNestedAttribute{
 				MarkdownDescription: "Maintenance policy of the Sharded PostgreSQL cluster.",
 				Optional:            true,
@@ -566,7 +568,12 @@ func (r *clusterResource) refreshResourceState(ctx context.Context, state *Clust
 	state.Environment = types.StringValue(cluster.Environment.String())
 	state.Labels = flattenMapString(ctx, cluster.Labels, respDiagnostics)
 	state.DeletionProtection = types.BoolValue(cluster.GetDeletionProtection())
-	state.MaintenanceWindow = flattenMaintenanceWindow(ctx, cluster.MaintenanceWindow, respDiagnostics)
+	if windows := cluster.GetMaintenanceWindows(); windows != nil {
+		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.Flatten(ctx, state.MaintenanceWindows, windows, false, respDiagnostics)
+	} else {
+		state.MaintenanceWindows = types.ObjectNull(maintenance.AttrTypes)
+		state.MaintenanceWindow = flattenMaintenanceWindow(ctx, cluster.MaintenanceWindow, respDiagnostics)
+	}
 	state.SecurityGroupIds = mdbcommon.FlattenSetString(ctx, cluster.SecurityGroupIds, respDiagnostics)
 
 	var cfgState Config
@@ -626,10 +633,18 @@ func prepareUpdateRequest(ctx context.Context, state, plan *Cluster) (*spqr.Upda
 		request.UpdateMask.Paths = append(request.UpdateMask.Paths, "security_group_ids")
 	}
 
-	if !plan.MaintenanceWindow.Equal(state.MaintenanceWindow) {
-		request.SetMaintenanceWindow(expandClusterMaintenanceWindow(ctx, plan.MaintenanceWindow, &diags))
-		request.UpdateMask.Paths = append(request.UpdateMask.Paths, "maintenance_window")
+	if windows := maintenance.ChangedSchedule(ctx, state.MaintenanceWindows, state.MaintenanceWindow, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags); windows != nil {
+		request.MaintenanceWindows = windows
+		request.UpdateMask.Paths = append(request.UpdateMask.Paths, "maintenance_windows")
 	}
 
 	return request, diags
+}
+
+func (r *clusterResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	maintenance.ModifyPlan[types.Object](ctx, req, resp)
+}
+
+func (r *clusterResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	maintenance.ValidateConfig[types.Object](ctx, req, resp)
 }

@@ -60,7 +60,10 @@ func (a *trinoClusterDatasource) Read(ctx context.Context, req datasource.ReadRe
 		state.Id = types.StringValue(id)
 	}
 
-	updateState(ctx, a.providerConfig.SDKv2, &state)
+	resp.Diagnostics.Append(updateState(ctx, a.providerConfig.SDKv2, &state, true)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }

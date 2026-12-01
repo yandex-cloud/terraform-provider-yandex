@@ -12,6 +12,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 )
 
 const GB = 1024 * 1024 * 1024
@@ -186,6 +187,7 @@ type yandexMdbGreenplumClusterV2Model struct {
 	HostGroupIds          types.Set      `tfsdk:"host_group_ids"`
 	Labels                types.Map      `tfsdk:"labels"`
 	Logging               types.Object   `tfsdk:"logging"`
+	MaintenanceWindows    types.Object   `tfsdk:"maintenance_windows"`
 	MaintenanceWindow     types.Object   `tfsdk:"maintenance_window"`
 	MasterConfig          types.Object   `tfsdk:"master_config"`
 	MasterHostCount       types.Int64    `tfsdk:"master_host_count"`
@@ -321,6 +323,7 @@ func NewYandexMdbGreenplumClusterV2Model() yandexMdbGreenplumClusterV2Model {
 		Labels:                types.MapNull(types.StringType),
 		Logging:               types.ObjectNull(yandexMdbGreenplumClusterV2LoggingModelType.AttrTypes),
 		MaintenanceWindow:     types.ObjectNull(yandexMdbGreenplumClusterV2MaintenanceWindowModelType.AttrTypes),
+		MaintenanceWindows:    types.ObjectNull(maintenance.AttrTypes),
 		MasterConfig:          types.ObjectNull(yandexMdbGreenplumClusterV2MasterConfigModelType.AttrTypes),
 		MasterHostCount:       types.Int64Null(),
 		MasterHostGroupIds:    types.SetNull(types.StringType),
@@ -458,6 +461,7 @@ var yandexMdbGreenplumClusterV2ModelType = types.ObjectType{
 		"host_group_ids":           types.SetType{ElemType: types.StringType},
 		"labels":                   types.MapType{ElemType: types.StringType},
 		"logging":                  yandexMdbGreenplumClusterV2LoggingModelType,
+		"maintenance_windows":      types.ObjectType{AttrTypes: maintenance.AttrTypes},
 		"maintenance_window":       yandexMdbGreenplumClusterV2MaintenanceWindowModelType,
 		"master_config":            yandexMdbGreenplumClusterV2MasterConfigModelType,
 		"master_host_count":        types.Int64Type,
@@ -488,6 +492,7 @@ func flattenYandexMdbGreenplumClusterV2(ctx context.Context,
 	if yandexMdbGreenplumClusterV2 == nil {
 		return yandexMdbGreenplumClusterV2Model{}
 	}
+	windows, window := flattenClusterMaintenance(ctx, yandexMdbGreenplumClusterV2, state.MaintenanceWindows, false, diags)
 	return yandexMdbGreenplumClusterV2Model{
 		// The Cluster API does not return the disk encryption key yet.
 		DiskEncryptionKeyId:   state.DiskEncryptionKeyId,
@@ -504,7 +509,8 @@ func flattenYandexMdbGreenplumClusterV2(ctx context.Context,
 		HostGroupIds:          flattenYandexMdbGreenplumClusterV2HostGroupIds(ctx, yandexMdbGreenplumClusterV2.GetHostGroupIds(), state.HostGroupIds, diags),
 		Labels:                flattenYandexMdbGreenplumClusterV2Labels(ctx, yandexMdbGreenplumClusterV2.GetLabels(), state.Labels, diags),
 		Logging:               flattenYandexMdbGreenplumClusterV2Logging(ctx, yandexMdbGreenplumClusterV2.GetLogging(), diags),
-		MaintenanceWindow:     flattenYandexMdbGreenplumClusterV2MaintenanceWindow(ctx, yandexMdbGreenplumClusterV2.GetMaintenanceWindow(), diags),
+		MaintenanceWindow:     window,
+		MaintenanceWindows:    windows,
 		MasterConfig:          flattenYandexMdbGreenplumClusterV2MasterConfig(ctx, yandexMdbGreenplumClusterV2.GetMasterConfig(), diags),
 		MasterHostCount:       types.Int64Value(yandexMdbGreenplumClusterV2.GetMasterHostCount()),
 		MasterHostGroupIds:    flattenYandexMdbGreenplumClusterV2HostGroupIds(ctx, yandexMdbGreenplumClusterV2.GetMasterHostGroupIds(), state.MasterHostGroupIds, diags),
@@ -2953,32 +2959,6 @@ func flattenYandexMdbGreenplumClusterV2MaintenanceWindow(ctx context.Context,
 	return value
 }
 
-func expandYandexMdbGreenplumClusterV2MaintenanceWindow(ctx context.Context, yandexMdbGreenplumClusterV2MaintenanceWindowState types.Object, diags *diag.Diagnostics) *greenplum.MaintenanceWindow {
-	if yandexMdbGreenplumClusterV2MaintenanceWindowState.IsNull() || yandexMdbGreenplumClusterV2MaintenanceWindowState.IsUnknown() {
-		return nil
-	}
-	var yandexMdbGreenplumClusterV2MaintenanceWindow yandexMdbGreenplumClusterV2MaintenanceWindowModel
-	diags.Append(yandexMdbGreenplumClusterV2MaintenanceWindowState.As(ctx, &yandexMdbGreenplumClusterV2MaintenanceWindow, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
-	if diags.HasError() {
-		return nil
-	}
-	return expandYandexMdbGreenplumClusterV2MaintenanceWindowModel(ctx, yandexMdbGreenplumClusterV2MaintenanceWindow, diags)
-}
-
-func expandYandexMdbGreenplumClusterV2MaintenanceWindowModel(ctx context.Context, yandexMdbGreenplumClusterV2MaintenanceWindowState yandexMdbGreenplumClusterV2MaintenanceWindowModel, diags *diag.Diagnostics) *greenplum.MaintenanceWindow {
-	value := &greenplum.MaintenanceWindow{}
-	if !(yandexMdbGreenplumClusterV2MaintenanceWindowState.Anytime.IsNull() || yandexMdbGreenplumClusterV2MaintenanceWindowState.Anytime.IsUnknown() || yandexMdbGreenplumClusterV2MaintenanceWindowState.Anytime.Equal(types.Object{})) {
-		value.SetAnytime(expandYandexMdbGreenplumClusterV2MaintenanceWindowAnytime(ctx, yandexMdbGreenplumClusterV2MaintenanceWindowState.Anytime, diags))
-	}
-	if !(yandexMdbGreenplumClusterV2MaintenanceWindowState.WeeklyMaintenanceWindow.IsNull() || yandexMdbGreenplumClusterV2MaintenanceWindowState.WeeklyMaintenanceWindow.IsUnknown() || yandexMdbGreenplumClusterV2MaintenanceWindowState.WeeklyMaintenanceWindow.Equal(types.Object{})) {
-		value.SetWeeklyMaintenanceWindow(expandYandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindow(ctx, yandexMdbGreenplumClusterV2MaintenanceWindowState.WeeklyMaintenanceWindow, diags))
-	}
-	if diags.HasError() {
-		return nil
-	}
-	return value
-}
-
 type yandexMdbGreenplumClusterV2MaintenanceWindowAnytimeModel struct {
 }
 
@@ -3002,26 +2982,6 @@ func flattenYandexMdbGreenplumClusterV2MaintenanceWindowAnytime(ctx context.Cont
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexMdbGreenplumClusterV2MaintenanceWindowAnytimeModelType.AttrTypes, yandexMdbGreenplumClusterV2MaintenanceWindowAnytimeModel{})
 	diags.Append(diag...)
-	return value
-}
-
-func expandYandexMdbGreenplumClusterV2MaintenanceWindowAnytime(ctx context.Context, yandexMdbGreenplumClusterV2MaintenanceWindowAnytimeState types.Object, diags *diag.Diagnostics) *greenplum.AnytimeMaintenanceWindow {
-	if yandexMdbGreenplumClusterV2MaintenanceWindowAnytimeState.IsNull() || yandexMdbGreenplumClusterV2MaintenanceWindowAnytimeState.IsUnknown() {
-		return nil
-	}
-	var yandexMdbGreenplumClusterV2MaintenanceWindowAnytime yandexMdbGreenplumClusterV2MaintenanceWindowAnytimeModel
-	diags.Append(yandexMdbGreenplumClusterV2MaintenanceWindowAnytimeState.As(ctx, &yandexMdbGreenplumClusterV2MaintenanceWindowAnytime, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
-	if diags.HasError() {
-		return nil
-	}
-	return expandYandexMdbGreenplumClusterV2MaintenanceWindowAnytimeModel(ctx, yandexMdbGreenplumClusterV2MaintenanceWindowAnytime, diags)
-}
-
-func expandYandexMdbGreenplumClusterV2MaintenanceWindowAnytimeModel(ctx context.Context, yandexMdbGreenplumClusterV2MaintenanceWindowAnytimeState yandexMdbGreenplumClusterV2MaintenanceWindowAnytimeModel, diags *diag.Diagnostics) *greenplum.AnytimeMaintenanceWindow {
-	value := &greenplum.AnytimeMaintenanceWindow{}
-	if diags.HasError() {
-		return nil
-	}
 	return value
 }
 
@@ -3072,28 +3032,6 @@ func flattenYandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindow(
 		Hour: types.Int64Value(yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindow.GetHour()),
 	})
 	diags.Append(diag...)
-	return value
-}
-
-func expandYandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindow(ctx context.Context, yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowState types.Object, diags *diag.Diagnostics) *greenplum.WeeklyMaintenanceWindow {
-	if yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowState.IsNull() || yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowState.IsUnknown() {
-		return nil
-	}
-	var yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindow yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowModel
-	diags.Append(yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowState.As(ctx, &yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindow, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
-	if diags.HasError() {
-		return nil
-	}
-	return expandYandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowModel(ctx, yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindow, diags)
-}
-
-func expandYandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowModel(ctx context.Context, yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowState yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowModel, diags *diag.Diagnostics) *greenplum.WeeklyMaintenanceWindow {
-	value := &greenplum.WeeklyMaintenanceWindow{}
-	value.SetDay(greenplum.WeeklyMaintenanceWindow_WeekDay(greenplum.WeeklyMaintenanceWindow_WeekDay_value[yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowState.Day.ValueString()]))
-	value.SetHour(yandexMdbGreenplumClusterV2MaintenanceWindowWeeklyMaintenanceWindowState.Hour.ValueInt64())
-	if diags.HasError() {
-		return nil
-	}
 	return value
 }
 
@@ -3507,4 +3445,41 @@ func expandYandexMdbGreenplumClusterV2RestoreOnly(ctx context.Context, restoreOn
 		restoreOnlyRes = append(restoreOnlyRes, elem.ValueString())
 	}
 	return restoreOnlyRes
+}
+
+func flattenClusterMaintenance(ctx context.Context, cluster *greenplum.Cluster, prior types.Object, datasource bool, diags *diag.Diagnostics) (types.Object, types.Object) {
+	if cluster.GetMaintenanceWindows() == nil {
+		return types.ObjectNull(maintenance.AttrTypes), flattenYandexMdbGreenplumClusterV2MaintenanceWindow(ctx, cluster.GetMaintenanceWindow(), diags)
+	}
+	modern, legacy := maintenance.Flatten(ctx, prior, cluster.GetMaintenanceWindows(), datasource, diags)
+	window := mdbcommon.ExpandClusterMaintenanceWindow[greenplum.MaintenanceWindow, greenplum.WeeklyMaintenanceWindow, greenplum.AnytimeMaintenanceWindow, greenplum.WeeklyMaintenanceWindow_WeekDay](ctx, legacy, diags)
+	return modern, flattenYandexMdbGreenplumClusterV2MaintenanceWindow(ctx, window, diags)
+}
+
+// Greenplum v2 expresses the legacy policy as two nested objects. The unselected
+// Optional+Computed object can be unknown even when the selected policy is known.
+func legacyMaintenanceWindow(value types.Object) types.Object {
+	attrs := mdbcommon.MaintenanceWindowType.AttrTypes
+	if value.IsNull() {
+		return types.ObjectNull(attrs)
+	}
+	if value.IsUnknown() {
+		return types.ObjectUnknown(attrs)
+	}
+	fields := value.Attributes()
+	weekly := fields["weekly_maintenance_window"].(types.Object)
+	anytime := fields["anytime"].(types.Object)
+	var kind types.String
+	day, hour := types.StringNull(), types.Int64Null()
+	switch {
+	case !weekly.IsNull() && !weekly.IsUnknown():
+		kind = types.StringValue("WEEKLY")
+		fields = weekly.Attributes()
+		day, hour = fields["day"].(types.String), fields["hour"].(types.Int64)
+	case !anytime.IsNull() && !anytime.IsUnknown():
+		kind = types.StringValue("ANYTIME")
+	case weekly.IsUnknown() || anytime.IsUnknown():
+		return types.ObjectUnknown(attrs)
+	}
+	return types.ObjectValueMust(attrs, map[string]attr.Value{"type": kind, "day": day, "hour": hour})
 }

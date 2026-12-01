@@ -3,6 +3,8 @@ package mdb_clickhouse_cluster_v2
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -26,6 +28,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/common/defaultschema"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/planmodifiers"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/framework/mdb_clickhouse_cluster_v2/customplanmodifiers"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/framework/mdb_clickhouse_cluster_v2/validators"
@@ -41,6 +44,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Update: true,
 				Delete: true,
 			}),
+			"maintenance_windows": maintenance.Schema(),
 			"id": schema.StringAttribute{
 				Description: common.ResourceDescriptions["id"],
 				Computed:    true,
@@ -1147,6 +1151,7 @@ func DiskSizeAutoscalingSchema() schema.SingleNestedAttribute {
 					int64validator.Between(0, 100),
 					int64validator.Any(
 						int64validator.OneOf(0),
+						maintenance.WeeklyScheduleValidator(),
 						int64validator.AlsoRequires(
 							path.MatchRoot("maintenance_window"),
 							path.MatchRoot("maintenance_window").AtName("type"),
@@ -1367,10 +1372,11 @@ func MlModelSchema() schema.SetNestedBlock {
 func MaintenanceWindowSchema() schema.SingleNestedBlock {
 	return schema.SingleNestedBlock{
 		Description: "Maintenance window settings.",
+		Validators:  []validator.Object{objectvalidator.AlsoRequires(path.MatchRoot("maintenance_window").AtName("type"))},
 		Attributes: map[string]schema.Attribute{
 			"type": schema.StringAttribute{
 				Description: "Type of maintenance window. Can be either `ANYTIME` or `WEEKLY`. A day and hour of window need to be specified with weekly window.",
-				Required:    true,
+				Optional:    true,
 				Validators: []validator.String{
 					stringvalidator.OneOf("ANYTIME", "WEEKLY"),
 				},

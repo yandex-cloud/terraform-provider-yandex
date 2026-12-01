@@ -126,7 +126,6 @@ func TestYandexProvider_MDBSPQRClusterPrepareUpdateRequestBasic(t *testing.T) {
 				"name",
 				"security_group_ids",
 				"deletion_protection",
-				"maintenance_window",
 				"config_spec.spqr_spec.log_level",
 				"config_spec.spqr_spec.router.config.show_notice_messages",
 				"config_spec.spqr_spec.router.resources",

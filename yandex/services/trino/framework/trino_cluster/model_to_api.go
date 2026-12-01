@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strings"
 
+	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
+
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -14,6 +16,7 @@ import (
 	"google.golang.org/genproto/protobuf/field_mask"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 )
 
@@ -55,7 +58,7 @@ func BuildCreateClusterRequest(ctx context.Context, clusterModel *ClusterModel, 
 		DeletionProtection: common.DeletionProtection,
 		ServiceAccountId:   common.ServiceAccountId,
 		Logging:            common.Logging,
-		MaintenanceWindow:  common.MaintenanceWindow,
+		MaintenanceWindows: common.MaintenanceWindows,
 	}
 
 	return clusterCreateRequest, diags
@@ -79,7 +82,7 @@ type CommonForCreateAndUpdate struct {
 	Version              string
 	AdditionalProperties map[string]string
 
-	MaintenanceWindow  *trino.MaintenanceWindow
+	MaintenanceWindows *mdb.MaintenanceWindows
 	ResourceManagement *trino.ResourceManagementConfig
 	EventListeners     *trino.EventListenersConfigSpec
 }
@@ -330,44 +333,11 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 		updateMaskPaths = append(updateMaskPaths, "trino.version")
 	}
 
-	var maintenanceWindow *trino.MaintenanceWindow
-	if !isNullOrUnknown(plan.MaintenanceWindow.MaintenanceWindowType) {
-		maintenanceWindow = &trino.MaintenanceWindow{}
-
-		switch plan.MaintenanceWindow.MaintenanceWindowType.ValueString() {
-		case "ANYTIME":
-			if !plan.MaintenanceWindow.Day.IsNull() || !plan.MaintenanceWindow.Hour.IsNull() {
-				diags.AddError(
-					"Invalid Trino maintenance window configuration",
-					"Any of attributes `day` and `hour` must not be specified for `ANYTIME` window type",
-				)
-				return nil, nil, diags
-			}
-			maintenanceWindow.SetAnytime(&trino.AnytimeMaintenanceWindow{})
-		case "WEEKLY":
-			if plan.MaintenanceWindow.Day.IsNull() || plan.MaintenanceWindow.Hour.IsNull() {
-				diags.AddError(
-					"Invalid Trino maintenance window configuration",
-					"Attributes `day` and `hour` booth must be specified for `WEEKLY` window type",
-				)
-				return nil, nil, diags
-			}
-
-			day := plan.MaintenanceWindow.Day.ValueString()
-			maintenanceWindow.SetWeeklyMaintenanceWindow(&trino.WeeklyMaintenanceWindow{
-				Day:  trino.WeeklyMaintenanceWindow_WeekDay(trino.WeeklyMaintenanceWindow_WeekDay_value[day]),
-				Hour: plan.MaintenanceWindow.Hour.ValueInt64(),
-			})
-		default:
-			diags.AddError(
-				"Invalid Trino maintenance window configuration",
-				fmt.Sprintf("Type must be `ANYTIME` or `WEEKLY`, but '%s' given", plan.MaintenanceWindow.MaintenanceWindowType.ValueString()),
-			)
-			return nil, nil, diags
-		}
-	}
-	if state != nil && !plan.MaintenanceWindow.Equal(state.MaintenanceWindow) {
-		updateMaskPaths = append(updateMaskPaths, "maintenance_window")
+	var windows *mdb.MaintenanceWindows
+	if state == nil {
+		windows = maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags)
+	} else if windows = maintenance.ChangedSchedule(ctx, state.MaintenanceWindows, state.MaintenanceWindow, plan.MaintenanceWindows, plan.MaintenanceWindow, &diags); windows != nil {
+		updateMaskPaths = append(updateMaskPaths, "maintenance_windows")
 	}
 
 	// Resource Management configuration
@@ -431,7 +401,7 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 		Logging:              loggingConfig,
 		Coordinator:          coordinatorConfig,
 		Worker:               workerConfig,
-		MaintenanceWindow:    maintenanceWindow,
+		MaintenanceWindows:   windows,
 		Tls:                  tlsConfig,
 		RetryPolicy:          retrPolicyConfig,
 		Version:              version,
@@ -490,7 +460,7 @@ func BuildUpdateClusterRequest(ctx context.Context, state *ClusterModel, plan *C
 		DeletionProtection: common.DeletionProtection,
 		ServiceAccountId:   common.ServiceAccountId,
 		Logging:            common.Logging,
-		MaintenanceWindow:  common.MaintenanceWindow,
+		MaintenanceWindows: common.MaintenanceWindows,
 	}
 
 	return updateClusterRequest, diags

@@ -2,6 +2,7 @@ package acceptance
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
@@ -208,7 +209,7 @@ func TestDataSourceMDBMongoDBClusterSchema(t *testing.T) {
 		"environment":    nil,
 		"host":           nil,
 		"cluster_config": nil,
-	})
+	}, "maintenance_windows")
 
 	// check nested list items, for example "host"
 	rHost := resourceSchema["host"].Elem.(*schema.Resource)
@@ -228,7 +229,8 @@ func TestDataSourceMDBMongoDBClusterSchema(t *testing.T) {
 }
 
 func checkRequiredDiff(t *testing.T, rSchema map[string]*schema.Schema, dsSchema map[string]*schema.Schema,
-	requiredOptions map[string]interface{}) {
+	requiredOptions map[string]interface{}, readOnly ...string) {
+	t.Helper()
 
 	for requiredOption := range requiredOptions {
 		value, requiredOptionExists := rSchema[requiredOption]
@@ -242,6 +244,11 @@ func checkRequiredDiff(t *testing.T, rSchema map[string]*schema.Schema, dsSchema
 
 		dsValue := dsSchema[key]
 		assert.False(t, dsValue.Required, "Key %v in ds should be non required", key)
-		assert.True(t, dsValue.Optional, "Key %v in ds should be optional", key)
+		if slices.Contains(readOnly, key) {
+			assert.True(t, dsValue.Computed, "Key %v in ds should be computed", key)
+			assert.False(t, dsValue.Optional, "Key %v in ds should be read-only", key)
+		} else {
+			assert.True(t, dsValue.Optional, "Key %v in ds should be optional", key)
+		}
 	}
 }

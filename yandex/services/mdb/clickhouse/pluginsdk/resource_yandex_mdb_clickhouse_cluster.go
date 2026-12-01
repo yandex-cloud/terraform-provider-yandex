@@ -20,6 +20,7 @@ import (
 	clickhousesdk "github.com/yandex-cloud/go-sdk/services/mdb/clickhouse/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
@@ -332,6 +333,9 @@ func ResourceYandexMDBClickHouseCluster() *schema.Resource {
 			State: schema.ImportStatePassthrough,
 		},
 		CustomizeDiff: func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+			if err := maintenancesdk.CustomizeDiff(d); err != nil {
+				return err
+			}
 			if err := ValidateClickHouseClusterAdminPasswordConflict(d); err != nil {
 				return err
 			}
@@ -1085,12 +1089,14 @@ func ResourceYandexMDBClickHouseCluster() *schema.Resource {
 					},
 				},
 			},
+			"maintenance_windows": maintenancesdk.Schema(),
 			"maintenance_window": {
-				Type:        schema.TypeList,
-				MaxItems:    1,
-				Optional:    true,
-				Computed:    true,
-				Description: "",
+				ConflictsWith: []string{"maintenance_windows"},
+				Type:          schema.TypeList,
+				MaxItems:      1,
+				Optional:      true,
+				Computed:      true,
+				Description:   "",
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
@@ -1452,7 +1458,7 @@ func prepareCreateClickHouseCreateRequest(d *schema.ResourceData, meta *provider
 		return nil, nil, fmt.Errorf("error while expanding network id on ClickHouse Cluster create: %s", err)
 	}
 
-	mw, err := expandClickHouseMaintenanceWindow(d)
+	mw, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, nil, fmt.Errorf("creation error while expand clickhouse maintenance_window: %s", err)
 	}
@@ -1478,7 +1484,7 @@ func prepareCreateClickHouseCreateRequest(d *schema.ResourceData, meta *provider
 		SecurityGroupIds:    securityGroupIds,
 		ServiceAccountId:    d.Get("service_account_id").(string),
 		DeletionProtection:  d.Get("deletion_protection").(bool),
-		MaintenanceWindow:   mw,
+		MaintenanceWindows:  mw,
 		DiskEncryptionKeyId: diskEncryptionKeyId,
 	}
 
@@ -1486,6 +1492,10 @@ func prepareCreateClickHouseCreateRequest(d *schema.ResourceData, meta *provider
 }
 
 func resourceYandexMDBClickHouseClusterRead(d *schema.ResourceData, meta interface{}) error {
+	return readClickHouseClusterRead(d, meta, false)
+}
+
+func readClickHouseClusterRead(d *schema.ResourceData, meta interface{}, datasource bool) error {
 	log.Println("[DEBUG] cluster read started")
 	config := meta.(*providerconfig.Config)
 
@@ -1542,8 +1552,7 @@ func resourceYandexMDBClickHouseClusterRead(d *schema.ResourceData, meta interfa
 		return err
 	}
 
-	mw := flattenClickHouseMaintenanceWindow(cluster.MaintenanceWindow)
-	if err := d.Set("maintenance_window", mw); err != nil {
+	if err := maintenancesdk.SetClusterState(d, cluster, datasource); err != nil {
 		return err
 	}
 
@@ -1756,8 +1765,8 @@ var mdbClickHouseUpdateFieldsMap = map[string]string{
 	"security_group_ids":        "security_group_ids",
 	"service_account_id":        "service_account_id",
 	"network_id":                "network_id",
-	"maintenance_window":        "maintenance_window",
-	"deletion_protection":       "deletion_protection",
+
+	"deletion_protection": "deletion_protection",
 }
 
 var mdbClickHouseConfigUpdateFieldsMaps = []string{
@@ -1906,6 +1915,9 @@ func updateClickHouseClusterParams(d *schema.ResourceData, meta interface{}) err
 			})
 		}
 	}
+	if maintenancesdk.HasChange(d) {
+		updatePath = append(updatePath, "maintenance_windows")
+	}
 	if d.HasChange("admin_password_wo_version") && !d.HasChange("admin_password") {
 		updatePath = append(updatePath, "config_spec.admin_password")
 	}
@@ -2007,7 +2019,7 @@ func getClickHouseClusterUpdateRequest(d *schema.ResourceData, config *providerc
 		return nil, fmt.Errorf("update error while expand clickhouse cloud_storage: %s", err)
 	}
 
-	mw, err := expandClickHouseMaintenanceWindow(d)
+	mw, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, fmt.Errorf("update error while expand clickhouse maintenance_window: %s", err)
 	}
@@ -2031,7 +2043,7 @@ func getClickHouseClusterUpdateRequest(d *schema.ResourceData, config *providerc
 		},
 		SecurityGroupIds:   sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids")),
 		ServiceAccountId:   d.Get("service_account_id").(string),
-		MaintenanceWindow:  mw,
+		MaintenanceWindows: mw,
 		DeletionProtection: d.Get("deletion_protection").(bool),
 	}
 

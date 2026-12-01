@@ -11,6 +11,7 @@ import (
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/framework/mdb_clickhouse_cluster_v2/models"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/internal/chcommon/usersettings"
 	"google.golang.org/genproto/protobuf/field_mask"
@@ -102,17 +103,9 @@ func prepareClusterUpdateRequest(ctx context.Context, state, plan *models.Cluste
 		request.UpdateMask.Paths = append(request.UpdateMask.Paths, "service_account_id")
 	}
 
-	if !plan.MaintenanceWindow.Equal(state.MaintenanceWindow) {
-		request.SetMaintenanceWindow(mdbcommon.ExpandClusterMaintenanceWindow[
-			clickhouse.MaintenanceWindow,
-			clickhouse.WeeklyMaintenanceWindow,
-			clickhouse.AnytimeMaintenanceWindow,
-			clickhouse.WeeklyMaintenanceWindow_WeekDay,
-		](ctx, plan.MaintenanceWindow, diags))
-		if diags.HasError() {
-			return nil
-		}
-		request.UpdateMask.Paths = append(request.UpdateMask.Paths, "maintenance_window")
+	if windows := maintenance.ChangedSchedule(ctx, state.MaintenanceWindows, state.MaintenanceWindow, plan.MaintenanceWindows, plan.MaintenanceWindow, diags); windows != nil {
+		request.MaintenanceWindows = windows
+		request.UpdateMask.Paths = append(request.UpdateMask.Paths, "maintenance_windows")
 	}
 
 	if len(request.UpdateMask.Paths) == 0 {

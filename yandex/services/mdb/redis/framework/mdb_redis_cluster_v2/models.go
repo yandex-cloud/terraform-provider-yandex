@@ -29,6 +29,7 @@ type clusterModel struct {
 	HostSpecs           types.Map    `tfsdk:"hosts"`
 	Access              types.Object `tfsdk:"access"`
 	DiskSizeAutoscaling types.Object `tfsdk:"disk_size_autoscaling"`
+	MaintenanceWindows  types.Object `tfsdk:"maintenance_windows"`
 	MaintenanceWindow   types.Object `tfsdk:"maintenance_window"`
 	Resources           types.Object `tfsdk:"resources"`
 	Modules             types.Object `tfsdk:"modules"`

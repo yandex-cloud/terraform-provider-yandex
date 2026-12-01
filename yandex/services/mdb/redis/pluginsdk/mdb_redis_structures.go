@@ -502,63 +502,6 @@ func parseRedisWeekDay(wd string) (redis.WeeklyMaintenanceWindow_WeekDay, error)
 	return redis.WeeklyMaintenanceWindow_WeekDay(val), nil
 }
 
-func expandRedisMaintenanceWindow(d *schema.ResourceData) (*redis.MaintenanceWindow, error) {
-	mwType, ok := d.GetOk("maintenance_window.0.type")
-	if !ok {
-		return nil, nil
-	}
-
-	result := &redis.MaintenanceWindow{}
-
-	switch mwType {
-	case "ANYTIME":
-		timeSet := false
-		if _, ok := d.GetOk("maintenance_window.0.day"); ok {
-			timeSet = true
-		}
-		if _, ok := d.GetOk("maintenance_window.0.hour"); ok {
-			timeSet = true
-		}
-		if timeSet {
-			return nil, fmt.Errorf("with ANYTIME type of maintenance window both DAY and HOUR should be omitted")
-		}
-		result.SetAnytime(&redis.AnytimeMaintenanceWindow{})
-
-	case "WEEKLY":
-		weekly := &redis.WeeklyMaintenanceWindow{}
-		if val, ok := d.GetOk("maintenance_window.0.day"); ok {
-			var err error
-			weekly.Day, err = parseRedisWeekDay(val.(string))
-			if err != nil {
-				return nil, err
-			}
-		}
-		if v, ok := d.GetOk("maintenance_window.0.hour"); ok {
-			weekly.Hour = int64(v.(int))
-		}
-
-		result.SetWeeklyMaintenanceWindow(weekly)
-	}
-
-	return result, nil
-}
-
-func flattenRedisMaintenanceWindow(mw *redis.MaintenanceWindow) []map[string]interface{} {
-	result := map[string]interface{}{}
-
-	if val := mw.GetAnytime(); val != nil {
-		result["type"] = "ANYTIME"
-	}
-
-	if val := mw.GetWeeklyMaintenanceWindow(); val != nil {
-		result["type"] = "WEEKLY"
-		result["day"] = val.Day.String()
-		result["hour"] = val.Hour
-	}
-
-	return []map[string]interface{}{result}
-}
-
 func flattenRedisHosts(sharded bool, hs []*redis.Host) ([]map[string]interface{}, error) {
 	res := []map[string]interface{}{}
 

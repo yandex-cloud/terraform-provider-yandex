@@ -9,6 +9,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 )
@@ -79,13 +80,6 @@ func prepareCreateRedisRequest(ctx context.Context, meta *provider_config.Config
 		)
 	}
 
-	maintenanceWindow := mdbcommon.ExpandClusterMaintenanceWindow[
-		redis.MaintenanceWindow,
-		redis.WeeklyMaintenanceWindow,
-		redis.AnytimeMaintenanceWindow,
-		redis.WeeklyMaintenanceWindow_WeekDay,
-	](ctx, plan.MaintenanceWindow, diagnostics)
-
 	req := redis.CreateClusterRequest{
 		FolderId:            folderID,
 		Name:                plan.Name.ValueString(),
@@ -101,7 +95,7 @@ func prepareCreateRedisRequest(ctx context.Context, meta *provider_config.Config
 		DeletionProtection:  plan.DeletionProtection.ValueBool(),
 		PersistenceMode:     persistenceMode,
 		AnnounceHostnames:   plan.AnnounceHostnames.ValueBool(),
-		MaintenanceWindow:   maintenanceWindow,
+		MaintenanceWindows:  maintenance.ExpandSchedule(ctx, plan.MaintenanceWindows, plan.MaintenanceWindow, diagnostics),
 		AuthSentinel:        plan.AuthSentinel.ValueBool(),
 		DiskEncryptionKeyId: mdbcommon.ExpandStringWrapper(ctx, plan.DiskEncryptionKeyId, diagnostics),
 	}

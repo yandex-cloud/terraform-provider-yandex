@@ -25,6 +25,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/common/defaultschema"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/legacy"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/log"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/model"
@@ -103,6 +104,8 @@ func (o *openSearchClusterResource) UpgradeState(ctx context.Context) map[int64]
 }
 
 func (o *openSearchClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	maintenance.ModifyPlan[types.Object](ctx, req, resp)
+
 	if req.Plan.Raw.IsNull() {
 		tflog.Debug(ctx, "Skip ModifyPlan due plan is null")
 		return
@@ -115,7 +118,7 @@ func (o *openSearchClusterResource) ModifyPlan(ctx context.Context, req resource
 
 	var plan model.OpenSearch
 	var state model.OpenSearch
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(resp.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -214,7 +217,7 @@ func (o *openSearchClusterResource) Create(ctx context.Context, req resource.Cre
 	//TODO: check maybe we need to getClusterById and store result to state?
 	plan.ID = types.StringValue(clusterID)
 
-	updateState(ctx, o.providerConfig.SDKv2, &plan, &resp.Diagnostics, false)
+	updateState(ctx, o.providerConfig.SDKv2, &plan, &resp.Diagnostics, false, false)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -257,7 +260,7 @@ func (o *openSearchClusterResource) Read(ctx context.Context, req resource.ReadR
 		return
 	}
 
-	updateState(ctx, o.providerConfig.SDKv2, &state, &resp.Diagnostics, true)
+	updateState(ctx, o.providerConfig.SDKv2, &state, &resp.Diagnostics, true, false)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -327,7 +330,7 @@ func (o *openSearchClusterResource) Update(ctx context.Context, req resource.Upd
 
 	if plan.Config.Equal(state.Config) {
 		tflog.Debug(ctx, "No changes in Config section. Finishing updating OpenSearch Cluster", log.IdFromModel(&plan))
-		updateState(ctx, o.providerConfig.SDKv2, &plan, &resp.Diagnostics, false)
+		updateState(ctx, o.providerConfig.SDKv2, &plan, &resp.Diagnostics, false, false)
 		resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 		return
 	}
@@ -348,7 +351,7 @@ func (o *openSearchClusterResource) Update(ctx context.Context, req resource.Upd
 		return
 	}
 
-	updateState(ctx, o.providerConfig.SDKv2, &plan, &resp.Diagnostics, false)
+	updateState(ctx, o.providerConfig.SDKv2, &plan, &resp.Diagnostics, false, false)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 	tflog.Debug(ctx, "Finishing updating OpenSearch Cluster", log.IdFromModel(&plan))
 }
@@ -630,6 +633,7 @@ func (o *openSearchClusterResource) Schema(ctx context.Context, req resource.Sch
 														int64validator.Between(0, 100),
 														int64validator.Any(
 															int64validator.OneOf(0),
+															maintenance.WeeklyScheduleValidator(),
 															int64validator.AlsoRequires(
 																path.MatchRoot("maintenance_window"),
 																path.MatchRoot("maintenance_window").AtName("type"),
@@ -724,9 +728,10 @@ func (o *openSearchClusterResource) Schema(ctx context.Context, req resource.Sch
 				},
 			},
 			"maintenance_window": schema.SingleNestedBlock{
+				Validators: []validator.Object{objectvalidator.AlsoRequires(path.MatchRoot("maintenance_window").AtName("type"))},
 				Attributes: map[string]schema.Attribute{
 					"type": schema.StringAttribute{
-						Required: true,
+						Optional: true,
 						Validators: []validator.String{
 							stringvalidator.OneOf("ANYTIME", "WEEKLY"),
 						},
@@ -747,6 +752,7 @@ func (o *openSearchClusterResource) Schema(ctx context.Context, req resource.Sch
 			},
 		},
 		Attributes: map[string]schema.Attribute{
+			"maintenance_windows": maintenance.Schema(),
 			"id": schema.StringAttribute{
 				MarkdownDescription: common.ResourceDescriptions["id"],
 				Computed:            true,
@@ -861,7 +867,7 @@ func (o *openSearchClusterResource) Schema(ctx context.Context, req resource.Sch
 	}
 }
 
-func updateState(ctx context.Context, sdk *ycsdk.SDK, state *model.OpenSearch, diagnostics *diag.Diagnostics, createIfMissing bool) {
+func updateState(ctx context.Context, sdk *ycsdk.SDK, state *model.OpenSearch, diagnostics *diag.Diagnostics, createIfMissing bool, datasource bool) {
 	clusterID := state.ID.ValueString()
 	tflog.Debug(ctx, "Reading OpenSearch Cluster", log.IdFromStr(clusterID))
 	cluster := request.GetCusterByID(ctx, sdk, diagnostics, clusterID)
@@ -887,7 +893,7 @@ func updateState(ctx context.Context, sdk *ycsdk.SDK, state *model.OpenSearch, d
 	tflog.Debug(ctx, fmt.Sprintf("updateState: OpenSearch Cluster state: %+v", log.RedactModel(ctx, state)))
 	tflog.Debug(ctx, fmt.Sprintf("updateState: Received OpenSearch Cluster data: %+v", cluster))
 
-	diags := model.ClusterToState(ctx, cluster, state)
+	diags := model.ClusterToState(ctx, cluster, state, datasource)
 	diagnostics.Append(diags...)
 	if diagnostics.HasError() {
 		return
@@ -916,4 +922,22 @@ func updateState(ctx context.Context, sdk *ycsdk.SDK, state *model.OpenSearch, d
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("updatedState: OpenSearch Cluster state: %+v", log.RedactModel(ctx, state)))
+}
+
+func (o *openSearchClusterResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	maintenance.ValidateConfig[types.Object](ctx, req, resp)
+	var window types.Object
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("maintenance_window"), &window)...)
+	if resp.Diagnostics.HasError() || window.IsNull() || window.IsUnknown() {
+		return
+	}
+	attrs := window.Attributes()
+	if attrs["type"].(types.String).ValueString() == "ANYTIME" {
+		for _, name := range []string{"day", "hour"} {
+			if !attrs[name].IsNull() && !attrs[name].IsUnknown() {
+				resp.Diagnostics.AddAttributeError(path.Root("maintenance_window").AtName(name), "Invalid maintenance window", "Omit day and hour for an ANYTIME maintenance window.")
+				return
+			}
+		}
+	}
 }

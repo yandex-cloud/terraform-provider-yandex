@@ -16,6 +16,7 @@ import (
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
 
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 )
 
 // Ensure provider defined types fully satisfy framework interfaces.
@@ -92,7 +93,7 @@ func (t *trinoClusterResource) Create(ctx context.Context, req resource.CreateRe
 	}
 
 	plan.Id = types.StringValue(clusterID)
-	diags = updateState(ctx, t.providerConfig.SDKv2, &plan)
+	diags = updateState(ctx, t.providerConfig.SDKv2, &plan, false)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -199,7 +200,7 @@ func (t *trinoClusterResource) Update(ctx context.Context, req resource.UpdateRe
 		return
 	}
 
-	diags = updateState(ctx, t.providerConfig.SDKv2, &plan)
+	diags = updateState(ctx, t.providerConfig.SDKv2, &plan, false)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -212,6 +213,7 @@ func (t *trinoClusterResource) Update(ctx context.Context, req resource.UpdateRe
 // Schema implements resource.Resource.
 func (t *trinoClusterResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = ClusterResourceSchema(ctx)
+	resp.Schema.Attributes["maintenance_windows"] = maintenance.Schema()
 	resp.Schema.Blocks["timeouts"] = timeouts.Block(ctx, timeouts.Opts{
 		Create: true,
 		Update: true,
@@ -220,6 +222,8 @@ func (t *trinoClusterResource) Schema(ctx context.Context, req resource.SchemaRe
 }
 
 func (t *trinoClusterResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	maintenance.ValidateConfig[MaintenanceWindowValue](ctx, req, resp)
+
 	var cluster ClusterModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &cluster)...)
 	if resp.Diagnostics.HasError() {
@@ -241,7 +245,7 @@ func (t *trinoClusterResource) ValidateConfig(ctx context.Context, req resource.
 	}
 }
 
-func updateState(ctx context.Context, sdk *ycsdk.SDK, state *ClusterModel) diag.Diagnostics {
+func updateState(ctx context.Context, sdk *ycsdk.SDK, state *ClusterModel, datasource bool) diag.Diagnostics {
 	var diags diag.Diagnostics
 	clusterID := state.Id.ValueString()
 	tflog.Debug(ctx, "Reading Trino cluster", clusterIDLogField(clusterID))
@@ -258,7 +262,7 @@ func updateState(ctx context.Context, sdk *ycsdk.SDK, state *ClusterModel) diag.
 		return diags
 	}
 
-	dd := ClusterToState(ctx, cluster, state)
+	dd := clusterToState(ctx, cluster, state, datasource)
 	diags.Append(dd...)
 	return diags
 }
@@ -267,4 +271,8 @@ func clusterIDLogField(cid string) map[string]interface{} {
 	return map[string]interface{}{
 		"cluster_id": cid,
 	}
+}
+
+func (t *trinoClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	maintenance.ModifyPlan[MaintenanceWindowValue](ctx, req, resp)
 }

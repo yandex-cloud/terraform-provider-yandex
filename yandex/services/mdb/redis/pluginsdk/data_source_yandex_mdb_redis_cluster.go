@@ -10,6 +10,7 @@ import (
 	redissdk "github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
 	sdkresolversv2 "github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
@@ -332,6 +333,7 @@ func DataSourceYandexMDBRedisCluster() *schema.Resource {
 				Set:         schema.HashString,
 				Computed:    true,
 			},
+			"maintenance_windows": maintenancesdk.DataSourceSchema(),
 			"maintenance_window": {
 				Description: ResourceYandexMDBRedisCluster().Schema["maintenance_window"].Description,
 				Type:        schema.TypeList,
@@ -505,8 +507,7 @@ func dataSourceYandexMDBRedisClusterRead(d *schema.ResourceData, meta interface{
 		return err
 	}
 
-	mw := flattenRedisMaintenanceWindow(cluster.MaintenanceWindow)
-	if err := d.Set("maintenance_window", mw); err != nil {
+	if err := maintenancesdk.SetClusterState(d, cluster, true); err != nil {
 		return err
 	}
 

@@ -15,6 +15,7 @@ import (
 	"google.golang.org/genproto/googleapis/type/timeofday"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
@@ -91,64 +92,6 @@ func flattenGreenplumLogging(c *greenplum.LoggingConfig) []map[string]interface{
 		out["pooler_enabled"] = c.PoolerEnabled
 	}
 	return []map[string]interface{}{out}
-}
-
-func flattenGreenplumMaintenanceWindow(mw *greenplum.MaintenanceWindow) ([]interface{}, error) {
-	maintenanceWindow := map[string]interface{}{}
-	if mw != nil {
-		switch p := mw.GetPolicy().(type) {
-		case *greenplum.MaintenanceWindow_Anytime:
-			maintenanceWindow["type"] = "ANYTIME"
-			// do nothing
-		case *greenplum.MaintenanceWindow_WeeklyMaintenanceWindow:
-			maintenanceWindow["type"] = "WEEKLY"
-			maintenanceWindow["hour"] = p.WeeklyMaintenanceWindow.Hour
-			maintenanceWindow["day"] = greenplum.WeeklyMaintenanceWindow_WeekDay_name[int32(p.WeeklyMaintenanceWindow.GetDay())]
-		default:
-			return nil, fmt.Errorf("unsupported greenplum maintenance policy type")
-		}
-	}
-
-	return []interface{}{maintenanceWindow}, nil
-}
-
-func expandGreenplumMaintenanceWindow(d *schema.ResourceData) (*greenplum.MaintenanceWindow, error) {
-	if _, ok := d.GetOkExists("maintenance_window"); !ok {
-		return nil, nil
-	}
-
-	out := &greenplum.MaintenanceWindow{}
-	typeMW, _ := d.GetOk("maintenance_window.0.type")
-	if typeMW == "ANYTIME" {
-		if hour, ok := d.GetOk("maintenance_window.0.hour"); ok && hour != "" {
-			return nil, fmt.Errorf("hour should be not set, when using ANYTIME")
-		}
-		if day, ok := d.GetOk("maintenance_window.0.day"); ok && day != "" {
-			return nil, fmt.Errorf("day should be not set, when using ANYTIME")
-		}
-		out.Policy = &greenplum.MaintenanceWindow_Anytime{
-			Anytime: &greenplum.AnytimeMaintenanceWindow{},
-		}
-	} else if typeMW == "WEEKLY" {
-		hour := d.Get("maintenance_window.0.hour").(int)
-		dayString := d.Get("maintenance_window.0.day").(string)
-
-		day, ok := greenplum.WeeklyMaintenanceWindow_WeekDay_value[dayString]
-		if !ok || day == 0 {
-			return nil, fmt.Errorf(`day value should be one of ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")`)
-		}
-
-		out.Policy = &greenplum.MaintenanceWindow_WeeklyMaintenanceWindow{
-			WeeklyMaintenanceWindow: &greenplum.WeeklyMaintenanceWindow{
-				Hour: int64(hour),
-				Day:  greenplum.WeeklyMaintenanceWindow_WeekDay(day),
-			},
-		}
-	} else {
-		return nil, fmt.Errorf("maintenance_window.0.type should be ANYTIME or WEEKLY")
-	}
-
-	return out, nil
 }
 
 func flattenDbmsClusterConfig(c *greenplum.ClusterConfigSet) (map[string]string, error) {
@@ -352,9 +295,9 @@ func expandGreenplumUpdateMask(d *schema.ResourceData) *field_mask.FieldMask {
 		"access.0.yandex_query":    "config.access.yandex_query",
 		"cloud_storage.0.enable":   "cloud_storage",
 		"backup_window_start":      "config.backup_window_start",
-		"maintenance_window":       "maintenance_window",
-		"deletion_protection":      "deletion_protection",
-		"security_group_ids":       "security_group_ids",
+
+		"deletion_protection": "deletion_protection",
+		"security_group_ids":  "security_group_ids",
 
 		"logging.0.enabled":                "logging.enabled",
 		"logging.0.log_group_id":           "logging.log_group_id",
@@ -406,6 +349,9 @@ func expandGreenplumUpdateMask(d *schema.ResourceData) *field_mask.FieldMask {
 		if d.HasChange(field) {
 			updatePath = append(updatePath, path)
 		}
+	}
+	if maintenancesdk.HasChange(d) {
+		updatePath = append(updatePath, "maintenance_windows")
 	}
 
 	return &field_mask.FieldMask{Paths: updatePath}

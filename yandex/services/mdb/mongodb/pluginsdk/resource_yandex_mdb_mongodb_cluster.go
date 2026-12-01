@@ -17,6 +17,7 @@ import (
 	mongodbsdk "github.com/yandex-cloud/go-sdk/services/mdb/mongodb/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 
@@ -1270,12 +1271,14 @@ func ResourceYandexMDBMongodbCluster() *schema.Resource {
 					},
 				},
 			},
+			"maintenance_windows": maintenancesdk.Schema(),
 			"maintenance_window": {
-				Type:        schema.TypeList,
-				Description: "Maintenance window settings of the MongoDB cluster.",
-				MaxItems:    1,
-				Optional:    true,
-				Computed:    true,
+				ConflictsWith: []string{"maintenance_windows"},
+				Type:          schema.TypeList,
+				Description:   "Maintenance window settings of the MongoDB cluster.",
+				MaxItems:      1,
+				Optional:      true,
+				Computed:      true,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"type": {
@@ -1315,6 +1318,9 @@ func ResourceYandexMDBMongodbCluster() *schema.Resource {
 		},
 		CustomizeDiff: customdiff.All(
 			func(ctx context.Context, d *schema.ResourceDiff, meta interface{}) error {
+				if err := maintenancesdk.CustomizeDiff(d); err != nil {
+					return err
+				}
 				stateDbsCnt := d.Get("database").(*schema.Set).Len()
 				if stateDbsCnt == 0 {
 					if err := d.Clear("database"); err != nil {
@@ -1415,7 +1421,7 @@ func prepareCreateMongodbRequest(d *schema.ResourceData, meta *providerconfig.Co
 		return nil, fmt.Errorf("Error while expanding network id on MongoDB Cluster create: %s", err)
 	}
 
-	mw, err := expandMongoDBMaintenanceWindow(d)
+	mw, err := maintenancesdk.Expand(d)
 	if err != nil {
 		return nil, fmt.Errorf("Error while expanding maintenance window on MongoDB Cluster create: %s", err)
 	}
@@ -1440,7 +1446,7 @@ func prepareCreateMongodbRequest(d *schema.ResourceData, meta *providerconfig.Co
 		Labels:              labels,
 		SecurityGroupIds:    securityGroupIds,
 		DeletionProtection:  d.Get("deletion_protection").(bool),
-		MaintenanceWindow:   mw,
+		MaintenanceWindows:  mw,
 		DiskEncryptionKeyId: diskEncryptionKeyId,
 	}
 	return &req, nil
@@ -1499,6 +1505,7 @@ func resourceYandexMDBMongodbClusterRestore(d *schema.ResourceData, meta interfa
 	request := &mongodb.RestoreClusterRequest{
 		BackupId:            backupID,
 		RecoveryTargetSpec:  timeBackup,
+		MaintenanceWindows:  createClusterRequest.MaintenanceWindows,
 		Name:                createClusterRequest.Name,
 		Description:         createClusterRequest.Description,
 		Labels:              createClusterRequest.Labels,
@@ -1551,25 +1558,6 @@ func resourceYandexMDBMongodbClusterRestore(d *schema.ResourceData, meta interfa
 	return resourceYandexMDBMongodbClusterRead(ctx, d, meta)
 }
 
-//nolint:unused
-func updateMongoDBMaintenanceWindow(ctx context.Context, config *providerconfig.Config, d *schema.ResourceData, mw *mongodb.MaintenanceWindow) error {
-	op, err :=
-		mongodbsdk.NewClusterClient(config.SDK).Update(ctx, &mongodb.UpdateClusterRequest{
-			ClusterId:         d.Id(),
-			MaintenanceWindow: mw,
-			UpdateMask:        &field_mask.FieldMask{Paths: []string{"maintenance_window"}},
-		})
-
-	if err != nil {
-		return fmt.Errorf("error while requesting API to update maintenance window in MongoDB Cluster %q: %s", d.Id(), err)
-	}
-	_, err = op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("error while updating maintenance window in MongoDB Cluster %q: %s", d.Id(), err)
-	}
-	return nil
-}
-
 func listMongodbHosts(ctx context.Context, config *providerconfig.Config, d *schema.ResourceData) ([]*mongodb.Host, error) {
 	var hosts []*mongodb.Host
 	pageToken := ""
@@ -1613,6 +1601,10 @@ func listMongodbShards(ctx context.Context, config *providerconfig.Config, d *sc
 }
 
 func resourceYandexMDBMongodbClusterRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+	return readMongodbClusterRead(ctx, d, meta, false)
+}
+
+func readMongodbClusterRead(ctx context.Context, d *schema.ResourceData, meta interface{}, datasource bool) diag.Diagnostics {
 	config := meta.(*providerconfig.Config)
 	cluster, err := mongodbsdk.NewClusterClient(config.SDK).Get(ctx, &mongodb.GetClusterRequest{
 		ClusterId: d.Id(),
@@ -1746,8 +1738,7 @@ func resourceYandexMDBMongodbClusterRead(ctx context.Context, d *schema.Resource
 		return diag.FromErr(err)
 	}
 
-	mw := flattenMongoDBMaintenanceWindow(cluster.MaintenanceWindow)
-	if err := d.Set("maintenance_window", mw); err != nil {
+	if err := maintenancesdk.SetClusterState(d, cluster, datasource); err != nil {
 		return diag.FromErr(err)
 	}
 
@@ -2076,13 +2067,13 @@ func updateMongodbClusterParams(ctx context.Context, d *schema.ResourceData, met
 		updatePath = append(updatePath, dsaSpecPath)
 	}
 
-	if d.HasChange("maintenance_window") {
-		mw, err := expandMongoDBMaintenanceWindow(d)
+	if maintenancesdk.HasChange(d) {
+		mw, err := maintenancesdk.Expand(d)
 		if err != nil {
 			return err
 		}
-		req.MaintenanceWindow = mw
-		updatePath = append(updatePath, "maintenance_window")
+		req.MaintenanceWindows = mw
+		updatePath = append(updatePath, "maintenance_windows")
 	}
 
 	if d.HasChange("deletion_protection") {

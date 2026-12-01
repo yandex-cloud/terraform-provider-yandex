@@ -15,6 +15,7 @@ import (
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/objectid"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/model"
@@ -91,7 +92,7 @@ func (o *openSearchClusterDataSource) Read(ctx context.Context, req datasource.R
 	}
 
 	config.ID = types.StringValue(clusterID)
-	updateState(ctx, o.providerConfig.SDKv2, &config, &resp.Diagnostics, false)
+	updateState(ctx, o.providerConfig.SDKv2, &config, &resp.Diagnostics, false, true)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &config)...)
 }
@@ -283,6 +284,7 @@ func (o *openSearchClusterDataSource) Schema(ctx context.Context, _ datasource.S
 			},
 		},
 		Attributes: map[string]schema.Attribute{
+			"maintenance_windows": maintenance.DataSourceSchema(),
 			"id": schema.StringAttribute{
 				MarkdownDescription: common.ResourceDescriptions["id"],
 				Computed:            true,
