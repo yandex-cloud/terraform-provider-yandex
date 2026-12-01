@@ -558,6 +558,206 @@ func (x *DeleteCatalogMetadata) GetCatalogId() string {
 	return ""
 }
 
+type SetCatalogsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the Trino cluster whose catalog list is updated.
+	ClusterId string `protobuf:"bytes,1,opt,name=cluster_id,json=clusterId,proto3" json:"cluster_id,omitempty"`
+	// Complete desired catalog list. Existing catalogs omitted here are deleted.
+	// Secret values, such as passwords, are preserved if set to the empty value.
+	// Changing a JDBC connection URL requires an explicit password.
+	Catalogs      []*CatalogEntry `protobuf:"bytes,2,rep,name=catalogs,proto3" json:"catalogs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetCatalogsRequest) Reset() {
+	*x = SetCatalogsRequest{}
+	mi := &file_yandex_cloud_trino_v1_catalog_service_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetCatalogsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetCatalogsRequest) ProtoMessage() {}
+
+func (x *SetCatalogsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_trino_v1_catalog_service_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetCatalogsRequest.ProtoReflect.Descriptor instead.
+func (*SetCatalogsRequest) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_trino_v1_catalog_service_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *SetCatalogsRequest) GetClusterId() string {
+	if x != nil {
+		return x.ClusterId
+	}
+	return ""
+}
+
+func (x *SetCatalogsRequest) GetCatalogs() []*CatalogEntry {
+	if x != nil {
+		return x.Catalogs
+	}
+	return nil
+}
+
+type CatalogEntry struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of an existing catalog. Omit to create a new catalog.
+	CatalogId string `protobuf:"bytes,1,opt,name=catalog_id,json=catalogId,proto3" json:"catalog_id,omitempty"`
+	// Complete desired catalog specification.
+	Catalog       *CatalogSpec `protobuf:"bytes,2,opt,name=catalog,proto3" json:"catalog,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CatalogEntry) Reset() {
+	*x = CatalogEntry{}
+	mi := &file_yandex_cloud_trino_v1_catalog_service_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CatalogEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CatalogEntry) ProtoMessage() {}
+
+func (x *CatalogEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_trino_v1_catalog_service_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CatalogEntry.ProtoReflect.Descriptor instead.
+func (*CatalogEntry) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_trino_v1_catalog_service_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *CatalogEntry) GetCatalogId() string {
+	if x != nil {
+		return x.CatalogId
+	}
+	return ""
+}
+
+func (x *CatalogEntry) GetCatalog() *CatalogSpec {
+	if x != nil {
+		return x.Catalog
+	}
+	return nil
+}
+
+type SetCatalogsMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the Trino cluster whose catalogs are being updated.
+	ClusterId     string `protobuf:"bytes,1,opt,name=cluster_id,json=clusterId,proto3" json:"cluster_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetCatalogsMetadata) Reset() {
+	*x = SetCatalogsMetadata{}
+	mi := &file_yandex_cloud_trino_v1_catalog_service_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetCatalogsMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetCatalogsMetadata) ProtoMessage() {}
+
+func (x *SetCatalogsMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_trino_v1_catalog_service_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetCatalogsMetadata.ProtoReflect.Descriptor instead.
+func (*SetCatalogsMetadata) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_trino_v1_catalog_service_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *SetCatalogsMetadata) GetClusterId() string {
+	if x != nil {
+		return x.ClusterId
+	}
+	return ""
+}
+
+type SetCatalogsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Complete resulting catalog list.
+	Catalogs      []*Catalog `protobuf:"bytes,1,rep,name=catalogs,proto3" json:"catalogs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetCatalogsResponse) Reset() {
+	*x = SetCatalogsResponse{}
+	mi := &file_yandex_cloud_trino_v1_catalog_service_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetCatalogsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetCatalogsResponse) ProtoMessage() {}
+
+func (x *SetCatalogsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_trino_v1_catalog_service_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetCatalogsResponse.ProtoReflect.Descriptor instead.
+func (*SetCatalogsResponse) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_trino_v1_catalog_service_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *SetCatalogsResponse) GetCatalogs() []*Catalog {
+	if x != nil {
+		return x.Catalogs
+	}
+	return nil
+}
+
 var File_yandex_cloud_trino_v1_catalog_service_proto protoreflect.FileDescriptor
 
 const file_yandex_cloud_trino_v1_catalog_service_proto_rawDesc = "" +
@@ -611,14 +811,29 @@ const file_yandex_cloud_trino_v1_catalog_service_proto_rawDesc = "" +
 	"\n" +
 	"cluster_id\x18\x01 \x01(\tR\tclusterId\x12\x1d\n" +
 	"\n" +
-	"catalog_id\x18\x02 \x01(\tR\tcatalogId2\x9e\a\n" +
+	"catalog_id\x18\x02 \x01(\tR\tcatalogId\"\x8d\x01\n" +
+	"\x12SetCatalogsRequest\x12+\n" +
+	"\n" +
+	"cluster_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\tclusterId\x12J\n" +
+	"\bcatalogs\x18\x02 \x03(\v2#.yandex.cloud.trino.v1.CatalogEntryB\t\x82\xc81\x05<=100R\bcatalogs\"{\n" +
+	"\fCatalogEntry\x12'\n" +
+	"\n" +
+	"catalog_id\x18\x01 \x01(\tB\b\x8a\xc81\x04<=50R\tcatalogId\x12B\n" +
+	"\acatalog\x18\x02 \x01(\v2\".yandex.cloud.trino.v1.CatalogSpecB\x04\xe8\xc71\x01R\acatalog\"4\n" +
+	"\x13SetCatalogsMetadata\x12\x1d\n" +
+	"\n" +
+	"cluster_id\x18\x01 \x01(\tR\tclusterId\"Q\n" +
+	"\x13SetCatalogsResponse\x12:\n" +
+	"\bcatalogs\x18\x01 \x03(\v2\x1e.yandex.cloud.trino.v1.CatalogR\bcatalogs2\xe3\b\n" +
 	"\x0eCatalogService\x12\x96\x01\n" +
 	"\x03Get\x12(.yandex.cloud.trino.v1.GetCatalogRequest\x1a\x1e.yandex.cloud.trino.v1.Catalog\"E\x82\xd3\xe4\x93\x02?\x12=/managed-trino/v1/clusters/{cluster_id}/catalogs/{catalog_id}\x12\x99\x01\n" +
 	"\x04List\x12*.yandex.cloud.trino.v1.ListCatalogsRequest\x1a+.yandex.cloud.trino.v1.ListCatalogsResponse\"8\x82\xd3\xe4\x93\x022\x120/managed-trino/v1/clusters/{cluster_id}/catalogs\x12\xb9\x01\n" +
 	"\x06Create\x12+.yandex.cloud.trino.v1.CreateCatalogRequest\x1a!.yandex.cloud.operation.Operation\"_\xb2\xd2* \n" +
 	"\x15CreateCatalogMetadata\x12\aCatalog\x82\xd3\xe4\x93\x025:\x01*\"0/managed-trino/v1/clusters/{cluster_id}/catalogs\x12\xc6\x01\n" +
 	"\x06Update\x12+.yandex.cloud.trino.v1.UpdateCatalogRequest\x1a!.yandex.cloud.operation.Operation\"l\xb2\xd2* \n" +
-	"\x15UpdateCatalogMetadata\x12\aCatalog\x82\xd3\xe4\x93\x02B:\x01*2=/managed-trino/v1/clusters/{cluster_id}/catalogs/{catalog_id}\x12\xd1\x01\n" +
+	"\x15UpdateCatalogMetadata\x12\aCatalog\x82\xd3\xe4\x93\x02B:\x01*2=/managed-trino/v1/clusters/{cluster_id}/catalogs/{catalog_id}\x12\xc2\x01\n" +
+	"\x03Set\x12).yandex.cloud.trino.v1.SetCatalogsRequest\x1a!.yandex.cloud.operation.Operation\"m\xb2\xd2**\n" +
+	"\x13SetCatalogsMetadata\x12\x13SetCatalogsResponse\x82\xd3\xe4\x93\x029:\x01*\"4/managed-trino/v1/clusters/{cluster_id}/catalogs:set\x12\xd1\x01\n" +
 	"\x06Delete\x12+.yandex.cloud.trino.v1.DeleteCatalogRequest\x1a!.yandex.cloud.operation.Operation\"w\xb2\xd2*.\n" +
 	"\x15DeleteCatalogMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x02?*=/managed-trino/v1/clusters/{cluster_id}/catalogs/{catalog_id}B\\\n" +
 	"\x19yandex.cloud.api.trino.v1Z?github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1;trinob\x06proto3"
@@ -635,7 +850,7 @@ func file_yandex_cloud_trino_v1_catalog_service_proto_rawDescGZIP() []byte {
 	return file_yandex_cloud_trino_v1_catalog_service_proto_rawDescData
 }
 
-var file_yandex_cloud_trino_v1_catalog_service_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_yandex_cloud_trino_v1_catalog_service_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_yandex_cloud_trino_v1_catalog_service_proto_goTypes = []any{
 	(*GetCatalogRequest)(nil),     // 0: yandex.cloud.trino.v1.GetCatalogRequest
 	(*ListCatalogsRequest)(nil),   // 1: yandex.cloud.trino.v1.ListCatalogsRequest
@@ -646,32 +861,41 @@ var file_yandex_cloud_trino_v1_catalog_service_proto_goTypes = []any{
 	(*UpdateCatalogMetadata)(nil), // 6: yandex.cloud.trino.v1.UpdateCatalogMetadata
 	(*DeleteCatalogRequest)(nil),  // 7: yandex.cloud.trino.v1.DeleteCatalogRequest
 	(*DeleteCatalogMetadata)(nil), // 8: yandex.cloud.trino.v1.DeleteCatalogMetadata
-	(*Catalog)(nil),               // 9: yandex.cloud.trino.v1.Catalog
-	(*CatalogSpec)(nil),           // 10: yandex.cloud.trino.v1.CatalogSpec
-	(*fieldmaskpb.FieldMask)(nil), // 11: google.protobuf.FieldMask
-	(*CatalogUpdateSpec)(nil),     // 12: yandex.cloud.trino.v1.CatalogUpdateSpec
-	(*operation.Operation)(nil),   // 13: yandex.cloud.operation.Operation
+	(*SetCatalogsRequest)(nil),    // 9: yandex.cloud.trino.v1.SetCatalogsRequest
+	(*CatalogEntry)(nil),          // 10: yandex.cloud.trino.v1.CatalogEntry
+	(*SetCatalogsMetadata)(nil),   // 11: yandex.cloud.trino.v1.SetCatalogsMetadata
+	(*SetCatalogsResponse)(nil),   // 12: yandex.cloud.trino.v1.SetCatalogsResponse
+	(*Catalog)(nil),               // 13: yandex.cloud.trino.v1.Catalog
+	(*CatalogSpec)(nil),           // 14: yandex.cloud.trino.v1.CatalogSpec
+	(*fieldmaskpb.FieldMask)(nil), // 15: google.protobuf.FieldMask
+	(*CatalogUpdateSpec)(nil),     // 16: yandex.cloud.trino.v1.CatalogUpdateSpec
+	(*operation.Operation)(nil),   // 17: yandex.cloud.operation.Operation
 }
 var file_yandex_cloud_trino_v1_catalog_service_proto_depIdxs = []int32{
-	9,  // 0: yandex.cloud.trino.v1.ListCatalogsResponse.catalogs:type_name -> yandex.cloud.trino.v1.Catalog
-	10, // 1: yandex.cloud.trino.v1.CreateCatalogRequest.catalog:type_name -> yandex.cloud.trino.v1.CatalogSpec
-	11, // 2: yandex.cloud.trino.v1.UpdateCatalogRequest.update_mask:type_name -> google.protobuf.FieldMask
-	12, // 3: yandex.cloud.trino.v1.UpdateCatalogRequest.catalog:type_name -> yandex.cloud.trino.v1.CatalogUpdateSpec
-	0,  // 4: yandex.cloud.trino.v1.CatalogService.Get:input_type -> yandex.cloud.trino.v1.GetCatalogRequest
-	1,  // 5: yandex.cloud.trino.v1.CatalogService.List:input_type -> yandex.cloud.trino.v1.ListCatalogsRequest
-	3,  // 6: yandex.cloud.trino.v1.CatalogService.Create:input_type -> yandex.cloud.trino.v1.CreateCatalogRequest
-	5,  // 7: yandex.cloud.trino.v1.CatalogService.Update:input_type -> yandex.cloud.trino.v1.UpdateCatalogRequest
-	7,  // 8: yandex.cloud.trino.v1.CatalogService.Delete:input_type -> yandex.cloud.trino.v1.DeleteCatalogRequest
-	9,  // 9: yandex.cloud.trino.v1.CatalogService.Get:output_type -> yandex.cloud.trino.v1.Catalog
-	2,  // 10: yandex.cloud.trino.v1.CatalogService.List:output_type -> yandex.cloud.trino.v1.ListCatalogsResponse
-	13, // 11: yandex.cloud.trino.v1.CatalogService.Create:output_type -> yandex.cloud.operation.Operation
-	13, // 12: yandex.cloud.trino.v1.CatalogService.Update:output_type -> yandex.cloud.operation.Operation
-	13, // 13: yandex.cloud.trino.v1.CatalogService.Delete:output_type -> yandex.cloud.operation.Operation
-	9,  // [9:14] is the sub-list for method output_type
-	4,  // [4:9] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	13, // 0: yandex.cloud.trino.v1.ListCatalogsResponse.catalogs:type_name -> yandex.cloud.trino.v1.Catalog
+	14, // 1: yandex.cloud.trino.v1.CreateCatalogRequest.catalog:type_name -> yandex.cloud.trino.v1.CatalogSpec
+	15, // 2: yandex.cloud.trino.v1.UpdateCatalogRequest.update_mask:type_name -> google.protobuf.FieldMask
+	16, // 3: yandex.cloud.trino.v1.UpdateCatalogRequest.catalog:type_name -> yandex.cloud.trino.v1.CatalogUpdateSpec
+	10, // 4: yandex.cloud.trino.v1.SetCatalogsRequest.catalogs:type_name -> yandex.cloud.trino.v1.CatalogEntry
+	14, // 5: yandex.cloud.trino.v1.CatalogEntry.catalog:type_name -> yandex.cloud.trino.v1.CatalogSpec
+	13, // 6: yandex.cloud.trino.v1.SetCatalogsResponse.catalogs:type_name -> yandex.cloud.trino.v1.Catalog
+	0,  // 7: yandex.cloud.trino.v1.CatalogService.Get:input_type -> yandex.cloud.trino.v1.GetCatalogRequest
+	1,  // 8: yandex.cloud.trino.v1.CatalogService.List:input_type -> yandex.cloud.trino.v1.ListCatalogsRequest
+	3,  // 9: yandex.cloud.trino.v1.CatalogService.Create:input_type -> yandex.cloud.trino.v1.CreateCatalogRequest
+	5,  // 10: yandex.cloud.trino.v1.CatalogService.Update:input_type -> yandex.cloud.trino.v1.UpdateCatalogRequest
+	9,  // 11: yandex.cloud.trino.v1.CatalogService.Set:input_type -> yandex.cloud.trino.v1.SetCatalogsRequest
+	7,  // 12: yandex.cloud.trino.v1.CatalogService.Delete:input_type -> yandex.cloud.trino.v1.DeleteCatalogRequest
+	13, // 13: yandex.cloud.trino.v1.CatalogService.Get:output_type -> yandex.cloud.trino.v1.Catalog
+	2,  // 14: yandex.cloud.trino.v1.CatalogService.List:output_type -> yandex.cloud.trino.v1.ListCatalogsResponse
+	17, // 15: yandex.cloud.trino.v1.CatalogService.Create:output_type -> yandex.cloud.operation.Operation
+	17, // 16: yandex.cloud.trino.v1.CatalogService.Update:output_type -> yandex.cloud.operation.Operation
+	17, // 17: yandex.cloud.trino.v1.CatalogService.Set:output_type -> yandex.cloud.operation.Operation
+	17, // 18: yandex.cloud.trino.v1.CatalogService.Delete:output_type -> yandex.cloud.operation.Operation
+	13, // [13:19] is the sub-list for method output_type
+	7,  // [7:13] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_trino_v1_catalog_service_proto_init() }
@@ -686,7 +910,7 @@ func file_yandex_cloud_trino_v1_catalog_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_trino_v1_catalog_service_proto_rawDesc), len(file_yandex_cloud_trino_v1_catalog_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

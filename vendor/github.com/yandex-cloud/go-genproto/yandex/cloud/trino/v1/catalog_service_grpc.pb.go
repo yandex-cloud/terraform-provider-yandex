@@ -24,6 +24,7 @@ const (
 	CatalogService_List_FullMethodName   = "/yandex.cloud.trino.v1.CatalogService/List"
 	CatalogService_Create_FullMethodName = "/yandex.cloud.trino.v1.CatalogService/Create"
 	CatalogService_Update_FullMethodName = "/yandex.cloud.trino.v1.CatalogService/Update"
+	CatalogService_Set_FullMethodName    = "/yandex.cloud.trino.v1.CatalogService/Set"
 	CatalogService_Delete_FullMethodName = "/yandex.cloud.trino.v1.CatalogService/Delete"
 )
 
@@ -41,6 +42,8 @@ type CatalogServiceClient interface {
 	Create(ctx context.Context, in *CreateCatalogRequest, opts ...grpc.CallOption) (*operation.Operation, error)
 	// Updates the specified Trino Catalog.
 	Update(ctx context.Context, in *UpdateCatalogRequest, opts ...grpc.CallOption) (*operation.Operation, error)
+	// Sets the complete list of catalogs in a Trino cluster.
+	Set(ctx context.Context, in *SetCatalogsRequest, opts ...grpc.CallOption) (*operation.Operation, error)
 	// Deletes the specified Trino Catalog.
 	Delete(ctx context.Context, in *DeleteCatalogRequest, opts ...grpc.CallOption) (*operation.Operation, error)
 }
@@ -93,6 +96,16 @@ func (c *catalogServiceClient) Update(ctx context.Context, in *UpdateCatalogRequ
 	return out, nil
 }
 
+func (c *catalogServiceClient) Set(ctx context.Context, in *SetCatalogsRequest, opts ...grpc.CallOption) (*operation.Operation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operation.Operation)
+	err := c.cc.Invoke(ctx, CatalogService_Set_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *catalogServiceClient) Delete(ctx context.Context, in *DeleteCatalogRequest, opts ...grpc.CallOption) (*operation.Operation, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(operation.Operation)
@@ -117,6 +130,8 @@ type CatalogServiceServer interface {
 	Create(context.Context, *CreateCatalogRequest) (*operation.Operation, error)
 	// Updates the specified Trino Catalog.
 	Update(context.Context, *UpdateCatalogRequest) (*operation.Operation, error)
+	// Sets the complete list of catalogs in a Trino cluster.
+	Set(context.Context, *SetCatalogsRequest) (*operation.Operation, error)
 	// Deletes the specified Trino Catalog.
 	Delete(context.Context, *DeleteCatalogRequest) (*operation.Operation, error)
 }
@@ -139,6 +154,9 @@ func (UnimplementedCatalogServiceServer) Create(context.Context, *CreateCatalogR
 }
 func (UnimplementedCatalogServiceServer) Update(context.Context, *UpdateCatalogRequest) (*operation.Operation, error) {
 	return nil, status.Error(codes.Unimplemented, "method Update not implemented")
+}
+func (UnimplementedCatalogServiceServer) Set(context.Context, *SetCatalogsRequest) (*operation.Operation, error) {
+	return nil, status.Error(codes.Unimplemented, "method Set not implemented")
 }
 func (UnimplementedCatalogServiceServer) Delete(context.Context, *DeleteCatalogRequest) (*operation.Operation, error) {
 	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
@@ -235,6 +253,24 @@ func _CatalogService_Update_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CatalogService_Set_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetCatalogsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CatalogServiceServer).Set(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CatalogService_Set_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CatalogServiceServer).Set(ctx, req.(*SetCatalogsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _CatalogService_Delete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteCatalogRequest)
 	if err := dec(in); err != nil {
@@ -275,6 +311,10 @@ var CatalogService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Update",
 			Handler:    _CatalogService_Update_Handler,
+		},
+		{
+			MethodName: "Set",
+			Handler:    _CatalogService_Set_Handler,
 		},
 		{
 			MethodName: "Delete",

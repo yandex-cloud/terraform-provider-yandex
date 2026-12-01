@@ -93,3 +93,27 @@ func (m *DeleteCatalogMetadata) SetClusterId(v string) {
 func (m *DeleteCatalogMetadata) SetCatalogId(v string) {
 	m.CatalogId = v
 }
+
+func (m *SetCatalogsRequest) SetClusterId(v string) {
+	m.ClusterId = v
+}
+
+func (m *SetCatalogsRequest) SetCatalogs(v []*CatalogEntry) {
+	m.Catalogs = v
+}
+
+func (m *CatalogEntry) SetCatalogId(v string) {
+	m.CatalogId = v
+}
+
+func (m *CatalogEntry) SetCatalog(v *CatalogSpec) {
+	m.Catalog = v
+}
+
+func (m *SetCatalogsMetadata) SetClusterId(v string) {
+	m.ClusterId = v
+}
+
+func (m *SetCatalogsResponse) SetCatalogs(v []*Catalog) {
+	m.Catalogs = v
+}

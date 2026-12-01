@@ -21,6 +21,7 @@ type CatalogClient interface {
 	List(context.Context, *trino.ListCatalogsRequest, ...grpc.CallOption) (*trino.ListCatalogsResponse, error)
 	Create(context.Context, *trino.CreateCatalogRequest, ...grpc.CallOption) (*CatalogCreateOperation, error)
 	Update(context.Context, *trino.UpdateCatalogRequest, ...grpc.CallOption) (*CatalogUpdateOperation, error)
+	Set(context.Context, *trino.SetCatalogsRequest, ...grpc.CallOption) (*CatalogSetOperation, error)
 	Delete(context.Context, *trino.DeleteCatalogRequest, ...grpc.CallOption) (*CatalogDeleteOperation, error)
 }
 
@@ -161,6 +162,57 @@ func (c catalogClient) Update(ctx context.Context, in *trino.UpdateCatalogReques
 	return &CatalogUpdateOperation{*op}, nil
 }
 
+// CatalogSetOperation is used to monitor the state of Set operations.
+type CatalogSetOperation struct {
+	sdkop.Operation
+}
+
+// Metadata retrieves the operation metadata.
+func (o *CatalogSetOperation) Metadata() *trino.SetCatalogsMetadata {
+	return o.Operation.Metadata().(*trino.SetCatalogsMetadata)
+}
+
+// Response retrieves the operation response.
+func (o *CatalogSetOperation) Response() *trino.SetCatalogsResponse {
+	return o.Operation.Response().(*trino.SetCatalogsResponse)
+}
+
+// Wait polls the operation until it's done.
+func (o *CatalogSetOperation) Wait(ctx context.Context, opts ...grpc.CallOption) (*trino.SetCatalogsResponse, error) {
+	abstract, err := o.Operation.Wait(ctx, opts...)
+	response, _ := abstract.(*trino.SetCatalogsResponse)
+	return response, err
+}
+
+// WaitInterval polls the operation until it's done with custom interval.
+func (o *CatalogSetOperation) WaitInterval(ctx context.Context, pollInterval sdkop.PollIntervalFunc, opts ...grpc.CallOption) (*trino.SetCatalogsResponse, error) {
+	abstract, err := o.Operation.WaitInterval(ctx, pollInterval, opts...)
+	response, _ := abstract.(*trino.SetCatalogsResponse)
+	return response, err
+}
+
+// Set is an operation of Yandex.Cloud Trino Catalog service.
+// It returns an object which should be used to monitor the operation state.
+func (c catalogClient) Set(ctx context.Context, in *trino.SetCatalogsRequest, opts ...grpc.CallOption) (*CatalogSetOperation, error) {
+	connection, err := c.connector.GetConnection(ctx, CatalogSet, opts...)
+	if err != nil {
+		return nil, err
+	}
+	pb, err := trino.NewCatalogServiceClient(connection).Set(ctx, in, opts...)
+	if err != nil {
+		return nil, err
+	}
+	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
+		Poll:         c.pollOperation,
+		MetadataType: (*trino.SetCatalogsMetadata)(nil),
+		ResponseType: (*trino.SetCatalogsResponse)(nil),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &CatalogSetOperation{*op}, nil
+}
+
 // CatalogDeleteOperation is used to monitor the state of Delete operations.
 type CatalogDeleteOperation struct {
 	sdkop.Operation
@@ -229,6 +281,7 @@ var (
 	CatalogList            = protoreflect.FullName("yandex.cloud.trino.v1.CatalogService.List")
 	CatalogCreate          = protoreflect.FullName("yandex.cloud.trino.v1.CatalogService.Create")
 	CatalogUpdate          = protoreflect.FullName("yandex.cloud.trino.v1.CatalogService.Update")
+	CatalogSet             = protoreflect.FullName("yandex.cloud.trino.v1.CatalogService.Set")
 	CatalogDelete          = protoreflect.FullName("yandex.cloud.trino.v1.CatalogService.Delete")
 	CatalogOperationPoller = protoreflect.FullName("yandex.cloud.operation.OperationService.Get")
 )

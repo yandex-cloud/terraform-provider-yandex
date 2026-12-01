@@ -1,3 +1,0 @@
-kind: ENHANCEMENTS
-body: 'trino: support updating subnet_ids in place for yandex_trino_cluster'
-time: 2026-11-24T05:19:45.246056+03:00

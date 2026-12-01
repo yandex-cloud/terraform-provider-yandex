@@ -3031,16 +3031,16 @@ const file_yandex_cloud_trino_v1_catalog_proto_rawDesc = "" +
 	"\n" +
 	"\bNoneAuthB\f\n" +
 	"\x04type\x12\x04\xc0\xc11\x01B\f\n" +
-	"\x04type\x12\x04\xc0\xc11\x01\"\x97\x03\n" +
+	"\x04type\x12\x04\xc0\xc11\x01\"\x91\x03\n" +
 	"\n" +
 	"FileSystem\x12@\n" +
 	"\x02s3\x18\x01 \x01(\v2..yandex.cloud.trino.v1.FileSystem.S3FileSystemH\x00R\x02s3\x12Y\n" +
 	"\vexternal_s3\x18\x02 \x01(\v26.yandex.cloud.trino.v1.FileSystem.ExternalS3FileSystemH\x00R\n" +
 	"externalS3\x1a\x0e\n" +
-	"\fS3FileSystem\x1a\xcd\x01\n" +
+	"\fS3FileSystem\x1a\xc7\x01\n" +
 	"\x14ExternalS3FileSystem\x12*\n" +
-	"\x0eaws_access_key\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\fawsAccessKey\x12*\n" +
-	"\x0eaws_secret_key\x18\x02 \x01(\tB\x04\xe8\xc71\x01R\fawsSecretKey\x128\n" +
+	"\x0eaws_access_key\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\fawsAccessKey\x12$\n" +
+	"\x0eaws_secret_key\x18\x02 \x01(\tR\fawsSecretKey\x128\n" +
 	"\faws_endpoint\x18\x03 \x01(\tB\x15\xe8\xc71\x01\xf2\xc71\r^https?://.+$R\vawsEndpoint\x12#\n" +
 	"\n" +
 	"aws_region\x18\x04 \x01(\tB\x04\xe8\xc71\x01R\tawsRegionB\f\n" +
@@ -3080,15 +3080,15 @@ const file_yandex_cloud_trino_v1_catalog_proto_rawDesc = "" +
 	"\x15additional_properties\x18\x03 \x03(\v2>.yandex.cloud.trino.v1.HudiConnector.AdditionalPropertiesEntryBJ\xf2\xc71\x16[-_0-9a-zA-Z.,:\\/_ *]*\x82\xc81\x05<=256\x8a\xc81\x05<=128\xb2\xc81\x1a\x12\x11[a-z][-_0-9a-z.]*\x1a\x051-128R\x14additionalProperties\x1aG\n" +
 	"\x19AdditionalPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd7\x06\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd3\x06\n" +
 	"\x14PostgresqlConnection\x12V\n" +
 	"\n" +
 	"on_premise\x18\x01 \x01(\v25.yandex.cloud.trino.v1.PostgresqlConnection.OnPremiseH\x00R\tonPremise\x12n\n" +
-	"\x12connection_manager\x18\x02 \x01(\v2=.yandex.cloud.trino.v1.PostgresqlConnection.ConnectionManagerH\x00R\x11connectionManager\x1a\xc9\x01\n" +
+	"\x12connection_manager\x18\x02 \x01(\v2=.yandex.cloud.trino.v1.PostgresqlConnection.ConnectionManagerH\x00R\x11connectionManager\x1a\xc5\x01\n" +
 	"\tOnPremise\x12T\n" +
 	"\x0econnection_url\x18\x01 \x01(\tB-\xe8\xc71\x01\xf2\xc71%^jdbc:postgresql://(?:.+:\\d+)/(?:.*)$R\rconnectionUrl\x12;\n" +
-	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12)\n" +
-	"\bpassword\x18\x03 \x01(\tB\r\xe8\xc71\x01\x8a\xc81\x050-128R\bpassword\x1a\x9c\x03\n" +
+	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12%\n" +
+	"\bpassword\x18\x03 \x01(\tB\t\x8a\xc81\x050-128R\bpassword\x1a\x9c\x03\n" +
 	"\x11ConnectionManager\x121\n" +
 	"\rconnection_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x041-50R\fconnectionId\x12:\n" +
 	"\bdatabase\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\bdatabase\x12\xce\x01\n" +
@@ -3104,15 +3104,15 @@ const file_yandex_cloud_trino_v1_catalog_proto_rawDesc = "" +
 	"\x15additional_properties\x18\x02 \x03(\v2D.yandex.cloud.trino.v1.PostgresqlConnector.AdditionalPropertiesEntryBJ\xf2\xc71\x16[-_0-9a-zA-Z.,:\\/_ *]*\x82\xc81\x05<=256\x8a\xc81\x05<=128\xb2\xc81\x1a\x12\x11[a-z][-_0-9a-z.]*\x1a\x051-128R\x14additionalProperties\x1aG\n" +
 	"\x19AdditionalPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd8\x06\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd4\x06\n" +
 	"\x14ClickhouseConnection\x12V\n" +
 	"\n" +
 	"on_premise\x18\x01 \x01(\v25.yandex.cloud.trino.v1.ClickhouseConnection.OnPremiseH\x00R\tonPremise\x12n\n" +
-	"\x12connection_manager\x18\x02 \x01(\v2=.yandex.cloud.trino.v1.ClickhouseConnection.ConnectionManagerH\x00R\x11connectionManager\x1a\xc9\x01\n" +
+	"\x12connection_manager\x18\x02 \x01(\v2=.yandex.cloud.trino.v1.ClickhouseConnection.ConnectionManagerH\x00R\x11connectionManager\x1a\xc5\x01\n" +
 	"\tOnPremise\x12T\n" +
 	"\x0econnection_url\x18\x01 \x01(\tB-\xe8\xc71\x01\xf2\xc71%^jdbc:clickhouse://(?:.+:\\d+)/(?:.*)$R\rconnectionUrl\x12;\n" +
-	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12)\n" +
-	"\bpassword\x18\x03 \x01(\tB\r\xe8\xc71\x01\x8a\xc81\x050-128R\bpassword\x1a\x9d\x03\n" +
+	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12%\n" +
+	"\bpassword\x18\x03 \x01(\tB\t\x8a\xc81\x050-128R\bpassword\x1a\x9d\x03\n" +
 	"\x11ConnectionManager\x121\n" +
 	"\rconnection_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x041-50R\fconnectionId\x12:\n" +
 	"\bdatabase\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\bdatabase\x12\xcf\x01\n" +
@@ -3139,14 +3139,14 @@ const file_yandex_cloud_trino_v1_catalog_proto_rawDesc = "" +
 	"\x15additional_properties\x18\x01 \x03(\v2?.yandex.cloud.trino.v1.TPCDSConnector.AdditionalPropertiesEntryBJ\xf2\xc71\x16[-_0-9a-zA-Z.,:\\/_ *]*\x82\xc81\x05<=256\x8a\xc81\x05<=128\xb2\xc81\x1a\x12\x11[a-z][-_0-9a-z.]*\x1a\x051-128R\x14additionalProperties\x1aG\n" +
 	"\x19AdditionalPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb0\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xac\x02\n" +
 	"\x10OracleConnection\x12R\n" +
 	"\n" +
-	"on_premise\x18\x01 \x01(\v21.yandex.cloud.trino.v1.OracleConnection.OnPremiseH\x00R\tonPremise\x1a\xb9\x01\n" +
+	"on_premise\x18\x01 \x01(\v21.yandex.cloud.trino.v1.OracleConnection.OnPremiseH\x00R\tonPremise\x1a\xb5\x01\n" +
 	"\tOnPremise\x12D\n" +
 	"\x0econnection_url\x18\x01 \x01(\tB\x1d\xe8\xc71\x01\xf2\xc71\x15^jdbc:oracle:(?s:.*)$R\rconnectionUrl\x12;\n" +
-	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12)\n" +
-	"\bpassword\x18\x03 \x01(\tB\r\xe8\xc71\x01\x8a\xc81\x050-128R\bpasswordB\f\n" +
+	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12%\n" +
+	"\bpassword\x18\x03 \x01(\tB\t\x8a\xc81\x050-128R\bpasswordB\f\n" +
 	"\x04type\x12\x04\xc0\xc11\x01\"\xe7\x02\n" +
 	"\x0fOracleConnector\x12G\n" +
 	"\n" +
@@ -3155,14 +3155,14 @@ const file_yandex_cloud_trino_v1_catalog_proto_rawDesc = "" +
 	"\x15additional_properties\x18\x02 \x03(\v2@.yandex.cloud.trino.v1.OracleConnector.AdditionalPropertiesEntryBJ\xf2\xc71\x16[-_0-9a-zA-Z.,:\\/_ *]*\x82\xc81\x05<=256\x8a\xc81\x05<=128\xb2\xc81\x1a\x12\x11[a-z][-_0-9a-z.]*\x1a\x051-128R\x14additionalProperties\x1aG\n" +
 	"\x19AdditionalPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb9\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb5\x02\n" +
 	"\x13SQLServerConnection\x12U\n" +
 	"\n" +
-	"on_premise\x18\x01 \x01(\v24.yandex.cloud.trino.v1.SQLServerConnection.OnPremiseH\x00R\tonPremise\x1a\xbc\x01\n" +
+	"on_premise\x18\x01 \x01(\v24.yandex.cloud.trino.v1.SQLServerConnection.OnPremiseH\x00R\tonPremise\x1a\xb8\x01\n" +
 	"\tOnPremise\x12G\n" +
 	"\x0econnection_url\x18\x01 \x01(\tB \xe8\xc71\x01\xf2\xc71\x18^jdbc:sqlserver:(?s:.*)$R\rconnectionUrl\x12;\n" +
-	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12)\n" +
-	"\bpassword\x18\x03 \x01(\tB\r\xe8\xc71\x01\x8a\xc81\x050-128R\bpasswordB\f\n" +
+	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12%\n" +
+	"\bpassword\x18\x03 \x01(\tB\t\x8a\xc81\x050-128R\bpasswordB\f\n" +
 	"\x04type\x12\x04\xc0\xc11\x01\"\xf0\x02\n" +
 	"\x12SQLServerConnector\x12J\n" +
 	"\n" +
@@ -3171,15 +3171,15 @@ const file_yandex_cloud_trino_v1_catalog_proto_rawDesc = "" +
 	"\x15additional_properties\x18\x02 \x03(\v2C.yandex.cloud.trino.v1.SQLServerConnector.AdditionalPropertiesEntryBJ\xf2\xc71\x16[-_0-9a-zA-Z.,:\\/_ *]*\x82\xc81\x05<=256\x8a\xc81\x05<=128\xb2\xc81\x1a\x12\x11[a-z][-_0-9a-z.]*\x1a\x051-128R\x14additionalProperties\x1aG\n" +
 	"\x19AdditionalPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x84\x06\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x80\x06\n" +
 	"\x0fMysqlConnection\x12Q\n" +
 	"\n" +
 	"on_premise\x18\x01 \x01(\v20.yandex.cloud.trino.v1.MysqlConnection.OnPremiseH\x00R\tonPremise\x12i\n" +
-	"\x12connection_manager\x18\x02 \x01(\v28.yandex.cloud.trino.v1.MysqlConnection.ConnectionManagerH\x00R\x11connectionManager\x1a\xc5\x01\n" +
+	"\x12connection_manager\x18\x02 \x01(\v28.yandex.cloud.trino.v1.MysqlConnection.ConnectionManagerH\x00R\x11connectionManager\x1a\xc1\x01\n" +
 	"\tOnPremise\x12P\n" +
 	"\x0econnection_url\x18\x01 \x01(\tB)\xe8\xc71\x01\xf2\xc71!^jdbc:mysql://(?:.+:\\d+)(?:/?.*)$R\rconnectionUrl\x12;\n" +
-	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12)\n" +
-	"\bpassword\x18\x03 \x01(\tB\r\xe8\xc71\x01\x8a\xc81\x050-128R\bpassword\x1a\xdc\x02\n" +
+	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12%\n" +
+	"\bpassword\x18\x03 \x01(\tB\t\x8a\xc81\x050-128R\bpassword\x1a\xdc\x02\n" +
 	"\x11ConnectionManager\x121\n" +
 	"\rconnection_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x041-50R\fconnectionId\x12\xca\x01\n" +
 	"\x15connection_properties\x18\x02 \x03(\v2R.yandex.cloud.trino.v1.MysqlConnection.ConnectionManager.ConnectionPropertiesEntryBA\xf2\xc71\x14[-_0-9a-zA-Z.,:\\/_]*\x82\xc81\x05<=256\x8a\xc81\x05<=128\xb2\xc81\x13\x12\n" +
@@ -3195,15 +3195,15 @@ const file_yandex_cloud_trino_v1_catalog_proto_rawDesc = "" +
 	"\x15additional_properties\x18\x02 \x03(\v2?.yandex.cloud.trino.v1.MysqlConnector.AdditionalPropertiesEntryBJ\xf2\xc71\x16[-_0-9a-zA-Z.,:\\/_ *]*\x82\xc81\x05<=256\x8a\xc81\x05<=128\xb2\xc81\x1a\x12\x11[a-z][-_0-9a-z.]*\x1a\x051-128R\x14additionalProperties\x1aG\n" +
 	"\x19AdditionalPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd3\x06\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcf\x06\n" +
 	"\x13GreenplumConnection\x12U\n" +
 	"\n" +
 	"on_premise\x18\x01 \x01(\v24.yandex.cloud.trino.v1.GreenplumConnection.OnPremiseH\x00R\tonPremise\x12m\n" +
-	"\x12connection_manager\x18\x02 \x01(\v2<.yandex.cloud.trino.v1.GreenplumConnection.ConnectionManagerH\x00R\x11connectionManager\x1a\xc9\x01\n" +
+	"\x12connection_manager\x18\x02 \x01(\v2<.yandex.cloud.trino.v1.GreenplumConnection.ConnectionManagerH\x00R\x11connectionManager\x1a\xc5\x01\n" +
 	"\tOnPremise\x12T\n" +
 	"\x0econnection_url\x18\x01 \x01(\tB-\xe8\xc71\x01\xf2\xc71%^jdbc:postgresql://(?:.+:\\d+)/(?:.*)$R\rconnectionUrl\x12;\n" +
-	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12)\n" +
-	"\bpassword\x18\x03 \x01(\tB\r\xe8\xc71\x01\x8a\xc81\x050-128R\bpassword\x1a\x9b\x03\n" +
+	"\tuser_name\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\buserName\x12%\n" +
+	"\bpassword\x18\x03 \x01(\tB\t\x8a\xc81\x050-128R\bpassword\x1a\x9b\x03\n" +
 	"\x11ConnectionManager\x121\n" +
 	"\rconnection_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x041-50R\fconnectionId\x12:\n" +
 	"\bdatabase\x18\x02 \x01(\tB\x1e\xe8\xc71\x01\xf2\xc71\x0e[a-zA-Z0-9_-]*\x8a\xc81\x04<=63R\bdatabase\x12\xcd\x01\n" +

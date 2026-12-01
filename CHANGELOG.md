@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.257.0 (December 1, 2026)
+
+##### ENHANCEMENTS:
+* trino: support updating subnet_ids in place for yandex_trino_cluster
+
+
+
 ## 0.256.0 (November 30, 2026)
 
 ##### FEATURES:
