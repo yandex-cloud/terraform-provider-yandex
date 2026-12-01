@@ -567,7 +567,7 @@ func GetMongodbSpecHelper() *MongodbSpecHelper {
 					nilParents[k] = struct{}{}
 				}
 
-				if d.HasChange(k) {
+				if mongodbConfigHasChange(d, k) {
 					updateMask = append(updateMask, MdbMongodbConfigUpdateFieldsMap[k])
 				}
 			}
@@ -745,9 +745,7 @@ func GetMongodbSpecHelper() *MongodbSpecHelper {
 				}
 				configMongod.SetOplog(&oplogMongod)
 			}
-			if chainingAllowed, ok := d.GetOk("cluster_config.0.mongod.0.chaining_allowed"); ok {
-				configMongod.SetChainingAllowed(&wrappers.BoolValue{Value: chainingAllowed.(bool)})
-			}
+			configMongod.SetChainingAllowed(expandChainingAllowed(d, "mongod"))
 			if _, ok := d.GetOk("cluster_config.0.mongos.0.net"); ok {
 				netMongos := mongo_config.MongosConfig_Network{}
 				if maxConnections, ok := d.GetOk("cluster_config.0.mongos.0.net.0.max_incoming_connections"); ok {
@@ -891,9 +889,7 @@ func GetMongodbSpecHelper() *MongodbSpecHelper {
 				}
 				configMongoCfg.SetStorage(&storageMongoCfg)
 			}
-			if chainingAllowed, ok := d.GetOk("cluster_config.0.mongocfg.0.chaining_allowed"); ok {
-				configMongoCfg.SetChainingAllowed(&wrappers.BoolValue{Value: chainingAllowed.(bool)})
-			}
+			configMongoCfg.SetChainingAllowed(expandChainingAllowed(d, "mongocfg"))
 			hostTypes := getSetOfHostTypes(d)
 			var resourcesMongod, resourcesMongos, resourcesMongoCfg, resourcesMongoInfra *mongodb.Resources = getResources(d)
 			var dsaMongod, dsaMongos, dsaMongoCfg, dsaMongoInfra *mongodb.DiskSizeAutoscaling = getDiskSizeAutoscaling(d)

@@ -107,6 +107,13 @@ func extractGetPaths(n ast.Node, paths map[string]struct{}) {
 		return
 	}
 
+	if name, ok := call.Fun.(*ast.Ident); ok && name.Name == "expandChainingAllowed" && len(call.Args) == 2 {
+		if daemon, ok := call.Args[1].(*ast.BasicLit); ok && daemon.Kind == token.STRING {
+			paths["cluster_config.0."+strings.Trim(daemon.Value, "\"")+".0.chaining_allowed"] = struct{}{}
+		}
+		return
+	}
+
 	sel, ok := call.Fun.(*ast.SelectorExpr)
 	if !ok {
 		return

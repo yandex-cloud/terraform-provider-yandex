@@ -898,7 +898,7 @@ func ResourceYandexMDBMongodbCluster() *schema.Resource {
 									},
 									"chaining_allowed": {
 										Type:        schema.TypeBool,
-										Description: "Chained replication setting. For more information, see the [chainingAllowed](https://www.mongodb.com/docs/manual/reference/configuration-options/#mongodb-setting-chainingAllowed) description in the official documentation.",
+										Description: "Chained replication override. Set to `false` to disable chained replication. Leave it unset inside a configured `mongod` block to use the service default. For more information, see the [chainingAllowed](https://www.mongodb.com/docs/manual/reference/configuration-options/#mongodb-setting-chainingAllowed) description in the official documentation.",
 										Optional:    true,
 									},
 								},
@@ -1034,7 +1034,7 @@ func ResourceYandexMDBMongodbCluster() *schema.Resource {
 									},
 									"chaining_allowed": {
 										Type:        schema.TypeBool,
-										Description: "Chained replication setting. For more information, see the [chainingAllowed](https://www.mongodb.com/docs/manual/reference/configuration-options/#mongodb-setting-chainingAllowed) description in the official documentation.",
+										Description: "Chained replication override. Set to `false` to disable chained replication. Leave it unset inside a configured `mongocfg` block to use the service default. For more information, see the [chainingAllowed](https://www.mongodb.com/docs/manual/reference/configuration-options/#mongodb-setting-chainingAllowed) description in the official documentation.",
 										Optional:    true,
 									},
 								},
@@ -1709,7 +1709,7 @@ func readMongodbClusterRead(ctx context.Context, d *schema.ResourceData, meta in
 		return diag.FromErr(err)
 	}
 
-	if err := d.Set("cluster_config", flattenClusterConfig); err != nil {
+	if err := setClusterConfig(ctx, d, flattenClusterConfig); err != nil {
 		return diag.FromErr(err)
 	}
 
