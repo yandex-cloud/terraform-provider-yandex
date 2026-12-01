@@ -160,14 +160,13 @@ func testAccCheckReservedInstancePoolDestroy(s *terraform.State) error {
 			ReservedInstancePoolId: rs.Primary.ID,
 		})
 
-		if err != nil {
-			if grpcStatus, ok := status.FromError(err); ok && grpcStatus != nil && grpcStatus.Code() == codes.NotFound {
-				return nil
-			} else if ok {
-				return fmt.Errorf("Error while requesting Yandex Cloud: grpc code error : %d, http message error: %s", grpcStatus.Code(), grpcStatus.Message())
-			}
-			return fmt.Errorf("Reserved Instance Pool still exists")
+		if status.Code(err) == codes.NotFound {
+			continue
 		}
+		if err != nil {
+			return fmt.Errorf("error checking reserved instance pool deletion: %w", err)
+		}
+		return fmt.Errorf("reserved instance pool %s still exists", rs.Primary.ID)
 	}
 
 	return nil

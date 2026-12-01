@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -14,6 +16,17 @@ import (
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
 
 type yandexComputeReservedInstancePoolPlacementPolicyHostAffinityRuleStructModel struct {
 	Key    types.String `tfsdk:"key"`
@@ -606,16 +619,16 @@ func expandYandexComputeReservedInstancePoolBootDiskSpec(ctx context.Context, ya
 
 func expandYandexComputeReservedInstancePoolBootDiskSpecModel(ctx context.Context, yandexComputeReservedInstancePoolBootDiskSpecState yandexComputeReservedInstancePoolBootDiskSpecModel, diags *diag.Diagnostics) *compute.BootDiskSpec {
 	value := &compute.BootDiskSpec{}
-	if !(yandexComputeReservedInstancePoolBootDiskSpecState.DiskId.IsNull() || yandexComputeReservedInstancePoolBootDiskSpecState.DiskId.IsUnknown() || yandexComputeReservedInstancePoolBootDiskSpecState.DiskId.Equal(types.StringValue(""))) {
+	if !(yandexComputeReservedInstancePoolBootDiskSpecState.DiskId.IsNull() || yandexComputeReservedInstancePoolBootDiskSpecState.DiskId.IsUnknown()) && resourceCanSetOneofField(value, "disk_id", diags) {
 		value.SetDiskId(yandexComputeReservedInstancePoolBootDiskSpecState.DiskId.ValueString())
 	}
-	if !(yandexComputeReservedInstancePoolBootDiskSpecState.ImageId.IsNull() || yandexComputeReservedInstancePoolBootDiskSpecState.ImageId.IsUnknown() || yandexComputeReservedInstancePoolBootDiskSpecState.ImageId.Equal(types.StringValue(""))) {
+	if !(yandexComputeReservedInstancePoolBootDiskSpecState.ImageId.IsNull() || yandexComputeReservedInstancePoolBootDiskSpecState.ImageId.IsUnknown()) && resourceCanSetOneofField(value, "image_id", diags) {
 		value.SetImageId(yandexComputeReservedInstancePoolBootDiskSpecState.ImageId.ValueString())
 	}
-	if !(yandexComputeReservedInstancePoolBootDiskSpecState.ProductIds.IsNull() || yandexComputeReservedInstancePoolBootDiskSpecState.ProductIds.IsUnknown() || yandexComputeReservedInstancePoolBootDiskSpecState.ProductIds.Equal(types.Object{})) {
+	if !(yandexComputeReservedInstancePoolBootDiskSpecState.ProductIds.IsNull() || yandexComputeReservedInstancePoolBootDiskSpecState.ProductIds.IsUnknown() || yandexComputeReservedInstancePoolBootDiskSpecState.ProductIds.Equal(types.Object{})) && resourceCanSetOneofField(value, "product_ids", diags) {
 		value.SetProductIds(expandYandexComputeReservedInstancePoolBootDiskSpecProductIds(ctx, yandexComputeReservedInstancePoolBootDiskSpecState.ProductIds, diags))
 	}
-	if !(yandexComputeReservedInstancePoolBootDiskSpecState.SnapshotId.IsNull() || yandexComputeReservedInstancePoolBootDiskSpecState.SnapshotId.IsUnknown() || yandexComputeReservedInstancePoolBootDiskSpecState.SnapshotId.Equal(types.StringValue(""))) {
+	if !(yandexComputeReservedInstancePoolBootDiskSpecState.SnapshotId.IsNull() || yandexComputeReservedInstancePoolBootDiskSpecState.SnapshotId.IsUnknown()) && resourceCanSetOneofField(value, "snapshot_id", diags) {
 		value.SetSnapshotId(yandexComputeReservedInstancePoolBootDiskSpecState.SnapshotId.ValueString())
 	}
 	if diags.HasError() {

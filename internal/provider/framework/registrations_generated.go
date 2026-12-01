@@ -34,6 +34,8 @@ import (
 	yandex_compute_instance_iam_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/framework/yandex_compute_instance_iam_binding"
 	yandex_compute_placement_group_iam_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/framework/yandex_compute_placement_group_iam_binding"
 	yandex_compute_reserved_instance_pool "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/framework/yandex_compute_reserved_instance_pool"
+	yandex_compute_reserved_instance_pool_iam_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/framework/yandex_compute_reserved_instance_pool_iam_binding"
+	yandex_compute_reserved_instance_pool_iam_member "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/framework/yandex_compute_reserved_instance_pool_iam_member"
 	yandex_compute_snapshot_iam_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/framework/yandex_compute_snapshot_iam_binding"
 	yandex_compute_snapshot_schedule_iam_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/framework/yandex_compute_snapshot_schedule_iam_binding"
 	yandex_connectionmanager_connection "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/connectionmanager/framework/yandex_connectionmanager_connection"
@@ -202,6 +204,10 @@ func generatedResources() []func() resource.Resource {
 		yandex_compute_placement_group_iam_binding.NewResource,
 		// tfgen:target=yandex_compute_reserved_instance_pool
 		yandex_compute_reserved_instance_pool.NewResource,
+		// tfgen:target=yandex_compute_reserved_instance_pool
+		yandex_compute_reserved_instance_pool_iam_binding.NewResource,
+		// tfgen:target=yandex_compute_reserved_instance_pool
+		yandex_compute_reserved_instance_pool_iam_member.NewResource,
 		// tfgen:target=yandex_compute_snapshot
 		yandex_compute_snapshot_iam_binding.NewResource,
 		// tfgen:target=yandex_compute_snapshot_schedule

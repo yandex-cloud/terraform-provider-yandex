@@ -271,6 +271,22 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  compute_reserved_instance_pool_iam_binding:
+    Category: "Compute Cloud"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: false
+    #HasF: false
+    #HasE: false
+  compute_reserved_instance_pool_iam_member:
+    Category: "Compute Cloud"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: false
+    #HasF: false
+    #HasE: false
   compute_instance_group:
     Category: "Compute Cloud"
     Type: sdk
