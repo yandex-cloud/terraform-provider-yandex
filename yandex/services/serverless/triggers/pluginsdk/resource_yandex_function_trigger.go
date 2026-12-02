@@ -21,7 +21,6 @@ import (
 const (
 	yandexFunctionTriggerDefaultTimeout = 5 * time.Minute
 
-	triggerTypeIoT               = "iot"
 	triggerTypeMessageQueue      = "message_queue"
 	triggerTypeObjectStorage     = "object_storage"
 	triggerTypeContainerRegistry = "container_registry"
@@ -33,7 +32,6 @@ const (
 )
 
 var functionTriggerTypesList = []string{
-	triggerTypeIoT,
 	triggerTypeMessageQueue,
 	triggerTypeObjectStorage,
 	triggerTypeContainerRegistry,
@@ -232,48 +230,6 @@ func ResourceYandexFunctionTrigger() *schema.Resource {
 				Optional:    true,
 				Elem:        &schema.Schema{Type: schema.TypeString},
 				Set:         schema.HashString,
-			},
-
-			triggerTypeIoT: {
-				Type:          schema.TypeList,
-				Description:   "[IoT](https://yandex.cloud/docs/functions/concepts/trigger/iot-core-trigger) settings definition for Yandex Cloud Functions Trigger, if present. Only one section `iot` or `message_queue`.",
-				MaxItems:      1,
-				Optional:      true,
-				ForceNew:      true,
-				ConflictsWith: functionTriggerConflictingTypes(triggerTypeIoT),
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"registry_id": {
-							Type:        schema.TypeString,
-							Description: "IoT Registry ID for Yandex Cloud Functions Trigger.",
-							Required:    true,
-						},
-
-						"device_id": {
-							Type:        schema.TypeString,
-							Description: "IoT Device ID for Yandex Cloud Functions Trigger.",
-							Optional:    true,
-						},
-
-						"topic": {
-							Type:        schema.TypeString,
-							Description: "IoT Topic for Yandex Cloud Functions Trigger.",
-							Optional:    true,
-						},
-
-						"batch_cutoff": {
-							Type:        schema.TypeString,
-							Description: "Batch Duration in seconds for Yandex Cloud Functions Trigger.",
-							Required:    true,
-						},
-						"batch_size": {
-							Type:        schema.TypeString,
-							Description: "Batch Size for Yandex Cloud Functions Trigger.",
-							Optional:    true,
-							Computed:    true,
-						},
-					},
-				},
 			},
 
 			triggerTypeMessageQueue: {
@@ -746,33 +702,7 @@ func constructRule(d *schema.ResourceData) (*triggers.Trigger_Rule, error) {
 		}
 	}
 
-	if _, ok := d.GetOk(triggerTypeIoT); ok {
-		iot := &triggers.Trigger_Rule_IotMessage{
-			IotMessage: &triggers.Trigger_IoTMessage{
-				RegistryId: d.Get("iot.0.registry_id").(string),
-				DeviceId:   d.Get("iot.0.device_id").(string),
-				MqttTopic:  d.Get("iot.0.topic").(string),
-			},
-		}
-
-		if invokeType == "function" {
-			iot.IotMessage.Action = &triggers.Trigger_IoTMessage_InvokeFunction{
-				InvokeFunction: getInvokeFunctionWithRetry(),
-			}
-		} else if invokeType == "container" {
-			iot.IotMessage.Action = &triggers.Trigger_IoTMessage_InvokeContainer{
-				InvokeContainer: getInvokeContainerWithRetry(),
-			}
-		}
-
-		batch, err := ExpandBatchSettings(d, "iot.0")
-		if err != nil {
-			return nil, err
-		}
-		iot.IotMessage.BatchSettings = batch
-
-		return &triggers.Trigger_Rule{Rule: iot}, nil
-	} else if _, ok := d.GetOk(triggerTypeMessageQueue); ok {
+	if _, ok := d.GetOk(triggerTypeMessageQueue); ok {
 		if err := checkDisableRetrySettingsForMessageQueueTrigger(d, invokeType); err != nil {
 			return nil, err
 		}
@@ -1281,35 +1211,7 @@ func flattenYandexFunctionTrigger(d *schema.ResourceData, trig *triggers.Trigger
 		return err
 	}
 
-	if iot := trig.GetRule().GetIotMessage(); iot != nil {
-		i := map[string]interface{}{
-			"registry_id": iot.RegistryId,
-			"device_id":   iot.DeviceId,
-			"topic":       iot.MqttTopic,
-		}
-
-		if batch := iot.GetBatchSettings(); batch != nil {
-			i["batch_size"] = strconv.FormatInt(batch.Size, 10)
-			i["batch_cutoff"] = strconv.FormatInt(batch.Cutoff.Seconds, 10)
-		}
-
-		err := d.Set(triggerTypeIoT, []map[string]interface{}{i})
-		if err != nil {
-			return err
-		}
-
-		if function := iot.GetInvokeFunction(); function != nil {
-			err = flattenYandexFunctionTriggerInvokeWithRetry(d, function)
-			if err != nil {
-				return err
-			}
-		} else if function := iot.GetInvokeContainer(); function != nil {
-			err = flattenYandexContainerTriggerInvokeWithRetry(d, function)
-			if err != nil {
-				return err
-			}
-		}
-	} else if yds := trig.GetRule().GetDataStream(); yds != nil {
+	if yds := trig.GetRule().GetDataStream(); yds != nil {
 		i := map[string]interface{}{
 			"database":           yds.Database,
 			"stream_name":        yds.Stream,

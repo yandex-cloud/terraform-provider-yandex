@@ -54,45 +54,6 @@ func DataSourceYandexFunctionTrigger() *schema.Resource {
 				Set:         schema.HashString,
 			},
 
-			triggerTypeIoT: {
-				Type:        schema.TypeList,
-				Description: "[IoT](https://yandex.cloud/docs/functions/concepts/trigger/iot-core-trigger) settings definition for Yandex Cloud Functions Trigger, if present. Only one section `iot` or `message_queue`.",
-				Computed:    true,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"registry_id": {
-							Type:        schema.TypeString,
-							Description: "IoT Registry ID for Yandex Cloud Functions Trigger.",
-							Computed:    true,
-						},
-
-						"device_id": {
-							Type:        schema.TypeString,
-							Description: "IoT Device ID for Yandex Cloud Functions Trigger.",
-							Computed:    true,
-						},
-
-						"topic": {
-							Type:        schema.TypeString,
-							Description: "IoT Topic for Yandex Cloud Functions Trigger.",
-							Computed:    true,
-						},
-
-						"batch_cutoff": {
-							Type:        schema.TypeString,
-							Description: "Batch Duration in seconds for Yandex Cloud Functions Trigger.",
-							Computed:    true,
-						},
-
-						"batch_size": {
-							Type:        schema.TypeString,
-							Description: "Batch Size for Yandex Cloud Functions Trigger.",
-							Computed:    true,
-						},
-					},
-				},
-			},
-
 			triggerTypeMessageQueue: {
 				Type:        schema.TypeList,
 				Description: "[Message Queue](https://yandex.cloud/docs/functions/concepts/trigger/ymq-trigger) settings definition for Yandex Cloud Functions Trigger, if present.",

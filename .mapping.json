@@ -154,6 +154,7 @@
   ".changes/unreleased/BUG-FIXES-20261201-165255.yaml":"opensource/terraform-provider-yandex-mirror/.changes/unreleased/BUG-FIXES-20261201-165255.yaml",
   ".changes/unreleased/ENHANCEMENTS-20261201-230232.yaml":"opensource/terraform-provider-yandex-mirror/.changes/unreleased/ENHANCEMENTS-20261201-230232.yaml",
   ".changes/unreleased/WARNING-20261201-123836.yaml":"opensource/terraform-provider-yandex-mirror/.changes/unreleased/WARNING-20261201-123836.yaml",
+  ".changes/unreleased/WARNING-20261202-160000.yaml":"opensource/terraform-provider-yandex-mirror/.changes/unreleased/WARNING-20261202-160000.yaml",
   ".changie.yaml":"opensource/terraform-provider-yandex-mirror/.changie.yaml",
   ".github/workflows/release.yml":"opensource/terraform-provider-yandex-mirror/.github/workflows/release.yml",
   ".gitignore":"opensource/terraform-provider-yandex-mirror/.gitignore",

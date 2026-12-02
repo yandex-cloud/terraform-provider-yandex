@@ -21,18 +21,18 @@ func TestExpandBatchSettings(t *testing.T) {
 		{
 			name:     "block absent",
 			raw:      map[string]interface{}{},
-			prefix:   "iot.0",
+			prefix:   "message_queue.0",
 			expected: nil,
 		},
 		{
 
 			name: "only batch_cutoff set",
 			raw: map[string]interface{}{
-				"iot": []interface{}{map[string]interface{}{
+				"message_queue": []interface{}{map[string]interface{}{
 					"batch_cutoff": "30",
 				}},
 			},
-			prefix: "iot.0",
+			prefix: "message_queue.0",
 			expected: &triggers.BatchSettings{
 				Cutoff: &duration.Duration{Seconds: 30},
 			},
@@ -40,12 +40,12 @@ func TestExpandBatchSettings(t *testing.T) {
 		{
 			name: "both batch_cutoff and batch_size set",
 			raw: map[string]interface{}{
-				"iot": []interface{}{map[string]interface{}{
+				"message_queue": []interface{}{map[string]interface{}{
 					"batch_cutoff": "20",
 					"batch_size":   "5",
 				}},
 			},
-			prefix: "iot.0",
+			prefix: "message_queue.0",
 			expected: &triggers.BatchSettings{
 				Cutoff: &duration.Duration{Seconds: 20},
 				Size:   5,
@@ -54,22 +54,22 @@ func TestExpandBatchSettings(t *testing.T) {
 		{
 			name: "invalid batch_cutoff",
 			raw: map[string]interface{}{
-				"iot": []interface{}{map[string]interface{}{
+				"message_queue": []interface{}{map[string]interface{}{
 					"batch_cutoff": "not-a-number",
 				}},
 			},
-			prefix:  "iot.0",
+			prefix:  "message_queue.0",
 			wantErr: true,
 		},
 		{
 			name: "invalid batch_size",
 			raw: map[string]interface{}{
-				"iot": []interface{}{map[string]interface{}{
+				"message_queue": []interface{}{map[string]interface{}{
 					"batch_cutoff": "10",
 					"batch_size":   "not-a-number",
 				}},
 			},
-			prefix:  "iot.0",
+			prefix:  "message_queue.0",
 			wantErr: true,
 		},
 	}

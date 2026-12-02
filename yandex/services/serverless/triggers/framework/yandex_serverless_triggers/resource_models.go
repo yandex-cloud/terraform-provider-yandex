@@ -1273,8 +1273,6 @@ func expandYandexServerlessTriggersLabels(ctx context.Context, yandexServerlessT
 type yandexServerlessTriggersSourceModel struct {
 	BillingBudget     types.Object `tfsdk:"billing_budget"`
 	ContainerRegistry types.Object `tfsdk:"container_registry"`
-	IotBrokerMessage  types.Object `tfsdk:"iot_broker_message"`
-	IotMessage        types.Object `tfsdk:"iot_message"`
 	Logging           types.Object `tfsdk:"logging"`
 	Mail              types.Object `tfsdk:"mail"`
 	MaxMessage        types.Object `tfsdk:"max_message"`
@@ -1292,12 +1290,6 @@ func (m *yandexServerlessTriggersSourceModel) GetBillingBudget() types.Object {
 }
 func (m *yandexServerlessTriggersSourceModel) GetContainerRegistry() types.Object {
 	return m.ContainerRegistry
-}
-func (m *yandexServerlessTriggersSourceModel) GetIotBrokerMessage() types.Object {
-	return m.IotBrokerMessage
-}
-func (m *yandexServerlessTriggersSourceModel) GetIotMessage() types.Object {
-	return m.IotMessage
 }
 func (m *yandexServerlessTriggersSourceModel) GetLogging() types.Object {
 	return m.Logging
@@ -1336,12 +1328,6 @@ func (m *yandexServerlessTriggersSourceModel) SetBillingBudget(target types.Obje
 func (m *yandexServerlessTriggersSourceModel) SetContainerRegistry(target types.Object) {
 	m.ContainerRegistry = target
 }
-func (m *yandexServerlessTriggersSourceModel) SetIotBrokerMessage(target types.Object) {
-	m.IotBrokerMessage = target
-}
-func (m *yandexServerlessTriggersSourceModel) SetIotMessage(target types.Object) {
-	m.IotMessage = target
-}
 func (m *yandexServerlessTriggersSourceModel) SetLogging(target types.Object) {
 	m.Logging = target
 }
@@ -1377,8 +1363,6 @@ func NewYandexServerlessTriggersSourceModel() yandexServerlessTriggersSourceMode
 	return yandexServerlessTriggersSourceModel{
 		BillingBudget:     types.ObjectNull(yandexServerlessTriggersSourceBillingBudgetModelType.AttrTypes),
 		ContainerRegistry: types.ObjectNull(yandexServerlessTriggersSourceContainerRegistryModelType.AttrTypes),
-		IotBrokerMessage:  types.ObjectNull(yandexServerlessTriggersSourceIotBrokerMessageModelType.AttrTypes),
-		IotMessage:        types.ObjectNull(yandexServerlessTriggersSourceIotMessageModelType.AttrTypes),
 		Logging:           types.ObjectNull(yandexServerlessTriggersSourceLoggingModelType.AttrTypes),
 		Mail:              types.ObjectNull(yandexServerlessTriggersSourceMailModelType.AttrTypes),
 		MaxMessage:        types.ObjectNull(yandexServerlessTriggersSourceMaxMessageModelType.AttrTypes),
@@ -1398,12 +1382,6 @@ func yandexServerlessTriggersSourceModelFillUnknown(target yandexServerlessTrigg
 	}
 	if target.ContainerRegistry.IsUnknown() || target.ContainerRegistry.IsNull() {
 		target.ContainerRegistry = types.ObjectNull(yandexServerlessTriggersSourceContainerRegistryModelType.AttrTypes)
-	}
-	if target.IotBrokerMessage.IsUnknown() || target.IotBrokerMessage.IsNull() {
-		target.IotBrokerMessage = types.ObjectNull(yandexServerlessTriggersSourceIotBrokerMessageModelType.AttrTypes)
-	}
-	if target.IotMessage.IsUnknown() || target.IotMessage.IsNull() {
-		target.IotMessage = types.ObjectNull(yandexServerlessTriggersSourceIotMessageModelType.AttrTypes)
 	}
 	if target.Logging.IsUnknown() || target.Logging.IsNull() {
 		target.Logging = types.ObjectNull(yandexServerlessTriggersSourceLoggingModelType.AttrTypes)
@@ -1442,8 +1420,6 @@ var yandexServerlessTriggersSourceModelType = types.ObjectType{
 	AttrTypes: map[string]attr.Type{
 		"billing_budget":     yandexServerlessTriggersSourceBillingBudgetModelType,
 		"container_registry": yandexServerlessTriggersSourceContainerRegistryModelType,
-		"iot_broker_message": yandexServerlessTriggersSourceIotBrokerMessageModelType,
-		"iot_message":        yandexServerlessTriggersSourceIotMessageModelType,
 		"logging":            yandexServerlessTriggersSourceLoggingModelType,
 		"mail":               yandexServerlessTriggersSourceMailModelType,
 		"max_message":        yandexServerlessTriggersSourceMaxMessageModelType,
@@ -1471,18 +1447,6 @@ func flattenYandexServerlessTriggersSource(ctx context.Context,
 				return types.ObjectNull(yandexServerlessTriggersSourceContainerRegistryModelType.AttrTypes)
 			}
 			return flattenYandexServerlessTriggersSourceContainerRegistry(ctx, yandexServerlessTriggersSource.GetContainerRegistry(), converter.ExpandObject(ctx, state.ContainerRegistry, yandexServerlessTriggersSourceContainerRegistryModel{}, diags).(yandexServerlessTriggersSourceContainerRegistryModel), diags)
-		}(),
-		IotBrokerMessage: func() types.Object {
-			if !resourceHasOneofField(yandexServerlessTriggersSource, "iot_broker_message", false) {
-				return types.ObjectNull(yandexServerlessTriggersSourceIotBrokerMessageModelType.AttrTypes)
-			}
-			return flattenYandexServerlessTriggersSourceIotBrokerMessage(ctx, yandexServerlessTriggersSource.GetIotBrokerMessage(), converter.ExpandObject(ctx, state.IotBrokerMessage, yandexServerlessTriggersSourceIotBrokerMessageModel{}, diags).(yandexServerlessTriggersSourceIotBrokerMessageModel), diags)
-		}(),
-		IotMessage: func() types.Object {
-			if !resourceHasOneofField(yandexServerlessTriggersSource, "iot_message", false) {
-				return types.ObjectNull(yandexServerlessTriggersSourceIotMessageModelType.AttrTypes)
-			}
-			return flattenYandexServerlessTriggersSourceIotMessage(ctx, yandexServerlessTriggersSource.GetIotMessage(), converter.ExpandObject(ctx, state.IotMessage, yandexServerlessTriggersSourceIotMessageModel{}, diags).(yandexServerlessTriggersSourceIotMessageModel), diags)
 		}(),
 		Logging: func() types.Object {
 			if !resourceHasOneofField(yandexServerlessTriggersSource, "logging", false) {
@@ -1563,12 +1527,6 @@ func expandYandexServerlessTriggersSourceModel(ctx context.Context, yandexServer
 	}
 	if !(yandexServerlessTriggersSourceState.ContainerRegistry.IsNull() || yandexServerlessTriggersSourceState.ContainerRegistry.IsUnknown() || yandexServerlessTriggersSourceState.ContainerRegistry.Equal(types.Object{})) && resourceCanSetOneofField(value, "container_registry", diags) {
 		value.SetContainerRegistry(expandYandexServerlessTriggersSourceContainerRegistry(ctx, yandexServerlessTriggersSourceState.ContainerRegistry, diags))
-	}
-	if !(yandexServerlessTriggersSourceState.IotBrokerMessage.IsNull() || yandexServerlessTriggersSourceState.IotBrokerMessage.IsUnknown() || yandexServerlessTriggersSourceState.IotBrokerMessage.Equal(types.Object{})) && resourceCanSetOneofField(value, "iot_broker_message", diags) {
-		value.SetIotBrokerMessage(expandYandexServerlessTriggersSourceIotBrokerMessage(ctx, yandexServerlessTriggersSourceState.IotBrokerMessage, diags))
-	}
-	if !(yandexServerlessTriggersSourceState.IotMessage.IsNull() || yandexServerlessTriggersSourceState.IotMessage.IsUnknown() || yandexServerlessTriggersSourceState.IotMessage.Equal(types.Object{})) && resourceCanSetOneofField(value, "iot_message", diags) {
-		value.SetIotMessage(expandYandexServerlessTriggersSourceIotMessage(ctx, yandexServerlessTriggersSourceState.IotMessage, diags))
 	}
 	if !(yandexServerlessTriggersSourceState.Logging.IsNull() || yandexServerlessTriggersSourceState.Logging.IsUnknown() || yandexServerlessTriggersSourceState.Logging.Equal(types.Object{})) && resourceCanSetOneofField(value, "logging", diags) {
 		value.SetLogging(expandYandexServerlessTriggersSourceLogging(ctx, yandexServerlessTriggersSourceState.Logging, diags))
@@ -1936,396 +1894,6 @@ func expandYandexServerlessTriggersSourceContainerRegistryEventType(ctx context.
 		yandexServerlessTriggersSourceContainerRegistryEventTypeRes = append(yandexServerlessTriggersSourceContainerRegistryEventTypeRes, elem.ValueString())
 	}
 	return yandexServerlessTriggersSourceContainerRegistryEventTypeRes
-}
-
-type yandexServerlessTriggersSourceIotBrokerMessageModel struct {
-	BatchSettings types.Object `tfsdk:"batch_settings"`
-	BrokerId      types.String `tfsdk:"broker_id"`
-	MqttTopic     types.String `tfsdk:"mqtt_topic"`
-}
-
-func (m *yandexServerlessTriggersSourceIotBrokerMessageModel) GetBatchSettings() types.Object {
-	return m.BatchSettings
-}
-func (m *yandexServerlessTriggersSourceIotBrokerMessageModel) GetBrokerId() types.String {
-	return m.BrokerId
-}
-func (m *yandexServerlessTriggersSourceIotBrokerMessageModel) GetMqttTopic() types.String {
-	return m.MqttTopic
-}
-
-func (m *yandexServerlessTriggersSourceIotBrokerMessageModel) SetBatchSettings(target types.Object) {
-	m.BatchSettings = target
-}
-func (m *yandexServerlessTriggersSourceIotBrokerMessageModel) SetBrokerId(target types.String) {
-	m.BrokerId = target
-}
-func (m *yandexServerlessTriggersSourceIotBrokerMessageModel) SetMqttTopic(target types.String) {
-	m.MqttTopic = target
-}
-
-func NewYandexServerlessTriggersSourceIotBrokerMessageModel() yandexServerlessTriggersSourceIotBrokerMessageModel {
-	return yandexServerlessTriggersSourceIotBrokerMessageModel{
-		BatchSettings: types.ObjectNull(yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModelType.AttrTypes),
-		BrokerId:      types.StringNull(),
-		MqttTopic:     types.StringNull(),
-	}
-}
-
-func yandexServerlessTriggersSourceIotBrokerMessageModelFillUnknown(target yandexServerlessTriggersSourceIotBrokerMessageModel) yandexServerlessTriggersSourceIotBrokerMessageModel {
-	if target.BatchSettings.IsUnknown() || target.BatchSettings.IsNull() {
-		target.BatchSettings = types.ObjectNull(yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModelType.AttrTypes)
-	}
-	if target.BrokerId.IsUnknown() || target.BrokerId.IsNull() {
-		target.BrokerId = types.StringNull()
-	}
-	if target.MqttTopic.IsUnknown() || target.MqttTopic.IsNull() {
-		target.MqttTopic = types.StringNull()
-	}
-	return target
-}
-
-var yandexServerlessTriggersSourceIotBrokerMessageModelType = types.ObjectType{
-	AttrTypes: map[string]attr.Type{
-		"batch_settings": yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModelType,
-		"broker_id":      types.StringType,
-		"mqtt_topic":     types.StringType,
-	},
-}
-
-func flattenYandexServerlessTriggersSourceIotBrokerMessage(ctx context.Context,
-	yandexServerlessTriggersSourceIotBrokerMessage *triggers.IoTBrokerMessage,
-	state yandexServerlessTriggersSourceIotBrokerMessageModel,
-	diags *diag.Diagnostics) types.Object {
-	if yandexServerlessTriggersSourceIotBrokerMessage == nil {
-		return types.ObjectNull(yandexServerlessTriggersSourceIotBrokerMessageModelType.AttrTypes)
-	}
-	value, diag := types.ObjectValueFrom(ctx, yandexServerlessTriggersSourceIotBrokerMessageModelType.AttrTypes, yandexServerlessTriggersSourceIotBrokerMessageModel{
-		BatchSettings: flattenYandexServerlessTriggersSourceIotBrokerMessageBatchSettings(ctx, yandexServerlessTriggersSourceIotBrokerMessage.GetBatchSettings(), converter.ExpandObject(ctx, state.BatchSettings, yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel{}, diags).(yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel), diags),
-		BrokerId:      types.StringValue(yandexServerlessTriggersSourceIotBrokerMessage.GetBrokerId()),
-		MqttTopic:     types.StringValue(yandexServerlessTriggersSourceIotBrokerMessage.GetMqttTopic()),
-	})
-	diags.Append(diag...)
-	return value
-}
-
-func expandYandexServerlessTriggersSourceIotBrokerMessage(ctx context.Context, yandexServerlessTriggersSourceIotBrokerMessageState types.Object, diags *diag.Diagnostics) *triggers.IoTBrokerMessage {
-	if yandexServerlessTriggersSourceIotBrokerMessageState.IsNull() || yandexServerlessTriggersSourceIotBrokerMessageState.IsUnknown() {
-		return nil
-	}
-	var yandexServerlessTriggersSourceIotBrokerMessage yandexServerlessTriggersSourceIotBrokerMessageModel
-	diags.Append(yandexServerlessTriggersSourceIotBrokerMessageState.As(ctx, &yandexServerlessTriggersSourceIotBrokerMessage, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
-	if diags.HasError() {
-		return nil
-	}
-	return expandYandexServerlessTriggersSourceIotBrokerMessageModel(ctx, yandexServerlessTriggersSourceIotBrokerMessage, diags)
-}
-
-func expandYandexServerlessTriggersSourceIotBrokerMessageModel(ctx context.Context, yandexServerlessTriggersSourceIotBrokerMessageState yandexServerlessTriggersSourceIotBrokerMessageModel, diags *diag.Diagnostics) *triggers.IoTBrokerMessage {
-	value := &triggers.IoTBrokerMessage{}
-	value.SetBatchSettings(expandYandexServerlessTriggersSourceIotBrokerMessageBatchSettings(ctx, yandexServerlessTriggersSourceIotBrokerMessageState.BatchSettings, diags))
-	value.SetBrokerId(yandexServerlessTriggersSourceIotBrokerMessageState.BrokerId.ValueString())
-	value.SetMqttTopic(yandexServerlessTriggersSourceIotBrokerMessageState.MqttTopic.ValueString())
-	if diags.HasError() {
-		return nil
-	}
-	return value
-}
-
-type yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel struct {
-	Cutoff   types.String `tfsdk:"cutoff"`
-	MaxBytes types.Int64  `tfsdk:"max_bytes"`
-	MaxCount types.Int64  `tfsdk:"max_count"`
-}
-
-func (m *yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel) GetCutoff() types.String {
-	return m.Cutoff
-}
-func (m *yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel) GetMaxBytes() types.Int64 {
-	return m.MaxBytes
-}
-func (m *yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel) GetMaxCount() types.Int64 {
-	return m.MaxCount
-}
-
-func (m *yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel) SetCutoff(target types.String) {
-	m.Cutoff = target
-}
-func (m *yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel) SetMaxBytes(target types.Int64) {
-	m.MaxBytes = target
-}
-func (m *yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel) SetMaxCount(target types.Int64) {
-	m.MaxCount = target
-}
-
-func NewYandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel() yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel {
-	return yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel{
-		Cutoff:   types.StringNull(),
-		MaxBytes: types.Int64Null(),
-		MaxCount: types.Int64Null(),
-	}
-}
-
-func yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModelFillUnknown(target yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel) yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel {
-	if target.Cutoff.IsUnknown() || target.Cutoff.IsNull() {
-		target.Cutoff = types.StringNull()
-	}
-	if target.MaxBytes.IsUnknown() || target.MaxBytes.IsNull() {
-		target.MaxBytes = types.Int64Null()
-	}
-	if target.MaxCount.IsUnknown() || target.MaxCount.IsNull() {
-		target.MaxCount = types.Int64Null()
-	}
-	return target
-}
-
-var yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModelType = types.ObjectType{
-	AttrTypes: map[string]attr.Type{
-		"cutoff":    types.StringType,
-		"max_bytes": types.Int64Type,
-		"max_count": types.Int64Type,
-	},
-}
-
-func flattenYandexServerlessTriggersSourceIotBrokerMessageBatchSettings(ctx context.Context,
-	yandexServerlessTriggersSourceIotBrokerMessageBatchSettings *triggers.BatchSettings,
-	state yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel,
-	diags *diag.Diagnostics) types.Object {
-	if yandexServerlessTriggersSourceIotBrokerMessageBatchSettings == nil {
-		return types.ObjectNull(yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModelType.AttrTypes)
-	}
-	value, diag := types.ObjectValueFrom(ctx, yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModelType.AttrTypes, yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel{
-		Cutoff:   types.StringValue(converter.GetDuration(yandexServerlessTriggersSourceIotBrokerMessageBatchSettings.GetCutoff(), state.Cutoff.ValueString(), diags)),
-		MaxBytes: types.Int64Value(int64(yandexServerlessTriggersSourceIotBrokerMessageBatchSettings.GetMaxBytes())),
-		MaxCount: types.Int64Value(int64(yandexServerlessTriggersSourceIotBrokerMessageBatchSettings.GetMaxCount())),
-	})
-	diags.Append(diag...)
-	return value
-}
-
-func expandYandexServerlessTriggersSourceIotBrokerMessageBatchSettings(ctx context.Context, yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsState types.Object, diags *diag.Diagnostics) *triggers.BatchSettings {
-	if yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsState.IsNull() || yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsState.IsUnknown() {
-		return nil
-	}
-	var yandexServerlessTriggersSourceIotBrokerMessageBatchSettings yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel
-	diags.Append(yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsState.As(ctx, &yandexServerlessTriggersSourceIotBrokerMessageBatchSettings, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
-	if diags.HasError() {
-		return nil
-	}
-	return expandYandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel(ctx, yandexServerlessTriggersSourceIotBrokerMessageBatchSettings, diags)
-}
-
-func expandYandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel(ctx context.Context, yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsState yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsModel, diags *diag.Diagnostics) *triggers.BatchSettings {
-	value := &triggers.BatchSettings{}
-	value.SetCutoff(converter.ParseDuration(yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsState.Cutoff.ValueString(), diags))
-	value.SetMaxBytes((yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsState.MaxBytes.ValueInt64()))
-	value.SetMaxCount((yandexServerlessTriggersSourceIotBrokerMessageBatchSettingsState.MaxCount.ValueInt64()))
-	if diags.HasError() {
-		return nil
-	}
-	return value
-}
-
-type yandexServerlessTriggersSourceIotMessageModel struct {
-	BatchSettings types.Object `tfsdk:"batch_settings"`
-	DeviceId      types.String `tfsdk:"device_id"`
-	MqttTopic     types.String `tfsdk:"mqtt_topic"`
-	RegistryId    types.String `tfsdk:"registry_id"`
-}
-
-func (m *yandexServerlessTriggersSourceIotMessageModel) GetBatchSettings() types.Object {
-	return m.BatchSettings
-}
-func (m *yandexServerlessTriggersSourceIotMessageModel) GetDeviceId() types.String {
-	return m.DeviceId
-}
-func (m *yandexServerlessTriggersSourceIotMessageModel) GetMqttTopic() types.String {
-	return m.MqttTopic
-}
-func (m *yandexServerlessTriggersSourceIotMessageModel) GetRegistryId() types.String {
-	return m.RegistryId
-}
-
-func (m *yandexServerlessTriggersSourceIotMessageModel) SetBatchSettings(target types.Object) {
-	m.BatchSettings = target
-}
-func (m *yandexServerlessTriggersSourceIotMessageModel) SetDeviceId(target types.String) {
-	m.DeviceId = target
-}
-func (m *yandexServerlessTriggersSourceIotMessageModel) SetMqttTopic(target types.String) {
-	m.MqttTopic = target
-}
-func (m *yandexServerlessTriggersSourceIotMessageModel) SetRegistryId(target types.String) {
-	m.RegistryId = target
-}
-
-func NewYandexServerlessTriggersSourceIotMessageModel() yandexServerlessTriggersSourceIotMessageModel {
-	return yandexServerlessTriggersSourceIotMessageModel{
-		BatchSettings: types.ObjectNull(yandexServerlessTriggersSourceIotMessageBatchSettingsModelType.AttrTypes),
-		DeviceId:      types.StringNull(),
-		MqttTopic:     types.StringNull(),
-		RegistryId:    types.StringNull(),
-	}
-}
-
-func yandexServerlessTriggersSourceIotMessageModelFillUnknown(target yandexServerlessTriggersSourceIotMessageModel) yandexServerlessTriggersSourceIotMessageModel {
-	if target.BatchSettings.IsUnknown() || target.BatchSettings.IsNull() {
-		target.BatchSettings = types.ObjectNull(yandexServerlessTriggersSourceIotMessageBatchSettingsModelType.AttrTypes)
-	}
-	if target.DeviceId.IsUnknown() || target.DeviceId.IsNull() {
-		target.DeviceId = types.StringNull()
-	}
-	if target.MqttTopic.IsUnknown() || target.MqttTopic.IsNull() {
-		target.MqttTopic = types.StringNull()
-	}
-	if target.RegistryId.IsUnknown() || target.RegistryId.IsNull() {
-		target.RegistryId = types.StringNull()
-	}
-	return target
-}
-
-var yandexServerlessTriggersSourceIotMessageModelType = types.ObjectType{
-	AttrTypes: map[string]attr.Type{
-		"batch_settings": yandexServerlessTriggersSourceIotMessageBatchSettingsModelType,
-		"device_id":      types.StringType,
-		"mqtt_topic":     types.StringType,
-		"registry_id":    types.StringType,
-	},
-}
-
-func flattenYandexServerlessTriggersSourceIotMessage(ctx context.Context,
-	yandexServerlessTriggersSourceIotMessage *triggers.IoTMessage,
-	state yandexServerlessTriggersSourceIotMessageModel,
-	diags *diag.Diagnostics) types.Object {
-	if yandexServerlessTriggersSourceIotMessage == nil {
-		return types.ObjectNull(yandexServerlessTriggersSourceIotMessageModelType.AttrTypes)
-	}
-	value, diag := types.ObjectValueFrom(ctx, yandexServerlessTriggersSourceIotMessageModelType.AttrTypes, yandexServerlessTriggersSourceIotMessageModel{
-		BatchSettings: flattenYandexServerlessTriggersSourceIotMessageBatchSettings(ctx, yandexServerlessTriggersSourceIotMessage.GetBatchSettings(), converter.ExpandObject(ctx, state.BatchSettings, yandexServerlessTriggersSourceIotMessageBatchSettingsModel{}, diags).(yandexServerlessTriggersSourceIotMessageBatchSettingsModel), diags),
-		DeviceId:      types.StringValue(yandexServerlessTriggersSourceIotMessage.GetDeviceId()),
-		MqttTopic:     types.StringValue(yandexServerlessTriggersSourceIotMessage.GetMqttTopic()),
-		RegistryId:    types.StringValue(yandexServerlessTriggersSourceIotMessage.GetRegistryId()),
-	})
-	diags.Append(diag...)
-	return value
-}
-
-func expandYandexServerlessTriggersSourceIotMessage(ctx context.Context, yandexServerlessTriggersSourceIotMessageState types.Object, diags *diag.Diagnostics) *triggers.IoTMessage {
-	if yandexServerlessTriggersSourceIotMessageState.IsNull() || yandexServerlessTriggersSourceIotMessageState.IsUnknown() {
-		return nil
-	}
-	var yandexServerlessTriggersSourceIotMessage yandexServerlessTriggersSourceIotMessageModel
-	diags.Append(yandexServerlessTriggersSourceIotMessageState.As(ctx, &yandexServerlessTriggersSourceIotMessage, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
-	if diags.HasError() {
-		return nil
-	}
-	return expandYandexServerlessTriggersSourceIotMessageModel(ctx, yandexServerlessTriggersSourceIotMessage, diags)
-}
-
-func expandYandexServerlessTriggersSourceIotMessageModel(ctx context.Context, yandexServerlessTriggersSourceIotMessageState yandexServerlessTriggersSourceIotMessageModel, diags *diag.Diagnostics) *triggers.IoTMessage {
-	value := &triggers.IoTMessage{}
-	value.SetBatchSettings(expandYandexServerlessTriggersSourceIotMessageBatchSettings(ctx, yandexServerlessTriggersSourceIotMessageState.BatchSettings, diags))
-	value.SetDeviceId(yandexServerlessTriggersSourceIotMessageState.DeviceId.ValueString())
-	value.SetMqttTopic(yandexServerlessTriggersSourceIotMessageState.MqttTopic.ValueString())
-	value.SetRegistryId(yandexServerlessTriggersSourceIotMessageState.RegistryId.ValueString())
-	if diags.HasError() {
-		return nil
-	}
-	return value
-}
-
-type yandexServerlessTriggersSourceIotMessageBatchSettingsModel struct {
-	Cutoff   types.String `tfsdk:"cutoff"`
-	MaxBytes types.Int64  `tfsdk:"max_bytes"`
-	MaxCount types.Int64  `tfsdk:"max_count"`
-}
-
-func (m *yandexServerlessTriggersSourceIotMessageBatchSettingsModel) GetCutoff() types.String {
-	return m.Cutoff
-}
-func (m *yandexServerlessTriggersSourceIotMessageBatchSettingsModel) GetMaxBytes() types.Int64 {
-	return m.MaxBytes
-}
-func (m *yandexServerlessTriggersSourceIotMessageBatchSettingsModel) GetMaxCount() types.Int64 {
-	return m.MaxCount
-}
-
-func (m *yandexServerlessTriggersSourceIotMessageBatchSettingsModel) SetCutoff(target types.String) {
-	m.Cutoff = target
-}
-func (m *yandexServerlessTriggersSourceIotMessageBatchSettingsModel) SetMaxBytes(target types.Int64) {
-	m.MaxBytes = target
-}
-func (m *yandexServerlessTriggersSourceIotMessageBatchSettingsModel) SetMaxCount(target types.Int64) {
-	m.MaxCount = target
-}
-
-func NewYandexServerlessTriggersSourceIotMessageBatchSettingsModel() yandexServerlessTriggersSourceIotMessageBatchSettingsModel {
-	return yandexServerlessTriggersSourceIotMessageBatchSettingsModel{
-		Cutoff:   types.StringNull(),
-		MaxBytes: types.Int64Null(),
-		MaxCount: types.Int64Null(),
-	}
-}
-
-func yandexServerlessTriggersSourceIotMessageBatchSettingsModelFillUnknown(target yandexServerlessTriggersSourceIotMessageBatchSettingsModel) yandexServerlessTriggersSourceIotMessageBatchSettingsModel {
-	if target.Cutoff.IsUnknown() || target.Cutoff.IsNull() {
-		target.Cutoff = types.StringNull()
-	}
-	if target.MaxBytes.IsUnknown() || target.MaxBytes.IsNull() {
-		target.MaxBytes = types.Int64Null()
-	}
-	if target.MaxCount.IsUnknown() || target.MaxCount.IsNull() {
-		target.MaxCount = types.Int64Null()
-	}
-	return target
-}
-
-var yandexServerlessTriggersSourceIotMessageBatchSettingsModelType = types.ObjectType{
-	AttrTypes: map[string]attr.Type{
-		"cutoff":    types.StringType,
-		"max_bytes": types.Int64Type,
-		"max_count": types.Int64Type,
-	},
-}
-
-func flattenYandexServerlessTriggersSourceIotMessageBatchSettings(ctx context.Context,
-	yandexServerlessTriggersSourceIotMessageBatchSettings *triggers.BatchSettings,
-	state yandexServerlessTriggersSourceIotMessageBatchSettingsModel,
-	diags *diag.Diagnostics) types.Object {
-	if yandexServerlessTriggersSourceIotMessageBatchSettings == nil {
-		return types.ObjectNull(yandexServerlessTriggersSourceIotMessageBatchSettingsModelType.AttrTypes)
-	}
-	value, diag := types.ObjectValueFrom(ctx, yandexServerlessTriggersSourceIotMessageBatchSettingsModelType.AttrTypes, yandexServerlessTriggersSourceIotMessageBatchSettingsModel{
-		Cutoff:   types.StringValue(converter.GetDuration(yandexServerlessTriggersSourceIotMessageBatchSettings.GetCutoff(), state.Cutoff.ValueString(), diags)),
-		MaxBytes: types.Int64Value(int64(yandexServerlessTriggersSourceIotMessageBatchSettings.GetMaxBytes())),
-		MaxCount: types.Int64Value(int64(yandexServerlessTriggersSourceIotMessageBatchSettings.GetMaxCount())),
-	})
-	diags.Append(diag...)
-	return value
-}
-
-func expandYandexServerlessTriggersSourceIotMessageBatchSettings(ctx context.Context, yandexServerlessTriggersSourceIotMessageBatchSettingsState types.Object, diags *diag.Diagnostics) *triggers.BatchSettings {
-	if yandexServerlessTriggersSourceIotMessageBatchSettingsState.IsNull() || yandexServerlessTriggersSourceIotMessageBatchSettingsState.IsUnknown() {
-		return nil
-	}
-	var yandexServerlessTriggersSourceIotMessageBatchSettings yandexServerlessTriggersSourceIotMessageBatchSettingsModel
-	diags.Append(yandexServerlessTriggersSourceIotMessageBatchSettingsState.As(ctx, &yandexServerlessTriggersSourceIotMessageBatchSettings, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
-	if diags.HasError() {
-		return nil
-	}
-	return expandYandexServerlessTriggersSourceIotMessageBatchSettingsModel(ctx, yandexServerlessTriggersSourceIotMessageBatchSettings, diags)
-}
-
-func expandYandexServerlessTriggersSourceIotMessageBatchSettingsModel(ctx context.Context, yandexServerlessTriggersSourceIotMessageBatchSettingsState yandexServerlessTriggersSourceIotMessageBatchSettingsModel, diags *diag.Diagnostics) *triggers.BatchSettings {
-	value := &triggers.BatchSettings{}
-	value.SetCutoff(converter.ParseDuration(yandexServerlessTriggersSourceIotMessageBatchSettingsState.Cutoff.ValueString(), diags))
-	value.SetMaxBytes((yandexServerlessTriggersSourceIotMessageBatchSettingsState.MaxBytes.ValueInt64()))
-	value.SetMaxCount((yandexServerlessTriggersSourceIotMessageBatchSettingsState.MaxCount.ValueInt64()))
-	if diags.HasError() {
-		return nil
-	}
-	return value
 }
 
 type yandexServerlessTriggersSourceLoggingModel struct {
