@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -15,6 +17,22 @@ import (
 	advanced_rate_limiter "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/advanced_rate_limiter"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructModel struct {
 	CaseInsensitive      types.Bool `tfsdk:"case_insensitive"`
@@ -102,10 +120,10 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructModel, diags *diag.Diagnostics) *advanced_rate_limiter.AdvancedRateLimiterRule_DynamicQuota_Characteristic {
 	value := &advanced_rate_limiter.AdvancedRateLimiterRule_DynamicQuota_Characteristic{}
 	value.SetCaseInsensitive(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.CaseInsensitive.ValueBool())
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.KeyCharacteristic.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.KeyCharacteristic.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.KeyCharacteristic.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.KeyCharacteristic.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.KeyCharacteristic.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.KeyCharacteristic.Elements()) == 0) && resourceCanSetOneofField(value, "key_characteristic", diags) {
 		value.SetKeyCharacteristic(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristic(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.KeyCharacteristic, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.SimpleCharacteristic.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.SimpleCharacteristic.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.SimpleCharacteristic.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.SimpleCharacteristic.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.SimpleCharacteristic.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.SimpleCharacteristic.Elements()) == 0) && resourceCanSetOneofField(value, "simple_characteristic", diags) {
 		value.SetSimpleCharacteristic(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristic(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructState.SimpleCharacteristic, diags))
 	}
 	if diags.HasError() {
@@ -161,20 +179,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristic *advanced_rate_limiter.AdvancedRateLimiterRule_DynamicQuota_Characteristic_KeyCharacteristic,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristic == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristic.String() == (&advanced_rate_limiter.AdvancedRateLimiterRule_DynamicQuota_Characteristic_KeyCharacteristic{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristicModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristicType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristicModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristicType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristicModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristicType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristicModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristicModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristicModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristic == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructKeyCharacteristicModelType)
 	}
@@ -248,20 +255,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristic *advanced_rate_limiter.AdvancedRateLimiterRule_DynamicQuota_Characteristic_SimpleCharacteristic,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristic == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristic.String() == (&advanced_rate_limiter.AdvancedRateLimiterRule_DynamicQuota_Characteristic_SimpleCharacteristic{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristicModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristicType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristicModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristicType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristicModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristicType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristicModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristicModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristicModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristic == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaCharacteristicStructSimpleCharacteristicModelType)
 	}
@@ -421,14 +417,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		return types.ObjectNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStruct.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -448,28 +479,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -549,20 +580,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityStringMatcherStructListsMatchersModelType)
 	}
@@ -1236,16 +1256,16 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_IntMatcher {
 	value := &smartwebsecurity.Condition_IntMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.EqMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.EqMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.EqMatch.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.EqMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.EqMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.EqMatch.Elements()) == 0) && resourceCanSetOneofField(value, "eq_match", diags) {
 		value.SetEqMatch(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatch(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.EqMatch, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.GeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.GeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.GeMatch.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.GeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.GeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.GeMatch.Elements()) == 0) && resourceCanSetOneofField(value, "ge_match", diags) {
 		value.SetGeMatch(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatch(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.GeMatch, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.LeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.LeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.LeMatch.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.LeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.LeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.LeMatch.Elements()) == 0) && resourceCanSetOneofField(value, "le_match", diags) {
 		value.SetLeMatch(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatch(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.LeMatch, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.NeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.NeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.NeMatch.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.NeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.NeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.NeMatch.Elements()) == 0) && resourceCanSetOneofField(value, "ne_match", diags) {
 		value.SetNeMatch(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatch(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructState.NeMatch, diags))
 	}
 	if diags.HasError() {
@@ -1289,20 +1309,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatch *smartwebsecurity.Condition_IntEQMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatch == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatch.String() == (&smartwebsecurity.Condition_IntEQMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatchType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatchModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatchModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatchModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructEqMatchModelType)
 	}
@@ -1374,20 +1383,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatch *smartwebsecurity.Condition_IntGEMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatch == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatch.String() == (&smartwebsecurity.Condition_IntGEMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatchType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatchModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatchModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatchModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructGeMatchModelType)
 	}
@@ -1459,20 +1457,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatch *smartwebsecurity.Condition_IntLEMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatch == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatch.String() == (&smartwebsecurity.Condition_IntLEMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatchType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatchModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatchModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatchModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructLeMatchModelType)
 	}
@@ -1544,20 +1531,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatch *smartwebsecurity.Condition_IntNEMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatch == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatch.String() == (&smartwebsecurity.Condition_IntNEMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatchType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatchModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatchModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatchModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBotScoreIntMatcherStructNeMatchModelType)
 	}
@@ -1820,14 +1796,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValue.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueModelType, []attr.Value{value})
@@ -1852,28 +1863,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -1953,20 +1964,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionCookieMatcherStructValueListsMatchersModelType)
 	}
@@ -2665,14 +2665,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		return types.ObjectNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStruct.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -2692,28 +2727,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -2793,20 +2828,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintStringMatcherStructListsMatchersModelType)
 	}
@@ -3608,14 +3632,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValue.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueModelType, []attr.Value{value})
@@ -3640,28 +3699,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -3741,20 +3800,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHeaderMatcherStructValueListsMatchersModelType)
 	}
@@ -4453,14 +4501,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		return types.ObjectNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStruct.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -4480,28 +4563,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -4581,20 +4664,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodStringMatcherStructListsMatchersModelType)
 	}
@@ -5396,14 +5468,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValue.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueModelType, []attr.Value{value})
@@ -5428,28 +5535,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -5529,20 +5636,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModelType)
 	}
@@ -6241,14 +6337,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		return types.ObjectNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStruct.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -6268,28 +6399,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -6369,20 +6500,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityStringMatcherStructListsMatchersModelType)
 	}
@@ -7056,16 +7176,16 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_IntMatcher {
 	value := &smartwebsecurity.Condition_IntMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.EqMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.EqMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.EqMatch.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.EqMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.EqMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.EqMatch.Elements()) == 0) && resourceCanSetOneofField(value, "eq_match", diags) {
 		value.SetEqMatch(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatch(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.EqMatch, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.GeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.GeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.GeMatch.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.GeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.GeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.GeMatch.Elements()) == 0) && resourceCanSetOneofField(value, "ge_match", diags) {
 		value.SetGeMatch(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatch(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.GeMatch, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.LeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.LeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.LeMatch.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.LeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.LeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.LeMatch.Elements()) == 0) && resourceCanSetOneofField(value, "le_match", diags) {
 		value.SetLeMatch(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatch(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.LeMatch, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.NeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.NeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.NeMatch.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.NeMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.NeMatch.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.NeMatch.Elements()) == 0) && resourceCanSetOneofField(value, "ne_match", diags) {
 		value.SetNeMatch(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatch(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructState.NeMatch, diags))
 	}
 	if diags.HasError() {
@@ -7109,20 +7229,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatch *smartwebsecurity.Condition_IntEQMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatch == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatch.String() == (&smartwebsecurity.Condition_IntEQMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatchType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatchModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatchModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatchModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructEqMatchModelType)
 	}
@@ -7194,20 +7303,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatch *smartwebsecurity.Condition_IntGEMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatch == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatch.String() == (&smartwebsecurity.Condition_IntGEMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatchType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatchModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatchModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatchModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructGeMatchModelType)
 	}
@@ -7279,20 +7377,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatch *smartwebsecurity.Condition_IntLEMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatch == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatch.String() == (&smartwebsecurity.Condition_IntLEMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatchType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatchModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatchModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatchModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructLeMatchModelType)
 	}
@@ -7364,20 +7451,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatch *smartwebsecurity.Condition_IntNEMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatch == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatch.String() == (&smartwebsecurity.Condition_IntNEMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatchType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatchModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatchModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatchModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBotScoreIntMatcherStructNeMatchModelType)
 	}
@@ -7640,14 +7716,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValue.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueModelType, []attr.Value{value})
@@ -7672,28 +7783,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -7773,20 +7884,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionCookieMatcherStructValueListsMatchersModelType)
 	}
@@ -8485,14 +8585,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		return types.ObjectNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStruct.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -8512,28 +8647,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -8613,20 +8748,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintStringMatcherStructListsMatchersModelType)
 	}
@@ -9428,14 +9552,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValue.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueModelType, []attr.Value{value})
@@ -9460,28 +9619,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -9561,20 +9720,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHeaderMatcherStructValueListsMatchersModelType)
 	}
@@ -10273,14 +10421,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		return types.ObjectNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStruct.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -10300,28 +10483,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -10401,20 +10584,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodStringMatcherStructListsMatchersModelType)
 	}
@@ -11216,14 +11388,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValue.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueModelType, []attr.Value{value})
@@ -11248,28 +11455,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -11349,20 +11556,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriQueryMatcherStructValueListsMatchersModelType)
 	}
@@ -12064,12 +12260,12 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructModel
 	value := &advanced_rate_limiter.AdvancedRateLimiterRule{}
 	value.SetDescription(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.Description.ValueString())
 	value.SetDryRun(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.DryRun.ValueBool())
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.DynamicQuota.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.DynamicQuota.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.DynamicQuota.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.DynamicQuota.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.DynamicQuota.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.DynamicQuota.Elements()) == 0) && resourceCanSetOneofField(value, "dynamic_quota", diags) {
 		value.SetDynamicQuota(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuota(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.DynamicQuota, diags))
 	}
 	value.SetName(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.Name.ValueString())
 	value.SetPriority((yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.Priority.ValueInt64()))
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.StaticQuota.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.StaticQuota.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.StaticQuota.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.StaticQuota.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.StaticQuota.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.StaticQuota.Elements()) == 0) && resourceCanSetOneofField(value, "static_quota", diags) {
 		value.SetStaticQuota(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuota(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructState.StaticQuota, diags))
 	}
 	if diags.HasError() {
@@ -12173,20 +12369,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuota *advanced_rate_limiter.AdvancedRateLimiterRule_DynamicQuota,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuota == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuota.String() == (&advanced_rate_limiter.AdvancedRateLimiterRule_DynamicQuota{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuota == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaModelType)
 	}
@@ -12836,14 +13021,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherModelType, []attr.Value{value})
@@ -12868,28 +13088,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -12969,20 +13189,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionAuthorityAuthorityMatcherListsMatchersModelType)
 	}
@@ -13798,14 +14007,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherModelType, []attr.Value{value})
@@ -13830,28 +14074,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -13931,20 +14175,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionBodyBodyMatcherListsMatchersModelType)
 	}
@@ -15728,14 +15961,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3Matcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherModelType, []attr.Value{value})
@@ -15760,28 +16028,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -15861,20 +16129,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa3MatcherListsMatchersModelType)
 	}
@@ -16642,14 +16899,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4Matcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherModelType, []attr.Value{value})
@@ -16674,28 +16966,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -16775,20 +17067,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionFingerPrintJa4MatcherListsMatchersModelType)
 	}
@@ -17710,14 +17991,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherModelType, []attr.Value{value})
@@ -17742,28 +18058,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -17843,20 +18159,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModelType)
 	}
@@ -18732,14 +19037,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPath.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathModelType, []attr.Value{value})
@@ -18764,28 +19104,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynam
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -18865,20 +19205,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDyna
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructDynamicQuotaConditionRequestUriPathListsMatchersModelType)
 	}
@@ -21280,20 +21609,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuota *advanced_rate_limiter.AdvancedRateLimiterRule_StaticQuota,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuota == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuota.String() == (&advanced_rate_limiter.AdvancedRateLimiterRule_StaticQuota{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuota == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaModelType)
 	}
@@ -21893,14 +22211,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherModelType, []attr.Value{value})
@@ -21925,28 +22278,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -22026,20 +22379,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionAuthorityAuthorityMatcherListsMatchersModelType)
 	}
@@ -22855,14 +23197,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherModelType, []attr.Value{value})
@@ -22887,28 +23264,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -22988,20 +23365,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionBodyBodyMatcherListsMatchersModelType)
 	}
@@ -24785,14 +25151,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3Matcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherModelType, []attr.Value{value})
@@ -24817,28 +25218,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -24918,20 +25319,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa3MatcherListsMatchersModelType)
 	}
@@ -25699,14 +26089,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4Matcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherModelType, []attr.Value{value})
@@ -25731,28 +26156,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -25832,20 +26257,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionFingerPrintJa4MatcherListsMatchersModelType)
 	}
@@ -26767,14 +27181,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherModelType, []attr.Value{value})
@@ -26799,28 +27248,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -26900,20 +27349,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionHttpMethodHttpMethodMatcherListsMatchersModelType)
 	}
@@ -27789,14 +28227,49 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 		state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathModel{
-		Defined:           types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPath.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathModelType, []attr.Value{value})
@@ -27821,28 +28294,28 @@ func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStati
 
 func expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathModel(ctx context.Context, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.Defined.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.Defined.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.Defined.ValueBool())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ListsMatchers.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ListsMatchers.IsUnknown() || len(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchers(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.ListsMatchers, diags))
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixNotMatch.IsUnknown() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixNotMatch.IsNull() || yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -27922,20 +28395,9 @@ func flattenYandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStat
 	yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchers == nil || (yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchersType := make([]yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchersModelType)
-				}
-				state = yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchersModelType.AttrTypes, yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchersModelType, []attr.Value{value})
+	if yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsAdvancedRateLimiterProfileAdvancedRateLimiterRuleStructStaticQuotaConditionRequestUriPathListsMatchersModelType)
 	}

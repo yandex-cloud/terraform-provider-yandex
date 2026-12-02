@@ -5,6 +5,8 @@ package yandex_datatransfer_endpoint
 import (
 	"context"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -15,6 +17,22 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseClickhouseShardStructModel struct {
 	Hosts types.List   `tfsdk:"hosts"`
@@ -462,7 +480,12 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMapp
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueModelType)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueModel{
-		StringValue: types.StringValue(yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValue.GetStringValue()),
+		StringValue: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValue, "string_value", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValue.GetStringValue())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueModelType, []attr.Value{value})
@@ -487,7 +510,7 @@ func expandYandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappi
 
 func expandYandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueModel(ctx context.Context, yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueState yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueModel, diags *diag.Diagnostics) *endpoint.ColumnValue {
 	value := &endpoint.ColumnValue{}
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueState.StringValue.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueState.StringValue.IsUnknown() || yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueState.StringValue.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueState.StringValue.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueState.StringValue.IsUnknown()) && resourceCanSetOneofField(value, "string_value", diags) {
 		value.SetStringValue(yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingValueToShardStructColumnValueState.StringValue.ValueString())
 	}
 	if diags.HasError() {
@@ -1793,49 +1816,49 @@ func expandYandexDatatransferEndpointSettings(ctx context.Context, yandexDatatra
 
 func expandYandexDatatransferEndpointSettingsModel(ctx context.Context, yandexDatatransferEndpointSettingsState yandexDatatransferEndpointSettingsModel, diags *diag.Diagnostics) *datatransfer.EndpointSettings {
 	value := &datatransfer.EndpointSettings{}
-	if !(yandexDatatransferEndpointSettingsState.ClickhouseSource.IsNull() || yandexDatatransferEndpointSettingsState.ClickhouseSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.ClickhouseSource.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.ClickhouseSource.IsNull() || yandexDatatransferEndpointSettingsState.ClickhouseSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.ClickhouseSource.Elements()) == 0) && resourceCanSetOneofField(value, "clickhouse_source", diags) {
 		value.SetClickhouseSource(expandYandexDatatransferEndpointSettingsClickhouseSource(ctx, yandexDatatransferEndpointSettingsState.ClickhouseSource, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.ClickhouseTarget.IsNull() || yandexDatatransferEndpointSettingsState.ClickhouseTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.ClickhouseTarget.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.ClickhouseTarget.IsNull() || yandexDatatransferEndpointSettingsState.ClickhouseTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.ClickhouseTarget.Elements()) == 0) && resourceCanSetOneofField(value, "clickhouse_target", diags) {
 		value.SetClickhouseTarget(expandYandexDatatransferEndpointSettingsClickhouseTarget(ctx, yandexDatatransferEndpointSettingsState.ClickhouseTarget, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.KafkaSource.IsNull() || yandexDatatransferEndpointSettingsState.KafkaSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.KafkaSource.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.KafkaSource.IsNull() || yandexDatatransferEndpointSettingsState.KafkaSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.KafkaSource.Elements()) == 0) && resourceCanSetOneofField(value, "kafka_source", diags) {
 		value.SetKafkaSource(expandYandexDatatransferEndpointSettingsKafkaSource(ctx, yandexDatatransferEndpointSettingsState.KafkaSource, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.KafkaTarget.IsNull() || yandexDatatransferEndpointSettingsState.KafkaTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.KafkaTarget.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.KafkaTarget.IsNull() || yandexDatatransferEndpointSettingsState.KafkaTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.KafkaTarget.Elements()) == 0) && resourceCanSetOneofField(value, "kafka_target", diags) {
 		value.SetKafkaTarget(expandYandexDatatransferEndpointSettingsKafkaTarget(ctx, yandexDatatransferEndpointSettingsState.KafkaTarget, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.MetrikaSource.IsNull() || yandexDatatransferEndpointSettingsState.MetrikaSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.MetrikaSource.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.MetrikaSource.IsNull() || yandexDatatransferEndpointSettingsState.MetrikaSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.MetrikaSource.Elements()) == 0) && resourceCanSetOneofField(value, "metrika_source", diags) {
 		value.SetMetrikaSource(expandYandexDatatransferEndpointSettingsMetrikaSource(ctx, yandexDatatransferEndpointSettingsState.MetrikaSource, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.MongoSource.IsNull() || yandexDatatransferEndpointSettingsState.MongoSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.MongoSource.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.MongoSource.IsNull() || yandexDatatransferEndpointSettingsState.MongoSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.MongoSource.Elements()) == 0) && resourceCanSetOneofField(value, "mongo_source", diags) {
 		value.SetMongoSource(expandYandexDatatransferEndpointSettingsMongoSource(ctx, yandexDatatransferEndpointSettingsState.MongoSource, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.MongoTarget.IsNull() || yandexDatatransferEndpointSettingsState.MongoTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.MongoTarget.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.MongoTarget.IsNull() || yandexDatatransferEndpointSettingsState.MongoTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.MongoTarget.Elements()) == 0) && resourceCanSetOneofField(value, "mongo_target", diags) {
 		value.SetMongoTarget(expandYandexDatatransferEndpointSettingsMongoTarget(ctx, yandexDatatransferEndpointSettingsState.MongoTarget, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.MysqlSource.IsNull() || yandexDatatransferEndpointSettingsState.MysqlSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.MysqlSource.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.MysqlSource.IsNull() || yandexDatatransferEndpointSettingsState.MysqlSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.MysqlSource.Elements()) == 0) && resourceCanSetOneofField(value, "mysql_source", diags) {
 		value.SetMysqlSource(expandYandexDatatransferEndpointSettingsMysqlSource(ctx, yandexDatatransferEndpointSettingsState.MysqlSource, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.MysqlTarget.IsNull() || yandexDatatransferEndpointSettingsState.MysqlTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.MysqlTarget.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.MysqlTarget.IsNull() || yandexDatatransferEndpointSettingsState.MysqlTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.MysqlTarget.Elements()) == 0) && resourceCanSetOneofField(value, "mysql_target", diags) {
 		value.SetMysqlTarget(expandYandexDatatransferEndpointSettingsMysqlTarget(ctx, yandexDatatransferEndpointSettingsState.MysqlTarget, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.PostgresSource.IsNull() || yandexDatatransferEndpointSettingsState.PostgresSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.PostgresSource.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.PostgresSource.IsNull() || yandexDatatransferEndpointSettingsState.PostgresSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.PostgresSource.Elements()) == 0) && resourceCanSetOneofField(value, "postgres_source", diags) {
 		value.SetPostgresSource(expandYandexDatatransferEndpointSettingsPostgresSource(ctx, yandexDatatransferEndpointSettingsState.PostgresSource, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.PostgresTarget.IsNull() || yandexDatatransferEndpointSettingsState.PostgresTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.PostgresTarget.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.PostgresTarget.IsNull() || yandexDatatransferEndpointSettingsState.PostgresTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.PostgresTarget.Elements()) == 0) && resourceCanSetOneofField(value, "postgres_target", diags) {
 		value.SetPostgresTarget(expandYandexDatatransferEndpointSettingsPostgresTarget(ctx, yandexDatatransferEndpointSettingsState.PostgresTarget, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.YdbSource.IsNull() || yandexDatatransferEndpointSettingsState.YdbSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.YdbSource.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.YdbSource.IsNull() || yandexDatatransferEndpointSettingsState.YdbSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.YdbSource.Elements()) == 0) && resourceCanSetOneofField(value, "ydb_source", diags) {
 		value.SetYdbSource(expandYandexDatatransferEndpointSettingsYdbSource(ctx, yandexDatatransferEndpointSettingsState.YdbSource, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.YdbTarget.IsNull() || yandexDatatransferEndpointSettingsState.YdbTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.YdbTarget.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.YdbTarget.IsNull() || yandexDatatransferEndpointSettingsState.YdbTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.YdbTarget.Elements()) == 0) && resourceCanSetOneofField(value, "ydb_target", diags) {
 		value.SetYdbTarget(expandYandexDatatransferEndpointSettingsYdbTarget(ctx, yandexDatatransferEndpointSettingsState.YdbTarget, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.YdsSource.IsNull() || yandexDatatransferEndpointSettingsState.YdsSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.YdsSource.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.YdsSource.IsNull() || yandexDatatransferEndpointSettingsState.YdsSource.IsUnknown() || len(yandexDatatransferEndpointSettingsState.YdsSource.Elements()) == 0) && resourceCanSetOneofField(value, "yds_source", diags) {
 		value.SetYdsSource(expandYandexDatatransferEndpointSettingsYdsSource(ctx, yandexDatatransferEndpointSettingsState.YdsSource, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsState.YdsTarget.IsNull() || yandexDatatransferEndpointSettingsState.YdsTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.YdsTarget.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsState.YdsTarget.IsNull() || yandexDatatransferEndpointSettingsState.YdsTarget.IsUnknown() || len(yandexDatatransferEndpointSettingsState.YdsTarget.Elements()) == 0) && resourceCanSetOneofField(value, "yds_target", diags) {
 		value.SetYdsTarget(expandYandexDatatransferEndpointSettingsYdsTarget(ctx, yandexDatatransferEndpointSettingsState.YdsTarget, diags))
 	}
 	if diags.HasError() {
@@ -1939,20 +1962,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseSource(ctx context.Conte
 	yandexDatatransferEndpointSettingsClickhouseSource *endpoint.ClickhouseSource,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseSource == nil || (yandexDatatransferEndpointSettingsClickhouseSource.String() == (&endpoint.ClickhouseSource{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseSourceModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseSourceType := make([]yandexDatatransferEndpointSettingsClickhouseSourceModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseSourceType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseSourceType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseSourceModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseSourceModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseSourceModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseSource == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceModelType)
 	}
@@ -2095,7 +2107,7 @@ func expandYandexDatatransferEndpointSettingsClickhouseSourceConnection(ctx cont
 
 func expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsClickhouseSourceConnectionState yandexDatatransferEndpointSettingsClickhouseSourceConnectionModel, diags *diag.Diagnostics) *endpoint.ClickhouseConnection {
 	value := &endpoint.ClickhouseConnection{}
-	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionState.ConnectionOptions.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionState.ConnectionOptions.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseSourceConnectionState.ConnectionOptions.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionState.ConnectionOptions.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionState.ConnectionOptions.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseSourceConnectionState.ConnectionOptions.Elements()) == 0) && resourceCanSetOneofField(value, "connection_options", diags) {
 		value.SetConnectionOptions(expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionState.ConnectionOptions, diags))
 	}
 	if diags.HasError() {
@@ -2199,20 +2211,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnecti
 	yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions *endpoint.ClickhouseConnectionOptions,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions == nil || (yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions.String() == (&endpoint.ClickhouseConnectionOptions{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsType := make([]yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModelType)
 	}
@@ -2228,10 +2229,15 @@ func flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnecti
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModel{
 		ConnectionManagerConnection: flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions.GetConnectionManagerConnection(), state.ConnectionManagerConnection, diags),
 		Database:                    types.StringValue(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions.GetDatabase()),
-		MdbClusterId:                types.StringValue(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions.GetMdbClusterId()),
-		OnPremise:                   flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions.GetOnPremise(), state.OnPremise, diags),
-		Password:                    flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions.GetPassword(), state.Password, diags),
-		User:                        types.StringValue(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions.GetUser()),
+		MdbClusterId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions, "mdb_cluster_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions.GetMdbClusterId())
+		}(),
+		OnPremise: flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions.GetOnPremise(), state.OnPremise, diags),
+		Password:  flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions.GetPassword(), state.Password, diags),
+		User:      types.StringValue(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptions.GetUser()),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModelType, []attr.Value{value})
@@ -2256,14 +2262,14 @@ func expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectio
 
 func expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModel(ctx context.Context, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsModel, diags *diag.Diagnostics) *endpoint.ClickhouseConnectionOptions {
 	value := &endpoint.ClickhouseConnectionOptions{}
-	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.ConnectionManagerConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.ConnectionManagerConnection.Elements()) == 0) && resourceCanSetOneofField(value, "connection_manager_connection", diags) {
 		value.SetConnectionManagerConnection(expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.ConnectionManagerConnection, diags))
 	}
 	value.SetDatabase(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.Database.ValueString())
-	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.MdbClusterId.IsUnknown() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.MdbClusterId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.MdbClusterId.IsUnknown()) && resourceCanSetOneofField(value, "mdb_cluster_id", diags) {
 		value.SetMdbClusterId(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.MdbClusterId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.OnPremise, diags))
 	}
 	value.SetPassword(expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsState.Password, diags))
@@ -2321,20 +2327,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnecti
 	yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnection *endpoint.ConnectionManagerConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnection == nil || (yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnection.String() == (&endpoint.ConnectionManagerConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnectionType := make([]yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsConnectionManagerConnectionModelType)
 	}
@@ -2444,20 +2439,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnecti
 	yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremise *endpoint.OnPremiseClickhouse,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremise == nil || (yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremise.String() == (&endpoint.OnPremiseClickhouse{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseType := make([]yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseModelType)
 	}
@@ -2655,10 +2639,10 @@ func expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectio
 
 func expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -2686,20 +2670,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnecti
 	yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType)
 	}
@@ -2768,20 +2741,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnecti
 	yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType)
 	}
@@ -2880,7 +2842,12 @@ func flattenYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnecti
 		state = yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordModelType, []attr.Value{value})
@@ -2905,7 +2872,7 @@ func expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectio
 
 func expandYandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordState yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsClickhouseSourceConnectionConnectionOptionsPasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -3144,20 +3111,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTarget(ctx context.Conte
 	yandexDatatransferEndpointSettingsClickhouseTarget *endpoint.ClickhouseTarget,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseTarget == nil || (yandexDatatransferEndpointSettingsClickhouseTarget.String() == (&endpoint.ClickhouseTarget{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseTargetModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseTargetType := make([]yandexDatatransferEndpointSettingsClickhouseTargetModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseTargetType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseTargetType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseTargetModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseTarget == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetModelType)
 	}
@@ -3341,7 +3297,7 @@ func expandYandexDatatransferEndpointSettingsClickhouseTargetConnection(ctx cont
 
 func expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsClickhouseTargetConnectionState yandexDatatransferEndpointSettingsClickhouseTargetConnectionModel, diags *diag.Diagnostics) *endpoint.ClickhouseConnection {
 	value := &endpoint.ClickhouseConnection{}
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionState.ConnectionOptions.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionState.ConnectionOptions.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetConnectionState.ConnectionOptions.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionState.ConnectionOptions.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionState.ConnectionOptions.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetConnectionState.ConnectionOptions.Elements()) == 0) && resourceCanSetOneofField(value, "connection_options", diags) {
 		value.SetConnectionOptions(expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionState.ConnectionOptions, diags))
 	}
 	if diags.HasError() {
@@ -3445,20 +3401,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnecti
 	yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions *endpoint.ClickhouseConnectionOptions,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions == nil || (yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions.String() == (&endpoint.ClickhouseConnectionOptions{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsType := make([]yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModelType)
 	}
@@ -3474,10 +3419,15 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnecti
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModel{
 		ConnectionManagerConnection: flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions.GetConnectionManagerConnection(), state.ConnectionManagerConnection, diags),
 		Database:                    types.StringValue(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions.GetDatabase()),
-		MdbClusterId:                types.StringValue(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions.GetMdbClusterId()),
-		OnPremise:                   flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions.GetOnPremise(), state.OnPremise, diags),
-		Password:                    flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions.GetPassword(), state.Password, diags),
-		User:                        types.StringValue(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions.GetUser()),
+		MdbClusterId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions, "mdb_cluster_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions.GetMdbClusterId())
+		}(),
+		OnPremise: flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions.GetOnPremise(), state.OnPremise, diags),
+		Password:  flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions.GetPassword(), state.Password, diags),
+		User:      types.StringValue(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptions.GetUser()),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModelType, []attr.Value{value})
@@ -3502,14 +3452,14 @@ func expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectio
 
 func expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModel(ctx context.Context, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsModel, diags *diag.Diagnostics) *endpoint.ClickhouseConnectionOptions {
 	value := &endpoint.ClickhouseConnectionOptions{}
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.ConnectionManagerConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.ConnectionManagerConnection.Elements()) == 0) && resourceCanSetOneofField(value, "connection_manager_connection", diags) {
 		value.SetConnectionManagerConnection(expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.ConnectionManagerConnection, diags))
 	}
 	value.SetDatabase(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.Database.ValueString())
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.MdbClusterId.IsUnknown() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.MdbClusterId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.MdbClusterId.IsUnknown()) && resourceCanSetOneofField(value, "mdb_cluster_id", diags) {
 		value.SetMdbClusterId(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.MdbClusterId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.OnPremise, diags))
 	}
 	value.SetPassword(expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsState.Password, diags))
@@ -3567,20 +3517,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnecti
 	yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnection *endpoint.ConnectionManagerConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnection == nil || (yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnection.String() == (&endpoint.ConnectionManagerConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnectionType := make([]yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsConnectionManagerConnectionModelType)
 	}
@@ -3690,20 +3629,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnecti
 	yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremise *endpoint.OnPremiseClickhouse,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremise == nil || (yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremise.String() == (&endpoint.OnPremiseClickhouse{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseType := make([]yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseModelType)
 	}
@@ -3901,10 +3829,10 @@ func expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectio
 
 func expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -3932,20 +3860,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnecti
 	yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType)
 	}
@@ -4014,20 +3931,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnecti
 	yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType)
 	}
@@ -4126,7 +4032,12 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnecti
 		state = yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordModelType, []attr.Value{value})
@@ -4151,7 +4062,7 @@ func expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectio
 
 func expandYandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordState yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsClickhouseTargetConnectionConnectionOptionsPasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -4323,16 +4234,16 @@ func expandYandexDatatransferEndpointSettingsClickhouseTargetSharding(ctx contex
 
 func expandYandexDatatransferEndpointSettingsClickhouseTargetShardingModel(ctx context.Context, yandexDatatransferEndpointSettingsClickhouseTargetShardingState yandexDatatransferEndpointSettingsClickhouseTargetShardingModel, diags *diag.Diagnostics) *endpoint.ClickhouseSharding {
 	value := &endpoint.ClickhouseSharding{}
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.ColumnValueHash.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetShardingState.ColumnValueHash.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.ColumnValueHash.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.ColumnValueHash.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetShardingState.ColumnValueHash.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.ColumnValueHash.Elements()) == 0) && resourceCanSetOneofField(value, "column_value_hash", diags) {
 		value.SetColumnValueHash(expandYandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHash(ctx, yandexDatatransferEndpointSettingsClickhouseTargetShardingState.ColumnValueHash, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.CustomMapping.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetShardingState.CustomMapping.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.CustomMapping.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.CustomMapping.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetShardingState.CustomMapping.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.CustomMapping.Elements()) == 0) && resourceCanSetOneofField(value, "custom_mapping", diags) {
 		value.SetCustomMapping(expandYandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMapping(ctx, yandexDatatransferEndpointSettingsClickhouseTargetShardingState.CustomMapping, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.RoundRobin.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetShardingState.RoundRobin.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.RoundRobin.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.RoundRobin.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetShardingState.RoundRobin.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.RoundRobin.Elements()) == 0) && resourceCanSetOneofField(value, "round_robin", diags) {
 		value.SetRoundRobin(expandYandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobin(ctx, yandexDatatransferEndpointSettingsClickhouseTargetShardingState.RoundRobin, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.TransferId.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetShardingState.TransferId.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.TransferId.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.TransferId.IsNull() || yandexDatatransferEndpointSettingsClickhouseTargetShardingState.TransferId.IsUnknown() || len(yandexDatatransferEndpointSettingsClickhouseTargetShardingState.TransferId.Elements()) == 0) && resourceCanSetOneofField(value, "transfer_id", diags) {
 		value.SetTransferId(expandYandexDatatransferEndpointSettingsClickhouseTargetShardingTransferId(ctx, yandexDatatransferEndpointSettingsClickhouseTargetShardingState.TransferId, diags))
 	}
 	if diags.HasError() {
@@ -4376,20 +4287,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValu
 	yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHash *endpoint.ClickhouseSharding_ColumnValueHash,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHash == nil || (yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHash.String() == (&endpoint.ClickhouseSharding_ColumnValueHash{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHashModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHashType := make([]yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHashModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHashType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHashModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHashType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHashModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHashModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHashModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHash == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetShardingColumnValueHashModelType)
 	}
@@ -4473,20 +4373,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMapp
 	yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMapping *endpoint.ClickhouseSharding_ColumnValueMapping,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMapping == nil || (yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMapping.String() == (&endpoint.ClickhouseSharding_ColumnValueMapping{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingType := make([]yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMapping == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetShardingCustomMappingModelType)
 	}
@@ -4599,20 +4488,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobin
 	yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobin *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobin == nil || (yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobin.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobinModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobinType := make([]yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobinModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobinType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobinModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobinType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobinModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobinModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobinModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobin == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetShardingRoundRobinModelType)
 	}
@@ -4665,20 +4543,9 @@ func flattenYandexDatatransferEndpointSettingsClickhouseTargetShardingTransferId
 	yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferId *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferId == nil || (yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferId.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferIdModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferIdType := make([]yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferIdModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferIdType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferIdModelType)
-				}
-				state = yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferIdType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferIdModelType.AttrTypes, yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferIdModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferIdModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferId == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsClickhouseTargetShardingTransferIdModelType)
 	}
@@ -4819,20 +4686,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSource(ctx context.Context,
 	yandexDatatransferEndpointSettingsKafkaSource *endpoint.KafkaSource,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSource == nil || (yandexDatatransferEndpointSettingsKafkaSource.String() == (&endpoint.KafkaSource{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceType := make([]yandexDatatransferEndpointSettingsKafkaSourceModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSource == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceModelType)
 	}
@@ -4990,10 +4846,10 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceAuth(ctx context.Context
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceAuthModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceAuthState yandexDatatransferEndpointSettingsKafkaSourceAuthModel, diags *diag.Diagnostics) *endpoint.KafkaAuth {
 	value := &endpoint.KafkaAuth{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceAuthState.NoAuth.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceAuthState.NoAuth.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceAuthState.NoAuth.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceAuthState.NoAuth.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceAuthState.NoAuth.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceAuthState.NoAuth.Elements()) == 0) && resourceCanSetOneofField(value, "no_auth", diags) {
 		value.SetNoAuth(expandYandexDatatransferEndpointSettingsKafkaSourceAuthNoAuth(ctx, yandexDatatransferEndpointSettingsKafkaSourceAuthState.NoAuth, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceAuthState.Sasl.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceAuthState.Sasl.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceAuthState.Sasl.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceAuthState.Sasl.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceAuthState.Sasl.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceAuthState.Sasl.Elements()) == 0) && resourceCanSetOneofField(value, "sasl", diags) {
 		value.SetSasl(expandYandexDatatransferEndpointSettingsKafkaSourceAuthSasl(ctx, yandexDatatransferEndpointSettingsKafkaSourceAuthState.Sasl, diags))
 	}
 	if diags.HasError() {
@@ -5021,20 +4877,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceAuthNoAuth(ctx context.
 	yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuth *endpoint.NoAuth,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuth == nil || (yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuth.String() == (&endpoint.NoAuth{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuthModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuthType := make([]yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuthModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuthType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuthModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuthType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuthModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuthModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuthModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuth == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceAuthNoAuthModelType)
 	}
@@ -5127,20 +4972,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceAuthSasl(ctx context.Co
 	yandexDatatransferEndpointSettingsKafkaSourceAuthSasl *endpoint.KafkaSaslSecurity,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceAuthSasl == nil || (yandexDatatransferEndpointSettingsKafkaSourceAuthSasl.String() == (&endpoint.KafkaSaslSecurity{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceAuthSaslModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceAuthSaslType := make([]yandexDatatransferEndpointSettingsKafkaSourceAuthSaslModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceAuthSaslType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceAuthSaslModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceAuthSaslType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceAuthSaslModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceAuthSaslModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceAuthSaslModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceAuthSasl == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceAuthSaslModelType)
 	}
@@ -5252,7 +5086,12 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceAuthSaslPassword(ctx co
 		state = yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordModelType, []attr.Value{value})
@@ -5277,7 +5116,7 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceAuthSaslPassword(ctx con
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordState yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsKafkaSourceAuthSaslPasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -5372,7 +5211,12 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceConnection(ctx context.
 		state = yandexDatatransferEndpointSettingsKafkaSourceConnectionType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceConnectionModel{
-		ClusterId:                   types.StringValue(yandexDatatransferEndpointSettingsKafkaSourceConnection.GetClusterId()),
+		ClusterId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsKafkaSourceConnection, "cluster_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsKafkaSourceConnection.GetClusterId())
+		}(),
 		ConnectionManagerConnection: flattenYandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsKafkaSourceConnection.GetConnectionManagerConnection(), state.ConnectionManagerConnection, diags),
 		OnPremise:                   flattenYandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsKafkaSourceConnection.GetOnPremise(), state.OnPremise, diags),
 	})
@@ -5399,13 +5243,13 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceConnection(ctx context.C
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceConnectionState yandexDatatransferEndpointSettingsKafkaSourceConnectionModel, diags *diag.Diagnostics) *endpoint.KafkaConnectionOptions {
 	value := &endpoint.KafkaConnectionOptions{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ClusterId.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ClusterId.IsUnknown() || yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ClusterId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ClusterId.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ClusterId.IsUnknown()) && resourceCanSetOneofField(value, "cluster_id", diags) {
 		value.SetClusterId(yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ClusterId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ConnectionManagerConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ConnectionManagerConnection.Elements()) == 0) && resourceCanSetOneofField(value, "connection_manager_connection", diags) {
 		value.SetConnectionManagerConnection(expandYandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsKafkaSourceConnectionState.ConnectionManagerConnection, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceConnectionState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceConnectionState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsKafkaSourceConnectionState.OnPremise, diags))
 	}
 	if diags.HasError() {
@@ -5461,20 +5305,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionMan
 	yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnection *endpoint.ConnectionManagerConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnection == nil || (yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnection.String() == (&endpoint.ConnectionManagerConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnectionType := make([]yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceConnectionConnectionManagerConnectionModelType)
 	}
@@ -5572,20 +5405,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremise(ctx
 	yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremise *endpoint.OnPremiseKafka,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremise == nil || (yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremise.String() == (&endpoint.OnPremiseKafka{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseType := make([]yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseModelType)
 	}
@@ -5772,10 +5594,10 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsMo
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -5803,20 +5625,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsM
 	yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeDisabledModelType)
 	}
@@ -5885,20 +5696,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsM
 	yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceConnectionOnPremiseTlsModeEnabledModelType)
 	}
@@ -6074,19 +5874,19 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceParser(ctx context.Conte
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceParserModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceParserState yandexDatatransferEndpointSettingsKafkaSourceParserModel, diags *diag.Diagnostics) *endpoint.Parser {
 	value := &endpoint.Parser{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserState.AuditTrailsV1Parser.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserState.AuditTrailsV1Parser.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserState.AuditTrailsV1Parser.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserState.AuditTrailsV1Parser.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserState.AuditTrailsV1Parser.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserState.AuditTrailsV1Parser.Elements()) == 0) && resourceCanSetOneofField(value, "audit_trails_v1_parser", diags) {
 		value.SetAuditTrailsV1Parser(expandYandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1Parser(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserState.AuditTrailsV1Parser, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserState.CloudLoggingParser.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserState.CloudLoggingParser.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserState.CloudLoggingParser.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserState.CloudLoggingParser.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserState.CloudLoggingParser.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserState.CloudLoggingParser.Elements()) == 0) && resourceCanSetOneofField(value, "cloud_logging_parser", diags) {
 		value.SetCloudLoggingParser(expandYandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParser(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserState.CloudLoggingParser, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserState.ConfluentSchemaRegistryParser.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserState.ConfluentSchemaRegistryParser.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserState.ConfluentSchemaRegistryParser.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserState.ConfluentSchemaRegistryParser.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserState.ConfluentSchemaRegistryParser.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserState.ConfluentSchemaRegistryParser.Elements()) == 0) && resourceCanSetOneofField(value, "confluent_schema_registry_parser", diags) {
 		value.SetConfluentSchemaRegistryParser(expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParser(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserState.ConfluentSchemaRegistryParser, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserState.JsonParser.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserState.JsonParser.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserState.JsonParser.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserState.JsonParser.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserState.JsonParser.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserState.JsonParser.Elements()) == 0) && resourceCanSetOneofField(value, "json_parser", diags) {
 		value.SetJsonParser(expandYandexDatatransferEndpointSettingsKafkaSourceParserJsonParser(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserState.JsonParser, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserState.TskvParser.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserState.TskvParser.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserState.TskvParser.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserState.TskvParser.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserState.TskvParser.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserState.TskvParser.Elements()) == 0) && resourceCanSetOneofField(value, "tskv_parser", diags) {
 		value.SetTskvParser(expandYandexDatatransferEndpointSettingsKafkaSourceParserTskvParser(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserState.TskvParser, diags))
 	}
 	if diags.HasError() {
@@ -6114,20 +5914,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1Pars
 	yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1Parser *endpoint.AuditTrailsV1Parser,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1Parser == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1Parser.String() == (&endpoint.AuditTrailsV1Parser{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1ParserModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1ParserType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1ParserModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1ParserType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1ParserModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1ParserType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1ParserModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1ParserModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1ParserModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1Parser == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserAuditTrailsV1ParserModelType)
 	}
@@ -6180,20 +5969,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParse
 	yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParser *endpoint.CloudLoggingParser,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParser == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParser.String() == (&endpoint.CloudLoggingParser{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParserModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParserType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParserModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParserType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParserModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParserType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParserModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParserModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParserModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParser == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserCloudLoggingParserModelType)
 	}
@@ -6286,20 +6064,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRe
 	yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParser *endpoint.ConfluentSchemaRegistryParser,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParser == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParser.String() == (&endpoint.ConfluentSchemaRegistryParser{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParser == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserModelType)
 	}
@@ -6340,7 +6107,7 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaReg
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserState yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserModel, diags *diag.Diagnostics) *endpoint.ConfluentSchemaRegistryParser {
 	value := &endpoint.ConfluentSchemaRegistryParser{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.Elements()) == 0) && resourceCanSetOneofField(value, "confluent_schema_registry_connection", diags) {
 		value.SetConfluentSchemaRegistryConnection(expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnection(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection, diags))
 	}
 	value.SetIsGenerateUpdates(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserState.IsGenerateUpdates.ValueBool())
@@ -6410,20 +6177,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRe
 	yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnection *endpoint.ConfluentSchemaRegistryConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnection == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnection.String() == (&endpoint.ConfluentSchemaRegistryConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModelType)
 	}
@@ -6573,10 +6329,10 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaReg
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthModel, diags *diag.Diagnostics) *endpoint.ConfluentSchemaRegistryAuth {
 	value := &endpoint.ConfluentSchemaRegistryAuth{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.Elements()) == 0) && resourceCanSetOneofField(value, "basic", diags) {
 		value.SetBasic(expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasic(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.Elements()) == 0) && resourceCanSetOneofField(value, "no_auth", diags) {
 		value.SetNoAuth(expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuth(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth, diags))
 	}
 	if diags.HasError() {
@@ -6632,20 +6388,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRe
 	yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasic *endpoint.BasicAuthSR,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasic == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasic.String() == (&endpoint.BasicAuthSR{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasic == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModelType)
 	}
@@ -6755,7 +6500,12 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRe
 		state = yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordModelType, []attr.Value{value})
@@ -6780,7 +6530,7 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaReg
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -6808,20 +6558,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRe
 	yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuth *endpoint.NoAuth,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuth == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuth.String() == (&endpoint.NoAuth{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuth == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModelType)
 	}
@@ -6955,10 +6694,10 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaReg
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -6986,20 +6725,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRe
 	yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModelType)
 	}
@@ -7068,20 +6796,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRe
 	yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModelType)
 	}
@@ -7218,10 +6935,10 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaReg
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyModel, diags *diag.Diagnostics) *endpoint.SchemaRegistryTableNamePolicy {
 	value := &endpoint.SchemaRegistryTableNamePolicy{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.Elements()) == 0) && resourceCanSetOneofField(value, "derived", diags) {
 		value.SetDerived(expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerived(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.Elements()) == 0) && resourceCanSetOneofField(value, "manual", diags) {
 		value.SetManual(expandYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManual(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual, diags))
 	}
 	if diags.HasError() {
@@ -7277,20 +6994,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRe
 	yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerived *endpoint.SchemaRegistryTableNamePolicyDerived,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerived == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerived.String() == (&endpoint.SchemaRegistryTableNamePolicyDerived{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerived == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModelType)
 	}
@@ -7364,20 +7070,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRe
 	yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManual *endpoint.SchemaRegistryTableNamePolicyManual,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManual == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManual.String() == (&endpoint.SchemaRegistryTableNamePolicyManual{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManualType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManualType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManualType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManual == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModelType)
 	}
@@ -7485,20 +7180,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserJsonParser(ctx co
 	yandexDatatransferEndpointSettingsKafkaSourceParserJsonParser *endpoint.GenericParserCommon,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserJsonParser == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserJsonParser.String() == (&endpoint.GenericParserCommon{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserJsonParser == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserModelType)
 	}
@@ -7624,8 +7308,13 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSch
 		state = yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaModel{
-		Fields:     flattenYandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchema.GetFields(), state.Fields, diags),
-		JsonFields: types.StringValue(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchema.GetJsonFields()),
+		Fields: flattenYandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchema.GetFields(), state.Fields, diags),
+		JsonFields: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchema, "json_fields", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchema.GetJsonFields())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaModelType, []attr.Value{value})
@@ -7650,10 +7339,10 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSche
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaModel, diags *diag.Diagnostics) *endpoint.DataSchema {
 	value := &endpoint.DataSchema{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.Fields.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.Fields.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.Fields.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.Fields.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.Fields.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.Fields.Elements()) == 0) && resourceCanSetOneofField(value, "fields", diags) {
 		value.SetFields(expandYandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.Fields, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.JsonFields.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.JsonFields.IsUnknown() || yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.JsonFields.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.JsonFields.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.JsonFields.IsUnknown()) && resourceCanSetOneofField(value, "json_fields", diags) {
 		value.SetJsonFields(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaState.JsonFields.ValueString())
 	}
 	if diags.HasError() {
@@ -7697,20 +7386,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSch
 	yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFields *endpoint.FieldList,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFields == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFields.String() == (&endpoint.FieldList{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFieldsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFieldsType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFieldsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFieldsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFieldsModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFieldsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFieldsModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFieldsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFieldsModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFields == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserJsonParserDataSchemaFieldsModelType)
 	}
@@ -7864,20 +7542,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserTskvParser(ctx co
 	yandexDatatransferEndpointSettingsKafkaSourceParserTskvParser *endpoint.GenericParserCommon,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserTskvParser == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserTskvParser.String() == (&endpoint.GenericParserCommon{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserTskvParser == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserModelType)
 	}
@@ -8003,8 +7670,13 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSch
 		state = yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaModel{
-		Fields:     flattenYandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchema.GetFields(), state.Fields, diags),
-		JsonFields: types.StringValue(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchema.GetJsonFields()),
+		Fields: flattenYandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchema.GetFields(), state.Fields, diags),
+		JsonFields: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchema, "json_fields", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchema.GetJsonFields())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaModelType, []attr.Value{value})
@@ -8029,10 +7701,10 @@ func expandYandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSche
 
 func expandYandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaModel, diags *diag.Diagnostics) *endpoint.DataSchema {
 	value := &endpoint.DataSchema{}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.Fields.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.Fields.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.Fields.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.Fields.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.Fields.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.Fields.Elements()) == 0) && resourceCanSetOneofField(value, "fields", diags) {
 		value.SetFields(expandYandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.Fields, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.JsonFields.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.JsonFields.IsUnknown() || yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.JsonFields.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.JsonFields.IsNull() || yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.JsonFields.IsUnknown()) && resourceCanSetOneofField(value, "json_fields", diags) {
 		value.SetJsonFields(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaState.JsonFields.ValueString())
 	}
 	if diags.HasError() {
@@ -8076,20 +7748,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSch
 	yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFields *endpoint.FieldList,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFields == nil || (yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFields.String() == (&endpoint.FieldList{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFieldsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFieldsType := make([]yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFieldsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFieldsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFieldsModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFieldsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFieldsModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFieldsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFieldsModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFields == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaSourceParserTskvParserDataSchemaFieldsModelType)
 	}
@@ -8484,20 +8145,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaTarget(ctx context.Context,
 	yandexDatatransferEndpointSettingsKafkaTarget *endpoint.KafkaTarget,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaTarget == nil || (yandexDatatransferEndpointSettingsKafkaTarget.String() == (&endpoint.KafkaTarget{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaTargetModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaTargetType := make([]yandexDatatransferEndpointSettingsKafkaTargetModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaTargetType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaTargetType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaTargetModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaTarget == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetModelType)
 	}
@@ -8651,10 +8301,10 @@ func expandYandexDatatransferEndpointSettingsKafkaTargetAuth(ctx context.Context
 
 func expandYandexDatatransferEndpointSettingsKafkaTargetAuthModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaTargetAuthState yandexDatatransferEndpointSettingsKafkaTargetAuthModel, diags *diag.Diagnostics) *endpoint.KafkaAuth {
 	value := &endpoint.KafkaAuth{}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetAuthState.NoAuth.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetAuthState.NoAuth.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetAuthState.NoAuth.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetAuthState.NoAuth.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetAuthState.NoAuth.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetAuthState.NoAuth.Elements()) == 0) && resourceCanSetOneofField(value, "no_auth", diags) {
 		value.SetNoAuth(expandYandexDatatransferEndpointSettingsKafkaTargetAuthNoAuth(ctx, yandexDatatransferEndpointSettingsKafkaTargetAuthState.NoAuth, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetAuthState.Sasl.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetAuthState.Sasl.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetAuthState.Sasl.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetAuthState.Sasl.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetAuthState.Sasl.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetAuthState.Sasl.Elements()) == 0) && resourceCanSetOneofField(value, "sasl", diags) {
 		value.SetSasl(expandYandexDatatransferEndpointSettingsKafkaTargetAuthSasl(ctx, yandexDatatransferEndpointSettingsKafkaTargetAuthState.Sasl, diags))
 	}
 	if diags.HasError() {
@@ -8682,20 +8332,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetAuthNoAuth(ctx context.
 	yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuth *endpoint.NoAuth,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuth == nil || (yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuth.String() == (&endpoint.NoAuth{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuthModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuthType := make([]yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuthModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuthType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuthModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuthType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuthModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuthModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuthModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuth == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetAuthNoAuthModelType)
 	}
@@ -8788,20 +8427,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetAuthSasl(ctx context.Co
 	yandexDatatransferEndpointSettingsKafkaTargetAuthSasl *endpoint.KafkaSaslSecurity,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaTargetAuthSasl == nil || (yandexDatatransferEndpointSettingsKafkaTargetAuthSasl.String() == (&endpoint.KafkaSaslSecurity{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaTargetAuthSaslModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaTargetAuthSaslType := make([]yandexDatatransferEndpointSettingsKafkaTargetAuthSaslModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaTargetAuthSaslType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetAuthSaslModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaTargetAuthSaslType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetAuthSaslModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetAuthSaslModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaTargetAuthSaslModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaTargetAuthSasl == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetAuthSaslModelType)
 	}
@@ -8913,7 +8541,12 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetAuthSaslPassword(ctx co
 		state = yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordModelType, []attr.Value{value})
@@ -8938,7 +8571,7 @@ func expandYandexDatatransferEndpointSettingsKafkaTargetAuthSaslPassword(ctx con
 
 func expandYandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordState yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsKafkaTargetAuthSaslPasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -9033,7 +8666,12 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetConnection(ctx context.
 		state = yandexDatatransferEndpointSettingsKafkaTargetConnectionType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetConnectionModel{
-		ClusterId:                   types.StringValue(yandexDatatransferEndpointSettingsKafkaTargetConnection.GetClusterId()),
+		ClusterId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsKafkaTargetConnection, "cluster_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsKafkaTargetConnection.GetClusterId())
+		}(),
 		ConnectionManagerConnection: flattenYandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsKafkaTargetConnection.GetConnectionManagerConnection(), state.ConnectionManagerConnection, diags),
 		OnPremise:                   flattenYandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsKafkaTargetConnection.GetOnPremise(), state.OnPremise, diags),
 	})
@@ -9060,13 +8698,13 @@ func expandYandexDatatransferEndpointSettingsKafkaTargetConnection(ctx context.C
 
 func expandYandexDatatransferEndpointSettingsKafkaTargetConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaTargetConnectionState yandexDatatransferEndpointSettingsKafkaTargetConnectionModel, diags *diag.Diagnostics) *endpoint.KafkaConnectionOptions {
 	value := &endpoint.KafkaConnectionOptions{}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ClusterId.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ClusterId.IsUnknown() || yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ClusterId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ClusterId.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ClusterId.IsUnknown()) && resourceCanSetOneofField(value, "cluster_id", diags) {
 		value.SetClusterId(yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ClusterId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ConnectionManagerConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ConnectionManagerConnection.Elements()) == 0) && resourceCanSetOneofField(value, "connection_manager_connection", diags) {
 		value.SetConnectionManagerConnection(expandYandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsKafkaTargetConnectionState.ConnectionManagerConnection, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetConnectionState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetConnectionState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsKafkaTargetConnectionState.OnPremise, diags))
 	}
 	if diags.HasError() {
@@ -9122,20 +8760,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionMan
 	yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnection *endpoint.ConnectionManagerConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnection == nil || (yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnection.String() == (&endpoint.ConnectionManagerConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnectionType := make([]yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetConnectionConnectionManagerConnectionModelType)
 	}
@@ -9233,20 +8860,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremise(ctx
 	yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremise *endpoint.OnPremiseKafka,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremise == nil || (yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremise.String() == (&endpoint.OnPremiseKafka{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseType := make([]yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseModelType)
 	}
@@ -9433,10 +9049,10 @@ func expandYandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsMo
 
 func expandYandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -9464,20 +9080,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsM
 	yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeDisabledModelType)
 	}
@@ -9546,20 +9151,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsM
 	yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetConnectionOnPremiseTlsModeEnabledModelType)
 	}
@@ -9746,13 +9340,13 @@ func expandYandexDatatransferEndpointSettingsKafkaTargetSerializer(ctx context.C
 
 func expandYandexDatatransferEndpointSettingsKafkaTargetSerializerModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaTargetSerializerState yandexDatatransferEndpointSettingsKafkaTargetSerializerModel, diags *diag.Diagnostics) *endpoint.Serializer {
 	value := &endpoint.Serializer{}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerAuto.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerAuto.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerAuto.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerAuto.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerAuto.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerAuto.Elements()) == 0) && resourceCanSetOneofField(value, "serializer_auto", diags) {
 		value.SetSerializerAuto(expandYandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAuto(ctx, yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerAuto, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerDebezium.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerDebezium.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerDebezium.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerDebezium.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerDebezium.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerDebezium.Elements()) == 0) && resourceCanSetOneofField(value, "serializer_debezium", diags) {
 		value.SetSerializerDebezium(expandYandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebezium(ctx, yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerDebezium, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerJson.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerJson.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerJson.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerJson.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerJson.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerJson.Elements()) == 0) && resourceCanSetOneofField(value, "serializer_json", diags) {
 		value.SetSerializerJson(expandYandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJson(ctx, yandexDatatransferEndpointSettingsKafkaTargetSerializerState.SerializerJson, diags))
 	}
 	if diags.HasError() {
@@ -9780,20 +9374,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAut
 	yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAuto *endpoint.SerializerAuto,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAuto == nil || (yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAuto.String() == (&endpoint.SerializerAuto{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAutoModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAutoType := make([]yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAutoModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAutoType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAutoModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAutoType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAutoModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAutoModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAutoModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAuto == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerAutoModelType)
 	}
@@ -9862,20 +9445,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDeb
 	yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebezium *endpoint.SerializerDebezium,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebezium == nil || (yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebezium.String() == (&endpoint.SerializerDebezium{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebeziumModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebeziumType := make([]yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebeziumModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebeziumType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebeziumModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebeziumType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebeziumModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebeziumModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebeziumModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebezium == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerDebeziumModelType)
 	}
@@ -9977,20 +9549,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJso
 	yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJson *endpoint.SerializerJSON,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJson == nil || (yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJson.String() == (&endpoint.SerializerJSON{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJsonModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJsonType := make([]yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJsonModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJsonType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJsonModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJsonType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJsonModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJsonModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJsonModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJson == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetSerializerSerializerJsonModelType)
 	}
@@ -10098,8 +9659,13 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetTopicSettings(ctx conte
 		state = yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsModel{
-		Topic:       flattenYandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopic(ctx, yandexDatatransferEndpointSettingsKafkaTargetTopicSettings.GetTopic(), state.Topic, diags),
-		TopicPrefix: types.StringValue(yandexDatatransferEndpointSettingsKafkaTargetTopicSettings.GetTopicPrefix()),
+		Topic: flattenYandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopic(ctx, yandexDatatransferEndpointSettingsKafkaTargetTopicSettings.GetTopic(), state.Topic, diags),
+		TopicPrefix: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsKafkaTargetTopicSettings, "topic_prefix", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsKafkaTargetTopicSettings.GetTopicPrefix())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsModelType, []attr.Value{value})
@@ -10124,10 +9690,10 @@ func expandYandexDatatransferEndpointSettingsKafkaTargetTopicSettings(ctx contex
 
 func expandYandexDatatransferEndpointSettingsKafkaTargetTopicSettingsModel(ctx context.Context, yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsModel, diags *diag.Diagnostics) *endpoint.KafkaTargetTopicSettings {
 	value := &endpoint.KafkaTargetTopicSettings{}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.Topic.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.Topic.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.Topic.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.Topic.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.Topic.IsUnknown() || len(yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.Topic.Elements()) == 0) && resourceCanSetOneofField(value, "topic", diags) {
 		value.SetTopic(expandYandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopic(ctx, yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.Topic, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.TopicPrefix.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.TopicPrefix.IsUnknown() || yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.TopicPrefix.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.TopicPrefix.IsNull() || yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.TopicPrefix.IsUnknown()) && resourceCanSetOneofField(value, "topic_prefix", diags) {
 		value.SetTopicPrefix(yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsState.TopicPrefix.ValueString())
 	}
 	if diags.HasError() {
@@ -10183,20 +9749,9 @@ func flattenYandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopic(ctx 
 	yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopic *endpoint.KafkaTargetTopic,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopic == nil || (yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopic.String() == (&endpoint.KafkaTargetTopic{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopicModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopicType := make([]yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopicModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopicType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopicModelType)
-				}
-				state = yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopicType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopicModelType.AttrTypes, yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopicModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopicModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopic == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsKafkaTargetTopicSettingsTopicModelType)
 	}
@@ -10294,20 +9849,9 @@ func flattenYandexDatatransferEndpointSettingsMetrikaSource(ctx context.Context,
 	yandexDatatransferEndpointSettingsMetrikaSource *endpoint.MetrikaSource,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMetrikaSource == nil || (yandexDatatransferEndpointSettingsMetrikaSource.String() == (&endpoint.MetrikaSource{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMetrikaSourceModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMetrikaSourceType := make([]yandexDatatransferEndpointSettingsMetrikaSourceModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMetrikaSourceType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMetrikaSourceModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMetrikaSourceType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMetrikaSourceModelType.AttrTypes, yandexDatatransferEndpointSettingsMetrikaSourceModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMetrikaSourceModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMetrikaSource == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMetrikaSourceModelType)
 	}
@@ -10502,7 +10046,12 @@ func flattenYandexDatatransferEndpointSettingsMetrikaSourceToken(ctx context.Con
 		state = yandexDatatransferEndpointSettingsMetrikaSourceTokenType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMetrikaSourceTokenModelType.AttrTypes, yandexDatatransferEndpointSettingsMetrikaSourceTokenModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsMetrikaSourceToken, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsMetrikaSourceTokenModelType, []attr.Value{value})
@@ -10527,7 +10076,7 @@ func expandYandexDatatransferEndpointSettingsMetrikaSourceToken(ctx context.Cont
 
 func expandYandexDatatransferEndpointSettingsMetrikaSourceTokenModel(ctx context.Context, yandexDatatransferEndpointSettingsMetrikaSourceTokenState yandexDatatransferEndpointSettingsMetrikaSourceTokenModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsMetrikaSourceTokenState.Raw.IsNull() || yandexDatatransferEndpointSettingsMetrikaSourceTokenState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsMetrikaSourceTokenState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsMetrikaSourceTokenState.Raw.IsNull() || yandexDatatransferEndpointSettingsMetrikaSourceTokenState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsMetrikaSourceTokenState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -10631,20 +10180,9 @@ func flattenYandexDatatransferEndpointSettingsMongoSource(ctx context.Context,
 	yandexDatatransferEndpointSettingsMongoSource *endpoint.MongoSource,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoSource == nil || (yandexDatatransferEndpointSettingsMongoSource.String() == (&endpoint.MongoSource{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoSourceModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoSourceType := make([]yandexDatatransferEndpointSettingsMongoSourceModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoSourceType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoSourceType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoSourceModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoSourceModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoSourceModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoSource == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceModelType)
 	}
@@ -10824,7 +10362,7 @@ func expandYandexDatatransferEndpointSettingsMongoSourceConnection(ctx context.C
 
 func expandYandexDatatransferEndpointSettingsMongoSourceConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsMongoSourceConnectionState yandexDatatransferEndpointSettingsMongoSourceConnectionModel, diags *diag.Diagnostics) *endpoint.MongoConnection {
 	value := &endpoint.MongoConnection{}
-	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionState.ConnectionOptions.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionState.ConnectionOptions.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoSourceConnectionState.ConnectionOptions.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionState.ConnectionOptions.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionState.ConnectionOptions.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoSourceConnectionState.ConnectionOptions.Elements()) == 0) && resourceCanSetOneofField(value, "connection_options", diags) {
 		value.SetConnectionOptions(expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionState.ConnectionOptions, diags))
 	}
 	if diags.HasError() {
@@ -10928,20 +10466,9 @@ func flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOpt
 	yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions *endpoint.MongoConnectionOptions,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions == nil || (yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions.String() == (&endpoint.MongoConnectionOptions{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsType := make([]yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModelType)
 	}
@@ -10957,10 +10484,15 @@ func flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOpt
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModel{
 		AuthSource:                  types.StringValue(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions.GetAuthSource()),
 		ConnectionManagerConnection: flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions.GetConnectionManagerConnection(), state.ConnectionManagerConnection, diags),
-		MdbClusterId:                types.StringValue(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions.GetMdbClusterId()),
-		OnPremise:                   flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions.GetOnPremise(), state.OnPremise, diags),
-		Password:                    flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions.GetPassword(), state.Password, diags),
-		User:                        types.StringValue(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions.GetUser()),
+		MdbClusterId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions, "mdb_cluster_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions.GetMdbClusterId())
+		}(),
+		OnPremise: flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions.GetOnPremise(), state.OnPremise, diags),
+		Password:  flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions.GetPassword(), state.Password, diags),
+		User:      types.StringValue(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptions.GetUser()),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModelType, []attr.Value{value})
@@ -10986,13 +10518,13 @@ func expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOpti
 func expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModel(ctx context.Context, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsModel, diags *diag.Diagnostics) *endpoint.MongoConnectionOptions {
 	value := &endpoint.MongoConnectionOptions{}
 	value.SetAuthSource(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.AuthSource.ValueString())
-	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.ConnectionManagerConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.ConnectionManagerConnection.Elements()) == 0) && resourceCanSetOneofField(value, "connection_manager_connection", diags) {
 		value.SetConnectionManagerConnection(expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.ConnectionManagerConnection, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.MdbClusterId.IsUnknown() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.MdbClusterId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.MdbClusterId.IsUnknown()) && resourceCanSetOneofField(value, "mdb_cluster_id", diags) {
 		value.SetMdbClusterId(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.MdbClusterId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.OnPremise, diags))
 	}
 	value.SetPassword(expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsState.Password, diags))
@@ -11050,20 +10582,9 @@ func flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOpt
 	yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnection *endpoint.MongoConnectionManagerConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnection == nil || (yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnection.String() == (&endpoint.MongoConnectionManagerConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnectionType := make([]yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsConnectionManagerConnectionModelType)
 	}
@@ -11173,20 +10694,9 @@ func flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOpt
 	yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremise *endpoint.OnPremiseMongo,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremise == nil || (yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremise.String() == (&endpoint.OnPremiseMongo{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseType := make([]yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseModelType)
 	}
@@ -11375,10 +10885,10 @@ func expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOpti
 
 func expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -11406,20 +10916,9 @@ func flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOpt
 	yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType)
 	}
@@ -11488,20 +10987,9 @@ func flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOpt
 	yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType)
 	}
@@ -11600,7 +11088,12 @@ func flattenYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOpt
 		state = yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordModelType, []attr.Value{value})
@@ -11625,7 +11118,7 @@ func expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOpti
 
 func expandYandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordState yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsMongoSourceConnectionConnectionOptionsPasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -11791,20 +11284,9 @@ func flattenYandexDatatransferEndpointSettingsMongoTarget(ctx context.Context,
 	yandexDatatransferEndpointSettingsMongoTarget *endpoint.MongoTarget,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoTarget == nil || (yandexDatatransferEndpointSettingsMongoTarget.String() == (&endpoint.MongoTarget{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoTargetModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoTargetType := make([]yandexDatatransferEndpointSettingsMongoTargetModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoTargetType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoTargetType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoTargetModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoTargetModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoTargetModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoTarget == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetModelType)
 	}
@@ -11945,7 +11427,7 @@ func expandYandexDatatransferEndpointSettingsMongoTargetConnection(ctx context.C
 
 func expandYandexDatatransferEndpointSettingsMongoTargetConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsMongoTargetConnectionState yandexDatatransferEndpointSettingsMongoTargetConnectionModel, diags *diag.Diagnostics) *endpoint.MongoConnection {
 	value := &endpoint.MongoConnection{}
-	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionState.ConnectionOptions.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionState.ConnectionOptions.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoTargetConnectionState.ConnectionOptions.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionState.ConnectionOptions.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionState.ConnectionOptions.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoTargetConnectionState.ConnectionOptions.Elements()) == 0) && resourceCanSetOneofField(value, "connection_options", diags) {
 		value.SetConnectionOptions(expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionState.ConnectionOptions, diags))
 	}
 	if diags.HasError() {
@@ -12049,20 +11531,9 @@ func flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOpt
 	yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions *endpoint.MongoConnectionOptions,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions == nil || (yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions.String() == (&endpoint.MongoConnectionOptions{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsType := make([]yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModelType)
 	}
@@ -12078,10 +11549,15 @@ func flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOpt
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModel{
 		AuthSource:                  types.StringValue(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions.GetAuthSource()),
 		ConnectionManagerConnection: flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions.GetConnectionManagerConnection(), state.ConnectionManagerConnection, diags),
-		MdbClusterId:                types.StringValue(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions.GetMdbClusterId()),
-		OnPremise:                   flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions.GetOnPremise(), state.OnPremise, diags),
-		Password:                    flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions.GetPassword(), state.Password, diags),
-		User:                        types.StringValue(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions.GetUser()),
+		MdbClusterId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions, "mdb_cluster_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions.GetMdbClusterId())
+		}(),
+		OnPremise: flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions.GetOnPremise(), state.OnPremise, diags),
+		Password:  flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions.GetPassword(), state.Password, diags),
+		User:      types.StringValue(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptions.GetUser()),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModelType, []attr.Value{value})
@@ -12107,13 +11583,13 @@ func expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOpti
 func expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModel(ctx context.Context, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsModel, diags *diag.Diagnostics) *endpoint.MongoConnectionOptions {
 	value := &endpoint.MongoConnectionOptions{}
 	value.SetAuthSource(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.AuthSource.ValueString())
-	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.ConnectionManagerConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.ConnectionManagerConnection.Elements()) == 0) && resourceCanSetOneofField(value, "connection_manager_connection", diags) {
 		value.SetConnectionManagerConnection(expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.ConnectionManagerConnection, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.MdbClusterId.IsUnknown() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.MdbClusterId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.MdbClusterId.IsUnknown()) && resourceCanSetOneofField(value, "mdb_cluster_id", diags) {
 		value.SetMdbClusterId(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.MdbClusterId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremise(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.OnPremise, diags))
 	}
 	value.SetPassword(expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPassword(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsState.Password, diags))
@@ -12171,20 +11647,9 @@ func flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOpt
 	yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnection *endpoint.MongoConnectionManagerConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnection == nil || (yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnection.String() == (&endpoint.MongoConnectionManagerConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnectionType := make([]yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsConnectionManagerConnectionModelType)
 	}
@@ -12294,20 +11759,9 @@ func flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOpt
 	yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremise *endpoint.OnPremiseMongo,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremise == nil || (yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremise.String() == (&endpoint.OnPremiseMongo{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseType := make([]yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseModelType)
 	}
@@ -12496,10 +11950,10 @@ func expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOpti
 
 func expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -12527,20 +11981,9 @@ func flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOpt
 	yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeDisabledModelType)
 	}
@@ -12609,20 +12052,9 @@ func flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOpt
 	yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsOnPremiseTlsModeEnabledModelType)
 	}
@@ -12721,7 +12153,12 @@ func flattenYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOpt
 		state = yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordModelType, []attr.Value{value})
@@ -12746,7 +12183,7 @@ func expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOpti
 
 func expandYandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordState yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsMongoTargetConnectionConnectionOptionsPasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -12935,20 +12372,9 @@ func flattenYandexDatatransferEndpointSettingsMysqlSource(ctx context.Context,
 	yandexDatatransferEndpointSettingsMysqlSource *endpoint.MysqlSource,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMysqlSource == nil || (yandexDatatransferEndpointSettingsMysqlSource.String() == (&endpoint.MysqlSource{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMysqlSourceModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMysqlSourceType := make([]yandexDatatransferEndpointSettingsMysqlSourceModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMysqlSourceType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMysqlSourceModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMysqlSourceType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlSourceModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlSourceModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMysqlSourceModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMysqlSource == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMysqlSourceModelType)
 	}
@@ -13099,8 +12525,13 @@ func flattenYandexDatatransferEndpointSettingsMysqlSourceConnection(ctx context.
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlSourceConnectionModel{
 		ConnectionManagerConnection: flattenYandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnection.GetConnectionManagerConnection(), state.ConnectionManagerConnection, diags),
-		MdbClusterId:                types.StringValue(yandexDatatransferEndpointSettingsMysqlSourceConnection.GetMdbClusterId()),
-		OnPremise:                   flattenYandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnection.GetOnPremise(), state.OnPremise, diags),
+		MdbClusterId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsMysqlSourceConnection, "mdb_cluster_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsMysqlSourceConnection.GetMdbClusterId())
+		}(),
+		OnPremise: flattenYandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnection.GetOnPremise(), state.OnPremise, diags),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsMysqlSourceConnectionModelType, []attr.Value{value})
@@ -13125,13 +12556,13 @@ func expandYandexDatatransferEndpointSettingsMysqlSourceConnection(ctx context.C
 
 func expandYandexDatatransferEndpointSettingsMysqlSourceConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsMysqlSourceConnectionState yandexDatatransferEndpointSettingsMysqlSourceConnectionModel, diags *diag.Diagnostics) *endpoint.MysqlConnection {
 	value := &endpoint.MysqlConnection{}
-	if !(yandexDatatransferEndpointSettingsMysqlSourceConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsMysqlSourceConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlSourceConnectionState.ConnectionManagerConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMysqlSourceConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsMysqlSourceConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlSourceConnectionState.ConnectionManagerConnection.Elements()) == 0) && resourceCanSetOneofField(value, "connection_manager_connection", diags) {
 		value.SetConnectionManagerConnection(expandYandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnectionState.ConnectionManagerConnection, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsMysqlSourceConnectionState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsMysqlSourceConnectionState.MdbClusterId.IsUnknown() || yandexDatatransferEndpointSettingsMysqlSourceConnectionState.MdbClusterId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsMysqlSourceConnectionState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsMysqlSourceConnectionState.MdbClusterId.IsUnknown()) && resourceCanSetOneofField(value, "mdb_cluster_id", diags) {
 		value.SetMdbClusterId(yandexDatatransferEndpointSettingsMysqlSourceConnectionState.MdbClusterId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsMysqlSourceConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsMysqlSourceConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlSourceConnectionState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMysqlSourceConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsMysqlSourceConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlSourceConnectionState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnectionState.OnPremise, diags))
 	}
 	if diags.HasError() {
@@ -13187,20 +12618,9 @@ func flattenYandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionMan
 	yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnection *endpoint.ConnectionManagerConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnection == nil || (yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnection.String() == (&endpoint.ConnectionManagerConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnectionType := make([]yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMysqlSourceConnectionConnectionManagerConnectionModelType)
 	}
@@ -13310,20 +12730,9 @@ func flattenYandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremise(ctx
 	yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremise *endpoint.OnPremiseMysql,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremise == nil || (yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremise.String() == (&endpoint.OnPremiseMysql{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseType := make([]yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseModelType)
 	}
@@ -13512,10 +12921,10 @@ func expandYandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsMo
 
 func expandYandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -13543,20 +12952,9 @@ func flattenYandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsM
 	yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeDisabledModelType)
 	}
@@ -13625,20 +13023,9 @@ func flattenYandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsM
 	yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMysqlSourceConnectionOnPremiseTlsModeEnabledModelType)
 	}
@@ -13938,7 +13325,12 @@ func flattenYandexDatatransferEndpointSettingsMysqlSourcePassword(ctx context.Co
 		state = yandexDatatransferEndpointSettingsMysqlSourcePasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlSourcePasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlSourcePasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsMysqlSourcePassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsMysqlSourcePasswordModelType, []attr.Value{value})
@@ -13963,7 +13355,7 @@ func expandYandexDatatransferEndpointSettingsMysqlSourcePassword(ctx context.Con
 
 func expandYandexDatatransferEndpointSettingsMysqlSourcePasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsMysqlSourcePasswordState yandexDatatransferEndpointSettingsMysqlSourcePasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsMysqlSourcePasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsMysqlSourcePasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsMysqlSourcePasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsMysqlSourcePasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsMysqlSourcePasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsMysqlSourcePasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -14164,20 +13556,9 @@ func flattenYandexDatatransferEndpointSettingsMysqlTarget(ctx context.Context,
 	yandexDatatransferEndpointSettingsMysqlTarget *endpoint.MysqlTarget,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMysqlTarget == nil || (yandexDatatransferEndpointSettingsMysqlTarget.String() == (&endpoint.MysqlTarget{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMysqlTargetModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMysqlTargetType := make([]yandexDatatransferEndpointSettingsMysqlTargetModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMysqlTargetType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMysqlTargetModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMysqlTargetType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlTargetModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlTargetModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMysqlTargetModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMysqlTarget == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMysqlTargetModelType)
 	}
@@ -14330,8 +13711,13 @@ func flattenYandexDatatransferEndpointSettingsMysqlTargetConnection(ctx context.
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlTargetConnectionModel{
 		ConnectionManagerConnection: flattenYandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnection.GetConnectionManagerConnection(), state.ConnectionManagerConnection, diags),
-		MdbClusterId:                types.StringValue(yandexDatatransferEndpointSettingsMysqlTargetConnection.GetMdbClusterId()),
-		OnPremise:                   flattenYandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnection.GetOnPremise(), state.OnPremise, diags),
+		MdbClusterId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsMysqlTargetConnection, "mdb_cluster_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsMysqlTargetConnection.GetMdbClusterId())
+		}(),
+		OnPremise: flattenYandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnection.GetOnPremise(), state.OnPremise, diags),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsMysqlTargetConnectionModelType, []attr.Value{value})
@@ -14356,13 +13742,13 @@ func expandYandexDatatransferEndpointSettingsMysqlTargetConnection(ctx context.C
 
 func expandYandexDatatransferEndpointSettingsMysqlTargetConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsMysqlTargetConnectionState yandexDatatransferEndpointSettingsMysqlTargetConnectionModel, diags *diag.Diagnostics) *endpoint.MysqlConnection {
 	value := &endpoint.MysqlConnection{}
-	if !(yandexDatatransferEndpointSettingsMysqlTargetConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlTargetConnectionState.ConnectionManagerConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMysqlTargetConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlTargetConnectionState.ConnectionManagerConnection.Elements()) == 0) && resourceCanSetOneofField(value, "connection_manager_connection", diags) {
 		value.SetConnectionManagerConnection(expandYandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnectionState.ConnectionManagerConnection, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsMysqlTargetConnectionState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetConnectionState.MdbClusterId.IsUnknown() || yandexDatatransferEndpointSettingsMysqlTargetConnectionState.MdbClusterId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsMysqlTargetConnectionState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetConnectionState.MdbClusterId.IsUnknown()) && resourceCanSetOneofField(value, "mdb_cluster_id", diags) {
 		value.SetMdbClusterId(yandexDatatransferEndpointSettingsMysqlTargetConnectionState.MdbClusterId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsMysqlTargetConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlTargetConnectionState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMysqlTargetConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlTargetConnectionState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnectionState.OnPremise, diags))
 	}
 	if diags.HasError() {
@@ -14418,20 +13804,9 @@ func flattenYandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionMan
 	yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnection *endpoint.ConnectionManagerConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnection == nil || (yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnection.String() == (&endpoint.ConnectionManagerConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnectionType := make([]yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMysqlTargetConnectionConnectionManagerConnectionModelType)
 	}
@@ -14541,20 +13916,9 @@ func flattenYandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremise(ctx
 	yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremise *endpoint.OnPremiseMysql,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremise == nil || (yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremise.String() == (&endpoint.OnPremiseMysql{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseType := make([]yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseModelType)
 	}
@@ -14743,10 +14107,10 @@ func expandYandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsMo
 
 func expandYandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -14774,20 +14138,9 @@ func flattenYandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsM
 	yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeDisabledModelType)
 	}
@@ -14856,20 +14209,9 @@ func flattenYandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsM
 	yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsMysqlTargetConnectionOnPremiseTlsModeEnabledModelType)
 	}
@@ -14968,7 +14310,12 @@ func flattenYandexDatatransferEndpointSettingsMysqlTargetPassword(ctx context.Co
 		state = yandexDatatransferEndpointSettingsMysqlTargetPasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsMysqlTargetPasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsMysqlTargetPasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsMysqlTargetPassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsMysqlTargetPasswordModelType, []attr.Value{value})
@@ -14993,7 +14340,7 @@ func expandYandexDatatransferEndpointSettingsMysqlTargetPassword(ctx context.Con
 
 func expandYandexDatatransferEndpointSettingsMysqlTargetPasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsMysqlTargetPasswordState yandexDatatransferEndpointSettingsMysqlTargetPasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsMysqlTargetPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetPasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsMysqlTargetPasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsMysqlTargetPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsMysqlTargetPasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsMysqlTargetPasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -15194,20 +14541,9 @@ func flattenYandexDatatransferEndpointSettingsPostgresSource(ctx context.Context
 	yandexDatatransferEndpointSettingsPostgresSource *endpoint.PostgresSource,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsPostgresSource == nil || (yandexDatatransferEndpointSettingsPostgresSource.String() == (&endpoint.PostgresSource{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsPostgresSourceModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsPostgresSourceType := make([]yandexDatatransferEndpointSettingsPostgresSourceModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsPostgresSourceType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsPostgresSourceModelType)
-				}
-				state = yandexDatatransferEndpointSettingsPostgresSourceType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresSourceModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresSourceModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsPostgresSourceModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsPostgresSource == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsPostgresSourceModelType)
 	}
@@ -15360,8 +14696,13 @@ func flattenYandexDatatransferEndpointSettingsPostgresSourceConnection(ctx conte
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresSourceConnectionModel{
 		ConnectionManagerConnection: flattenYandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnection.GetConnectionManagerConnection(), state.ConnectionManagerConnection, diags),
-		MdbClusterId:                types.StringValue(yandexDatatransferEndpointSettingsPostgresSourceConnection.GetMdbClusterId()),
-		OnPremise:                   flattenYandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnection.GetOnPremise(), state.OnPremise, diags),
+		MdbClusterId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsPostgresSourceConnection, "mdb_cluster_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsPostgresSourceConnection.GetMdbClusterId())
+		}(),
+		OnPremise: flattenYandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnection.GetOnPremise(), state.OnPremise, diags),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsPostgresSourceConnectionModelType, []attr.Value{value})
@@ -15386,13 +14727,13 @@ func expandYandexDatatransferEndpointSettingsPostgresSourceConnection(ctx contex
 
 func expandYandexDatatransferEndpointSettingsPostgresSourceConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsPostgresSourceConnectionState yandexDatatransferEndpointSettingsPostgresSourceConnectionModel, diags *diag.Diagnostics) *endpoint.PostgresConnection {
 	value := &endpoint.PostgresConnection{}
-	if !(yandexDatatransferEndpointSettingsPostgresSourceConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsPostgresSourceConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresSourceConnectionState.ConnectionManagerConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsPostgresSourceConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsPostgresSourceConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresSourceConnectionState.ConnectionManagerConnection.Elements()) == 0) && resourceCanSetOneofField(value, "connection_manager_connection", diags) {
 		value.SetConnectionManagerConnection(expandYandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnectionState.ConnectionManagerConnection, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsPostgresSourceConnectionState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsPostgresSourceConnectionState.MdbClusterId.IsUnknown() || yandexDatatransferEndpointSettingsPostgresSourceConnectionState.MdbClusterId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsPostgresSourceConnectionState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsPostgresSourceConnectionState.MdbClusterId.IsUnknown()) && resourceCanSetOneofField(value, "mdb_cluster_id", diags) {
 		value.SetMdbClusterId(yandexDatatransferEndpointSettingsPostgresSourceConnectionState.MdbClusterId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsPostgresSourceConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsPostgresSourceConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresSourceConnectionState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsPostgresSourceConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsPostgresSourceConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresSourceConnectionState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnectionState.OnPremise, diags))
 	}
 	if diags.HasError() {
@@ -15448,20 +14789,9 @@ func flattenYandexDatatransferEndpointSettingsPostgresSourceConnectionConnection
 	yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnection *endpoint.ConnectionManagerConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnection == nil || (yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnection.String() == (&endpoint.ConnectionManagerConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnectionType := make([]yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsPostgresSourceConnectionConnectionManagerConnectionModelType)
 	}
@@ -15571,20 +14901,9 @@ func flattenYandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremise(
 	yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremise *endpoint.OnPremisePostgres,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremise == nil || (yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremise.String() == (&endpoint.OnPremisePostgres{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseType := make([]yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseModelType)
 	}
@@ -15773,10 +15092,10 @@ func expandYandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTl
 
 func expandYandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -15804,20 +15123,9 @@ func flattenYandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseT
 	yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeDisabledModelType)
 	}
@@ -15886,20 +15194,9 @@ func flattenYandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseT
 	yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsPostgresSourceConnectionOnPremiseTlsModeEnabledModelType)
 	}
@@ -16395,7 +15692,12 @@ func flattenYandexDatatransferEndpointSettingsPostgresSourcePassword(ctx context
 		state = yandexDatatransferEndpointSettingsPostgresSourcePasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresSourcePasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresSourcePasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsPostgresSourcePassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsPostgresSourcePasswordModelType, []attr.Value{value})
@@ -16420,7 +15722,7 @@ func expandYandexDatatransferEndpointSettingsPostgresSourcePassword(ctx context.
 
 func expandYandexDatatransferEndpointSettingsPostgresSourcePasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsPostgresSourcePasswordState yandexDatatransferEndpointSettingsPostgresSourcePasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsPostgresSourcePasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsPostgresSourcePasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsPostgresSourcePasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsPostgresSourcePasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsPostgresSourcePasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsPostgresSourcePasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -16573,20 +15875,9 @@ func flattenYandexDatatransferEndpointSettingsPostgresTarget(ctx context.Context
 	yandexDatatransferEndpointSettingsPostgresTarget *endpoint.PostgresTarget,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsPostgresTarget == nil || (yandexDatatransferEndpointSettingsPostgresTarget.String() == (&endpoint.PostgresTarget{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsPostgresTargetModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsPostgresTargetType := make([]yandexDatatransferEndpointSettingsPostgresTargetModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsPostgresTargetType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsPostgresTargetModelType)
-				}
-				state = yandexDatatransferEndpointSettingsPostgresTargetType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresTargetModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresTargetModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsPostgresTargetModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsPostgresTarget == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsPostgresTargetModelType)
 	}
@@ -16731,8 +16022,13 @@ func flattenYandexDatatransferEndpointSettingsPostgresTargetConnection(ctx conte
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresTargetConnectionModel{
 		ConnectionManagerConnection: flattenYandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnection.GetConnectionManagerConnection(), state.ConnectionManagerConnection, diags),
-		MdbClusterId:                types.StringValue(yandexDatatransferEndpointSettingsPostgresTargetConnection.GetMdbClusterId()),
-		OnPremise:                   flattenYandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnection.GetOnPremise(), state.OnPremise, diags),
+		MdbClusterId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsPostgresTargetConnection, "mdb_cluster_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsPostgresTargetConnection.GetMdbClusterId())
+		}(),
+		OnPremise: flattenYandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnection.GetOnPremise(), state.OnPremise, diags),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsPostgresTargetConnectionModelType, []attr.Value{value})
@@ -16757,13 +16053,13 @@ func expandYandexDatatransferEndpointSettingsPostgresTargetConnection(ctx contex
 
 func expandYandexDatatransferEndpointSettingsPostgresTargetConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsPostgresTargetConnectionState yandexDatatransferEndpointSettingsPostgresTargetConnectionModel, diags *diag.Diagnostics) *endpoint.PostgresConnection {
 	value := &endpoint.PostgresConnection{}
-	if !(yandexDatatransferEndpointSettingsPostgresTargetConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresTargetConnectionState.ConnectionManagerConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsPostgresTargetConnectionState.ConnectionManagerConnection.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetConnectionState.ConnectionManagerConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresTargetConnectionState.ConnectionManagerConnection.Elements()) == 0) && resourceCanSetOneofField(value, "connection_manager_connection", diags) {
 		value.SetConnectionManagerConnection(expandYandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnection(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnectionState.ConnectionManagerConnection, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsPostgresTargetConnectionState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetConnectionState.MdbClusterId.IsUnknown() || yandexDatatransferEndpointSettingsPostgresTargetConnectionState.MdbClusterId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsPostgresTargetConnectionState.MdbClusterId.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetConnectionState.MdbClusterId.IsUnknown()) && resourceCanSetOneofField(value, "mdb_cluster_id", diags) {
 		value.SetMdbClusterId(yandexDatatransferEndpointSettingsPostgresTargetConnectionState.MdbClusterId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsPostgresTargetConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresTargetConnectionState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsPostgresTargetConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresTargetConnectionState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnectionState.OnPremise, diags))
 	}
 	if diags.HasError() {
@@ -16819,20 +16115,9 @@ func flattenYandexDatatransferEndpointSettingsPostgresTargetConnectionConnection
 	yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnection *endpoint.ConnectionManagerConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnection == nil || (yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnection.String() == (&endpoint.ConnectionManagerConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnectionType := make([]yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsPostgresTargetConnectionConnectionManagerConnectionModelType)
 	}
@@ -16942,20 +16227,9 @@ func flattenYandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremise(
 	yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremise *endpoint.OnPremisePostgres,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremise == nil || (yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremise.String() == (&endpoint.OnPremisePostgres{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseType := make([]yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseModelType)
 	}
@@ -17144,10 +16418,10 @@ func expandYandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTl
 
 func expandYandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -17175,20 +16449,9 @@ func flattenYandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseT
 	yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeDisabledModelType)
 	}
@@ -17257,20 +16520,9 @@ func flattenYandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseT
 	yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsPostgresTargetConnectionOnPremiseTlsModeEnabledModelType)
 	}
@@ -17369,7 +16621,12 @@ func flattenYandexDatatransferEndpointSettingsPostgresTargetPassword(ctx context
 		state = yandexDatatransferEndpointSettingsPostgresTargetPasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsPostgresTargetPasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsPostgresTargetPasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsPostgresTargetPassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsPostgresTargetPasswordModelType, []attr.Value{value})
@@ -17394,7 +16651,7 @@ func expandYandexDatatransferEndpointSettingsPostgresTargetPassword(ctx context.
 
 func expandYandexDatatransferEndpointSettingsPostgresTargetPasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsPostgresTargetPasswordState yandexDatatransferEndpointSettingsPostgresTargetPasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsPostgresTargetPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetPasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsPostgresTargetPasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsPostgresTargetPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsPostgresTargetPasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsPostgresTargetPasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -17595,20 +16852,9 @@ func flattenYandexDatatransferEndpointSettingsYdbSource(ctx context.Context,
 	yandexDatatransferEndpointSettingsYdbSource *endpoint.YdbSource,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdbSource == nil || (yandexDatatransferEndpointSettingsYdbSource.String() == (&endpoint.YdbSource{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdbSourceModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdbSourceType := make([]yandexDatatransferEndpointSettingsYdbSourceModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdbSourceType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdbSourceModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdbSourceType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbSourceModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbSourceModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdbSourceModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdbSource == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdbSourceModelType)
 	}
@@ -17761,7 +17007,7 @@ func expandYandexDatatransferEndpointSettingsYdbSourceAuthentication(ctx context
 
 func expandYandexDatatransferEndpointSettingsYdbSourceAuthenticationModel(ctx context.Context, yandexDatatransferEndpointSettingsYdbSourceAuthenticationState yandexDatatransferEndpointSettingsYdbSourceAuthenticationModel, diags *diag.Diagnostics) *endpoint.AuthenticationMethod {
 	value := &endpoint.AuthenticationMethod{}
-	if !(yandexDatatransferEndpointSettingsYdbSourceAuthenticationState.ServiceAccount.IsNull() || yandexDatatransferEndpointSettingsYdbSourceAuthenticationState.ServiceAccount.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbSourceAuthenticationState.ServiceAccount.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdbSourceAuthenticationState.ServiceAccount.IsNull() || yandexDatatransferEndpointSettingsYdbSourceAuthenticationState.ServiceAccount.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbSourceAuthenticationState.ServiceAccount.Elements()) == 0) && resourceCanSetOneofField(value, "service_account", diags) {
 		value.SetServiceAccount(expandYandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccount(ctx, yandexDatatransferEndpointSettingsYdbSourceAuthenticationState.ServiceAccount, diags))
 	}
 	if diags.HasError() {
@@ -17805,20 +17051,9 @@ func flattenYandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAcco
 	yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccount *endpoint.AuthenticationMethod_ServiceAccount,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccount == nil || (yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccount.String() == (&endpoint.AuthenticationMethod_ServiceAccount{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccountModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccountType := make([]yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccountModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccountType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccountModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccountType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccountModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccountModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccountModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccount == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdbSourceAuthenticationServiceAccountModelType)
 	}
@@ -18003,8 +17238,13 @@ func flattenYandexDatatransferEndpointSettingsYdbSourceYdbConnection(ctx context
 		state = yandexDatatransferEndpointSettingsYdbSourceYdbConnectionType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionModel{
-		DatabaseId: types.StringValue(yandexDatatransferEndpointSettingsYdbSourceYdbConnection.GetDatabaseId()),
-		OnPremise:  flattenYandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsYdbSourceYdbConnection.GetOnPremise(), state.OnPremise, diags),
+		DatabaseId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsYdbSourceYdbConnection, "database_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsYdbSourceYdbConnection.GetDatabaseId())
+		}(),
+		OnPremise: flattenYandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsYdbSourceYdbConnection.GetOnPremise(), state.OnPremise, diags),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionModelType, []attr.Value{value})
@@ -18029,10 +17269,10 @@ func expandYandexDatatransferEndpointSettingsYdbSourceYdbConnection(ctx context.
 
 func expandYandexDatatransferEndpointSettingsYdbSourceYdbConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState yandexDatatransferEndpointSettingsYdbSourceYdbConnectionModel, diags *diag.Diagnostics) *endpoint.YDBConnection {
 	value := &endpoint.YDBConnection{}
-	if !(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.DatabaseId.IsNull() || yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.DatabaseId.IsUnknown() || yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.DatabaseId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.DatabaseId.IsNull() || yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.DatabaseId.IsUnknown()) && resourceCanSetOneofField(value, "database_id", diags) {
 		value.SetDatabaseId(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.DatabaseId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionState.OnPremise, diags))
 	}
 	if diags.HasError() {
@@ -18112,20 +17352,9 @@ func flattenYandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremise(ct
 	yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremise *endpoint.OnPremiseYDB,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremise == nil || (yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremise.String() == (&endpoint.OnPremiseYDB{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseType := make([]yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseModelType)
 	}
@@ -18277,10 +17506,10 @@ func expandYandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsM
 
 func expandYandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -18308,20 +17537,9 @@ func flattenYandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTls
 	yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeDisabledModelType)
 	}
@@ -18390,20 +17608,9 @@ func flattenYandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTls
 	yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdbSourceYdbConnectionOnPremiseTlsModeEnabledModelType)
 	}
@@ -18619,20 +17826,9 @@ func flattenYandexDatatransferEndpointSettingsYdbTarget(ctx context.Context,
 	yandexDatatransferEndpointSettingsYdbTarget *endpoint.YdbTarget,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdbTarget == nil || (yandexDatatransferEndpointSettingsYdbTarget.String() == (&endpoint.YdbTarget{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdbTargetModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdbTargetType := make([]yandexDatatransferEndpointSettingsYdbTargetModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdbTargetType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdbTargetModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdbTargetType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbTargetModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbTargetModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdbTargetModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdbTarget == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdbTargetModelType)
 	}
@@ -18789,7 +17985,7 @@ func expandYandexDatatransferEndpointSettingsYdbTargetAuthentication(ctx context
 
 func expandYandexDatatransferEndpointSettingsYdbTargetAuthenticationModel(ctx context.Context, yandexDatatransferEndpointSettingsYdbTargetAuthenticationState yandexDatatransferEndpointSettingsYdbTargetAuthenticationModel, diags *diag.Diagnostics) *endpoint.AuthenticationMethod {
 	value := &endpoint.AuthenticationMethod{}
-	if !(yandexDatatransferEndpointSettingsYdbTargetAuthenticationState.ServiceAccount.IsNull() || yandexDatatransferEndpointSettingsYdbTargetAuthenticationState.ServiceAccount.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbTargetAuthenticationState.ServiceAccount.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdbTargetAuthenticationState.ServiceAccount.IsNull() || yandexDatatransferEndpointSettingsYdbTargetAuthenticationState.ServiceAccount.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbTargetAuthenticationState.ServiceAccount.Elements()) == 0) && resourceCanSetOneofField(value, "service_account", diags) {
 		value.SetServiceAccount(expandYandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccount(ctx, yandexDatatransferEndpointSettingsYdbTargetAuthenticationState.ServiceAccount, diags))
 	}
 	if diags.HasError() {
@@ -18833,20 +18029,9 @@ func flattenYandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAcco
 	yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccount *endpoint.AuthenticationMethod_ServiceAccount,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccount == nil || (yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccount.String() == (&endpoint.AuthenticationMethod_ServiceAccount{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccountModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccountType := make([]yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccountModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccountType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccountModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccountType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccountModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccountModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccountModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccount == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdbTargetAuthenticationServiceAccountModelType)
 	}
@@ -18994,8 +18179,13 @@ func flattenYandexDatatransferEndpointSettingsYdbTargetYdbConnection(ctx context
 		state = yandexDatatransferEndpointSettingsYdbTargetYdbConnectionType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionModel{
-		DatabaseId: types.StringValue(yandexDatatransferEndpointSettingsYdbTargetYdbConnection.GetDatabaseId()),
-		OnPremise:  flattenYandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsYdbTargetYdbConnection.GetOnPremise(), state.OnPremise, diags),
+		DatabaseId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsYdbTargetYdbConnection, "database_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsYdbTargetYdbConnection.GetDatabaseId())
+		}(),
+		OnPremise: flattenYandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsYdbTargetYdbConnection.GetOnPremise(), state.OnPremise, diags),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionModelType, []attr.Value{value})
@@ -19020,10 +18210,10 @@ func expandYandexDatatransferEndpointSettingsYdbTargetYdbConnection(ctx context.
 
 func expandYandexDatatransferEndpointSettingsYdbTargetYdbConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState yandexDatatransferEndpointSettingsYdbTargetYdbConnectionModel, diags *diag.Diagnostics) *endpoint.YDBConnection {
 	value := &endpoint.YDBConnection{}
-	if !(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.DatabaseId.IsNull() || yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.DatabaseId.IsUnknown() || yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.DatabaseId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.DatabaseId.IsNull() || yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.DatabaseId.IsUnknown()) && resourceCanSetOneofField(value, "database_id", diags) {
 		value.SetDatabaseId(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.DatabaseId.ValueString())
 	}
-	if !(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionState.OnPremise, diags))
 	}
 	if diags.HasError() {
@@ -19103,20 +18293,9 @@ func flattenYandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremise(ct
 	yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremise *endpoint.OnPremiseYDB,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremise == nil || (yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremise.String() == (&endpoint.OnPremiseYDB{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseType := make([]yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseModelType)
 	}
@@ -19268,10 +18447,10 @@ func expandYandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsM
 
 func expandYandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -19299,20 +18478,9 @@ func flattenYandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTls
 	yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeDisabledModelType)
 	}
@@ -19381,20 +18549,9 @@ func flattenYandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTls
 	yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdbTargetYdbConnectionOnPremiseTlsModeEnabledModelType)
 	}
@@ -19598,20 +18755,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSource(ctx context.Context,
 	yandexDatatransferEndpointSettingsYdsSource *endpoint.YDSSource,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSource == nil || (yandexDatatransferEndpointSettingsYdsSource.String() == (&endpoint.YDSSource{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceType := make([]yandexDatatransferEndpointSettingsYdsSourceModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSource == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceModelType)
 	}
@@ -19732,7 +18878,12 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceAuthentication(ctx contex
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceAuthenticationModelType)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceAuthenticationModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceAuthenticationModel{
-		ServiceAccountId: types.StringValue(yandexDatatransferEndpointSettingsYdsSourceAuthentication.GetServiceAccountId()),
+		ServiceAccountId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsYdsSourceAuthentication, "service_account_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsYdsSourceAuthentication.GetServiceAccountId())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsYdsSourceAuthenticationModelType, []attr.Value{value})
@@ -19757,7 +18908,7 @@ func expandYandexDatatransferEndpointSettingsYdsSourceAuthentication(ctx context
 
 func expandYandexDatatransferEndpointSettingsYdsSourceAuthenticationModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsSourceAuthenticationState yandexDatatransferEndpointSettingsYdsSourceAuthenticationModel, diags *diag.Diagnostics) *endpoint.YDSAuthenticationMethod {
 	value := &endpoint.YDSAuthenticationMethod{}
-	if !(yandexDatatransferEndpointSettingsYdsSourceAuthenticationState.ServiceAccountId.IsNull() || yandexDatatransferEndpointSettingsYdsSourceAuthenticationState.ServiceAccountId.IsUnknown() || yandexDatatransferEndpointSettingsYdsSourceAuthenticationState.ServiceAccountId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceAuthenticationState.ServiceAccountId.IsNull() || yandexDatatransferEndpointSettingsYdsSourceAuthenticationState.ServiceAccountId.IsUnknown()) && resourceCanSetOneofField(value, "service_account_id", diags) {
 		value.SetServiceAccountId(yandexDatatransferEndpointSettingsYdsSourceAuthenticationState.ServiceAccountId.ValueString())
 	}
 	if diags.HasError() {
@@ -19905,19 +19056,19 @@ func expandYandexDatatransferEndpointSettingsYdsSourceParser(ctx context.Context
 
 func expandYandexDatatransferEndpointSettingsYdsSourceParserModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsSourceParserState yandexDatatransferEndpointSettingsYdsSourceParserModel, diags *diag.Diagnostics) *endpoint.Parser {
 	value := &endpoint.Parser{}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserState.AuditTrailsV1Parser.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserState.AuditTrailsV1Parser.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserState.AuditTrailsV1Parser.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserState.AuditTrailsV1Parser.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserState.AuditTrailsV1Parser.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserState.AuditTrailsV1Parser.Elements()) == 0) && resourceCanSetOneofField(value, "audit_trails_v1_parser", diags) {
 		value.SetAuditTrailsV1Parser(expandYandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1Parser(ctx, yandexDatatransferEndpointSettingsYdsSourceParserState.AuditTrailsV1Parser, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserState.CloudLoggingParser.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserState.CloudLoggingParser.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserState.CloudLoggingParser.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserState.CloudLoggingParser.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserState.CloudLoggingParser.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserState.CloudLoggingParser.Elements()) == 0) && resourceCanSetOneofField(value, "cloud_logging_parser", diags) {
 		value.SetCloudLoggingParser(expandYandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParser(ctx, yandexDatatransferEndpointSettingsYdsSourceParserState.CloudLoggingParser, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserState.ConfluentSchemaRegistryParser.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserState.ConfluentSchemaRegistryParser.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserState.ConfluentSchemaRegistryParser.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserState.ConfluentSchemaRegistryParser.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserState.ConfluentSchemaRegistryParser.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserState.ConfluentSchemaRegistryParser.Elements()) == 0) && resourceCanSetOneofField(value, "confluent_schema_registry_parser", diags) {
 		value.SetConfluentSchemaRegistryParser(expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParser(ctx, yandexDatatransferEndpointSettingsYdsSourceParserState.ConfluentSchemaRegistryParser, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserState.JsonParser.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserState.JsonParser.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserState.JsonParser.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserState.JsonParser.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserState.JsonParser.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserState.JsonParser.Elements()) == 0) && resourceCanSetOneofField(value, "json_parser", diags) {
 		value.SetJsonParser(expandYandexDatatransferEndpointSettingsYdsSourceParserJsonParser(ctx, yandexDatatransferEndpointSettingsYdsSourceParserState.JsonParser, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserState.TskvParser.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserState.TskvParser.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserState.TskvParser.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserState.TskvParser.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserState.TskvParser.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserState.TskvParser.Elements()) == 0) && resourceCanSetOneofField(value, "tskv_parser", diags) {
 		value.SetTskvParser(expandYandexDatatransferEndpointSettingsYdsSourceParserTskvParser(ctx, yandexDatatransferEndpointSettingsYdsSourceParserState.TskvParser, diags))
 	}
 	if diags.HasError() {
@@ -19945,20 +19096,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1Parser
 	yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1Parser *endpoint.AuditTrailsV1Parser,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1Parser == nil || (yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1Parser.String() == (&endpoint.AuditTrailsV1Parser{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1ParserModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1ParserType := make([]yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1ParserModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1ParserType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1ParserModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1ParserType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1ParserModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1ParserModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1ParserModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1Parser == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserAuditTrailsV1ParserModelType)
 	}
@@ -20011,20 +19151,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParser(
 	yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParser *endpoint.CloudLoggingParser,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParser == nil || (yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParser.String() == (&endpoint.CloudLoggingParser{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParserModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParserType := make([]yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParserModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParserType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParserModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParserType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParserModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParserModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParserModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParser == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserCloudLoggingParserModelType)
 	}
@@ -20117,20 +19246,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegi
 	yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParser *endpoint.ConfluentSchemaRegistryParser,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParser == nil || (yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParser.String() == (&endpoint.ConfluentSchemaRegistryParser{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserType := make([]yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParser == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserModelType)
 	}
@@ -20171,7 +19289,7 @@ func expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegis
 
 func expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserState yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserModel, diags *diag.Diagnostics) *endpoint.ConfluentSchemaRegistryParser {
 	value := &endpoint.ConfluentSchemaRegistryParser{}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection.Elements()) == 0) && resourceCanSetOneofField(value, "confluent_schema_registry_connection", diags) {
 		value.SetConfluentSchemaRegistryConnection(expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnection(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserState.ConfluentSchemaRegistryConnection, diags))
 	}
 	value.SetIsGenerateUpdates(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserState.IsGenerateUpdates.ValueBool())
@@ -20241,20 +19359,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegi
 	yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnection *endpoint.ConfluentSchemaRegistryConnection,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnection == nil || (yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnection.String() == (&endpoint.ConfluentSchemaRegistryConnection{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionType := make([]yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnection == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionModelType)
 	}
@@ -20404,10 +19511,10 @@ func expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegis
 
 func expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthModel, diags *diag.Diagnostics) *endpoint.ConfluentSchemaRegistryAuth {
 	value := &endpoint.ConfluentSchemaRegistryAuth{}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic.Elements()) == 0) && resourceCanSetOneofField(value, "basic", diags) {
 		value.SetBasic(expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasic(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.Basic, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth.Elements()) == 0) && resourceCanSetOneofField(value, "no_auth", diags) {
 		value.SetNoAuth(expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuth(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthState.NoAuth, diags))
 	}
 	if diags.HasError() {
@@ -20463,20 +19570,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegi
 	yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasic *endpoint.BasicAuthSR,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasic == nil || (yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasic.String() == (&endpoint.BasicAuthSR{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicType := make([]yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasic == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicModelType)
 	}
@@ -20586,7 +19682,12 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegi
 		state = yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordModel{
-		Raw: converter.SetUnknownStringValue(state.Raw),
+		Raw: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPassword, "raw", true) {
+				return types.StringNull()
+			}
+			return converter.SetUnknownStringValue(state.Raw)
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordModelType, []attr.Value{value})
@@ -20611,7 +19712,7 @@ func expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegis
 
 func expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordModel, diags *diag.Diagnostics) *endpoint.Secret {
 	value := &endpoint.Secret{}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.IsUnknown() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.IsUnknown()) && resourceCanSetOneofField(value, "raw", diags) {
 		value.SetRaw(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthBasicPasswordState.Raw.ValueString())
 	}
 	if diags.HasError() {
@@ -20639,20 +19740,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegi
 	yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuth *endpoint.NoAuth,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuth == nil || (yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuth.String() == (&endpoint.NoAuth{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthType := make([]yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuth == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionAuthNoAuthModelType)
 	}
@@ -20786,10 +19876,10 @@ func expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegis
 
 func expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -20817,20 +19907,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegi
 	yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeDisabledModelType)
 	}
@@ -20899,20 +19978,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegi
 	yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserConfluentSchemaRegistryConnectionTlsModeEnabledModelType)
 	}
@@ -21049,10 +20117,10 @@ func expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegis
 
 func expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyModel, diags *diag.Diagnostics) *endpoint.SchemaRegistryTableNamePolicy {
 	value := &endpoint.SchemaRegistryTableNamePolicy{}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived.Elements()) == 0) && resourceCanSetOneofField(value, "derived", diags) {
 		value.SetDerived(expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerived(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Derived, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual.Elements()) == 0) && resourceCanSetOneofField(value, "manual", diags) {
 		value.SetManual(expandYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManual(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyState.Manual, diags))
 	}
 	if diags.HasError() {
@@ -21108,20 +20176,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegi
 	yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerived *endpoint.SchemaRegistryTableNamePolicyDerived,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerived == nil || (yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerived.String() == (&endpoint.SchemaRegistryTableNamePolicyDerived{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedType := make([]yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerived == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyDerivedModelType)
 	}
@@ -21195,20 +20252,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegi
 	yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManual *endpoint.SchemaRegistryTableNamePolicyManual,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManual == nil || (yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManual.String() == (&endpoint.SchemaRegistryTableNamePolicyManual{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManualType := make([]yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManualType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManualType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManual == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserConfluentSchemaRegistryParserTableNamePolicyManualModelType)
 	}
@@ -21316,20 +20362,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserJsonParser(ctx cont
 	yandexDatatransferEndpointSettingsYdsSourceParserJsonParser *endpoint.GenericParserCommon,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserJsonParser == nil || (yandexDatatransferEndpointSettingsYdsSourceParserJsonParser.String() == (&endpoint.GenericParserCommon{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserJsonParserModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserJsonParserType := make([]yandexDatatransferEndpointSettingsYdsSourceParserJsonParserModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserJsonParserType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserJsonParserType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserJsonParserModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserJsonParserModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserJsonParser == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserModelType)
 	}
@@ -21455,8 +20490,13 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchem
 		state = yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaModel{
-		Fields:     flattenYandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchema.GetFields(), state.Fields, diags),
-		JsonFields: types.StringValue(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchema.GetJsonFields()),
+		Fields: flattenYandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchema.GetFields(), state.Fields, diags),
+		JsonFields: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchema, "json_fields", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchema.GetJsonFields())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaModelType, []attr.Value{value})
@@ -21481,10 +20521,10 @@ func expandYandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchema
 
 func expandYandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaModel, diags *diag.Diagnostics) *endpoint.DataSchema {
 	value := &endpoint.DataSchema{}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.Fields.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.Fields.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.Fields.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.Fields.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.Fields.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.Fields.Elements()) == 0) && resourceCanSetOneofField(value, "fields", diags) {
 		value.SetFields(expandYandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.Fields, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.JsonFields.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.JsonFields.IsUnknown() || yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.JsonFields.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.JsonFields.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.JsonFields.IsUnknown()) && resourceCanSetOneofField(value, "json_fields", diags) {
 		value.SetJsonFields(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaState.JsonFields.ValueString())
 	}
 	if diags.HasError() {
@@ -21528,20 +20568,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchem
 	yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFields *endpoint.FieldList,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFields == nil || (yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFields.String() == (&endpoint.FieldList{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFieldsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFieldsType := make([]yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFieldsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFieldsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFieldsModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFieldsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFieldsModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFieldsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFieldsModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFields == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserJsonParserDataSchemaFieldsModelType)
 	}
@@ -21695,20 +20724,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserTskvParser(ctx cont
 	yandexDatatransferEndpointSettingsYdsSourceParserTskvParser *endpoint.GenericParserCommon,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserTskvParser == nil || (yandexDatatransferEndpointSettingsYdsSourceParserTskvParser.String() == (&endpoint.GenericParserCommon{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserTskvParserModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserTskvParserType := make([]yandexDatatransferEndpointSettingsYdsSourceParserTskvParserModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserTskvParserType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserTskvParserType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserTskvParserModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserTskvParserModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserTskvParser == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserModelType)
 	}
@@ -21834,8 +20852,13 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchem
 		state = yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaModel{
-		Fields:     flattenYandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchema.GetFields(), state.Fields, diags),
-		JsonFields: types.StringValue(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchema.GetJsonFields()),
+		Fields: flattenYandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchema.GetFields(), state.Fields, diags),
+		JsonFields: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchema, "json_fields", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchema.GetJsonFields())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaModelType, []attr.Value{value})
@@ -21860,10 +20883,10 @@ func expandYandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchema
 
 func expandYandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaModel, diags *diag.Diagnostics) *endpoint.DataSchema {
 	value := &endpoint.DataSchema{}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.Fields.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.Fields.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.Fields.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.Fields.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.Fields.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.Fields.Elements()) == 0) && resourceCanSetOneofField(value, "fields", diags) {
 		value.SetFields(expandYandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFields(ctx, yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.Fields, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.JsonFields.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.JsonFields.IsUnknown() || yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.JsonFields.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.JsonFields.IsNull() || yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.JsonFields.IsUnknown()) && resourceCanSetOneofField(value, "json_fields", diags) {
 		value.SetJsonFields(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaState.JsonFields.ValueString())
 	}
 	if diags.HasError() {
@@ -21907,20 +20930,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchem
 	yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFields *endpoint.FieldList,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFields == nil || (yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFields.String() == (&endpoint.FieldList{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFieldsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFieldsType := make([]yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFieldsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFieldsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFieldsModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFieldsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFieldsModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFieldsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFieldsModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFields == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceParserTskvParserDataSchemaFieldsModelType)
 	}
@@ -22177,10 +21189,10 @@ func expandYandexDatatransferEndpointSettingsYdsSourceYdbConnection(ctx context.
 
 func expandYandexDatatransferEndpointSettingsYdsSourceYdbConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState yandexDatatransferEndpointSettingsYdsSourceYdbConnectionModel, diags *diag.Diagnostics) *endpoint.YDSConnection {
 	value := &endpoint.YDSConnection{}
-	if !(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.ManagedYds.IsNull() || yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.ManagedYds.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.ManagedYds.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.ManagedYds.IsNull() || yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.ManagedYds.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.ManagedYds.Elements()) == 0) && resourceCanSetOneofField(value, "managed_yds", diags) {
 		value.SetManagedYds(expandYandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYds(ctx, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.ManagedYds, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionState.OnPremise, diags))
 	}
 	if diags.HasError() {
@@ -22236,20 +21248,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYds(c
 	yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYds *endpoint.ManagedYDS,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYds == nil || (yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYds.String() == (&endpoint.ManagedYDS{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYdsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYdsType := make([]yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYdsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYdsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYdsModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYdsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYdsModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYdsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYdsModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYds == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionManagedYdsModelType)
 	}
@@ -22371,20 +21372,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremise(ct
 	yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremise *endpoint.OnPremiseYDS,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremise == nil || (yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremise.String() == (&endpoint.OnPremiseYDS{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseType := make([]yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseModelType)
 	}
@@ -22538,10 +21528,10 @@ func expandYandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsM
 
 func expandYandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -22569,20 +21559,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTls
 	yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeDisabledModelType)
 	}
@@ -22651,20 +21630,9 @@ func flattenYandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTls
 	yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsSourceYdbConnectionOnPremiseTlsModeEnabledModelType)
 	}
@@ -22856,20 +21824,9 @@ func flattenYandexDatatransferEndpointSettingsYdsTarget(ctx context.Context,
 	yandexDatatransferEndpointSettingsYdsTarget *endpoint.YDSTarget,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsTarget == nil || (yandexDatatransferEndpointSettingsYdsTarget.String() == (&endpoint.YDSTarget{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsTargetModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsTargetType := make([]yandexDatatransferEndpointSettingsYdsTargetModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsTargetType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsTargetType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsTargetModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsTargetModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsTargetModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsTarget == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetModelType)
 	}
@@ -22988,7 +21945,12 @@ func flattenYandexDatatransferEndpointSettingsYdsTargetAuthentication(ctx contex
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetAuthenticationModelType)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsTargetAuthenticationModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsTargetAuthenticationModel{
-		ServiceAccountId: types.StringValue(yandexDatatransferEndpointSettingsYdsTargetAuthentication.GetServiceAccountId()),
+		ServiceAccountId: func() types.String {
+			if !resourceHasOneofField(yandexDatatransferEndpointSettingsYdsTargetAuthentication, "service_account_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexDatatransferEndpointSettingsYdsTargetAuthentication.GetServiceAccountId())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexDatatransferEndpointSettingsYdsTargetAuthenticationModelType, []attr.Value{value})
@@ -23013,7 +21975,7 @@ func expandYandexDatatransferEndpointSettingsYdsTargetAuthentication(ctx context
 
 func expandYandexDatatransferEndpointSettingsYdsTargetAuthenticationModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsTargetAuthenticationState yandexDatatransferEndpointSettingsYdsTargetAuthenticationModel, diags *diag.Diagnostics) *endpoint.YDSAuthenticationMethod {
 	value := &endpoint.YDSAuthenticationMethod{}
-	if !(yandexDatatransferEndpointSettingsYdsTargetAuthenticationState.ServiceAccountId.IsNull() || yandexDatatransferEndpointSettingsYdsTargetAuthenticationState.ServiceAccountId.IsUnknown() || yandexDatatransferEndpointSettingsYdsTargetAuthenticationState.ServiceAccountId.Equal(types.StringValue(""))) {
+	if !(yandexDatatransferEndpointSettingsYdsTargetAuthenticationState.ServiceAccountId.IsNull() || yandexDatatransferEndpointSettingsYdsTargetAuthenticationState.ServiceAccountId.IsUnknown()) && resourceCanSetOneofField(value, "service_account_id", diags) {
 		value.SetServiceAccountId(yandexDatatransferEndpointSettingsYdsTargetAuthenticationState.ServiceAccountId.ValueString())
 	}
 	if diags.HasError() {
@@ -23172,13 +22134,13 @@ func expandYandexDatatransferEndpointSettingsYdsTargetSerializer(ctx context.Con
 
 func expandYandexDatatransferEndpointSettingsYdsTargetSerializerModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsTargetSerializerState yandexDatatransferEndpointSettingsYdsTargetSerializerModel, diags *diag.Diagnostics) *endpoint.Serializer {
 	value := &endpoint.Serializer{}
-	if !(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerAuto.IsNull() || yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerAuto.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerAuto.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerAuto.IsNull() || yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerAuto.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerAuto.Elements()) == 0) && resourceCanSetOneofField(value, "serializer_auto", diags) {
 		value.SetSerializerAuto(expandYandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAuto(ctx, yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerAuto, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerDebezium.IsNull() || yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerDebezium.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerDebezium.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerDebezium.IsNull() || yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerDebezium.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerDebezium.Elements()) == 0) && resourceCanSetOneofField(value, "serializer_debezium", diags) {
 		value.SetSerializerDebezium(expandYandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebezium(ctx, yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerDebezium, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerJson.IsNull() || yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerJson.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerJson.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerJson.IsNull() || yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerJson.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerJson.Elements()) == 0) && resourceCanSetOneofField(value, "serializer_json", diags) {
 		value.SetSerializerJson(expandYandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJson(ctx, yandexDatatransferEndpointSettingsYdsTargetSerializerState.SerializerJson, diags))
 	}
 	if diags.HasError() {
@@ -23206,20 +22168,9 @@ func flattenYandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAuto(
 	yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAuto *endpoint.SerializerAuto,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAuto == nil || (yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAuto.String() == (&endpoint.SerializerAuto{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAutoModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAutoType := make([]yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAutoModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAutoType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAutoModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAutoType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAutoModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAutoModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAutoModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAuto == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerAutoModelType)
 	}
@@ -23288,20 +22239,9 @@ func flattenYandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebez
 	yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebezium *endpoint.SerializerDebezium,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebezium == nil || (yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebezium.String() == (&endpoint.SerializerDebezium{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebeziumModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebeziumType := make([]yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebeziumModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebeziumType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebeziumModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebeziumType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebeziumModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebeziumModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebeziumModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebezium == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerDebeziumModelType)
 	}
@@ -23403,20 +22343,9 @@ func flattenYandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJson(
 	yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJson *endpoint.SerializerJSON,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJson == nil || (yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJson.String() == (&endpoint.SerializerJSON{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJsonModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJsonType := make([]yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJsonModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJsonType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJsonModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJsonType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJsonModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJsonModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJsonModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJson == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetSerializerSerializerJsonModelType)
 	}
@@ -23550,10 +22479,10 @@ func expandYandexDatatransferEndpointSettingsYdsTargetYdbConnection(ctx context.
 
 func expandYandexDatatransferEndpointSettingsYdsTargetYdbConnectionModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState yandexDatatransferEndpointSettingsYdsTargetYdbConnectionModel, diags *diag.Diagnostics) *endpoint.YDSConnection {
 	value := &endpoint.YDSConnection{}
-	if !(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.ManagedYds.IsNull() || yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.ManagedYds.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.ManagedYds.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.ManagedYds.IsNull() || yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.ManagedYds.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.ManagedYds.Elements()) == 0) && resourceCanSetOneofField(value, "managed_yds", diags) {
 		value.SetManagedYds(expandYandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYds(ctx, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.ManagedYds, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.OnPremise.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.OnPremise.IsNull() || yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.OnPremise.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.OnPremise.Elements()) == 0) && resourceCanSetOneofField(value, "on_premise", diags) {
 		value.SetOnPremise(expandYandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremise(ctx, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionState.OnPremise, diags))
 	}
 	if diags.HasError() {
@@ -23609,20 +22538,9 @@ func flattenYandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYds(c
 	yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYds *endpoint.ManagedYDS,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYds == nil || (yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYds.String() == (&endpoint.ManagedYDS{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYdsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYdsType := make([]yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYdsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYdsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYdsModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYdsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYdsModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYdsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYdsModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYds == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionManagedYdsModelType)
 	}
@@ -23744,20 +22662,9 @@ func flattenYandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremise(ct
 	yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremise *endpoint.OnPremiseYDS,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremise == nil || (yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremise.String() == (&endpoint.OnPremiseYDS{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseType := make([]yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremise == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseModelType)
 	}
@@ -23911,10 +22818,10 @@ func expandYandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsM
 
 func expandYandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeModel(ctx context.Context, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeModel, diags *diag.Diagnostics) *endpoint.TLSMode {
 	value := &endpoint.TLSMode{}
-	if !(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Disabled.IsNull() || yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Disabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabled(ctx, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Disabled, diags))
 	}
-	if !(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) {
+	if !(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Enabled.IsNull() || yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Enabled.IsUnknown() || len(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Enabled.Elements()) == 0) && resourceCanSetOneofField(value, "enabled", diags) {
 		value.SetEnabled(expandYandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabled(ctx, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeState.Enabled, diags))
 	}
 	if diags.HasError() {
@@ -23942,20 +22849,9 @@ func flattenYandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTls
 	yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabled *emptypb.Empty,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabled == nil || (yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabled.String() == (&emptypb.Empty{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabledType := make([]yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabledModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeDisabledModelType)
 	}
@@ -24024,20 +22920,9 @@ func flattenYandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTls
 	yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabled *endpoint.TLSConfig,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabled == nil || (yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabled.String() == (&endpoint.TLSConfig{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabledType := make([]yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabledModelType)
-				}
-				state = yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabledModelType.AttrTypes, yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabledModelType, []attr.Value{value})
+	if yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferEndpointSettingsYdsTargetYdbConnectionOnPremiseTlsModeEnabledModelType)
 	}

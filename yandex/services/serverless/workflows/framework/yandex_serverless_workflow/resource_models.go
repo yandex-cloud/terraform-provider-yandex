@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -15,6 +17,22 @@ import (
 	workflows "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/workflows/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexServerlessWorkflowModel struct {
 	CreatedAt        types.String   `tfsdk:"created_at"`
@@ -406,10 +424,20 @@ func flattenYandexServerlessWorkflowLogOptions(ctx context.Context,
 		return types.ObjectNull(yandexServerlessWorkflowLogOptionsModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexServerlessWorkflowLogOptionsModelType.AttrTypes, yandexServerlessWorkflowLogOptionsModel{
-		Disabled:   types.BoolValue(yandexServerlessWorkflowLogOptions.GetDisabled()),
-		FolderId:   types.StringValue(yandexServerlessWorkflowLogOptions.GetFolderId()),
-		LogGroupId: types.StringValue(yandexServerlessWorkflowLogOptions.GetLogGroupId()),
-		MinLevel:   types.StringValue(yandexServerlessWorkflowLogOptions.GetMinLevel().String()),
+		Disabled: types.BoolValue(yandexServerlessWorkflowLogOptions.GetDisabled()),
+		FolderId: func() types.String {
+			if !resourceHasOneofField(yandexServerlessWorkflowLogOptions, "folder_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexServerlessWorkflowLogOptions.GetFolderId())
+		}(),
+		LogGroupId: func() types.String {
+			if !resourceHasOneofField(yandexServerlessWorkflowLogOptions, "log_group_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexServerlessWorkflowLogOptions.GetLogGroupId())
+		}(),
+		MinLevel: types.StringValue(yandexServerlessWorkflowLogOptions.GetMinLevel().String()),
 	})
 	diags.Append(diag...)
 	return value
@@ -430,10 +458,10 @@ func expandYandexServerlessWorkflowLogOptions(ctx context.Context, yandexServerl
 func expandYandexServerlessWorkflowLogOptionsModel(ctx context.Context, yandexServerlessWorkflowLogOptionsState yandexServerlessWorkflowLogOptionsModel, diags *diag.Diagnostics) *workflows.LogOptions {
 	value := &workflows.LogOptions{}
 	value.SetDisabled(yandexServerlessWorkflowLogOptionsState.Disabled.ValueBool())
-	if !(yandexServerlessWorkflowLogOptionsState.FolderId.IsNull() || yandexServerlessWorkflowLogOptionsState.FolderId.IsUnknown() || yandexServerlessWorkflowLogOptionsState.FolderId.Equal(types.StringValue(""))) {
+	if !(yandexServerlessWorkflowLogOptionsState.FolderId.IsNull() || yandexServerlessWorkflowLogOptionsState.FolderId.IsUnknown()) && resourceCanSetOneofField(value, "folder_id", diags) {
 		value.SetFolderId(yandexServerlessWorkflowLogOptionsState.FolderId.ValueString())
 	}
-	if !(yandexServerlessWorkflowLogOptionsState.LogGroupId.IsNull() || yandexServerlessWorkflowLogOptionsState.LogGroupId.IsUnknown() || yandexServerlessWorkflowLogOptionsState.LogGroupId.Equal(types.StringValue(""))) {
+	if !(yandexServerlessWorkflowLogOptionsState.LogGroupId.IsNull() || yandexServerlessWorkflowLogOptionsState.LogGroupId.IsUnknown()) && resourceCanSetOneofField(value, "log_group_id", diags) {
 		value.SetLogGroupId(yandexServerlessWorkflowLogOptionsState.LogGroupId.ValueString())
 	}
 	value.SetMinLevel(logging.LogLevel_Level(logging.LogLevel_Level_value[yandexServerlessWorkflowLogOptionsState.MinLevel.ValueString()]))
@@ -560,7 +588,12 @@ func flattenYandexServerlessWorkflowSpecification(ctx context.Context,
 		return types.ObjectNull(yandexServerlessWorkflowSpecificationModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexServerlessWorkflowSpecificationModelType.AttrTypes, yandexServerlessWorkflowSpecificationModel{
-		SpecYaml: types.StringValue(yandexServerlessWorkflowSpecification.GetSpecYaml()),
+		SpecYaml: func() types.String {
+			if !resourceHasOneofField(yandexServerlessWorkflowSpecification, "spec_yaml", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexServerlessWorkflowSpecification.GetSpecYaml())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -580,7 +613,7 @@ func expandYandexServerlessWorkflowSpecification(ctx context.Context, yandexServ
 
 func expandYandexServerlessWorkflowSpecificationModel(ctx context.Context, yandexServerlessWorkflowSpecificationState yandexServerlessWorkflowSpecificationModel, diags *diag.Diagnostics) *workflows.WorkflowSpecification {
 	value := &workflows.WorkflowSpecification{}
-	if !(yandexServerlessWorkflowSpecificationState.SpecYaml.IsNull() || yandexServerlessWorkflowSpecificationState.SpecYaml.IsUnknown() || yandexServerlessWorkflowSpecificationState.SpecYaml.Equal(types.StringValue(""))) {
+	if !(yandexServerlessWorkflowSpecificationState.SpecYaml.IsNull() || yandexServerlessWorkflowSpecificationState.SpecYaml.IsUnknown()) && resourceCanSetOneofField(value, "spec_yaml", diags) {
 		value.SetSpecYaml(yandexServerlessWorkflowSpecificationState.SpecYaml.ValueString())
 	}
 	if diags.HasError() {

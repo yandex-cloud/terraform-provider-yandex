@@ -5,12 +5,25 @@ package yandex_datatransfer_transfer
 import (
 	"context"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	datatransfer "github.com/yandex-cloud/go-genproto/yandex/cloud/datatransfer/v1"
 )
+
+func datasourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
 
 type yandexDatatransferTransferDatasourceModel struct {
 	DataObjects          types.List     `tfsdk:"data_objects"`

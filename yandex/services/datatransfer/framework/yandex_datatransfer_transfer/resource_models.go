@@ -5,6 +5,8 @@ package yandex_datatransfer_transfer
 import (
 	"context"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -12,6 +14,17 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	datatransfer "github.com/yandex-cloud/go-genproto/yandex/cloud/datatransfer/v1"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
 
 type yandexDatatransferTransferRegularSnapshotSettingsIncrementalTableStructModel struct {
 	CursorColumn   types.String `tfsdk:"cursor_column"`
@@ -548,28 +561,28 @@ func expandYandexDatatransferTransferTransformationTransformerStruct(ctx context
 
 func expandYandexDatatransferTransferTransformationTransformerStructModel(ctx context.Context, yandexDatatransferTransferTransformationTransformerStructState yandexDatatransferTransferTransformationTransformerStructModel, diags *diag.Diagnostics) *datatransfer.Transformer {
 	value := &datatransfer.Transformer{}
-	if !(yandexDatatransferTransferTransformationTransformerStructState.ConvertToString.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.ConvertToString.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.ConvertToString.Elements()) == 0) {
+	if !(yandexDatatransferTransferTransformationTransformerStructState.ConvertToString.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.ConvertToString.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.ConvertToString.Elements()) == 0) && resourceCanSetOneofField(value, "convert_to_string", diags) {
 		value.SetConvertToString(expandYandexDatatransferTransferTransformationTransformerStructConvertToString(ctx, yandexDatatransferTransferTransformationTransformerStructState.ConvertToString, diags))
 	}
-	if !(yandexDatatransferTransferTransformationTransformerStructState.FilterColumns.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.FilterColumns.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.FilterColumns.Elements()) == 0) {
+	if !(yandexDatatransferTransferTransformationTransformerStructState.FilterColumns.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.FilterColumns.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.FilterColumns.Elements()) == 0) && resourceCanSetOneofField(value, "filter_columns", diags) {
 		value.SetFilterColumns(expandYandexDatatransferTransferTransformationTransformerStructFilterColumns(ctx, yandexDatatransferTransferTransformationTransformerStructState.FilterColumns, diags))
 	}
-	if !(yandexDatatransferTransferTransformationTransformerStructState.FilterRows.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.FilterRows.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.FilterRows.Elements()) == 0) {
+	if !(yandexDatatransferTransferTransformationTransformerStructState.FilterRows.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.FilterRows.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.FilterRows.Elements()) == 0) && resourceCanSetOneofField(value, "filter_rows", diags) {
 		value.SetFilterRows(expandYandexDatatransferTransferTransformationTransformerStructFilterRows(ctx, yandexDatatransferTransferTransformationTransformerStructState.FilterRows, diags))
 	}
-	if !(yandexDatatransferTransferTransformationTransformerStructState.MaskField.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.MaskField.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.MaskField.Elements()) == 0) {
+	if !(yandexDatatransferTransferTransformationTransformerStructState.MaskField.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.MaskField.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.MaskField.Elements()) == 0) && resourceCanSetOneofField(value, "mask_field", diags) {
 		value.SetMaskField(expandYandexDatatransferTransferTransformationTransformerStructMaskField(ctx, yandexDatatransferTransferTransformationTransformerStructState.MaskField, diags))
 	}
-	if !(yandexDatatransferTransferTransformationTransformerStructState.RenameTables.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.RenameTables.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.RenameTables.Elements()) == 0) {
+	if !(yandexDatatransferTransferTransformationTransformerStructState.RenameTables.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.RenameTables.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.RenameTables.Elements()) == 0) && resourceCanSetOneofField(value, "rename_tables", diags) {
 		value.SetRenameTables(expandYandexDatatransferTransferTransformationTransformerStructRenameTables(ctx, yandexDatatransferTransferTransformationTransformerStructState.RenameTables, diags))
 	}
-	if !(yandexDatatransferTransferTransformationTransformerStructState.ReplacePrimaryKey.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.ReplacePrimaryKey.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.ReplacePrimaryKey.Elements()) == 0) {
+	if !(yandexDatatransferTransferTransformationTransformerStructState.ReplacePrimaryKey.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.ReplacePrimaryKey.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.ReplacePrimaryKey.Elements()) == 0) && resourceCanSetOneofField(value, "replace_primary_key", diags) {
 		value.SetReplacePrimaryKey(expandYandexDatatransferTransferTransformationTransformerStructReplacePrimaryKey(ctx, yandexDatatransferTransferTransformationTransformerStructState.ReplacePrimaryKey, diags))
 	}
-	if !(yandexDatatransferTransferTransformationTransformerStructState.SharderTransformer.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.SharderTransformer.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.SharderTransformer.Elements()) == 0) {
+	if !(yandexDatatransferTransferTransformationTransformerStructState.SharderTransformer.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.SharderTransformer.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.SharderTransformer.Elements()) == 0) && resourceCanSetOneofField(value, "sharder_transformer", diags) {
 		value.SetSharderTransformer(expandYandexDatatransferTransferTransformationTransformerStructSharderTransformer(ctx, yandexDatatransferTransferTransformationTransformerStructState.SharderTransformer, diags))
 	}
-	if !(yandexDatatransferTransferTransformationTransformerStructState.TableSplitterTransformer.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.TableSplitterTransformer.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.TableSplitterTransformer.Elements()) == 0) {
+	if !(yandexDatatransferTransferTransformationTransformerStructState.TableSplitterTransformer.IsNull() || yandexDatatransferTransferTransformationTransformerStructState.TableSplitterTransformer.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructState.TableSplitterTransformer.Elements()) == 0) && resourceCanSetOneofField(value, "table_splitter_transformer", diags) {
 		value.SetTableSplitterTransformer(expandYandexDatatransferTransferTransformationTransformerStructTableSplitterTransformer(ctx, yandexDatatransferTransferTransformationTransformerStructState.TableSplitterTransformer, diags))
 	}
 	if diags.HasError() {
@@ -637,20 +650,9 @@ func flattenYandexDatatransferTransferTransformationTransformerStructConvertToSt
 	yandexDatatransferTransferTransformationTransformerStructConvertToString *datatransfer.ToStringTransformer,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferTransformationTransformerStructConvertToString == nil || (yandexDatatransferTransferTransformationTransformerStructConvertToString.String() == (&datatransfer.ToStringTransformer{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferTransformationTransformerStructConvertToStringModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferTransformationTransformerStructConvertToStringType := make([]yandexDatatransferTransferTransformationTransformerStructConvertToStringModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferTransformationTransformerStructConvertToStringType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferTransformationTransformerStructConvertToStringModelType)
-				}
-				state = yandexDatatransferTransferTransformationTransformerStructConvertToStringType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferTransformationTransformerStructConvertToStringModelType.AttrTypes, yandexDatatransferTransferTransformationTransformerStructConvertToStringModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferTransformationTransformerStructConvertToStringModelType, []attr.Value{value})
+	if yandexDatatransferTransferTransformationTransformerStructConvertToString == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferTransformationTransformerStructConvertToStringModelType)
 	}
@@ -1111,20 +1113,9 @@ func flattenYandexDatatransferTransferTransformationTransformerStructFilterColum
 	yandexDatatransferTransferTransformationTransformerStructFilterColumns *datatransfer.FilterColumnsTransformer,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferTransformationTransformerStructFilterColumns == nil || (yandexDatatransferTransferTransformationTransformerStructFilterColumns.String() == (&datatransfer.FilterColumnsTransformer{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferTransformationTransformerStructFilterColumnsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferTransformationTransformerStructFilterColumnsType := make([]yandexDatatransferTransferTransformationTransformerStructFilterColumnsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferTransformationTransformerStructFilterColumnsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferTransformationTransformerStructFilterColumnsModelType)
-				}
-				state = yandexDatatransferTransferTransformationTransformerStructFilterColumnsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferTransformationTransformerStructFilterColumnsModelType.AttrTypes, yandexDatatransferTransferTransformationTransformerStructFilterColumnsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferTransformationTransformerStructFilterColumnsModelType, []attr.Value{value})
+	if yandexDatatransferTransferTransformationTransformerStructFilterColumns == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferTransformationTransformerStructFilterColumnsModelType)
 	}
@@ -1595,20 +1586,9 @@ func flattenYandexDatatransferTransferTransformationTransformerStructFilterRows(
 	yandexDatatransferTransferTransformationTransformerStructFilterRows *datatransfer.FilterRowsTransformer,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferTransformationTransformerStructFilterRows == nil || (yandexDatatransferTransferTransformationTransformerStructFilterRows.String() == (&datatransfer.FilterRowsTransformer{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferTransformationTransformerStructFilterRowsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferTransformationTransformerStructFilterRowsType := make([]yandexDatatransferTransferTransformationTransformerStructFilterRowsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferTransformationTransformerStructFilterRowsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferTransformationTransformerStructFilterRowsModelType)
-				}
-				state = yandexDatatransferTransferTransformationTransformerStructFilterRowsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferTransformationTransformerStructFilterRowsModelType.AttrTypes, yandexDatatransferTransferTransformationTransformerStructFilterRowsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferTransformationTransformerStructFilterRowsModelType, []attr.Value{value})
+	if yandexDatatransferTransferTransformationTransformerStructFilterRows == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferTransformationTransformerStructFilterRowsModelType)
 	}
@@ -1936,20 +1916,9 @@ func flattenYandexDatatransferTransferTransformationTransformerStructMaskField(c
 	yandexDatatransferTransferTransformationTransformerStructMaskField *datatransfer.MaskFieldTransformer,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferTransformationTransformerStructMaskField == nil || (yandexDatatransferTransferTransformationTransformerStructMaskField.String() == (&datatransfer.MaskFieldTransformer{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferTransformationTransformerStructMaskFieldModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferTransformationTransformerStructMaskFieldType := make([]yandexDatatransferTransferTransformationTransformerStructMaskFieldModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferTransformationTransformerStructMaskFieldType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferTransformationTransformerStructMaskFieldModelType)
-				}
-				state = yandexDatatransferTransferTransformationTransformerStructMaskFieldType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferTransformationTransformerStructMaskFieldModelType.AttrTypes, yandexDatatransferTransferTransformationTransformerStructMaskFieldModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferTransformationTransformerStructMaskFieldModelType, []attr.Value{value})
+	if yandexDatatransferTransferTransformationTransformerStructMaskField == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferTransformationTransformerStructMaskFieldModelType)
 	}
@@ -2123,7 +2092,7 @@ func expandYandexDatatransferTransferTransformationTransformerStructMaskFieldFun
 
 func expandYandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionModel(ctx context.Context, yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionState yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionModel, diags *diag.Diagnostics) *datatransfer.MaskFunction {
 	value := &datatransfer.MaskFunction{}
-	if !(yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionState.MaskFunctionHash.IsNull() || yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionState.MaskFunctionHash.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionState.MaskFunctionHash.Elements()) == 0) {
+	if !(yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionState.MaskFunctionHash.IsNull() || yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionState.MaskFunctionHash.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionState.MaskFunctionHash.Elements()) == 0) && resourceCanSetOneofField(value, "mask_function_hash", diags) {
 		value.SetMaskFunctionHash(expandYandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHash(ctx, yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionState.MaskFunctionHash, diags))
 	}
 	if diags.HasError() {
@@ -2167,20 +2136,9 @@ func flattenYandexDatatransferTransferTransformationTransformerStructMaskFieldFu
 	yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHash *datatransfer.MaskFunctionHash,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHash == nil || (yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHash.String() == (&datatransfer.MaskFunctionHash{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHashModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHashType := make([]yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHashModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHashType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHashModelType)
-				}
-				state = yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHashType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHashModelType.AttrTypes, yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHashModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHashModelType, []attr.Value{value})
+	if yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHash == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferTransformationTransformerStructMaskFieldFunctionMaskFunctionHashModelType)
 	}
@@ -2434,20 +2392,9 @@ func flattenYandexDatatransferTransferTransformationTransformerStructRenameTable
 	yandexDatatransferTransferTransformationTransformerStructRenameTables *datatransfer.RenameTablesTransformer,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferTransformationTransformerStructRenameTables == nil || (yandexDatatransferTransferTransformationTransformerStructRenameTables.String() == (&datatransfer.RenameTablesTransformer{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferTransformationTransformerStructRenameTablesModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferTransformationTransformerStructRenameTablesType := make([]yandexDatatransferTransferTransformationTransformerStructRenameTablesModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferTransformationTransformerStructRenameTablesType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferTransformationTransformerStructRenameTablesModelType)
-				}
-				state = yandexDatatransferTransferTransformationTransformerStructRenameTablesType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferTransformationTransformerStructRenameTablesModelType.AttrTypes, yandexDatatransferTransferTransformationTransformerStructRenameTablesModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferTransformationTransformerStructRenameTablesModelType, []attr.Value{value})
+	if yandexDatatransferTransferTransformationTransformerStructRenameTables == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferTransformationTransformerStructRenameTablesModelType)
 	}
@@ -2586,20 +2533,9 @@ func flattenYandexDatatransferTransferTransformationTransformerStructReplacePrim
 	yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKey *datatransfer.ReplacePrimaryKeyTransformer,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKey == nil || (yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKey.String() == (&datatransfer.ReplacePrimaryKeyTransformer{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKeyModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKeyType := make([]yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKeyModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKeyType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKeyModelType)
-				}
-				state = yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKeyType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKeyModelType.AttrTypes, yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKeyModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKeyModelType, []attr.Value{value})
+	if yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKey == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferTransformationTransformerStructReplacePrimaryKeyModelType)
 	}
@@ -2937,20 +2873,9 @@ func flattenYandexDatatransferTransferTransformationTransformerStructSharderTran
 	yandexDatatransferTransferTransformationTransformerStructSharderTransformer *datatransfer.SharderTransformer,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferTransformationTransformerStructSharderTransformer == nil || (yandexDatatransferTransferTransformationTransformerStructSharderTransformer.String() == (&datatransfer.SharderTransformer{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferTransformationTransformerStructSharderTransformerModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferTransformationTransformerStructSharderTransformerType := make([]yandexDatatransferTransferTransformationTransformerStructSharderTransformerModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferTransformationTransformerStructSharderTransformerType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferTransformationTransformerStructSharderTransformerModelType)
-				}
-				state = yandexDatatransferTransferTransformationTransformerStructSharderTransformerType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferTransformationTransformerStructSharderTransformerModelType.AttrTypes, yandexDatatransferTransferTransformationTransformerStructSharderTransformerModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferTransformationTransformerStructSharderTransformerModelType, []attr.Value{value})
+	if yandexDatatransferTransferTransformationTransformerStructSharderTransformer == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferTransformationTransformerStructSharderTransformerModelType)
 	}
@@ -2992,10 +2917,10 @@ func expandYandexDatatransferTransferTransformationTransformerStructSharderTrans
 
 func expandYandexDatatransferTransferTransformationTransformerStructSharderTransformerModel(ctx context.Context, yandexDatatransferTransferTransformationTransformerStructSharderTransformerState yandexDatatransferTransferTransformationTransformerStructSharderTransformerModel, diags *diag.Diagnostics) *datatransfer.SharderTransformer {
 	value := &datatransfer.SharderTransformer{}
-	if !(yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Columns.IsNull() || yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Columns.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Columns.Elements()) == 0) {
+	if !(yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Columns.IsNull() || yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Columns.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Columns.Elements()) == 0) && resourceCanSetOneofField(value, "columns", diags) {
 		value.SetColumns(expandYandexDatatransferTransferTransformationTransformerStructSharderTransformerColumns(ctx, yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Columns, diags))
 	}
-	if !(yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Random.IsNull() || yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Random.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Random.Elements()) == 0) {
+	if !(yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Random.IsNull() || yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Random.IsUnknown() || len(yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Random.Elements()) == 0) && resourceCanSetOneofField(value, "random", diags) {
 		value.SetRandom(expandYandexDatatransferTransferTransformationTransformerStructSharderTransformerRandom(ctx, yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.Random, diags))
 	}
 	value.SetShardsCount((yandexDatatransferTransferTransformationTransformerStructSharderTransformerState.ShardsCount.ValueInt64()))
@@ -3053,20 +2978,9 @@ func flattenYandexDatatransferTransferTransformationTransformerStructSharderTran
 	yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumns *datatransfer.ColumnsFilter,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumns == nil || (yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumns.String() == (&datatransfer.ColumnsFilter{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumnsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumnsType := make([]yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumnsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumnsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumnsModelType)
-				}
-				state = yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumnsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumnsModelType.AttrTypes, yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumnsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumnsModelType, []attr.Value{value})
+	if yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumns == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferTransformationTransformerStructSharderTransformerColumnsModelType)
 	}
@@ -3207,20 +3121,9 @@ func flattenYandexDatatransferTransferTransformationTransformerStructSharderTran
 	yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandom *datatransfer.SharderTransformerTypeRandom,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandom == nil || (yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandom.String() == (&datatransfer.SharderTransformerTypeRandom{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandomModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandomType := make([]yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandomModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandomType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandomModelType)
-				}
-				state = yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandomType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandomModelType.AttrTypes, yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandomModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandomModelType, []attr.Value{value})
+	if yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandom == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferTransformationTransformerStructSharderTransformerRandomModelType)
 	}
@@ -3495,20 +3398,9 @@ func flattenYandexDatatransferTransferTransformationTransformerStructTableSplitt
 	yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformer *datatransfer.TableSplitterTransformer,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformer == nil || (yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformer.String() == (&datatransfer.TableSplitterTransformer{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformerModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformerType := make([]yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformerModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformerType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformerModelType)
-				}
-				state = yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformerType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformerModelType.AttrTypes, yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformerModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformerModelType, []attr.Value{value})
+	if yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformer == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferTransformationTransformerStructTableSplitterTransformerModelType)
 	}
@@ -4321,10 +4213,10 @@ func expandYandexDatatransferTransferRegularSnapshot(ctx context.Context, yandex
 
 func expandYandexDatatransferTransferRegularSnapshotModel(ctx context.Context, yandexDatatransferTransferRegularSnapshotState yandexDatatransferTransferRegularSnapshotModel, diags *diag.Diagnostics) *datatransfer.RegularSnapshot {
 	value := &datatransfer.RegularSnapshot{}
-	if !(yandexDatatransferTransferRegularSnapshotState.Disabled.IsNull() || yandexDatatransferTransferRegularSnapshotState.Disabled.IsUnknown() || len(yandexDatatransferTransferRegularSnapshotState.Disabled.Elements()) == 0) {
+	if !(yandexDatatransferTransferRegularSnapshotState.Disabled.IsNull() || yandexDatatransferTransferRegularSnapshotState.Disabled.IsUnknown() || len(yandexDatatransferTransferRegularSnapshotState.Disabled.Elements()) == 0) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexDatatransferTransferRegularSnapshotDisabled(ctx, yandexDatatransferTransferRegularSnapshotState.Disabled, diags))
 	}
-	if !(yandexDatatransferTransferRegularSnapshotState.Settings.IsNull() || yandexDatatransferTransferRegularSnapshotState.Settings.IsUnknown() || len(yandexDatatransferTransferRegularSnapshotState.Settings.Elements()) == 0) {
+	if !(yandexDatatransferTransferRegularSnapshotState.Settings.IsNull() || yandexDatatransferTransferRegularSnapshotState.Settings.IsUnknown() || len(yandexDatatransferTransferRegularSnapshotState.Settings.Elements()) == 0) && resourceCanSetOneofField(value, "settings", diags) {
 		value.SetSettings(expandYandexDatatransferTransferRegularSnapshotSettings(ctx, yandexDatatransferTransferRegularSnapshotState.Settings, diags))
 	}
 	if diags.HasError() {
@@ -4352,20 +4244,9 @@ func flattenYandexDatatransferTransferRegularSnapshotDisabled(ctx context.Contex
 	yandexDatatransferTransferRegularSnapshotDisabled *datatransfer.RegularSnapshotDisabled,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferRegularSnapshotDisabled == nil || (yandexDatatransferTransferRegularSnapshotDisabled.String() == (&datatransfer.RegularSnapshotDisabled{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferRegularSnapshotDisabledModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferRegularSnapshotDisabledType := make([]yandexDatatransferTransferRegularSnapshotDisabledModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferRegularSnapshotDisabledType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferRegularSnapshotDisabledModelType)
-				}
-				state = yandexDatatransferTransferRegularSnapshotDisabledType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferRegularSnapshotDisabledModelType.AttrTypes, yandexDatatransferTransferRegularSnapshotDisabledModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferRegularSnapshotDisabledModelType, []attr.Value{value})
+	if yandexDatatransferTransferRegularSnapshotDisabled == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferRegularSnapshotDisabledModelType)
 	}
@@ -4482,20 +4363,9 @@ func flattenYandexDatatransferTransferRegularSnapshotSettings(ctx context.Contex
 	yandexDatatransferTransferRegularSnapshotSettings *datatransfer.RegularSnapshotSettings,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferRegularSnapshotSettings == nil || (yandexDatatransferTransferRegularSnapshotSettings.String() == (&datatransfer.RegularSnapshotSettings{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferRegularSnapshotSettingsModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferRegularSnapshotSettingsType := make([]yandexDatatransferTransferRegularSnapshotSettingsModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferRegularSnapshotSettingsType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferRegularSnapshotSettingsModelType)
-				}
-				state = yandexDatatransferTransferRegularSnapshotSettingsType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferRegularSnapshotSettingsModelType.AttrTypes, yandexDatatransferTransferRegularSnapshotSettingsModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferRegularSnapshotSettingsModelType, []attr.Value{value})
+	if yandexDatatransferTransferRegularSnapshotSettings == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferRegularSnapshotSettingsModelType)
 	}
@@ -4758,7 +4628,7 @@ func expandYandexDatatransferTransferReplicationRuntime(ctx context.Context, yan
 
 func expandYandexDatatransferTransferReplicationRuntimeModel(ctx context.Context, yandexDatatransferTransferReplicationRuntimeState yandexDatatransferTransferReplicationRuntimeModel, diags *diag.Diagnostics) *datatransfer.Runtime {
 	value := &datatransfer.Runtime{}
-	if !(yandexDatatransferTransferReplicationRuntimeState.YcRuntime.IsNull() || yandexDatatransferTransferReplicationRuntimeState.YcRuntime.IsUnknown() || len(yandexDatatransferTransferReplicationRuntimeState.YcRuntime.Elements()) == 0) {
+	if !(yandexDatatransferTransferReplicationRuntimeState.YcRuntime.IsNull() || yandexDatatransferTransferReplicationRuntimeState.YcRuntime.IsUnknown() || len(yandexDatatransferTransferReplicationRuntimeState.YcRuntime.Elements()) == 0) && resourceCanSetOneofField(value, "yc_runtime", diags) {
 		value.SetYcRuntime(expandYandexDatatransferTransferReplicationRuntimeYcRuntime(ctx, yandexDatatransferTransferReplicationRuntimeState.YcRuntime, diags))
 	}
 	if diags.HasError() {
@@ -4826,20 +4696,9 @@ func flattenYandexDatatransferTransferReplicationRuntimeYcRuntime(ctx context.Co
 	yandexDatatransferTransferReplicationRuntimeYcRuntime *datatransfer.YcRuntime,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferReplicationRuntimeYcRuntime == nil || (yandexDatatransferTransferReplicationRuntimeYcRuntime.String() == (&datatransfer.YcRuntime{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferReplicationRuntimeYcRuntimeModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferReplicationRuntimeYcRuntimeType := make([]yandexDatatransferTransferReplicationRuntimeYcRuntimeModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferReplicationRuntimeYcRuntimeType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferReplicationRuntimeYcRuntimeModelType)
-				}
-				state = yandexDatatransferTransferReplicationRuntimeYcRuntimeType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferReplicationRuntimeYcRuntimeModelType.AttrTypes, yandexDatatransferTransferReplicationRuntimeYcRuntimeModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferReplicationRuntimeYcRuntimeModelType, []attr.Value{value})
+	if yandexDatatransferTransferReplicationRuntimeYcRuntime == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferReplicationRuntimeYcRuntimeModelType)
 	}
@@ -5075,7 +4934,7 @@ func expandYandexDatatransferTransferRuntime(ctx context.Context, yandexDatatran
 
 func expandYandexDatatransferTransferRuntimeModel(ctx context.Context, yandexDatatransferTransferRuntimeState yandexDatatransferTransferRuntimeModel, diags *diag.Diagnostics) *datatransfer.Runtime {
 	value := &datatransfer.Runtime{}
-	if !(yandexDatatransferTransferRuntimeState.YcRuntime.IsNull() || yandexDatatransferTransferRuntimeState.YcRuntime.IsUnknown() || len(yandexDatatransferTransferRuntimeState.YcRuntime.Elements()) == 0) {
+	if !(yandexDatatransferTransferRuntimeState.YcRuntime.IsNull() || yandexDatatransferTransferRuntimeState.YcRuntime.IsUnknown() || len(yandexDatatransferTransferRuntimeState.YcRuntime.Elements()) == 0) && resourceCanSetOneofField(value, "yc_runtime", diags) {
 		value.SetYcRuntime(expandYandexDatatransferTransferRuntimeYcRuntime(ctx, yandexDatatransferTransferRuntimeState.YcRuntime, diags))
 	}
 	if diags.HasError() {
@@ -5143,20 +5002,9 @@ func flattenYandexDatatransferTransferRuntimeYcRuntime(ctx context.Context,
 	yandexDatatransferTransferRuntimeYcRuntime *datatransfer.YcRuntime,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexDatatransferTransferRuntimeYcRuntime == nil || (yandexDatatransferTransferRuntimeYcRuntime.String() == (&datatransfer.YcRuntime{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexDatatransferTransferRuntimeYcRuntimeModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexDatatransferTransferRuntimeYcRuntimeType := make([]yandexDatatransferTransferRuntimeYcRuntimeModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexDatatransferTransferRuntimeYcRuntimeType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexDatatransferTransferRuntimeYcRuntimeModelType)
-				}
-				state = yandexDatatransferTransferRuntimeYcRuntimeType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexDatatransferTransferRuntimeYcRuntimeModelType.AttrTypes, yandexDatatransferTransferRuntimeYcRuntimeModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexDatatransferTransferRuntimeYcRuntimeModelType, []attr.Value{value})
+	if yandexDatatransferTransferRuntimeYcRuntime == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexDatatransferTransferRuntimeYcRuntimeModelType)
 	}

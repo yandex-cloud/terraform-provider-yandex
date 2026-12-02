@@ -155,7 +155,9 @@ func (r *yandexComputeDiskPlacementGroupResource) Create(ctx context.Context, re
 	createReq.SetDescription(plan.Description.ValueString())
 	createReq.SetLabels(expandYandexComputeDiskPlacementGroupLabels(ctx, plan.Labels, &diags))
 	createReq.SetZoneId(converter.GetZone(plan.Zone.ValueString(), r.providerConfig, &diags))
-	createReq.SetSpreadPlacementStrategy(&compute.DiskSpreadPlacementStrategy{})
+	if resourceCanSetOneofField(createReq, "spread_placement_strategy", &diags) {
+		createReq.SetSpreadPlacementStrategy(&compute.DiskSpreadPlacementStrategy{})
+	}
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return

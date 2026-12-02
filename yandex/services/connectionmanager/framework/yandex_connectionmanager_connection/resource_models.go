@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -15,6 +17,22 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexConnectionmanagerConnectionParamsClickhouseClusterHostStructModel struct {
 	Health    types.String `tfsdk:"health"`
@@ -1551,10 +1569,10 @@ func expandYandexConnectionmanagerConnectionModel(ctx context.Context, yandexCon
 	value.SetFolderId(yandexConnectionmanagerConnectionState.FolderId.ValueString())
 	value.SetIsManaged(yandexConnectionmanagerConnectionState.IsManaged.ValueBool())
 	value.SetLabels(expandYandexConnectionmanagerConnectionLabels(ctx, yandexConnectionmanagerConnectionState.Labels, diags))
-	if !(yandexConnectionmanagerConnectionState.LockboxSecret.IsNull() || yandexConnectionmanagerConnectionState.LockboxSecret.IsUnknown() || yandexConnectionmanagerConnectionState.LockboxSecret.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionState.LockboxSecret.IsNull() || yandexConnectionmanagerConnectionState.LockboxSecret.IsUnknown() || yandexConnectionmanagerConnectionState.LockboxSecret.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_secret", diags) {
 		value.SetLockboxSecret(expandYandexConnectionmanagerConnectionLockboxSecret(ctx, yandexConnectionmanagerConnectionState.LockboxSecret, diags))
 	}
-	if !(yandexConnectionmanagerConnectionState.LockboxSecretSpec.IsNull() || yandexConnectionmanagerConnectionState.LockboxSecretSpec.IsUnknown() || yandexConnectionmanagerConnectionState.LockboxSecretSpec.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionState.LockboxSecretSpec.IsNull() || yandexConnectionmanagerConnectionState.LockboxSecretSpec.IsUnknown() || yandexConnectionmanagerConnectionState.LockboxSecretSpec.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_secret_spec", diags) {
 		value.SetLockboxSecretSpec(expandYandexConnectionmanagerConnectionLockboxSecretSpec(ctx, yandexConnectionmanagerConnectionState.LockboxSecretSpec, diags))
 	}
 	value.SetName(yandexConnectionmanagerConnectionState.Name.ValueString())
@@ -1933,17 +1951,72 @@ func flattenYandexConnectionmanagerConnectionParams(ctx context.Context,
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsModelType.AttrTypes, yandexConnectionmanagerConnectionParamsModel{
-		Clickhouse: flattenYandexConnectionmanagerConnectionParamsClickhouse(ctx, yandexConnectionmanagerConnectionParams.GetClickhouse(), converter.ExpandObject(ctx, state.Clickhouse, yandexConnectionmanagerConnectionParamsClickhouseModel{}, diags).(yandexConnectionmanagerConnectionParamsClickhouseModel), diags),
-		Greenplum:  flattenYandexConnectionmanagerConnectionParamsGreenplum(ctx, yandexConnectionmanagerConnectionParams.GetGreenplum(), converter.ExpandObject(ctx, state.Greenplum, yandexConnectionmanagerConnectionParamsGreenplumModel{}, diags).(yandexConnectionmanagerConnectionParamsGreenplumModel), diags),
-		Kafka:      flattenYandexConnectionmanagerConnectionParamsKafka(ctx, yandexConnectionmanagerConnectionParams.GetKafka(), converter.ExpandObject(ctx, state.Kafka, yandexConnectionmanagerConnectionParamsKafkaModel{}, diags).(yandexConnectionmanagerConnectionParamsKafkaModel), diags),
-		Mongodb:    flattenYandexConnectionmanagerConnectionParamsMongodb(ctx, yandexConnectionmanagerConnectionParams.GetMongodb(), converter.ExpandObject(ctx, state.Mongodb, yandexConnectionmanagerConnectionParamsMongodbModel{}, diags).(yandexConnectionmanagerConnectionParamsMongodbModel), diags),
-		Mysql:      flattenYandexConnectionmanagerConnectionParamsMysql(ctx, yandexConnectionmanagerConnectionParams.GetMysql(), converter.ExpandObject(ctx, state.Mysql, yandexConnectionmanagerConnectionParamsMysqlModel{}, diags).(yandexConnectionmanagerConnectionParamsMysqlModel), diags),
-		Opensearch: flattenYandexConnectionmanagerConnectionParamsOpensearch(ctx, yandexConnectionmanagerConnectionParams.GetOpensearch(), converter.ExpandObject(ctx, state.Opensearch, yandexConnectionmanagerConnectionParamsOpensearchModel{}, diags).(yandexConnectionmanagerConnectionParamsOpensearchModel), diags),
-		Postgresql: flattenYandexConnectionmanagerConnectionParamsPostgresql(ctx, yandexConnectionmanagerConnectionParams.GetPostgresql(), converter.ExpandObject(ctx, state.Postgresql, yandexConnectionmanagerConnectionParamsPostgresqlModel{}, diags).(yandexConnectionmanagerConnectionParamsPostgresqlModel), diags),
-		Redis:      flattenYandexConnectionmanagerConnectionParamsRedis(ctx, yandexConnectionmanagerConnectionParams.GetRedis(), converter.ExpandObject(ctx, state.Redis, yandexConnectionmanagerConnectionParamsRedisModel{}, diags).(yandexConnectionmanagerConnectionParamsRedisModel), diags),
-		Storedoc:   flattenYandexConnectionmanagerConnectionParamsStoredoc(ctx, yandexConnectionmanagerConnectionParams.GetStoredoc(), converter.ExpandObject(ctx, state.Storedoc, yandexConnectionmanagerConnectionParamsStoredocModel{}, diags).(yandexConnectionmanagerConnectionParamsStoredocModel), diags),
-		Trino:      flattenYandexConnectionmanagerConnectionParamsTrino(ctx, yandexConnectionmanagerConnectionParams.GetTrino(), converter.ExpandObject(ctx, state.Trino, yandexConnectionmanagerConnectionParamsTrinoModel{}, diags).(yandexConnectionmanagerConnectionParamsTrinoModel), diags),
-		Valkey:     flattenYandexConnectionmanagerConnectionParamsValkey(ctx, yandexConnectionmanagerConnectionParams.GetValkey(), converter.ExpandObject(ctx, state.Valkey, yandexConnectionmanagerConnectionParamsValkeyModel{}, diags).(yandexConnectionmanagerConnectionParamsValkeyModel), diags),
+		Clickhouse: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParams, "clickhouse", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsClickhouseModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsClickhouse(ctx, yandexConnectionmanagerConnectionParams.GetClickhouse(), converter.ExpandObject(ctx, state.Clickhouse, yandexConnectionmanagerConnectionParamsClickhouseModel{}, diags).(yandexConnectionmanagerConnectionParamsClickhouseModel), diags)
+		}(),
+		Greenplum: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParams, "greenplum", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsGreenplumModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsGreenplum(ctx, yandexConnectionmanagerConnectionParams.GetGreenplum(), converter.ExpandObject(ctx, state.Greenplum, yandexConnectionmanagerConnectionParamsGreenplumModel{}, diags).(yandexConnectionmanagerConnectionParamsGreenplumModel), diags)
+		}(),
+		Kafka: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParams, "kafka", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsKafkaModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsKafka(ctx, yandexConnectionmanagerConnectionParams.GetKafka(), converter.ExpandObject(ctx, state.Kafka, yandexConnectionmanagerConnectionParamsKafkaModel{}, diags).(yandexConnectionmanagerConnectionParamsKafkaModel), diags)
+		}(),
+		Mongodb: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParams, "mongodb", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsMongodbModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsMongodb(ctx, yandexConnectionmanagerConnectionParams.GetMongodb(), converter.ExpandObject(ctx, state.Mongodb, yandexConnectionmanagerConnectionParamsMongodbModel{}, diags).(yandexConnectionmanagerConnectionParamsMongodbModel), diags)
+		}(),
+		Mysql: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParams, "mysql", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsMysqlModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsMysql(ctx, yandexConnectionmanagerConnectionParams.GetMysql(), converter.ExpandObject(ctx, state.Mysql, yandexConnectionmanagerConnectionParamsMysqlModel{}, diags).(yandexConnectionmanagerConnectionParamsMysqlModel), diags)
+		}(),
+		Opensearch: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParams, "opensearch", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsOpensearchModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsOpensearch(ctx, yandexConnectionmanagerConnectionParams.GetOpensearch(), converter.ExpandObject(ctx, state.Opensearch, yandexConnectionmanagerConnectionParamsOpensearchModel{}, diags).(yandexConnectionmanagerConnectionParamsOpensearchModel), diags)
+		}(),
+		Postgresql: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParams, "postgresql", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsPostgresqlModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsPostgresql(ctx, yandexConnectionmanagerConnectionParams.GetPostgresql(), converter.ExpandObject(ctx, state.Postgresql, yandexConnectionmanagerConnectionParamsPostgresqlModel{}, diags).(yandexConnectionmanagerConnectionParamsPostgresqlModel), diags)
+		}(),
+		Redis: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParams, "redis", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsRedisModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsRedis(ctx, yandexConnectionmanagerConnectionParams.GetRedis(), converter.ExpandObject(ctx, state.Redis, yandexConnectionmanagerConnectionParamsRedisModel{}, diags).(yandexConnectionmanagerConnectionParamsRedisModel), diags)
+		}(),
+		Storedoc: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParams, "storedoc", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsStoredocModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsStoredoc(ctx, yandexConnectionmanagerConnectionParams.GetStoredoc(), converter.ExpandObject(ctx, state.Storedoc, yandexConnectionmanagerConnectionParamsStoredocModel{}, diags).(yandexConnectionmanagerConnectionParamsStoredocModel), diags)
+		}(),
+		Trino: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParams, "trino", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsTrinoModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsTrino(ctx, yandexConnectionmanagerConnectionParams.GetTrino(), converter.ExpandObject(ctx, state.Trino, yandexConnectionmanagerConnectionParamsTrinoModel{}, diags).(yandexConnectionmanagerConnectionParamsTrinoModel), diags)
+		}(),
+		Valkey: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParams, "valkey", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsValkeyModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsValkey(ctx, yandexConnectionmanagerConnectionParams.GetValkey(), converter.ExpandObject(ctx, state.Valkey, yandexConnectionmanagerConnectionParamsValkeyModel{}, diags).(yandexConnectionmanagerConnectionParamsValkeyModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -1963,37 +2036,37 @@ func expandYandexConnectionmanagerConnectionParams(ctx context.Context, yandexCo
 
 func expandYandexConnectionmanagerConnectionParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsState yandexConnectionmanagerConnectionParamsModel, diags *diag.Diagnostics) *connectionmanager.ConnectionParams {
 	value := &connectionmanager.ConnectionParams{}
-	if !(yandexConnectionmanagerConnectionParamsState.Clickhouse.IsNull() || yandexConnectionmanagerConnectionParamsState.Clickhouse.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Clickhouse.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsState.Clickhouse.IsNull() || yandexConnectionmanagerConnectionParamsState.Clickhouse.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Clickhouse.Equal(types.Object{})) && resourceCanSetOneofField(value, "clickhouse", diags) {
 		value.SetClickhouse(expandYandexConnectionmanagerConnectionParamsClickhouse(ctx, yandexConnectionmanagerConnectionParamsState.Clickhouse, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsState.Greenplum.IsNull() || yandexConnectionmanagerConnectionParamsState.Greenplum.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Greenplum.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsState.Greenplum.IsNull() || yandexConnectionmanagerConnectionParamsState.Greenplum.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Greenplum.Equal(types.Object{})) && resourceCanSetOneofField(value, "greenplum", diags) {
 		value.SetGreenplum(expandYandexConnectionmanagerConnectionParamsGreenplum(ctx, yandexConnectionmanagerConnectionParamsState.Greenplum, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsState.Kafka.IsNull() || yandexConnectionmanagerConnectionParamsState.Kafka.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Kafka.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsState.Kafka.IsNull() || yandexConnectionmanagerConnectionParamsState.Kafka.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Kafka.Equal(types.Object{})) && resourceCanSetOneofField(value, "kafka", diags) {
 		value.SetKafka(expandYandexConnectionmanagerConnectionParamsKafka(ctx, yandexConnectionmanagerConnectionParamsState.Kafka, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsState.Mongodb.IsNull() || yandexConnectionmanagerConnectionParamsState.Mongodb.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Mongodb.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsState.Mongodb.IsNull() || yandexConnectionmanagerConnectionParamsState.Mongodb.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Mongodb.Equal(types.Object{})) && resourceCanSetOneofField(value, "mongodb", diags) {
 		value.SetMongodb(expandYandexConnectionmanagerConnectionParamsMongodb(ctx, yandexConnectionmanagerConnectionParamsState.Mongodb, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsState.Mysql.IsNull() || yandexConnectionmanagerConnectionParamsState.Mysql.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Mysql.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsState.Mysql.IsNull() || yandexConnectionmanagerConnectionParamsState.Mysql.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Mysql.Equal(types.Object{})) && resourceCanSetOneofField(value, "mysql", diags) {
 		value.SetMysql(expandYandexConnectionmanagerConnectionParamsMysql(ctx, yandexConnectionmanagerConnectionParamsState.Mysql, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsState.Opensearch.IsNull() || yandexConnectionmanagerConnectionParamsState.Opensearch.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Opensearch.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsState.Opensearch.IsNull() || yandexConnectionmanagerConnectionParamsState.Opensearch.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Opensearch.Equal(types.Object{})) && resourceCanSetOneofField(value, "opensearch", diags) {
 		value.SetOpensearch(expandYandexConnectionmanagerConnectionParamsOpensearch(ctx, yandexConnectionmanagerConnectionParamsState.Opensearch, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsState.Postgresql.IsNull() || yandexConnectionmanagerConnectionParamsState.Postgresql.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Postgresql.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsState.Postgresql.IsNull() || yandexConnectionmanagerConnectionParamsState.Postgresql.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Postgresql.Equal(types.Object{})) && resourceCanSetOneofField(value, "postgresql", diags) {
 		value.SetPostgresql(expandYandexConnectionmanagerConnectionParamsPostgresql(ctx, yandexConnectionmanagerConnectionParamsState.Postgresql, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsState.Redis.IsNull() || yandexConnectionmanagerConnectionParamsState.Redis.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Redis.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsState.Redis.IsNull() || yandexConnectionmanagerConnectionParamsState.Redis.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Redis.Equal(types.Object{})) && resourceCanSetOneofField(value, "redis", diags) {
 		value.SetRedis(expandYandexConnectionmanagerConnectionParamsRedis(ctx, yandexConnectionmanagerConnectionParamsState.Redis, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsState.Storedoc.IsNull() || yandexConnectionmanagerConnectionParamsState.Storedoc.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Storedoc.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsState.Storedoc.IsNull() || yandexConnectionmanagerConnectionParamsState.Storedoc.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Storedoc.Equal(types.Object{})) && resourceCanSetOneofField(value, "storedoc", diags) {
 		value.SetStoredoc(expandYandexConnectionmanagerConnectionParamsStoredoc(ctx, yandexConnectionmanagerConnectionParamsState.Storedoc, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsState.Trino.IsNull() || yandexConnectionmanagerConnectionParamsState.Trino.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Trino.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsState.Trino.IsNull() || yandexConnectionmanagerConnectionParamsState.Trino.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Trino.Equal(types.Object{})) && resourceCanSetOneofField(value, "trino", diags) {
 		value.SetTrino(expandYandexConnectionmanagerConnectionParamsTrino(ctx, yandexConnectionmanagerConnectionParamsState.Trino, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsState.Valkey.IsNull() || yandexConnectionmanagerConnectionParamsState.Valkey.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Valkey.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsState.Valkey.IsNull() || yandexConnectionmanagerConnectionParamsState.Valkey.IsUnknown() || yandexConnectionmanagerConnectionParamsState.Valkey.Equal(types.Object{})) && resourceCanSetOneofField(value, "valkey", diags) {
 		value.SetValkey(expandYandexConnectionmanagerConnectionParamsValkey(ctx, yandexConnectionmanagerConnectionParamsState.Valkey, diags))
 	}
 	if diags.HasError() {
@@ -2149,7 +2222,12 @@ func flattenYandexConnectionmanagerConnectionParamsClickhouseAuth(ctx context.Co
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsClickhouseAuthModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsClickhouseAuthModelType.AttrTypes, yandexConnectionmanagerConnectionParamsClickhouseAuthModel{
-		UserPassword: flattenYandexConnectionmanagerConnectionParamsClickhouseAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsClickhouseAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordModel), diags),
+		UserPassword: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsClickhouseAuth, "user_password", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsClickhouseAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsClickhouseAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -2169,7 +2247,7 @@ func expandYandexConnectionmanagerConnectionParamsClickhouseAuth(ctx context.Con
 
 func expandYandexConnectionmanagerConnectionParamsClickhouseAuthModel(ctx context.Context, yandexConnectionmanagerConnectionParamsClickhouseAuthState yandexConnectionmanagerConnectionParamsClickhouseAuthModel, diags *diag.Diagnostics) *connectionmanager.ClickHouseAuth {
 	value := &connectionmanager.ClickHouseAuth{}
-	if !(yandexConnectionmanagerConnectionParamsClickhouseAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsClickhouseAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsClickhouseAuthState.UserPassword.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsClickhouseAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsClickhouseAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsClickhouseAuthState.UserPassword.Equal(types.Object{})) && resourceCanSetOneofField(value, "user_password", diags) {
 		value.SetUserPassword(expandYandexConnectionmanagerConnectionParamsClickhouseAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsClickhouseAuthState.UserPassword, diags))
 	}
 	if diags.HasError() {
@@ -2321,7 +2399,12 @@ func flattenYandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPas
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordModelType.AttrTypes, yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordModel{
-		LockboxSecretKey:          types.StringValue(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPassword.GetLockboxSecretKey()),
+		LockboxSecretKey: func() types.String {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPassword, "lockbox_secret_key", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPassword.GetLockboxSecretKey())
+		}(),
 		PasswordGenerationOptions: flattenYandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPassword.GetPasswordGenerationOptions(), diags),
 		Raw:                       converter.SetUnknownStringValue(state.Raw),
 	})
@@ -2343,7 +2426,7 @@ func expandYandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPass
 
 func expandYandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordModel(ctx context.Context, yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordState yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordModel, diags *diag.Diagnostics) *connectionmanager.Password {
 	value := &connectionmanager.Password{}
-	if !(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown() || yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordState.LockboxSecretKey.Equal(types.StringValue(""))) {
+	if !(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown()) && resourceCanSetOneofField(value, "lockbox_secret_key", diags) {
 		value.SetLockboxSecretKey(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordState.LockboxSecretKey.ValueString())
 	}
 	value.SetPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordState.PasswordGenerationOptions, diags))
@@ -2426,7 +2509,7 @@ func expandYandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPass
 func expandYandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsState yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsModel, diags *diag.Diagnostics) *connectionmanager.PasswordGenerationOptions {
 	value := &connectionmanager.PasswordGenerationOptions{}
 	value.SetCookie(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsState.Cookie.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_password_generation_options", diags) {
 		value.SetLockboxPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsLockboxPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsClickhouseAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions, diags))
 	}
 	if diags.HasError() {
@@ -2832,10 +2915,10 @@ func expandYandexConnectionmanagerConnectionParamsClickhouseClusterTlsParams(ctx
 
 func expandYandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsModel, diags *diag.Diagnostics) *connectionmanager.TLSParams {
 	value := &connectionmanager.TLSParams{}
-	if !(yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsDisabled(ctx, yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Tls.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Tls.Equal(types.Object{})) && resourceCanSetOneofField(value, "tls", diags) {
 		value.SetTls(expandYandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsTls(ctx, yandexConnectionmanagerConnectionParamsClickhouseClusterTlsParamsState.Tls, diags))
 	}
 	if diags.HasError() {
@@ -3139,7 +3222,12 @@ func flattenYandexConnectionmanagerConnectionParamsGreenplumAuth(ctx context.Con
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsGreenplumAuthModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsGreenplumAuthModelType.AttrTypes, yandexConnectionmanagerConnectionParamsGreenplumAuthModel{
-		UserPassword: flattenYandexConnectionmanagerConnectionParamsGreenplumAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsGreenplumAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordModel), diags),
+		UserPassword: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsGreenplumAuth, "user_password", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsGreenplumAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsGreenplumAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -3159,7 +3247,7 @@ func expandYandexConnectionmanagerConnectionParamsGreenplumAuth(ctx context.Cont
 
 func expandYandexConnectionmanagerConnectionParamsGreenplumAuthModel(ctx context.Context, yandexConnectionmanagerConnectionParamsGreenplumAuthState yandexConnectionmanagerConnectionParamsGreenplumAuthModel, diags *diag.Diagnostics) *connectionmanager.GreenplumAuth {
 	value := &connectionmanager.GreenplumAuth{}
-	if !(yandexConnectionmanagerConnectionParamsGreenplumAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsGreenplumAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsGreenplumAuthState.UserPassword.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsGreenplumAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsGreenplumAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsGreenplumAuthState.UserPassword.Equal(types.Object{})) && resourceCanSetOneofField(value, "user_password", diags) {
 		value.SetUserPassword(expandYandexConnectionmanagerConnectionParamsGreenplumAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsGreenplumAuthState.UserPassword, diags))
 	}
 	if diags.HasError() {
@@ -3311,7 +3399,12 @@ func flattenYandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPass
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordModelType.AttrTypes, yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordModel{
-		LockboxSecretKey:          types.StringValue(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPassword.GetLockboxSecretKey()),
+		LockboxSecretKey: func() types.String {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPassword, "lockbox_secret_key", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPassword.GetLockboxSecretKey())
+		}(),
 		PasswordGenerationOptions: flattenYandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPassword.GetPasswordGenerationOptions(), diags),
 		Raw:                       converter.SetUnknownStringValue(state.Raw),
 	})
@@ -3333,7 +3426,7 @@ func expandYandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPassw
 
 func expandYandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordModel(ctx context.Context, yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordState yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordModel, diags *diag.Diagnostics) *connectionmanager.Password {
 	value := &connectionmanager.Password{}
-	if !(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown() || yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordState.LockboxSecretKey.Equal(types.StringValue(""))) {
+	if !(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown()) && resourceCanSetOneofField(value, "lockbox_secret_key", diags) {
 		value.SetLockboxSecretKey(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordState.LockboxSecretKey.ValueString())
 	}
 	value.SetPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordState.PasswordGenerationOptions, diags))
@@ -3416,7 +3509,7 @@ func expandYandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPassw
 func expandYandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsState yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsModel, diags *diag.Diagnostics) *connectionmanager.PasswordGenerationOptions {
 	value := &connectionmanager.PasswordGenerationOptions{}
 	value.SetCookie(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsState.Cookie.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_password_generation_options", diags) {
 		value.SetLockboxPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsLockboxPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsGreenplumAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions, diags))
 	}
 	if diags.HasError() {
@@ -3762,10 +3855,10 @@ func expandYandexConnectionmanagerConnectionParamsGreenplumClusterTlsParams(ctx 
 
 func expandYandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsModel, diags *diag.Diagnostics) *connectionmanager.TLSParams {
 	value := &connectionmanager.TLSParams{}
-	if !(yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsDisabled(ctx, yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Tls.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Tls.Equal(types.Object{})) && resourceCanSetOneofField(value, "tls", diags) {
 		value.SetTls(expandYandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsTls(ctx, yandexConnectionmanagerConnectionParamsGreenplumClusterTlsParamsState.Tls, diags))
 	}
 	if diags.HasError() {
@@ -4068,7 +4161,12 @@ func flattenYandexConnectionmanagerConnectionParamsKafkaAuth(ctx context.Context
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsKafkaAuthModelType.AttrTypes, yandexConnectionmanagerConnectionParamsKafkaAuthModel{
 		Disabled: flattenYandexConnectionmanagerConnectionParamsKafkaAuthDisabled(ctx, yandexConnectionmanagerConnectionParamsKafkaAuth.GetDisabled(), diags),
-		Sasl:     flattenYandexConnectionmanagerConnectionParamsKafkaAuthSasl(ctx, yandexConnectionmanagerConnectionParamsKafkaAuth.GetSasl(), converter.ExpandObject(ctx, state.Sasl, yandexConnectionmanagerConnectionParamsKafkaAuthSaslModel{}, diags).(yandexConnectionmanagerConnectionParamsKafkaAuthSaslModel), diags),
+		Sasl: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsKafkaAuth, "sasl", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsKafkaAuthSaslModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsKafkaAuthSasl(ctx, yandexConnectionmanagerConnectionParamsKafkaAuth.GetSasl(), converter.ExpandObject(ctx, state.Sasl, yandexConnectionmanagerConnectionParamsKafkaAuthSaslModel{}, diags).(yandexConnectionmanagerConnectionParamsKafkaAuthSaslModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -4088,10 +4186,10 @@ func expandYandexConnectionmanagerConnectionParamsKafkaAuth(ctx context.Context,
 
 func expandYandexConnectionmanagerConnectionParamsKafkaAuthModel(ctx context.Context, yandexConnectionmanagerConnectionParamsKafkaAuthState yandexConnectionmanagerConnectionParamsKafkaAuthModel, diags *diag.Diagnostics) *connectionmanager.KafkaAuth {
 	value := &connectionmanager.KafkaAuth{}
-	if !(yandexConnectionmanagerConnectionParamsKafkaAuthState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsKafkaAuthState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsKafkaAuthState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsKafkaAuthState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsKafkaAuthState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsKafkaAuthState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsKafkaAuthDisabled(ctx, yandexConnectionmanagerConnectionParamsKafkaAuthState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsKafkaAuthState.Sasl.IsNull() || yandexConnectionmanagerConnectionParamsKafkaAuthState.Sasl.IsUnknown() || yandexConnectionmanagerConnectionParamsKafkaAuthState.Sasl.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsKafkaAuthState.Sasl.IsNull() || yandexConnectionmanagerConnectionParamsKafkaAuthState.Sasl.IsUnknown() || yandexConnectionmanagerConnectionParamsKafkaAuthState.Sasl.Equal(types.Object{})) && resourceCanSetOneofField(value, "sasl", diags) {
 		value.SetSasl(expandYandexConnectionmanagerConnectionParamsKafkaAuthSasl(ctx, yandexConnectionmanagerConnectionParamsKafkaAuthState.Sasl, diags))
 	}
 	if diags.HasError() {
@@ -4303,7 +4401,12 @@ func flattenYandexConnectionmanagerConnectionParamsKafkaAuthSaslPassword(ctx con
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordModelType.AttrTypes, yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordModel{
-		LockboxSecretKey:          types.StringValue(yandexConnectionmanagerConnectionParamsKafkaAuthSaslPassword.GetLockboxSecretKey()),
+		LockboxSecretKey: func() types.String {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsKafkaAuthSaslPassword, "lockbox_secret_key", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexConnectionmanagerConnectionParamsKafkaAuthSaslPassword.GetLockboxSecretKey())
+		}(),
 		PasswordGenerationOptions: flattenYandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsKafkaAuthSaslPassword.GetPasswordGenerationOptions(), diags),
 		Raw:                       converter.SetUnknownStringValue(state.Raw),
 	})
@@ -4325,7 +4428,7 @@ func expandYandexConnectionmanagerConnectionParamsKafkaAuthSaslPassword(ctx cont
 
 func expandYandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordModel(ctx context.Context, yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordState yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordModel, diags *diag.Diagnostics) *connectionmanager.Password {
 	value := &connectionmanager.Password{}
-	if !(yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordState.LockboxSecretKey.IsUnknown() || yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordState.LockboxSecretKey.Equal(types.StringValue(""))) {
+	if !(yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordState.LockboxSecretKey.IsUnknown()) && resourceCanSetOneofField(value, "lockbox_secret_key", diags) {
 		value.SetLockboxSecretKey(yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordState.LockboxSecretKey.ValueString())
 	}
 	value.SetPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordState.PasswordGenerationOptions, diags))
@@ -4408,7 +4511,7 @@ func expandYandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordG
 func expandYandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsState yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsModel, diags *diag.Diagnostics) *connectionmanager.PasswordGenerationOptions {
 	value := &connectionmanager.PasswordGenerationOptions{}
 	value.SetCookie(yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsState.Cookie.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_password_generation_options", diags) {
 		value.SetLockboxPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsLockboxPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsKafkaAuthSaslPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions, diags))
 	}
 	if diags.HasError() {
@@ -4791,10 +4894,10 @@ func expandYandexConnectionmanagerConnectionParamsKafkaClusterTlsParams(ctx cont
 
 func expandYandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsModel, diags *diag.Diagnostics) *connectionmanager.TLSParams {
 	value := &connectionmanager.TLSParams{}
-	if !(yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsDisabled(ctx, yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Tls.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Tls.Equal(types.Object{})) && resourceCanSetOneofField(value, "tls", diags) {
 		value.SetTls(expandYandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsTls(ctx, yandexConnectionmanagerConnectionParamsKafkaClusterTlsParamsState.Tls, diags))
 	}
 	if diags.HasError() {
@@ -5073,8 +5176,13 @@ func flattenYandexConnectionmanagerConnectionParamsMongodbAuth(ctx context.Conte
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsMongodbAuthModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsMongodbAuthModelType.AttrTypes, yandexConnectionmanagerConnectionParamsMongodbAuthModel{
-		AuthSource:   types.StringValue(yandexConnectionmanagerConnectionParamsMongodbAuth.GetAuthSource()),
-		UserPassword: flattenYandexConnectionmanagerConnectionParamsMongodbAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsMongodbAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordModel), diags),
+		AuthSource: types.StringValue(yandexConnectionmanagerConnectionParamsMongodbAuth.GetAuthSource()),
+		UserPassword: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsMongodbAuth, "user_password", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsMongodbAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsMongodbAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -5095,7 +5203,7 @@ func expandYandexConnectionmanagerConnectionParamsMongodbAuth(ctx context.Contex
 func expandYandexConnectionmanagerConnectionParamsMongodbAuthModel(ctx context.Context, yandexConnectionmanagerConnectionParamsMongodbAuthState yandexConnectionmanagerConnectionParamsMongodbAuthModel, diags *diag.Diagnostics) *connectionmanager.MongoDBAuth {
 	value := &connectionmanager.MongoDBAuth{}
 	value.SetAuthSource(yandexConnectionmanagerConnectionParamsMongodbAuthState.AuthSource.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsMongodbAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsMongodbAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsMongodbAuthState.UserPassword.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsMongodbAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsMongodbAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsMongodbAuthState.UserPassword.Equal(types.Object{})) && resourceCanSetOneofField(value, "user_password", diags) {
 		value.SetUserPassword(expandYandexConnectionmanagerConnectionParamsMongodbAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsMongodbAuthState.UserPassword, diags))
 	}
 	if diags.HasError() {
@@ -5247,7 +5355,12 @@ func flattenYandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswo
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordModelType.AttrTypes, yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordModel{
-		LockboxSecretKey:          types.StringValue(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPassword.GetLockboxSecretKey()),
+		LockboxSecretKey: func() types.String {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPassword, "lockbox_secret_key", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPassword.GetLockboxSecretKey())
+		}(),
 		PasswordGenerationOptions: flattenYandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPassword.GetPasswordGenerationOptions(), diags),
 		Raw:                       converter.SetUnknownStringValue(state.Raw),
 	})
@@ -5269,7 +5382,7 @@ func expandYandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswor
 
 func expandYandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordModel(ctx context.Context, yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordState yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordModel, diags *diag.Diagnostics) *connectionmanager.Password {
 	value := &connectionmanager.Password{}
-	if !(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown() || yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordState.LockboxSecretKey.Equal(types.StringValue(""))) {
+	if !(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown()) && resourceCanSetOneofField(value, "lockbox_secret_key", diags) {
 		value.SetLockboxSecretKey(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordState.LockboxSecretKey.ValueString())
 	}
 	value.SetPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordState.PasswordGenerationOptions, diags))
@@ -5352,7 +5465,7 @@ func expandYandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswor
 func expandYandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsState yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsModel, diags *diag.Diagnostics) *connectionmanager.PasswordGenerationOptions {
 	value := &connectionmanager.PasswordGenerationOptions{}
 	value.SetCookie(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsState.Cookie.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_password_generation_options", diags) {
 		value.SetLockboxPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsLockboxPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsMongodbAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions, diags))
 	}
 	if diags.HasError() {
@@ -5698,10 +5811,10 @@ func expandYandexConnectionmanagerConnectionParamsMongodbClusterTlsParams(ctx co
 
 func expandYandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsModel, diags *diag.Diagnostics) *connectionmanager.TLSParams {
 	value := &connectionmanager.TLSParams{}
-	if !(yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsDisabled(ctx, yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Tls.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Tls.Equal(types.Object{})) && resourceCanSetOneofField(value, "tls", diags) {
 		value.SetTls(expandYandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsTls(ctx, yandexConnectionmanagerConnectionParamsMongodbClusterTlsParamsState.Tls, diags))
 	}
 	if diags.HasError() {
@@ -6005,7 +6118,12 @@ func flattenYandexConnectionmanagerConnectionParamsMysqlAuth(ctx context.Context
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsMysqlAuthModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsMysqlAuthModelType.AttrTypes, yandexConnectionmanagerConnectionParamsMysqlAuthModel{
-		UserPassword: flattenYandexConnectionmanagerConnectionParamsMysqlAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsMysqlAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordModel), diags),
+		UserPassword: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsMysqlAuth, "user_password", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsMysqlAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsMysqlAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -6025,7 +6143,7 @@ func expandYandexConnectionmanagerConnectionParamsMysqlAuth(ctx context.Context,
 
 func expandYandexConnectionmanagerConnectionParamsMysqlAuthModel(ctx context.Context, yandexConnectionmanagerConnectionParamsMysqlAuthState yandexConnectionmanagerConnectionParamsMysqlAuthModel, diags *diag.Diagnostics) *connectionmanager.MySQLAuth {
 	value := &connectionmanager.MySQLAuth{}
-	if !(yandexConnectionmanagerConnectionParamsMysqlAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsMysqlAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsMysqlAuthState.UserPassword.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsMysqlAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsMysqlAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsMysqlAuthState.UserPassword.Equal(types.Object{})) && resourceCanSetOneofField(value, "user_password", diags) {
 		value.SetUserPassword(expandYandexConnectionmanagerConnectionParamsMysqlAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsMysqlAuthState.UserPassword, diags))
 	}
 	if diags.HasError() {
@@ -6177,7 +6295,12 @@ func flattenYandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPassword
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordModelType.AttrTypes, yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordModel{
-		LockboxSecretKey:          types.StringValue(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPassword.GetLockboxSecretKey()),
+		LockboxSecretKey: func() types.String {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPassword, "lockbox_secret_key", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPassword.GetLockboxSecretKey())
+		}(),
 		PasswordGenerationOptions: flattenYandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPassword.GetPasswordGenerationOptions(), diags),
 		Raw:                       converter.SetUnknownStringValue(state.Raw),
 	})
@@ -6199,7 +6322,7 @@ func expandYandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPassword(
 
 func expandYandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordModel(ctx context.Context, yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordState yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordModel, diags *diag.Diagnostics) *connectionmanager.Password {
 	value := &connectionmanager.Password{}
-	if !(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown() || yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordState.LockboxSecretKey.Equal(types.StringValue(""))) {
+	if !(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown()) && resourceCanSetOneofField(value, "lockbox_secret_key", diags) {
 		value.SetLockboxSecretKey(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordState.LockboxSecretKey.ValueString())
 	}
 	value.SetPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordState.PasswordGenerationOptions, diags))
@@ -6282,7 +6405,7 @@ func expandYandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordP
 func expandYandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsState yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsModel, diags *diag.Diagnostics) *connectionmanager.PasswordGenerationOptions {
 	value := &connectionmanager.PasswordGenerationOptions{}
 	value.SetCookie(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsState.Cookie.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_password_generation_options", diags) {
 		value.SetLockboxPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsLockboxPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsMysqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions, diags))
 	}
 	if diags.HasError() {
@@ -6628,10 +6751,10 @@ func expandYandexConnectionmanagerConnectionParamsMysqlClusterTlsParams(ctx cont
 
 func expandYandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsModel, diags *diag.Diagnostics) *connectionmanager.TLSParams {
 	value := &connectionmanager.TLSParams{}
-	if !(yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsDisabled(ctx, yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Tls.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Tls.Equal(types.Object{})) && resourceCanSetOneofField(value, "tls", diags) {
 		value.SetTls(expandYandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsTls(ctx, yandexConnectionmanagerConnectionParamsMysqlClusterTlsParamsState.Tls, diags))
 	}
 	if diags.HasError() {
@@ -6921,7 +7044,12 @@ func flattenYandexConnectionmanagerConnectionParamsOpensearchAuth(ctx context.Co
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsOpensearchAuthModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsOpensearchAuthModelType.AttrTypes, yandexConnectionmanagerConnectionParamsOpensearchAuthModel{
-		UserPassword: flattenYandexConnectionmanagerConnectionParamsOpensearchAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsOpensearchAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordModel), diags),
+		UserPassword: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsOpensearchAuth, "user_password", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsOpensearchAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsOpensearchAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -6941,7 +7069,7 @@ func expandYandexConnectionmanagerConnectionParamsOpensearchAuth(ctx context.Con
 
 func expandYandexConnectionmanagerConnectionParamsOpensearchAuthModel(ctx context.Context, yandexConnectionmanagerConnectionParamsOpensearchAuthState yandexConnectionmanagerConnectionParamsOpensearchAuthModel, diags *diag.Diagnostics) *connectionmanager.OpenSearchAuth {
 	value := &connectionmanager.OpenSearchAuth{}
-	if !(yandexConnectionmanagerConnectionParamsOpensearchAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsOpensearchAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsOpensearchAuthState.UserPassword.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsOpensearchAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsOpensearchAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsOpensearchAuthState.UserPassword.Equal(types.Object{})) && resourceCanSetOneofField(value, "user_password", diags) {
 		value.SetUserPassword(expandYandexConnectionmanagerConnectionParamsOpensearchAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsOpensearchAuthState.UserPassword, diags))
 	}
 	if diags.HasError() {
@@ -7093,7 +7221,12 @@ func flattenYandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPas
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordModelType.AttrTypes, yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordModel{
-		LockboxSecretKey:          types.StringValue(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPassword.GetLockboxSecretKey()),
+		LockboxSecretKey: func() types.String {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPassword, "lockbox_secret_key", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPassword.GetLockboxSecretKey())
+		}(),
 		PasswordGenerationOptions: flattenYandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPassword.GetPasswordGenerationOptions(), diags),
 		Raw:                       converter.SetUnknownStringValue(state.Raw),
 	})
@@ -7115,7 +7248,7 @@ func expandYandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPass
 
 func expandYandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordModel(ctx context.Context, yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordState yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordModel, diags *diag.Diagnostics) *connectionmanager.Password {
 	value := &connectionmanager.Password{}
-	if !(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown() || yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordState.LockboxSecretKey.Equal(types.StringValue(""))) {
+	if !(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown()) && resourceCanSetOneofField(value, "lockbox_secret_key", diags) {
 		value.SetLockboxSecretKey(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordState.LockboxSecretKey.ValueString())
 	}
 	value.SetPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordState.PasswordGenerationOptions, diags))
@@ -7198,7 +7331,7 @@ func expandYandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPass
 func expandYandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsState yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsModel, diags *diag.Diagnostics) *connectionmanager.PasswordGenerationOptions {
 	value := &connectionmanager.PasswordGenerationOptions{}
 	value.SetCookie(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsState.Cookie.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_password_generation_options", diags) {
 		value.SetLockboxPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsLockboxPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsOpensearchAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions, diags))
 	}
 	if diags.HasError() {
@@ -7553,10 +7686,10 @@ func expandYandexConnectionmanagerConnectionParamsOpensearchClusterTlsParams(ctx
 
 func expandYandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsModel, diags *diag.Diagnostics) *connectionmanager.TLSParams {
 	value := &connectionmanager.TLSParams{}
-	if !(yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsDisabled(ctx, yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Tls.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Tls.Equal(types.Object{})) && resourceCanSetOneofField(value, "tls", diags) {
 		value.SetTls(expandYandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsTls(ctx, yandexConnectionmanagerConnectionParamsOpensearchClusterTlsParamsState.Tls, diags))
 	}
 	if diags.HasError() {
@@ -7823,7 +7956,12 @@ func flattenYandexConnectionmanagerConnectionParamsPostgresqlAuth(ctx context.Co
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsPostgresqlAuthModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsPostgresqlAuthModelType.AttrTypes, yandexConnectionmanagerConnectionParamsPostgresqlAuthModel{
-		UserPassword: flattenYandexConnectionmanagerConnectionParamsPostgresqlAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsPostgresqlAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordModel), diags),
+		UserPassword: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsPostgresqlAuth, "user_password", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsPostgresqlAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsPostgresqlAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -7843,7 +7981,7 @@ func expandYandexConnectionmanagerConnectionParamsPostgresqlAuth(ctx context.Con
 
 func expandYandexConnectionmanagerConnectionParamsPostgresqlAuthModel(ctx context.Context, yandexConnectionmanagerConnectionParamsPostgresqlAuthState yandexConnectionmanagerConnectionParamsPostgresqlAuthModel, diags *diag.Diagnostics) *connectionmanager.PostgreSQLAuth {
 	value := &connectionmanager.PostgreSQLAuth{}
-	if !(yandexConnectionmanagerConnectionParamsPostgresqlAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsPostgresqlAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsPostgresqlAuthState.UserPassword.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsPostgresqlAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsPostgresqlAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsPostgresqlAuthState.UserPassword.Equal(types.Object{})) && resourceCanSetOneofField(value, "user_password", diags) {
 		value.SetUserPassword(expandYandexConnectionmanagerConnectionParamsPostgresqlAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsPostgresqlAuthState.UserPassword, diags))
 	}
 	if diags.HasError() {
@@ -7995,7 +8133,12 @@ func flattenYandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPas
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordModelType.AttrTypes, yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordModel{
-		LockboxSecretKey:          types.StringValue(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPassword.GetLockboxSecretKey()),
+		LockboxSecretKey: func() types.String {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPassword, "lockbox_secret_key", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPassword.GetLockboxSecretKey())
+		}(),
 		PasswordGenerationOptions: flattenYandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPassword.GetPasswordGenerationOptions(), diags),
 		Raw:                       converter.SetUnknownStringValue(state.Raw),
 	})
@@ -8017,7 +8160,7 @@ func expandYandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPass
 
 func expandYandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordModel(ctx context.Context, yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordState yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordModel, diags *diag.Diagnostics) *connectionmanager.Password {
 	value := &connectionmanager.Password{}
-	if !(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown() || yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordState.LockboxSecretKey.Equal(types.StringValue(""))) {
+	if !(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown()) && resourceCanSetOneofField(value, "lockbox_secret_key", diags) {
 		value.SetLockboxSecretKey(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordState.LockboxSecretKey.ValueString())
 	}
 	value.SetPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordState.PasswordGenerationOptions, diags))
@@ -8100,7 +8243,7 @@ func expandYandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPass
 func expandYandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsState yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsModel, diags *diag.Diagnostics) *connectionmanager.PasswordGenerationOptions {
 	value := &connectionmanager.PasswordGenerationOptions{}
 	value.SetCookie(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsState.Cookie.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_password_generation_options", diags) {
 		value.SetLockboxPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsLockboxPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsPostgresqlAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions, diags))
 	}
 	if diags.HasError() {
@@ -8446,10 +8589,10 @@ func expandYandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParams(ctx
 
 func expandYandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsModel, diags *diag.Diagnostics) *connectionmanager.TLSParams {
 	value := &connectionmanager.TLSParams{}
-	if !(yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsDisabled(ctx, yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Tls.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Tls.Equal(types.Object{})) && resourceCanSetOneofField(value, "tls", diags) {
 		value.SetTls(expandYandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsTls(ctx, yandexConnectionmanagerConnectionParamsPostgresqlClusterTlsParamsState.Tls, diags))
 	}
 	if diags.HasError() {
@@ -8739,7 +8882,12 @@ func flattenYandexConnectionmanagerConnectionParamsRedisAuth(ctx context.Context
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsRedisAuthModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsRedisAuthModelType.AttrTypes, yandexConnectionmanagerConnectionParamsRedisAuthModel{
-		UserPassword: flattenYandexConnectionmanagerConnectionParamsRedisAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsRedisAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordModel), diags),
+		UserPassword: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsRedisAuth, "user_password", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsRedisAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsRedisAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -8759,7 +8907,7 @@ func expandYandexConnectionmanagerConnectionParamsRedisAuth(ctx context.Context,
 
 func expandYandexConnectionmanagerConnectionParamsRedisAuthModel(ctx context.Context, yandexConnectionmanagerConnectionParamsRedisAuthState yandexConnectionmanagerConnectionParamsRedisAuthModel, diags *diag.Diagnostics) *connectionmanager.RedisAuth {
 	value := &connectionmanager.RedisAuth{}
-	if !(yandexConnectionmanagerConnectionParamsRedisAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsRedisAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsRedisAuthState.UserPassword.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsRedisAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsRedisAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsRedisAuthState.UserPassword.Equal(types.Object{})) && resourceCanSetOneofField(value, "user_password", diags) {
 		value.SetUserPassword(expandYandexConnectionmanagerConnectionParamsRedisAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsRedisAuthState.UserPassword, diags))
 	}
 	if diags.HasError() {
@@ -8911,7 +9059,12 @@ func flattenYandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPassword
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordModelType.AttrTypes, yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordModel{
-		LockboxSecretKey:          types.StringValue(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPassword.GetLockboxSecretKey()),
+		LockboxSecretKey: func() types.String {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPassword, "lockbox_secret_key", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPassword.GetLockboxSecretKey())
+		}(),
 		PasswordGenerationOptions: flattenYandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPassword.GetPasswordGenerationOptions(), diags),
 		Raw:                       converter.SetUnknownStringValue(state.Raw),
 	})
@@ -8933,7 +9086,7 @@ func expandYandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPassword(
 
 func expandYandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordModel(ctx context.Context, yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordState yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordModel, diags *diag.Diagnostics) *connectionmanager.Password {
 	value := &connectionmanager.Password{}
-	if !(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown() || yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordState.LockboxSecretKey.Equal(types.StringValue(""))) {
+	if !(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown()) && resourceCanSetOneofField(value, "lockbox_secret_key", diags) {
 		value.SetLockboxSecretKey(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordState.LockboxSecretKey.ValueString())
 	}
 	value.SetPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordState.PasswordGenerationOptions, diags))
@@ -9016,7 +9169,7 @@ func expandYandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordP
 func expandYandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsState yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsModel, diags *diag.Diagnostics) *connectionmanager.PasswordGenerationOptions {
 	value := &connectionmanager.PasswordGenerationOptions{}
 	value.SetCookie(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsState.Cookie.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_password_generation_options", diags) {
 		value.SetLockboxPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsLockboxPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsRedisAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions, diags))
 	}
 	if diags.HasError() {
@@ -9376,10 +9529,10 @@ func expandYandexConnectionmanagerConnectionParamsRedisClusterTlsParams(ctx cont
 
 func expandYandexConnectionmanagerConnectionParamsRedisClusterTlsParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsModel, diags *diag.Diagnostics) *connectionmanager.TLSParams {
 	value := &connectionmanager.TLSParams{}
-	if !(yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsRedisClusterTlsParamsDisabled(ctx, yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Tls.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Tls.Equal(types.Object{})) && resourceCanSetOneofField(value, "tls", diags) {
 		value.SetTls(expandYandexConnectionmanagerConnectionParamsRedisClusterTlsParamsTls(ctx, yandexConnectionmanagerConnectionParamsRedisClusterTlsParamsState.Tls, diags))
 	}
 	if diags.HasError() {
@@ -9695,8 +9848,13 @@ func flattenYandexConnectionmanagerConnectionParamsStoredocAuth(ctx context.Cont
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsStoredocAuthModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsStoredocAuthModelType.AttrTypes, yandexConnectionmanagerConnectionParamsStoredocAuthModel{
-		AuthSource:   types.StringValue(yandexConnectionmanagerConnectionParamsStoredocAuth.GetAuthSource()),
-		UserPassword: flattenYandexConnectionmanagerConnectionParamsStoredocAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsStoredocAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordModel), diags),
+		AuthSource: types.StringValue(yandexConnectionmanagerConnectionParamsStoredocAuth.GetAuthSource()),
+		UserPassword: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsStoredocAuth, "user_password", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsStoredocAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsStoredocAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -9717,7 +9875,7 @@ func expandYandexConnectionmanagerConnectionParamsStoredocAuth(ctx context.Conte
 func expandYandexConnectionmanagerConnectionParamsStoredocAuthModel(ctx context.Context, yandexConnectionmanagerConnectionParamsStoredocAuthState yandexConnectionmanagerConnectionParamsStoredocAuthModel, diags *diag.Diagnostics) *connectionmanager.StoreDocAuth {
 	value := &connectionmanager.StoreDocAuth{}
 	value.SetAuthSource(yandexConnectionmanagerConnectionParamsStoredocAuthState.AuthSource.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsStoredocAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsStoredocAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsStoredocAuthState.UserPassword.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsStoredocAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsStoredocAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsStoredocAuthState.UserPassword.Equal(types.Object{})) && resourceCanSetOneofField(value, "user_password", diags) {
 		value.SetUserPassword(expandYandexConnectionmanagerConnectionParamsStoredocAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsStoredocAuthState.UserPassword, diags))
 	}
 	if diags.HasError() {
@@ -9869,7 +10027,12 @@ func flattenYandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPassw
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordModelType.AttrTypes, yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordModel{
-		LockboxSecretKey:          types.StringValue(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPassword.GetLockboxSecretKey()),
+		LockboxSecretKey: func() types.String {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPassword, "lockbox_secret_key", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPassword.GetLockboxSecretKey())
+		}(),
 		PasswordGenerationOptions: flattenYandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPassword.GetPasswordGenerationOptions(), diags),
 		Raw:                       converter.SetUnknownStringValue(state.Raw),
 	})
@@ -9891,7 +10054,7 @@ func expandYandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswo
 
 func expandYandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordModel(ctx context.Context, yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordState yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordModel, diags *diag.Diagnostics) *connectionmanager.Password {
 	value := &connectionmanager.Password{}
-	if !(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown() || yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordState.LockboxSecretKey.Equal(types.StringValue(""))) {
+	if !(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown()) && resourceCanSetOneofField(value, "lockbox_secret_key", diags) {
 		value.SetLockboxSecretKey(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordState.LockboxSecretKey.ValueString())
 	}
 	value.SetPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordState.PasswordGenerationOptions, diags))
@@ -9974,7 +10137,7 @@ func expandYandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswo
 func expandYandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsState yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsModel, diags *diag.Diagnostics) *connectionmanager.PasswordGenerationOptions {
 	value := &connectionmanager.PasswordGenerationOptions{}
 	value.SetCookie(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsState.Cookie.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_password_generation_options", diags) {
 		value.SetLockboxPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsLockboxPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsStoredocAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions, diags))
 	}
 	if diags.HasError() {
@@ -10320,10 +10483,10 @@ func expandYandexConnectionmanagerConnectionParamsStoredocClusterTlsParams(ctx c
 
 func expandYandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsModel, diags *diag.Diagnostics) *connectionmanager.TLSParams {
 	value := &connectionmanager.TLSParams{}
-	if !(yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsDisabled(ctx, yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Tls.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Tls.Equal(types.Object{})) && resourceCanSetOneofField(value, "tls", diags) {
 		value.SetTls(expandYandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsTls(ctx, yandexConnectionmanagerConnectionParamsStoredocClusterTlsParamsState.Tls, diags))
 	}
 	if diags.HasError() {
@@ -10599,7 +10762,12 @@ func flattenYandexConnectionmanagerConnectionParamsTrinoAuth(ctx context.Context
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsTrinoAuthModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsTrinoAuthModelType.AttrTypes, yandexConnectionmanagerConnectionParamsTrinoAuthModel{
-		UserPassword: flattenYandexConnectionmanagerConnectionParamsTrinoAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsTrinoAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordModel), diags),
+		UserPassword: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsTrinoAuth, "user_password", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsTrinoAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsTrinoAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -10619,7 +10787,7 @@ func expandYandexConnectionmanagerConnectionParamsTrinoAuth(ctx context.Context,
 
 func expandYandexConnectionmanagerConnectionParamsTrinoAuthModel(ctx context.Context, yandexConnectionmanagerConnectionParamsTrinoAuthState yandexConnectionmanagerConnectionParamsTrinoAuthModel, diags *diag.Diagnostics) *connectionmanager.TrinoAuth {
 	value := &connectionmanager.TrinoAuth{}
-	if !(yandexConnectionmanagerConnectionParamsTrinoAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsTrinoAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsTrinoAuthState.UserPassword.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsTrinoAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsTrinoAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsTrinoAuthState.UserPassword.Equal(types.Object{})) && resourceCanSetOneofField(value, "user_password", diags) {
 		value.SetUserPassword(expandYandexConnectionmanagerConnectionParamsTrinoAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsTrinoAuthState.UserPassword, diags))
 	}
 	if diags.HasError() {
@@ -10771,7 +10939,12 @@ func flattenYandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPassword
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordModelType.AttrTypes, yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordModel{
-		LockboxSecretKey:          types.StringValue(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPassword.GetLockboxSecretKey()),
+		LockboxSecretKey: func() types.String {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPassword, "lockbox_secret_key", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPassword.GetLockboxSecretKey())
+		}(),
 		PasswordGenerationOptions: flattenYandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPassword.GetPasswordGenerationOptions(), diags),
 		Raw:                       converter.SetUnknownStringValue(state.Raw),
 	})
@@ -10793,7 +10966,7 @@ func expandYandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPassword(
 
 func expandYandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordModel(ctx context.Context, yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordState yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordModel, diags *diag.Diagnostics) *connectionmanager.Password {
 	value := &connectionmanager.Password{}
-	if !(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown() || yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordState.LockboxSecretKey.Equal(types.StringValue(""))) {
+	if !(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown()) && resourceCanSetOneofField(value, "lockbox_secret_key", diags) {
 		value.SetLockboxSecretKey(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordState.LockboxSecretKey.ValueString())
 	}
 	value.SetPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordState.PasswordGenerationOptions, diags))
@@ -10876,7 +11049,7 @@ func expandYandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordP
 func expandYandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsState yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsModel, diags *diag.Diagnostics) *connectionmanager.PasswordGenerationOptions {
 	value := &connectionmanager.PasswordGenerationOptions{}
 	value.SetCookie(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsState.Cookie.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_password_generation_options", diags) {
 		value.SetLockboxPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsLockboxPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsTrinoAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions, diags))
 	}
 	if diags.HasError() {
@@ -11263,10 +11436,10 @@ func expandYandexConnectionmanagerConnectionParamsTrinoClusterTlsParams(ctx cont
 
 func expandYandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsModel, diags *diag.Diagnostics) *connectionmanager.TLSParams {
 	value := &connectionmanager.TLSParams{}
-	if !(yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsDisabled(ctx, yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Tls.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Tls.Equal(types.Object{})) && resourceCanSetOneofField(value, "tls", diags) {
 		value.SetTls(expandYandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsTls(ctx, yandexConnectionmanagerConnectionParamsTrinoClusterTlsParamsState.Tls, diags))
 	}
 	if diags.HasError() {
@@ -11533,7 +11706,12 @@ func flattenYandexConnectionmanagerConnectionParamsValkeyAuth(ctx context.Contex
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsValkeyAuthModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsValkeyAuthModelType.AttrTypes, yandexConnectionmanagerConnectionParamsValkeyAuthModel{
-		UserPassword: flattenYandexConnectionmanagerConnectionParamsValkeyAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsValkeyAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordModel), diags),
+		UserPassword: func() types.Object {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsValkeyAuth, "user_password", false) {
+				return types.ObjectNull(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordModelType.AttrTypes)
+			}
+			return flattenYandexConnectionmanagerConnectionParamsValkeyAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsValkeyAuth.GetUserPassword(), converter.ExpandObject(ctx, state.UserPassword, yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordModel{}, diags).(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -11553,7 +11731,7 @@ func expandYandexConnectionmanagerConnectionParamsValkeyAuth(ctx context.Context
 
 func expandYandexConnectionmanagerConnectionParamsValkeyAuthModel(ctx context.Context, yandexConnectionmanagerConnectionParamsValkeyAuthState yandexConnectionmanagerConnectionParamsValkeyAuthModel, diags *diag.Diagnostics) *connectionmanager.ValkeyAuth {
 	value := &connectionmanager.ValkeyAuth{}
-	if !(yandexConnectionmanagerConnectionParamsValkeyAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsValkeyAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsValkeyAuthState.UserPassword.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsValkeyAuthState.UserPassword.IsNull() || yandexConnectionmanagerConnectionParamsValkeyAuthState.UserPassword.IsUnknown() || yandexConnectionmanagerConnectionParamsValkeyAuthState.UserPassword.Equal(types.Object{})) && resourceCanSetOneofField(value, "user_password", diags) {
 		value.SetUserPassword(expandYandexConnectionmanagerConnectionParamsValkeyAuthUserPassword(ctx, yandexConnectionmanagerConnectionParamsValkeyAuthState.UserPassword, diags))
 	}
 	if diags.HasError() {
@@ -11705,7 +11883,12 @@ func flattenYandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswor
 		return types.ObjectNull(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordModelType.AttrTypes, yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordModel{
-		LockboxSecretKey:          types.StringValue(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPassword.GetLockboxSecretKey()),
+		LockboxSecretKey: func() types.String {
+			if !resourceHasOneofField(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPassword, "lockbox_secret_key", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPassword.GetLockboxSecretKey())
+		}(),
 		PasswordGenerationOptions: flattenYandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPassword.GetPasswordGenerationOptions(), diags),
 		Raw:                       converter.SetUnknownStringValue(state.Raw),
 	})
@@ -11727,7 +11910,7 @@ func expandYandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPassword
 
 func expandYandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordModel(ctx context.Context, yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordState yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordModel, diags *diag.Diagnostics) *connectionmanager.Password {
 	value := &connectionmanager.Password{}
-	if !(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown() || yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordState.LockboxSecretKey.Equal(types.StringValue(""))) {
+	if !(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordState.LockboxSecretKey.IsNull() || yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordState.LockboxSecretKey.IsUnknown()) && resourceCanSetOneofField(value, "lockbox_secret_key", diags) {
 		value.SetLockboxSecretKey(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordState.LockboxSecretKey.ValueString())
 	}
 	value.SetPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordState.PasswordGenerationOptions, diags))
@@ -11810,7 +11993,7 @@ func expandYandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPassword
 func expandYandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsState yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsModel, diags *diag.Diagnostics) *connectionmanager.PasswordGenerationOptions {
 	value := &connectionmanager.PasswordGenerationOptions{}
 	value.SetCookie(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsState.Cookie.ValueString())
-	if !(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsNull() || yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.IsUnknown() || yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions.Equal(types.Object{})) && resourceCanSetOneofField(value, "lockbox_password_generation_options", diags) {
 		value.SetLockboxPasswordGenerationOptions(expandYandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsLockboxPasswordGenerationOptions(ctx, yandexConnectionmanagerConnectionParamsValkeyAuthUserPasswordPasswordPasswordGenerationOptionsState.LockboxPasswordGenerationOptions, diags))
 	}
 	if diags.HasError() {
@@ -12170,10 +12353,10 @@ func expandYandexConnectionmanagerConnectionParamsValkeyClusterTlsParams(ctx con
 
 func expandYandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsModel(ctx context.Context, yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsModel, diags *diag.Diagnostics) *connectionmanager.TLSParams {
 	value := &connectionmanager.TLSParams{}
-	if !(yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Disabled.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Disabled.IsNull() || yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Disabled.IsUnknown() || yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Disabled.Equal(types.Object{})) && resourceCanSetOneofField(value, "disabled", diags) {
 		value.SetDisabled(expandYandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsDisabled(ctx, yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Disabled, diags))
 	}
-	if !(yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Tls.Equal(types.Object{})) {
+	if !(yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Tls.IsNull() || yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Tls.IsUnknown() || yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Tls.Equal(types.Object{})) && resourceCanSetOneofField(value, "tls", diags) {
 		value.SetTls(expandYandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsTls(ctx, yandexConnectionmanagerConnectionParamsValkeyClusterTlsParamsState.Tls, diags))
 	}
 	if diags.HasError() {

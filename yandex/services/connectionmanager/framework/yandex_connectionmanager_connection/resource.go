@@ -151,7 +151,7 @@ func (r *yandexConnectionmanagerConnectionResource) Create(ctx context.Context, 
 	defer cancel()
 
 	createReq := &connectionmanager.CreateConnectionRequest{}
-	if !(plan.LockboxSecretSpec.IsNull() || plan.LockboxSecretSpec.IsUnknown() || plan.LockboxSecretSpec.Equal(types.Object{})) {
+	if !(plan.LockboxSecretSpec.IsNull() || plan.LockboxSecretSpec.IsUnknown() || plan.LockboxSecretSpec.Equal(types.Object{})) && resourceCanSetOneofField(createReq, "lockbox_secret_spec", &diags) {
 		createReq.SetLockboxSecretSpec(expandYandexConnectionmanagerConnectionLockboxSecretSpec(ctx, plan.LockboxSecretSpec, &diags))
 	}
 	createReq.SetFolderId(converter.GetFolderID(plan.FolderId.ValueString(), r.providerConfig, &diags))

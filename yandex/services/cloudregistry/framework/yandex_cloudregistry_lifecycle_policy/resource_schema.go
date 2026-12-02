@@ -8,6 +8,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
@@ -16,6 +18,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/planmodifiers"
@@ -182,7 +186,7 @@ func YandexCloudregistryLifecyclePolicyResourceSchema(ctx context.Context) schem
 									Computed: true,
 
 									PlanModifiers: []planmodifier.Bool{
-										boolplanmodifier.UseStateForUnknown(),
+										oneofPlanModifier{reuseState: true, update: map[string]string{"older_than_days": "attribute", "version_condition": "attribute"}},
 									},
 								},
 
@@ -216,7 +220,7 @@ func YandexCloudregistryLifecyclePolicyResourceSchema(ctx context.Context) schem
 									Computed: true,
 
 									PlanModifiers: []planmodifier.Int64{
-										int64planmodifier.UseStateForUnknown(),
+										oneofPlanModifier{reuseState: true, update: map[string]string{"always": "attribute", "version_condition": "attribute"}},
 									},
 								},
 
@@ -273,7 +277,7 @@ func YandexCloudregistryLifecyclePolicyResourceSchema(ctx context.Context) schem
 									Computed: true,
 
 									PlanModifiers: []planmodifier.Object{
-										objectplanmodifier.UseStateForUnknown(),
+										oneofPlanModifier{reuseState: true, update: map[string]string{"always": "attribute", "older_than_days": "attribute"}},
 									},
 								},
 							},
@@ -289,7 +293,7 @@ func YandexCloudregistryLifecyclePolicyResourceSchema(ctx context.Context) schem
 							Computed: true,
 
 							PlanModifiers: []planmodifier.Object{
-								objectplanmodifier.UseStateForUnknown(),
+								oneofPlanModifier{reuseState: true, update: map[string]string{"keep_by_age": "attribute", "keep_by_version": "attribute"}},
 							},
 						},
 
@@ -346,7 +350,7 @@ func YandexCloudregistryLifecyclePolicyResourceSchema(ctx context.Context) schem
 							Computed: true,
 
 							PlanModifiers: []planmodifier.Object{
-								objectplanmodifier.UseStateForUnknown(),
+								oneofPlanModifier{reuseState: true, update: map[string]string{"maven_filters": "attribute"}},
 							},
 						},
 
@@ -383,7 +387,7 @@ func YandexCloudregistryLifecyclePolicyResourceSchema(ctx context.Context) schem
 							Computed: true,
 
 							PlanModifiers: []planmodifier.Object{
-								objectplanmodifier.UseStateForUnknown(),
+								oneofPlanModifier{reuseState: true, update: map[string]string{"delete": "attribute", "keep_by_version": "attribute"}},
 							},
 						},
 
@@ -420,7 +424,7 @@ func YandexCloudregistryLifecyclePolicyResourceSchema(ctx context.Context) schem
 							Computed: true,
 
 							PlanModifiers: []planmodifier.Object{
-								objectplanmodifier.UseStateForUnknown(),
+								oneofPlanModifier{reuseState: true, update: map[string]string{"delete": "attribute", "keep_by_age": "attribute"}},
 							},
 						},
 
@@ -460,7 +464,7 @@ func YandexCloudregistryLifecyclePolicyResourceSchema(ctx context.Context) schem
 							Computed: true,
 
 							PlanModifiers: []planmodifier.Object{
-								objectplanmodifier.UseStateForUnknown(),
+								oneofPlanModifier{reuseState: true, update: map[string]string{"docker_filters": "attribute"}},
 							},
 						},
 
@@ -540,4 +544,109 @@ func YandexCloudregistryLifecyclePolicyResourceSchema(ctx context.Context) schem
 
 		Blocks: map[string]schema.Block{},
 	}
+}
+
+// A configured branch takes precedence over a sibling's prior value or schema default.
+type oneofPlanModifier struct {
+	create, update map[string]string
+	reuseState     bool
+	value          attr.Value
+}
+
+func (m oneofPlanModifier) Description(context.Context) string {
+	return "Use the prior value or default only when no other oneof branch is configured."
+}
+func (m oneofPlanModifier) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (m oneofPlanModifier) planValue(ctx context.Context, config tfsdk.Config, plan tfsdk.Plan, at path.Path, creating bool, planned, null, unknown attr.Value) attr.Value {
+	group := m.update
+	if creating && !m.reuseState {
+		group = m.create
+	}
+	if len(group) == 0 && m.value == nil {
+		return planned
+	}
+
+	var parent types.Object
+	parentPath := at.ParentPath()
+	config.GetAttribute(ctx, parentPath, &parent)
+	canReuse := !creating && !planned.IsNull()
+	if parent.IsNull() || parent.IsUnknown() {
+		// In the plan only a non-computed block can displace an inherited value.
+		if (m.reuseState && canReuse) || (!m.reuseState && (planned.IsNull() || planned.IsUnknown())) {
+			if d := plan.GetAttribute(ctx, parentPath, &parent); !d.HasError() {
+				return oneofSiblingValue(group, parent, m.reuseState, null, planned, planned)
+			}
+		}
+		return planned
+	}
+	name, steps := at.Steps().LastStep()
+	own := parent.Attributes()[string(name.(path.PathStepAttributeName))]
+	switch {
+	case own.IsUnknown():
+		return unknown
+	case !own.IsNull() || (m.reuseState && !canReuse):
+		return planned
+	case !m.reuseState && m.value == nil:
+		return null
+	}
+	fallback := m.value // nil delegates to the framework's typed UseStateForUnknown.
+	if m.reuseState {
+		for _, step := range steps {
+			if _, ok := step.(path.PathStepElementKeyValue); ok {
+				fallback = planned // StateValue can belong to another set element.
+				break
+			}
+		}
+	}
+	return oneofSiblingValue(group, parent, false, null, unknown, fallback)
+}
+
+// A known selection wins even if an earlier sibling was unknown.
+func oneofSiblingValue(siblings map[string]string, parent types.Object, blocksOnly bool, selected, uncertain, fallback attr.Value) attr.Value {
+	attrs := parent.Attributes()
+	for name, kind := range siblings {
+		v := attrs[name]
+		if v == nil || v.IsNull() || (blocksOnly && kind != "block") {
+			continue
+		}
+		if v.IsUnknown() {
+			fallback = uncertain
+			continue
+		}
+		if c, ok := v.(interface{ Elements() []attr.Value }); ok && len(c.Elements()) == 0 && (kind == "list" || kind == "default-list" || kind == "block") {
+			continue
+		}
+		return selected
+	}
+	return fallback
+}
+func (m oneofPlanModifier) PlanModifyBool(ctx context.Context, req planmodifier.BoolRequest, resp *planmodifier.BoolResponse) {
+	v := m.planValue(ctx, req.Config, req.Plan, req.Path, req.State.Raw.IsNull(),
+		req.PlanValue, types.BoolNull(), types.BoolUnknown())
+	if v != nil {
+		resp.PlanValue = v.(types.Bool)
+		return
+	}
+	boolplanmodifier.UseStateForUnknown().PlanModifyBool(ctx, req, resp)
+}
+func (m oneofPlanModifier) PlanModifyInt64(ctx context.Context, req planmodifier.Int64Request, resp *planmodifier.Int64Response) {
+	v := m.planValue(ctx, req.Config, req.Plan, req.Path, req.State.Raw.IsNull(),
+		req.PlanValue, types.Int64Null(), types.Int64Unknown())
+	if v != nil {
+		resp.PlanValue = v.(types.Int64)
+		return
+	}
+	int64planmodifier.UseStateForUnknown().PlanModifyInt64(ctx, req, resp)
+}
+func (m oneofPlanModifier) PlanModifyObject(ctx context.Context, req planmodifier.ObjectRequest, resp *planmodifier.ObjectResponse) {
+	v := m.planValue(ctx, req.Config, req.Plan, req.Path, req.State.Raw.IsNull(),
+		req.PlanValue, types.ObjectNull(req.PlanValue.AttributeTypes(ctx)), types.ObjectUnknown(req.PlanValue.AttributeTypes(ctx)))
+	if v != nil {
+		resp.PlanValue = v.(types.Object)
+		return
+	}
+	objectplanmodifier.UseStateForUnknown().PlanModifyObject(ctx, req, resp)
 }

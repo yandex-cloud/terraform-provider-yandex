@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
@@ -19,6 +20,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/planmodifiers"
 )
 
@@ -108,7 +111,7 @@ func YandexSwsDomainResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 
 								PlanModifiers: []planmodifier.Object{
-									objectplanmodifier.UseStateForUnknown(),
+									oneofPlanModifier{reuseState: true, update: map[string]string{"cookie": "attribute", "header": "attribute"}},
 								},
 								Validators: []validator.Object{
 									objectvalidator.ConflictsWith(
@@ -192,7 +195,7 @@ func YandexSwsDomainResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 
 								PlanModifiers: []planmodifier.Object{
-									objectplanmodifier.UseStateForUnknown(),
+									oneofPlanModifier{reuseState: true, update: map[string]string{"connection": "attribute", "header": "attribute"}},
 								},
 								Validators: []validator.Object{
 									objectvalidator.ConflictsWith(
@@ -238,7 +241,7 @@ func YandexSwsDomainResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 
 								PlanModifiers: []planmodifier.Object{
-									objectplanmodifier.UseStateForUnknown(),
+									oneofPlanModifier{reuseState: true, update: map[string]string{"connection": "attribute", "cookie": "attribute"}},
 								},
 								Validators: []validator.Object{
 									objectvalidator.ConflictsWith(
@@ -707,7 +710,7 @@ func YandexSwsDomainResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 
 								PlanModifiers: []planmodifier.Object{
-									objectplanmodifier.UseStateForUnknown(),
+									oneofPlanModifier{reuseState: true, update: map[string]string{"cookie": "attribute", "header": "attribute"}},
 								},
 								Validators: []validator.Object{
 									objectvalidator.ConflictsWith(
@@ -791,7 +794,7 @@ func YandexSwsDomainResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 
 								PlanModifiers: []planmodifier.Object{
-									objectplanmodifier.UseStateForUnknown(),
+									oneofPlanModifier{reuseState: true, update: map[string]string{"connection": "attribute", "header": "attribute"}},
 								},
 								Validators: []validator.Object{
 									objectvalidator.ConflictsWith(
@@ -837,7 +840,7 @@ func YandexSwsDomainResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 
 								PlanModifiers: []planmodifier.Object{
-									objectplanmodifier.UseStateForUnknown(),
+									oneofPlanModifier{reuseState: true, update: map[string]string{"connection": "attribute", "cookie": "attribute"}},
 								},
 								Validators: []validator.Object{
 									objectvalidator.ConflictsWith(
@@ -1025,4 +1028,91 @@ func YandexSwsDomainResourceSchema(ctx context.Context) schema.Schema {
 
 		Blocks: map[string]schema.Block{},
 	}
+}
+
+// A configured branch takes precedence over a sibling's prior value or schema default.
+type oneofPlanModifier struct {
+	create, update map[string]string
+	reuseState     bool
+	value          attr.Value
+}
+
+func (m oneofPlanModifier) Description(context.Context) string {
+	return "Use the prior value or default only when no other oneof branch is configured."
+}
+func (m oneofPlanModifier) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (m oneofPlanModifier) planValue(ctx context.Context, config tfsdk.Config, plan tfsdk.Plan, at path.Path, creating bool, planned, null, unknown attr.Value) attr.Value {
+	group := m.update
+	if creating && !m.reuseState {
+		group = m.create
+	}
+	if len(group) == 0 && m.value == nil {
+		return planned
+	}
+
+	var parent types.Object
+	parentPath := at.ParentPath()
+	config.GetAttribute(ctx, parentPath, &parent)
+	canReuse := !creating && !planned.IsNull()
+	if parent.IsNull() || parent.IsUnknown() {
+		// In the plan only a non-computed block can displace an inherited value.
+		if (m.reuseState && canReuse) || (!m.reuseState && (planned.IsNull() || planned.IsUnknown())) {
+			if d := plan.GetAttribute(ctx, parentPath, &parent); !d.HasError() {
+				return oneofSiblingValue(group, parent, m.reuseState, null, planned, planned)
+			}
+		}
+		return planned
+	}
+	name, steps := at.Steps().LastStep()
+	own := parent.Attributes()[string(name.(path.PathStepAttributeName))]
+	switch {
+	case own.IsUnknown():
+		return unknown
+	case !own.IsNull() || (m.reuseState && !canReuse):
+		return planned
+	case !m.reuseState && m.value == nil:
+		return null
+	}
+	fallback := m.value // nil delegates to the framework's typed UseStateForUnknown.
+	if m.reuseState {
+		for _, step := range steps {
+			if _, ok := step.(path.PathStepElementKeyValue); ok {
+				fallback = planned // StateValue can belong to another set element.
+				break
+			}
+		}
+	}
+	return oneofSiblingValue(group, parent, false, null, unknown, fallback)
+}
+
+// A known selection wins even if an earlier sibling was unknown.
+func oneofSiblingValue(siblings map[string]string, parent types.Object, blocksOnly bool, selected, uncertain, fallback attr.Value) attr.Value {
+	attrs := parent.Attributes()
+	for name, kind := range siblings {
+		v := attrs[name]
+		if v == nil || v.IsNull() || (blocksOnly && kind != "block") {
+			continue
+		}
+		if v.IsUnknown() {
+			fallback = uncertain
+			continue
+		}
+		if c, ok := v.(interface{ Elements() []attr.Value }); ok && len(c.Elements()) == 0 && (kind == "list" || kind == "default-list" || kind == "block") {
+			continue
+		}
+		return selected
+	}
+	return fallback
+}
+func (m oneofPlanModifier) PlanModifyObject(ctx context.Context, req planmodifier.ObjectRequest, resp *planmodifier.ObjectResponse) {
+	v := m.planValue(ctx, req.Config, req.Plan, req.Path, req.State.Raw.IsNull(),
+		req.PlanValue, types.ObjectNull(req.PlanValue.AttributeTypes(ctx)), types.ObjectUnknown(req.PlanValue.AttributeTypes(ctx)))
+	if v != nil {
+		resp.PlanValue = v.(types.Object)
+		return
+	}
+	objectplanmodifier.UseStateForUnknown().PlanModifyObject(ctx, req, resp)
 }

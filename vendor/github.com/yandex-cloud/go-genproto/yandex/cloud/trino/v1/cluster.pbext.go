@@ -138,6 +138,12 @@ func (m *LoggingConfig) SetLogGroupId(v string) {
 	}
 }
 
+func (m *LoggingConfig) SetMonium(v *LoggingConfig_MoniumLoggingConfig) {
+	m.Destination = &LoggingConfig_Monium{
+		Monium: v,
+	}
+}
+
 func (m *LoggingConfig) SetEnabled(v bool) {
 	m.Enabled = v
 }

@@ -12,6 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
@@ -20,6 +22,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	waf "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/waf"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
@@ -539,7 +542,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -556,7 +559,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -576,7 +579,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -596,7 +599,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -616,7 +619,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -636,7 +639,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -656,7 +659,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -902,7 +905,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -919,7 +922,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -939,7 +942,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -959,7 +962,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -979,7 +982,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -999,7 +1002,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -1019,7 +1022,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -1290,7 +1293,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -1307,7 +1310,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -1327,7 +1330,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -1347,7 +1350,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -1367,7 +1370,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -1387,7 +1390,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -1407,7 +1410,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2129,7 +2132,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -2146,7 +2149,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2166,7 +2169,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2186,7 +2189,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2206,7 +2209,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2226,7 +2229,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2246,7 +2249,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2515,7 +2518,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -2532,7 +2535,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2552,7 +2555,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2572,7 +2575,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2592,7 +2595,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2612,7 +2615,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2632,7 +2635,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2880,7 +2883,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -2897,7 +2900,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2917,7 +2920,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2937,7 +2940,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2957,7 +2960,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2977,7 +2980,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -2997,7 +3000,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3243,7 +3246,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -3260,7 +3263,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3280,7 +3283,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3300,7 +3303,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3320,7 +3323,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3340,7 +3343,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3360,7 +3363,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3608,7 +3611,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -3625,7 +3628,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3645,7 +3648,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3665,7 +3668,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3685,7 +3688,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3705,7 +3708,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -3725,7 +3728,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4015,7 +4018,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -4032,7 +4035,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4052,7 +4055,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4072,7 +4075,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4092,7 +4095,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4112,7 +4115,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4132,7 +4135,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4401,7 +4404,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -4418,7 +4421,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4438,7 +4441,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4458,7 +4461,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4478,7 +4481,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4498,7 +4501,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4518,7 +4521,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4766,7 +4769,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -4783,7 +4786,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4803,7 +4806,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4823,7 +4826,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4843,7 +4846,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4863,7 +4866,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -4883,7 +4886,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -5152,7 +5155,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.Bool{
-																	boolplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 															},
 
@@ -5169,7 +5172,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -5189,7 +5192,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -5209,7 +5212,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -5229,7 +5232,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -5249,7 +5252,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -5269,7 +5272,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																Computed: true,
 
 																PlanModifiers: []planmodifier.String{
-																	stringplanmodifier.UseStateForUnknown(),
+																	oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																},
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(0, 255),
@@ -5543,7 +5546,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																			Computed: true,
 
 																			PlanModifiers: []planmodifier.Bool{
-																				boolplanmodifier.UseStateForUnknown(),
+																				oneofPlanModifier{reuseState: true, update: map[string]string{"exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																			},
 																		},
 
@@ -5560,7 +5563,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																			Computed: true,
 
 																			PlanModifiers: []planmodifier.String{
-																				stringplanmodifier.UseStateForUnknown(),
+																				oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																			},
 																			Validators: []validator.String{
 																				stringvalidator.LengthBetween(0, 255),
@@ -5580,7 +5583,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																			Computed: true,
 
 																			PlanModifiers: []planmodifier.String{
-																				stringplanmodifier.UseStateForUnknown(),
+																				oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																			},
 																			Validators: []validator.String{
 																				stringvalidator.LengthBetween(0, 255),
@@ -5600,7 +5603,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																			Computed: true,
 
 																			PlanModifiers: []planmodifier.String{
-																				stringplanmodifier.UseStateForUnknown(),
+																				oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_not_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																			},
 																			Validators: []validator.String{
 																				stringvalidator.LengthBetween(0, 255),
@@ -5620,7 +5623,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																			Computed: true,
 
 																			PlanModifiers: []planmodifier.String{
-																				stringplanmodifier.UseStateForUnknown(),
+																				oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "prefix_match": "attribute", "prefix_not_match": "attribute"}},
 																			},
 																			Validators: []validator.String{
 																				stringvalidator.LengthBetween(0, 255),
@@ -5640,7 +5643,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																			Computed: true,
 
 																			PlanModifiers: []planmodifier.String{
-																				stringplanmodifier.UseStateForUnknown(),
+																				oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_not_match": "attribute"}},
 																			},
 																			Validators: []validator.String{
 																				stringvalidator.LengthBetween(0, 255),
@@ -5660,7 +5663,7 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 																			Computed: true,
 
 																			PlanModifiers: []planmodifier.String{
-																				stringplanmodifier.UseStateForUnknown(),
+																				oneofPlanModifier{reuseState: true, update: map[string]string{"defined": "attribute", "exact_match": "attribute", "exact_not_match": "attribute", "lists_matchers": "block", "pire_regex_match": "attribute", "pire_regex_not_match": "attribute", "prefix_match": "attribute"}},
 																			},
 																			Validators: []validator.String{
 																				stringvalidator.LengthBetween(0, 255),
@@ -7648,4 +7651,100 @@ func YandexSwsWafProfileResourceSchema(ctx context.Context) schema.Schema {
 			"timeouts": timeouts.BlockAll(ctx),
 		},
 	}
+}
+
+// A configured branch takes precedence over a sibling's prior value or schema default.
+type oneofPlanModifier struct {
+	create, update map[string]string
+	reuseState     bool
+	value          attr.Value
+}
+
+func (m oneofPlanModifier) Description(context.Context) string {
+	return "Use the prior value or default only when no other oneof branch is configured."
+}
+func (m oneofPlanModifier) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (m oneofPlanModifier) planValue(ctx context.Context, config tfsdk.Config, plan tfsdk.Plan, at path.Path, creating bool, planned, null, unknown attr.Value) attr.Value {
+	group := m.update
+	if creating && !m.reuseState {
+		group = m.create
+	}
+	if len(group) == 0 && m.value == nil {
+		return planned
+	}
+
+	var parent types.Object
+	parentPath := at.ParentPath()
+	config.GetAttribute(ctx, parentPath, &parent)
+	canReuse := !creating && !planned.IsNull()
+	if parent.IsNull() || parent.IsUnknown() {
+		// In the plan only a non-computed block can displace an inherited value.
+		if (m.reuseState && canReuse) || (!m.reuseState && (planned.IsNull() || planned.IsUnknown())) {
+			if d := plan.GetAttribute(ctx, parentPath, &parent); !d.HasError() {
+				return oneofSiblingValue(group, parent, m.reuseState, null, planned, planned)
+			}
+		}
+		return planned
+	}
+	name, steps := at.Steps().LastStep()
+	own := parent.Attributes()[string(name.(path.PathStepAttributeName))]
+	switch {
+	case own.IsUnknown():
+		return unknown
+	case !own.IsNull() || (m.reuseState && !canReuse):
+		return planned
+	case !m.reuseState && m.value == nil:
+		return null
+	}
+	fallback := m.value // nil delegates to the framework's typed UseStateForUnknown.
+	if m.reuseState {
+		for _, step := range steps {
+			if _, ok := step.(path.PathStepElementKeyValue); ok {
+				fallback = planned // StateValue can belong to another set element.
+				break
+			}
+		}
+	}
+	return oneofSiblingValue(group, parent, false, null, unknown, fallback)
+}
+
+// A known selection wins even if an earlier sibling was unknown.
+func oneofSiblingValue(siblings map[string]string, parent types.Object, blocksOnly bool, selected, uncertain, fallback attr.Value) attr.Value {
+	attrs := parent.Attributes()
+	for name, kind := range siblings {
+		v := attrs[name]
+		if v == nil || v.IsNull() || (blocksOnly && kind != "block") {
+			continue
+		}
+		if v.IsUnknown() {
+			fallback = uncertain
+			continue
+		}
+		if c, ok := v.(interface{ Elements() []attr.Value }); ok && len(c.Elements()) == 0 && (kind == "list" || kind == "default-list" || kind == "block") {
+			continue
+		}
+		return selected
+	}
+	return fallback
+}
+func (m oneofPlanModifier) PlanModifyBool(ctx context.Context, req planmodifier.BoolRequest, resp *planmodifier.BoolResponse) {
+	v := m.planValue(ctx, req.Config, req.Plan, req.Path, req.State.Raw.IsNull(),
+		req.PlanValue, types.BoolNull(), types.BoolUnknown())
+	if v != nil {
+		resp.PlanValue = v.(types.Bool)
+		return
+	}
+	boolplanmodifier.UseStateForUnknown().PlanModifyBool(ctx, req, resp)
+}
+func (m oneofPlanModifier) PlanModifyString(ctx context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse) {
+	v := m.planValue(ctx, req.Config, req.Plan, req.Path, req.State.Raw.IsNull(),
+		req.PlanValue, types.StringNull(), types.StringUnknown())
+	if v != nil {
+		resp.PlanValue = v.(types.String)
+		return
+	}
+	stringplanmodifier.UseStateForUnknown().PlanModifyString(ctx, req, resp)
 }

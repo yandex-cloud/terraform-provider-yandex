@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -15,6 +17,22 @@ import (
 	common "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func datasourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func datasourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexCicTrunkConnectionDatasourceModel struct {
 	Capacity              types.String   `tfsdk:"capacity"`
@@ -214,13 +232,18 @@ func flattenYandexCicTrunkConnectionDatasource(ctx context.Context,
 		return types.ObjectNull(yandexCicTrunkConnectionDatasourceModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexCicTrunkConnectionDatasourceModelType.AttrTypes, yandexCicTrunkConnectionDatasourceModel{
-		Capacity:              types.StringValue(yandexCicTrunkConnectionDatasource.GetCapacity().String()),
-		CreatedAt:             types.StringValue(yandexCicTrunkConnectionDatasource.GetCreatedAt().AsTime().Format(time.RFC3339)),
-		DeletionProtection:    types.BoolValue(yandexCicTrunkConnectionDatasource.GetDeletionProtection()),
-		Description:           types.StringValue(yandexCicTrunkConnectionDatasource.GetDescription()),
-		FolderId:              types.StringValue(yandexCicTrunkConnectionDatasource.GetFolderId()),
-		Labels:                flattenYandexCicTrunkConnectionLabels(ctx, yandexCicTrunkConnectionDatasource.GetLabels(), state.Labels, diags),
-		LagDirectJoint:        flattenYandexCicTrunkConnectionLagDirectJoint(ctx, yandexCicTrunkConnectionDatasource.GetLagDirectJoint(), converter.ExpandObject(ctx, state.LagDirectJoint, yandexCicTrunkConnectionLagDirectJointModel{}, diags).(yandexCicTrunkConnectionLagDirectJointModel), diags),
+		Capacity:           types.StringValue(yandexCicTrunkConnectionDatasource.GetCapacity().String()),
+		CreatedAt:          types.StringValue(yandexCicTrunkConnectionDatasource.GetCreatedAt().AsTime().Format(time.RFC3339)),
+		DeletionProtection: types.BoolValue(yandexCicTrunkConnectionDatasource.GetDeletionProtection()),
+		Description:        types.StringValue(yandexCicTrunkConnectionDatasource.GetDescription()),
+		FolderId:           types.StringValue(yandexCicTrunkConnectionDatasource.GetFolderId()),
+		Labels:             flattenYandexCicTrunkConnectionLabels(ctx, yandexCicTrunkConnectionDatasource.GetLabels(), state.Labels, diags),
+		LagDirectJoint: func() types.Object {
+			if !datasourceHasOneofField(yandexCicTrunkConnectionDatasource, "lag_direct_joint", false) {
+				return types.ObjectNull(yandexCicTrunkConnectionLagDirectJointModelType.AttrTypes)
+			}
+			return flattenYandexCicTrunkConnectionLagDirectJoint(ctx, yandexCicTrunkConnectionDatasource.GetLagDirectJoint(), converter.ExpandObject(ctx, state.LagDirectJoint, yandexCicTrunkConnectionLagDirectJointModel{}, diags).(yandexCicTrunkConnectionLagDirectJointModel), diags)
+		}(),
 		Name:                  types.StringValue(yandexCicTrunkConnectionDatasource.GetName()),
 		PartnerJointInfo:      flattenYandexCicTrunkConnectionPartnerJointInfo(ctx, yandexCicTrunkConnectionDatasource.GetPartnerJointInfo(), diags),
 		PointOfPresenceId:     types.StringValue(yandexCicTrunkConnectionDatasource.GetPointOfPresenceId().GetValue()),
@@ -254,15 +277,15 @@ func expandYandexCicTrunkConnectionDatasourceModel(ctx context.Context, yandexCi
 	value.SetDescription(yandexCicTrunkConnectionDatasourceState.Description.ValueString())
 	value.SetFolderId(yandexCicTrunkConnectionDatasourceState.FolderId.ValueString())
 	value.SetLabels(expandYandexCicTrunkConnectionLabels(ctx, yandexCicTrunkConnectionDatasourceState.Labels, diags))
-	if !(yandexCicTrunkConnectionDatasourceState.LagDirectJoint.IsNull() || yandexCicTrunkConnectionDatasourceState.LagDirectJoint.IsUnknown() || yandexCicTrunkConnectionDatasourceState.LagDirectJoint.Equal(types.Object{})) {
+	if !(yandexCicTrunkConnectionDatasourceState.LagDirectJoint.IsNull() || yandexCicTrunkConnectionDatasourceState.LagDirectJoint.IsUnknown() || yandexCicTrunkConnectionDatasourceState.LagDirectJoint.Equal(types.Object{})) && datasourceCanSetOneofField(value, "lag_direct_joint", diags) {
 		value.SetLagDirectJoint(expandYandexCicTrunkConnectionLagDirectJoint(ctx, yandexCicTrunkConnectionDatasourceState.LagDirectJoint, diags))
 	}
 	value.SetName(yandexCicTrunkConnectionDatasourceState.Name.ValueString())
-	if !(yandexCicTrunkConnectionDatasourceState.PartnerJointInfo.IsNull() || yandexCicTrunkConnectionDatasourceState.PartnerJointInfo.IsUnknown() || yandexCicTrunkConnectionDatasourceState.PartnerJointInfo.Equal(types.Object{})) {
+	if !(yandexCicTrunkConnectionDatasourceState.PartnerJointInfo.IsNull() || yandexCicTrunkConnectionDatasourceState.PartnerJointInfo.IsUnknown() || yandexCicTrunkConnectionDatasourceState.PartnerJointInfo.Equal(types.Object{})) && datasourceCanSetOneofField(value, "partner_joint_info", diags) {
 		value.SetPartnerJointInfo(expandYandexCicTrunkConnectionPartnerJointInfo(ctx, yandexCicTrunkConnectionDatasourceState.PartnerJointInfo, diags))
 	}
 	value.SetPointOfPresenceId(converter.WrappedString(yandexCicTrunkConnectionDatasourceState.PointOfPresenceId))
-	if !(yandexCicTrunkConnectionDatasourceState.SinglePortDirectJoint.IsNull() || yandexCicTrunkConnectionDatasourceState.SinglePortDirectJoint.IsUnknown() || yandexCicTrunkConnectionDatasourceState.SinglePortDirectJoint.Equal(types.Object{})) {
+	if !(yandexCicTrunkConnectionDatasourceState.SinglePortDirectJoint.IsNull() || yandexCicTrunkConnectionDatasourceState.SinglePortDirectJoint.IsUnknown() || yandexCicTrunkConnectionDatasourceState.SinglePortDirectJoint.Equal(types.Object{})) && datasourceCanSetOneofField(value, "single_port_direct_joint", diags) {
 		value.SetSinglePortDirectJoint(expandYandexCicTrunkConnectionSinglePortDirectJoint(ctx, yandexCicTrunkConnectionDatasourceState.SinglePortDirectJoint, diags))
 	}
 	value.SetStatus(cic.TrunkConnection_Status(cic.TrunkConnection_Status_value[yandexCicTrunkConnectionDatasourceState.Status.ValueString()]))

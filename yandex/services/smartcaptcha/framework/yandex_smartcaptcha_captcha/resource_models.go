@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -14,6 +16,22 @@ import (
 	smartcaptcha "github.com/yandex-cloud/go-genproto/yandex/cloud/smartcaptcha/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexSmartcaptchaCaptchaOverrideVariantStructModel struct {
 	ChallengeType types.String `tfsdk:"challenge_type"`
@@ -329,12 +347,42 @@ func flattenYandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStr
 		return types.ListNull(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueModelType)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueModelType.AttrTypes, yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueModel{
-		ExactMatch:        types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetExactNotMatch()),
-		PireRegexMatch:    types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetPrefixNotMatch()),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetExactNotMatch())
+		}(),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValue.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueModelType, []attr.Value{value})
@@ -359,22 +407,22 @@ func expandYandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStru
 
 func expandYandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueModel(ctx context.Context, yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueModel, diags *diag.Diagnostics) *smartcaptcha.Condition_StringMatcher {
 	value := &smartcaptcha.Condition_StringMatcher{}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -481,12 +529,42 @@ func flattenYandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatche
 		return types.ObjectNull(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructModelType.AttrTypes, yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructModel{
-		ExactMatch:        types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetExactNotMatch()),
-		PireRegexMatch:    types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetPrefixNotMatch()),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetExactNotMatch())
+		}(),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStruct.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -506,22 +584,22 @@ func expandYandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcher
 
 func expandYandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructModel(ctx context.Context, yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructModel, diags *diag.Diagnostics) *smartcaptcha.Condition_StringMatcher {
 	value := &smartcaptcha.Condition_StringMatcher{}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostStringMatcherStructState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -723,12 +801,42 @@ func flattenYandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherS
 		return types.ListNull(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueModelType)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueModelType.AttrTypes, yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueModel{
-		ExactMatch:        types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetExactNotMatch()),
-		PireRegexMatch:    types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetPrefixNotMatch()),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetExactNotMatch())
+		}(),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValue.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueModelType, []attr.Value{value})
@@ -753,22 +861,22 @@ func expandYandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherSt
 
 func expandYandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueModel(ctx context.Context, yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueModel, diags *diag.Diagnostics) *smartcaptcha.Condition_StringMatcher {
 	value := &smartcaptcha.Condition_StringMatcher{}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriQueryMatcherStructValueState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -1302,12 +1410,42 @@ func flattenYandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher(
 		return types.ListNull(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherModelType)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherModelType.AttrTypes, yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherModel{
-		ExactMatch:        types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetExactNotMatch()),
-		PireRegexMatch:    types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetPrefixNotMatch()),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetExactNotMatch())
+		}(),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherModelType, []attr.Value{value})
@@ -1332,22 +1470,22 @@ func expandYandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcher(c
 
 func expandYandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherModel(ctx context.Context, yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherModel, diags *diag.Diagnostics) *smartcaptcha.Condition_StringMatcher {
 	value := &smartcaptcha.Condition_StringMatcher{}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionHostHostMatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -2274,12 +2412,42 @@ func flattenYandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath(ctx cont
 		return types.ListNull(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathModelType)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathModelType.AttrTypes, yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathModel{
-		ExactMatch:        types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetExactNotMatch()),
-		PireRegexMatch:    types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetPrefixNotMatch()),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetExactNotMatch())
+		}(),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathModelType, []attr.Value{value})
@@ -2304,22 +2472,22 @@ func expandYandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPath(ctx conte
 
 func expandYandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathModel(ctx context.Context, yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathModel, diags *diag.Diagnostics) *smartcaptcha.Condition_StringMatcher {
 	value := &smartcaptcha.Condition_StringMatcher{}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixMatch.ValueString())
 	}
-	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixNotMatch.IsUnknown() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixNotMatch.IsNull() || yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSmartcaptchaCaptchaSecurityRuleStructConditionUriPathState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {

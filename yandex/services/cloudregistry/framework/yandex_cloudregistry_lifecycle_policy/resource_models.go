@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -14,6 +16,22 @@ import (
 	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexCloudregistryLifecyclePolicyLifecycleRuleStructModel struct {
 	Delete        types.Object `tfsdk:"delete"`
@@ -164,20 +182,20 @@ func expandYandexCloudregistryLifecyclePolicyLifecycleRuleStruct(ctx context.Con
 
 func expandYandexCloudregistryLifecyclePolicyLifecycleRuleStructModel(ctx context.Context, yandexCloudregistryLifecyclePolicyLifecycleRuleStructState yandexCloudregistryLifecyclePolicyLifecycleRuleStructModel, diags *diag.Diagnostics) *cloudregistry.LifecycleRule {
 	value := &cloudregistry.LifecycleRule{}
-	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.Delete.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.Delete.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.Delete.Equal(types.Object{})) {
+	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.Delete.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.Delete.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.Delete.Equal(types.Object{})) && resourceCanSetOneofField(value, "delete", diags) {
 		value.SetDelete(expandYandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete(ctx, yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.Delete, diags))
 	}
 	value.SetDescription(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.Description.ValueString())
-	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.DockerFilters.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.DockerFilters.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.DockerFilters.Equal(types.Object{})) {
+	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.DockerFilters.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.DockerFilters.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.DockerFilters.Equal(types.Object{})) && resourceCanSetOneofField(value, "docker_filters", diags) {
 		value.SetDockerFilters(expandYandexCloudregistryLifecyclePolicyLifecycleRuleStructDockerFilters(ctx, yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.DockerFilters, diags))
 	}
-	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByAge.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByAge.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByAge.Equal(types.Object{})) {
+	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByAge.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByAge.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByAge.Equal(types.Object{})) && resourceCanSetOneofField(value, "keep_by_age", diags) {
 		value.SetKeepByAge(expandYandexCloudregistryLifecyclePolicyLifecycleRuleStructKeepByAge(ctx, yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByAge, diags))
 	}
-	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByVersion.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByVersion.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByVersion.Equal(types.Object{})) {
+	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByVersion.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByVersion.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByVersion.Equal(types.Object{})) && resourceCanSetOneofField(value, "keep_by_version", diags) {
 		value.SetKeepByVersion(expandYandexCloudregistryLifecyclePolicyLifecycleRuleStructKeepByVersion(ctx, yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.KeepByVersion, diags))
 	}
-	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.MavenFilters.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.MavenFilters.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.MavenFilters.Equal(types.Object{})) {
+	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.MavenFilters.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.MavenFilters.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.MavenFilters.Equal(types.Object{})) && resourceCanSetOneofField(value, "maven_filters", diags) {
 		value.SetMavenFilters(expandYandexCloudregistryLifecyclePolicyLifecycleRuleStructMavenFilters(ctx, yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.MavenFilters, diags))
 	}
 	value.SetPathPrefix(yandexCloudregistryLifecyclePolicyLifecycleRuleStructState.PathPrefix.ValueString())
@@ -274,11 +292,21 @@ func flattenYandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete(ctx cont
 		return types.ObjectNull(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteModelType.AttrTypes, yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteModel{
-		Always:             types.BoolValue(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete.GetAlways()),
+		Always: func() types.Bool {
+			if !resourceHasOneofField(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete, "always", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete.GetAlways())
+		}(),
 		CooldownPeriodDays: types.Int64Value(int64(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete.GetCooldownPeriodDays())),
-		OlderThanDays:      types.Int64Value(int64(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete.GetOlderThanDays())),
-		Type:               types.StringValue(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete.GetType().String()),
-		VersionCondition:   flattenYandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteVersionCondition(ctx, yandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete.GetVersionCondition(), diags),
+		OlderThanDays: func() types.Int64 {
+			if !resourceHasOneofField(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete, "older_than_days", false) {
+				return types.Int64Null()
+			}
+			return types.Int64Value(int64(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete.GetOlderThanDays()))
+		}(),
+		Type:             types.StringValue(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete.GetType().String()),
+		VersionCondition: flattenYandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteVersionCondition(ctx, yandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete.GetVersionCondition(), diags),
 	})
 	diags.Append(diag...)
 	return value
@@ -298,15 +326,15 @@ func expandYandexCloudregistryLifecyclePolicyLifecycleRuleStructDelete(ctx conte
 
 func expandYandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteModel(ctx context.Context, yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteModel, diags *diag.Diagnostics) *cloudregistry.DeleteLifecycleRule {
 	value := &cloudregistry.DeleteLifecycleRule{}
-	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.Always.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.Always.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.Always.Equal(types.BoolValue(false))) {
+	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.Always.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.Always.IsUnknown()) && resourceCanSetOneofField(value, "always", diags) {
 		value.SetAlways(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.Always.ValueBool())
 	}
 	value.SetCooldownPeriodDays((yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.CooldownPeriodDays.ValueInt64()))
-	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.OlderThanDays.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.OlderThanDays.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.OlderThanDays.Equal(types.Int64Value(int64(0)))) {
+	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.OlderThanDays.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.OlderThanDays.IsUnknown()) && resourceCanSetOneofField(value, "older_than_days", diags) {
 		value.SetOlderThanDays((yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.OlderThanDays.ValueInt64()))
 	}
 	value.SetType(cloudregistry.DeleteLifecycleRuleKind(cloudregistry.DeleteLifecycleRuleKind_value[yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.Type.ValueString()]))
-	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.VersionCondition.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.VersionCondition.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.VersionCondition.Equal(types.Object{})) {
+	if !(yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.VersionCondition.IsNull() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.VersionCondition.IsUnknown() || yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.VersionCondition.Equal(types.Object{})) && resourceCanSetOneofField(value, "version_condition", diags) {
 		value.SetVersionCondition(expandYandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteVersionCondition(ctx, yandexCloudregistryLifecyclePolicyLifecycleRuleStructDeleteState.VersionCondition, diags))
 	}
 	if diags.HasError() {

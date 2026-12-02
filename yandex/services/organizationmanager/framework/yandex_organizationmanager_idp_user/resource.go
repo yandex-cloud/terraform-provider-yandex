@@ -157,10 +157,10 @@ func (r *yandexOrganizationmanagerIdpUserResource) Create(ctx context.Context, r
 	createReq.SetFamilyName(plan.FamilyName.ValueString())
 	createReq.SetEmail(plan.Email.ValueString())
 	createReq.SetPhoneNumber(plan.PhoneNumber.ValueString())
-	if !(plan.PasswordSpec.IsNull() || plan.PasswordSpec.IsUnknown() || plan.PasswordSpec.Equal(types.Object{})) {
+	if !(plan.PasswordSpec.IsNull() || plan.PasswordSpec.IsUnknown() || plan.PasswordSpec.Equal(types.Object{})) && resourceCanSetOneofField(createReq, "password_spec", &diags) {
 		createReq.SetPasswordSpec(expandYandexOrganizationmanagerIdpUserPasswordSpec(ctx, plan.PasswordSpec, &diags))
 	}
-	if !(plan.PasswordHash.IsNull() || plan.PasswordHash.IsUnknown() || plan.PasswordHash.Equal(types.Object{})) {
+	if !(plan.PasswordHash.IsNull() || plan.PasswordHash.IsUnknown() || plan.PasswordHash.Equal(types.Object{})) && resourceCanSetOneofField(createReq, "password_hash", &diags) {
 		createReq.SetPasswordHash(expandYandexOrganizationmanagerIdpUserPasswordHash(ctx, plan.PasswordHash, &diags))
 	}
 	createReq.SetIsActive(converter.WrappedBool(plan.IsActive))

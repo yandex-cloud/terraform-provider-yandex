@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -14,6 +16,22 @@ import (
 	policy "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/policy"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructModel struct {
 	ReauthenticationRequired types.Object `tfsdk:"reauthentication_required"`
@@ -78,9 +96,19 @@ func flattenYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStr
 		return types.ObjectNull(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructModelType.AttrTypes, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructModel{
-		ReauthenticationRequired: flattenYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructReauthenticationRequired(ctx, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStruct.GetReauthenticationRequired(), converter.ExpandObject(ctx, state.ReauthenticationRequired, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructReauthenticationRequiredModel{}, diags).(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructReauthenticationRequiredModel), diags),
-		SkipMfa:                  flattenYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructSkipMfa(ctx, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStruct.GetSkipMfa(), diags),
-		StepUpRequired:           flattenYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructStepUpRequired(ctx, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStruct.GetStepUpRequired(), converter.ExpandObject(ctx, state.StepUpRequired, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructStepUpRequiredModel{}, diags).(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructStepUpRequiredModel), diags),
+		ReauthenticationRequired: func() types.Object {
+			if !resourceHasOneofField(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStruct, "reauthentication_required", false) {
+				return types.ObjectNull(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructReauthenticationRequiredModelType.AttrTypes)
+			}
+			return flattenYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructReauthenticationRequired(ctx, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStruct.GetReauthenticationRequired(), converter.ExpandObject(ctx, state.ReauthenticationRequired, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructReauthenticationRequiredModel{}, diags).(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructReauthenticationRequiredModel), diags)
+		}(),
+		SkipMfa: flattenYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructSkipMfa(ctx, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStruct.GetSkipMfa(), diags),
+		StepUpRequired: func() types.Object {
+			if !resourceHasOneofField(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStruct, "step_up_required", false) {
+				return types.ObjectNull(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructStepUpRequiredModelType.AttrTypes)
+			}
+			return flattenYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructStepUpRequired(ctx, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStruct.GetStepUpRequired(), converter.ExpandObject(ctx, state.StepUpRequired, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructStepUpRequiredModel{}, diags).(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructStepUpRequiredModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -100,13 +128,13 @@ func expandYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStru
 
 func expandYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructModel(ctx context.Context, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructModel, diags *diag.Diagnostics) *policy.Obligation {
 	value := &policy.Obligation{}
-	if !(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.ReauthenticationRequired.IsNull() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.ReauthenticationRequired.IsUnknown() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.ReauthenticationRequired.Equal(types.Object{})) {
+	if !(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.ReauthenticationRequired.IsNull() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.ReauthenticationRequired.IsUnknown() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.ReauthenticationRequired.Equal(types.Object{})) && resourceCanSetOneofField(value, "reauthentication_required", diags) {
 		value.SetReauthenticationRequired(expandYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructReauthenticationRequired(ctx, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.ReauthenticationRequired, diags))
 	}
-	if !(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.SkipMfa.IsNull() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.SkipMfa.IsUnknown() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.SkipMfa.Equal(types.Object{})) {
+	if !(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.SkipMfa.IsNull() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.SkipMfa.IsUnknown() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.SkipMfa.Equal(types.Object{})) && resourceCanSetOneofField(value, "skip_mfa", diags) {
 		value.SetSkipMfa(expandYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructSkipMfa(ctx, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.SkipMfa, diags))
 	}
-	if !(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.StepUpRequired.IsNull() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.StepUpRequired.IsUnknown() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.StepUpRequired.Equal(types.Object{})) {
+	if !(yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.StepUpRequired.IsNull() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.StepUpRequired.IsUnknown() || yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.StepUpRequired.Equal(types.Object{})) && resourceCanSetOneofField(value, "step_up_required", diags) {
 		value.SetStepUpRequired(expandYandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructStepUpRequired(ctx, yandexOrganizationmanagerPolicyAuthenticationPolicyRuleObligationStructState.StepUpRequired, diags))
 	}
 	if diags.HasError() {

@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -14,6 +16,22 @@ import (
 	ytsaurus "github.com/yandex-cloud/go-genproto/yandex/cloud/ytsaurus/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexYtsaurusClusterSpecComputeSpecStructDiskSpecStructModel struct {
 	LocationQuotasGb types.List   `tfsdk:"location_quotas_gb"`
@@ -402,7 +420,12 @@ func flattenYandexYtsaurusClusterSpecComputeSpecStructScalePolicy(ctx context.Co
 		return types.ObjectNull(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyModelType.AttrTypes, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyModel{
-		Auto:  flattenYandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto(ctx, yandexYtsaurusClusterSpecComputeSpecStructScalePolicy.GetAuto(), converter.ExpandObject(ctx, state.Auto, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoModel{}, diags).(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoModel), diags),
+		Auto: func() types.Object {
+			if !resourceHasOneofField(yandexYtsaurusClusterSpecComputeSpecStructScalePolicy, "auto", false) {
+				return types.ObjectNull(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoModelType.AttrTypes)
+			}
+			return flattenYandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto(ctx, yandexYtsaurusClusterSpecComputeSpecStructScalePolicy.GetAuto(), converter.ExpandObject(ctx, state.Auto, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoModel{}, diags).(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoModel), diags)
+		}(),
 		Fixed: flattenYandexYtsaurusClusterSpecComputeSpecStructScalePolicyFixed(ctx, yandexYtsaurusClusterSpecComputeSpecStructScalePolicy.GetFixed(), diags),
 	})
 	diags.Append(diag...)
@@ -423,10 +446,10 @@ func expandYandexYtsaurusClusterSpecComputeSpecStructScalePolicy(ctx context.Con
 
 func expandYandexYtsaurusClusterSpecComputeSpecStructScalePolicyModel(ctx context.Context, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState yandexYtsaurusClusterSpecComputeSpecStructScalePolicyModel, diags *diag.Diagnostics) *ytsaurus.ComputeSpec_ScalePolicy {
 	value := &ytsaurus.ComputeSpec_ScalePolicy{}
-	if !(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Auto.IsNull() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Auto.IsUnknown() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Auto.Equal(types.Object{})) {
+	if !(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Auto.IsNull() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Auto.IsUnknown() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Auto.Equal(types.Object{})) && resourceCanSetOneofField(value, "auto", diags) {
 		value.SetAuto(expandYandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto(ctx, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Auto, diags))
 	}
-	if !(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Fixed.IsNull() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Fixed.IsUnknown() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Fixed.Equal(types.Object{})) {
+	if !(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Fixed.IsNull() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Fixed.IsUnknown() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Fixed.Equal(types.Object{})) && resourceCanSetOneofField(value, "fixed", diags) {
 		value.SetFixed(expandYandexYtsaurusClusterSpecComputeSpecStructScalePolicyFixed(ctx, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyState.Fixed, diags))
 	}
 	if diags.HasError() {
@@ -511,9 +534,14 @@ func flattenYandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto(ctx contex
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoModelType.AttrTypes, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoModel{
 		InitialSize: types.Int64Value(int64(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto.GetInitialSize())),
-		Linear:      flattenYandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoLinear(ctx, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto.GetLinear(), converter.ExpandObject(ctx, state.Linear, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoLinearModel{}, diags).(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoLinearModel), diags),
-		MaxSize:     types.Int64Value(int64(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto.GetMaxSize())),
-		MinSize:     types.Int64Value(int64(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto.GetMinSize())),
+		Linear: func() types.Object {
+			if !resourceHasOneofField(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto, "linear", false) {
+				return types.ObjectNull(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoLinearModelType.AttrTypes)
+			}
+			return flattenYandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoLinear(ctx, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto.GetLinear(), converter.ExpandObject(ctx, state.Linear, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoLinearModel{}, diags).(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoLinearModel), diags)
+		}(),
+		MaxSize: types.Int64Value(int64(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto.GetMaxSize())),
+		MinSize: types.Int64Value(int64(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto.GetMinSize())),
 	})
 	diags.Append(diag...)
 	return value
@@ -534,7 +562,7 @@ func expandYandexYtsaurusClusterSpecComputeSpecStructScalePolicyAuto(ctx context
 func expandYandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoModel(ctx context.Context, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoState yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoModel, diags *diag.Diagnostics) *ytsaurus.ComputeSpec_ScalePolicy_AutoScale {
 	value := &ytsaurus.ComputeSpec_ScalePolicy_AutoScale{}
 	value.SetInitialSize((yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoState.InitialSize.ValueInt64()))
-	if !(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoState.Linear.IsNull() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoState.Linear.IsUnknown() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoState.Linear.Equal(types.Object{})) {
+	if !(yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoState.Linear.IsNull() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoState.Linear.IsUnknown() || yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoState.Linear.Equal(types.Object{})) && resourceCanSetOneofField(value, "linear", diags) {
 		value.SetLinear(expandYandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoLinear(ctx, yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoState.Linear, diags))
 	}
 	value.SetMaxSize((yandexYtsaurusClusterSpecComputeSpecStructScalePolicyAutoState.MaxSize.ValueInt64()))
@@ -1357,10 +1385,10 @@ func expandYandexYtsaurusClusterMaintenanceWindow(ctx context.Context, yandexYts
 
 func expandYandexYtsaurusClusterMaintenanceWindowModel(ctx context.Context, yandexYtsaurusClusterMaintenanceWindowState yandexYtsaurusClusterMaintenanceWindowModel, diags *diag.Diagnostics) *ytsaurus.MaintenanceWindow {
 	value := &ytsaurus.MaintenanceWindow{}
-	if !(yandexYtsaurusClusterMaintenanceWindowState.Anytime.IsNull() || yandexYtsaurusClusterMaintenanceWindowState.Anytime.IsUnknown() || yandexYtsaurusClusterMaintenanceWindowState.Anytime.Equal(types.Object{})) {
+	if !(yandexYtsaurusClusterMaintenanceWindowState.Anytime.IsNull() || yandexYtsaurusClusterMaintenanceWindowState.Anytime.IsUnknown() || yandexYtsaurusClusterMaintenanceWindowState.Anytime.Equal(types.Object{})) && resourceCanSetOneofField(value, "anytime", diags) {
 		value.SetAnytime(expandYandexYtsaurusClusterMaintenanceWindowAnytime(ctx, yandexYtsaurusClusterMaintenanceWindowState.Anytime, diags))
 	}
-	if !(yandexYtsaurusClusterMaintenanceWindowState.WeeklyMaintenanceWindow.IsNull() || yandexYtsaurusClusterMaintenanceWindowState.WeeklyMaintenanceWindow.IsUnknown() || yandexYtsaurusClusterMaintenanceWindowState.WeeklyMaintenanceWindow.Equal(types.Object{})) {
+	if !(yandexYtsaurusClusterMaintenanceWindowState.WeeklyMaintenanceWindow.IsNull() || yandexYtsaurusClusterMaintenanceWindowState.WeeklyMaintenanceWindow.IsUnknown() || yandexYtsaurusClusterMaintenanceWindowState.WeeklyMaintenanceWindow.Equal(types.Object{})) && resourceCanSetOneofField(value, "weekly_maintenance_window", diags) {
 		value.SetWeeklyMaintenanceWindow(expandYandexYtsaurusClusterMaintenanceWindowWeeklyMaintenanceWindow(ctx, yandexYtsaurusClusterMaintenanceWindowState.WeeklyMaintenanceWindow, diags))
 	}
 	if diags.HasError() {
@@ -1784,8 +1812,18 @@ func flattenYandexYtsaurusClusterSpecClientLogging(ctx context.Context,
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexYtsaurusClusterSpecClientLoggingModelType.AttrTypes, yandexYtsaurusClusterSpecClientLoggingModel{
 		AuditLogsEnabled: types.BoolValue(yandexYtsaurusClusterSpecClientLogging.GetAuditLogsEnabled()),
-		FolderId:         types.StringValue(yandexYtsaurusClusterSpecClientLogging.GetFolderId()),
-		LogGroupId:       types.StringValue(yandexYtsaurusClusterSpecClientLogging.GetLogGroupId()),
+		FolderId: func() types.String {
+			if !resourceHasOneofField(yandexYtsaurusClusterSpecClientLogging, "folder_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexYtsaurusClusterSpecClientLogging.GetFolderId())
+		}(),
+		LogGroupId: func() types.String {
+			if !resourceHasOneofField(yandexYtsaurusClusterSpecClientLogging, "log_group_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexYtsaurusClusterSpecClientLogging.GetLogGroupId())
+		}(),
 		ServiceAccountId: types.StringValue(yandexYtsaurusClusterSpecClientLogging.GetServiceAccountId()),
 	})
 	diags.Append(diag...)
@@ -1807,10 +1845,10 @@ func expandYandexYtsaurusClusterSpecClientLogging(ctx context.Context, yandexYts
 func expandYandexYtsaurusClusterSpecClientLoggingModel(ctx context.Context, yandexYtsaurusClusterSpecClientLoggingState yandexYtsaurusClusterSpecClientLoggingModel, diags *diag.Diagnostics) *ytsaurus.ClientLogging {
 	value := &ytsaurus.ClientLogging{}
 	value.SetAuditLogsEnabled(yandexYtsaurusClusterSpecClientLoggingState.AuditLogsEnabled.ValueBool())
-	if !(yandexYtsaurusClusterSpecClientLoggingState.FolderId.IsNull() || yandexYtsaurusClusterSpecClientLoggingState.FolderId.IsUnknown() || yandexYtsaurusClusterSpecClientLoggingState.FolderId.Equal(types.StringValue(""))) {
+	if !(yandexYtsaurusClusterSpecClientLoggingState.FolderId.IsNull() || yandexYtsaurusClusterSpecClientLoggingState.FolderId.IsUnknown()) && resourceCanSetOneofField(value, "folder_id", diags) {
 		value.SetFolderId(yandexYtsaurusClusterSpecClientLoggingState.FolderId.ValueString())
 	}
-	if !(yandexYtsaurusClusterSpecClientLoggingState.LogGroupId.IsNull() || yandexYtsaurusClusterSpecClientLoggingState.LogGroupId.IsUnknown() || yandexYtsaurusClusterSpecClientLoggingState.LogGroupId.Equal(types.StringValue(""))) {
+	if !(yandexYtsaurusClusterSpecClientLoggingState.LogGroupId.IsNull() || yandexYtsaurusClusterSpecClientLoggingState.LogGroupId.IsUnknown()) && resourceCanSetOneofField(value, "log_group_id", diags) {
 		value.SetLogGroupId(yandexYtsaurusClusterSpecClientLoggingState.LogGroupId.ValueString())
 	}
 	value.SetServiceAccountId(yandexYtsaurusClusterSpecClientLoggingState.ServiceAccountId.ValueString())

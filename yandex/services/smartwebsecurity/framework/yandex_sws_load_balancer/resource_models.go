@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -14,6 +16,22 @@ import (
 	load_balancer "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/load_balancer"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexSwsLoadBalancerLogOptionsLogDiscardRuleStructModel struct {
 	DiscardPercent    types.Int64 `tfsdk:"discard_percent"`
@@ -269,11 +287,31 @@ func flattenYandexSwsLoadBalancerRouteOptionsHeaderModificationStruct(ctx contex
 		return types.ObjectNull(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsLoadBalancerRouteOptionsHeaderModificationStructModelType.AttrTypes, yandexSwsLoadBalancerRouteOptionsHeaderModificationStructModel{
-		Append:  types.StringValue(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct.GetAppend()),
-		Name:    types.StringValue(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct.GetName()),
-		Remove:  types.BoolValue(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct.GetRemove()),
-		Rename:  types.StringValue(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct.GetRename()),
-		Replace: types.StringValue(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct.GetReplace()),
+		Append: func() types.String {
+			if !resourceHasOneofField(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct, "append", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct.GetAppend())
+		}(),
+		Name: types.StringValue(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct.GetName()),
+		Remove: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct, "remove", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct.GetRemove())
+		}(),
+		Rename: func() types.String {
+			if !resourceHasOneofField(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct, "rename", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct.GetRename())
+		}(),
+		Replace: func() types.String {
+			if !resourceHasOneofField(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct, "replace", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsLoadBalancerRouteOptionsHeaderModificationStruct.GetReplace())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -293,17 +331,17 @@ func expandYandexSwsLoadBalancerRouteOptionsHeaderModificationStruct(ctx context
 
 func expandYandexSwsLoadBalancerRouteOptionsHeaderModificationStructModel(ctx context.Context, yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState yandexSwsLoadBalancerRouteOptionsHeaderModificationStructModel, diags *diag.Diagnostics) *load_balancer.HeaderModification {
 	value := &load_balancer.HeaderModification{}
-	if !(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Append.IsNull() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Append.IsUnknown() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Append.Equal(types.StringValue(""))) {
+	if !(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Append.IsNull() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Append.IsUnknown()) && resourceCanSetOneofField(value, "append", diags) {
 		value.SetAppend(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Append.ValueString())
 	}
 	value.SetName(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Name.ValueString())
-	if !(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Remove.IsNull() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Remove.IsUnknown() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Remove.Equal(types.BoolValue(false))) {
+	if !(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Remove.IsNull() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Remove.IsUnknown()) && resourceCanSetOneofField(value, "remove", diags) {
 		value.SetRemove(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Remove.ValueBool())
 	}
-	if !(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Rename.IsNull() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Rename.IsUnknown() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Rename.Equal(types.StringValue(""))) {
+	if !(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Rename.IsNull() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Rename.IsUnknown()) && resourceCanSetOneofField(value, "rename", diags) {
 		value.SetRename(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Rename.ValueString())
 	}
-	if !(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Replace.IsNull() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Replace.IsUnknown() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Replace.Equal(types.StringValue(""))) {
+	if !(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Replace.IsNull() || yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Replace.IsUnknown()) && resourceCanSetOneofField(value, "replace", diags) {
 		value.SetReplace(yandexSwsLoadBalancerRouteOptionsHeaderModificationStructState.Replace.ValueString())
 	}
 	if diags.HasError() {

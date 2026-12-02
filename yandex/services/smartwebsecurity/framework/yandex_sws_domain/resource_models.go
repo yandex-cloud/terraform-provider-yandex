@@ -5,6 +5,8 @@ package yandex_sws_domain
 import (
 	"context"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -13,6 +15,22 @@ import (
 	load_balancer "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/load_balancer"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexSwsDomainHttpBackendTargetStructModel struct {
 	Description types.String `tfsdk:"description"`
@@ -530,8 +548,13 @@ func flattenYandexSwsDomainHttpBackendSessionAffinity(ctx context.Context,
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsDomainHttpBackendSessionAffinityModelType.AttrTypes, yandexSwsDomainHttpBackendSessionAffinityModel{
 		Connection: flattenYandexSwsDomainHttpBackendSessionAffinityConnection(ctx, yandexSwsDomainHttpBackendSessionAffinity.GetConnection(), diags),
-		Cookie:     flattenYandexSwsDomainHttpBackendSessionAffinityCookie(ctx, yandexSwsDomainHttpBackendSessionAffinity.GetCookie(), converter.ExpandObject(ctx, state.Cookie, yandexSwsDomainHttpBackendSessionAffinityCookieModel{}, diags).(yandexSwsDomainHttpBackendSessionAffinityCookieModel), diags),
-		Header:     flattenYandexSwsDomainHttpBackendSessionAffinityHeader(ctx, yandexSwsDomainHttpBackendSessionAffinity.GetHeader(), diags),
+		Cookie: func() types.Object {
+			if !resourceHasOneofField(yandexSwsDomainHttpBackendSessionAffinity, "cookie", false) {
+				return types.ObjectNull(yandexSwsDomainHttpBackendSessionAffinityCookieModelType.AttrTypes)
+			}
+			return flattenYandexSwsDomainHttpBackendSessionAffinityCookie(ctx, yandexSwsDomainHttpBackendSessionAffinity.GetCookie(), converter.ExpandObject(ctx, state.Cookie, yandexSwsDomainHttpBackendSessionAffinityCookieModel{}, diags).(yandexSwsDomainHttpBackendSessionAffinityCookieModel), diags)
+		}(),
+		Header: flattenYandexSwsDomainHttpBackendSessionAffinityHeader(ctx, yandexSwsDomainHttpBackendSessionAffinity.GetHeader(), diags),
 	})
 	diags.Append(diag...)
 	return value
@@ -551,13 +574,13 @@ func expandYandexSwsDomainHttpBackendSessionAffinity(ctx context.Context, yandex
 
 func expandYandexSwsDomainHttpBackendSessionAffinityModel(ctx context.Context, yandexSwsDomainHttpBackendSessionAffinityState yandexSwsDomainHttpBackendSessionAffinityModel, diags *diag.Diagnostics) *load_balancer.SessionAffinity {
 	value := &load_balancer.SessionAffinity{}
-	if !(yandexSwsDomainHttpBackendSessionAffinityState.Connection.IsNull() || yandexSwsDomainHttpBackendSessionAffinityState.Connection.IsUnknown() || yandexSwsDomainHttpBackendSessionAffinityState.Connection.Equal(types.Object{})) {
+	if !(yandexSwsDomainHttpBackendSessionAffinityState.Connection.IsNull() || yandexSwsDomainHttpBackendSessionAffinityState.Connection.IsUnknown() || yandexSwsDomainHttpBackendSessionAffinityState.Connection.Equal(types.Object{})) && resourceCanSetOneofField(value, "connection", diags) {
 		value.SetConnection(expandYandexSwsDomainHttpBackendSessionAffinityConnection(ctx, yandexSwsDomainHttpBackendSessionAffinityState.Connection, diags))
 	}
-	if !(yandexSwsDomainHttpBackendSessionAffinityState.Cookie.IsNull() || yandexSwsDomainHttpBackendSessionAffinityState.Cookie.IsUnknown() || yandexSwsDomainHttpBackendSessionAffinityState.Cookie.Equal(types.Object{})) {
+	if !(yandexSwsDomainHttpBackendSessionAffinityState.Cookie.IsNull() || yandexSwsDomainHttpBackendSessionAffinityState.Cookie.IsUnknown() || yandexSwsDomainHttpBackendSessionAffinityState.Cookie.Equal(types.Object{})) && resourceCanSetOneofField(value, "cookie", diags) {
 		value.SetCookie(expandYandexSwsDomainHttpBackendSessionAffinityCookie(ctx, yandexSwsDomainHttpBackendSessionAffinityState.Cookie, diags))
 	}
-	if !(yandexSwsDomainHttpBackendSessionAffinityState.Header.IsNull() || yandexSwsDomainHttpBackendSessionAffinityState.Header.IsUnknown() || yandexSwsDomainHttpBackendSessionAffinityState.Header.Equal(types.Object{})) {
+	if !(yandexSwsDomainHttpBackendSessionAffinityState.Header.IsNull() || yandexSwsDomainHttpBackendSessionAffinityState.Header.IsUnknown() || yandexSwsDomainHttpBackendSessionAffinityState.Header.Equal(types.Object{})) && resourceCanSetOneofField(value, "header", diags) {
 		value.SetHeader(expandYandexSwsDomainHttpBackendSessionAffinityHeader(ctx, yandexSwsDomainHttpBackendSessionAffinityState.Header, diags))
 	}
 	if diags.HasError() {
@@ -1157,8 +1180,13 @@ func flattenYandexSwsDomainSolidWafSettingsSessionAffinity(ctx context.Context,
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsDomainSolidWafSettingsSessionAffinityModelType.AttrTypes, yandexSwsDomainSolidWafSettingsSessionAffinityModel{
 		Connection: flattenYandexSwsDomainSolidWafSettingsSessionAffinityConnection(ctx, yandexSwsDomainSolidWafSettingsSessionAffinity.GetConnection(), diags),
-		Cookie:     flattenYandexSwsDomainSolidWafSettingsSessionAffinityCookie(ctx, yandexSwsDomainSolidWafSettingsSessionAffinity.GetCookie(), converter.ExpandObject(ctx, state.Cookie, yandexSwsDomainSolidWafSettingsSessionAffinityCookieModel{}, diags).(yandexSwsDomainSolidWafSettingsSessionAffinityCookieModel), diags),
-		Header:     flattenYandexSwsDomainSolidWafSettingsSessionAffinityHeader(ctx, yandexSwsDomainSolidWafSettingsSessionAffinity.GetHeader(), diags),
+		Cookie: func() types.Object {
+			if !resourceHasOneofField(yandexSwsDomainSolidWafSettingsSessionAffinity, "cookie", false) {
+				return types.ObjectNull(yandexSwsDomainSolidWafSettingsSessionAffinityCookieModelType.AttrTypes)
+			}
+			return flattenYandexSwsDomainSolidWafSettingsSessionAffinityCookie(ctx, yandexSwsDomainSolidWafSettingsSessionAffinity.GetCookie(), converter.ExpandObject(ctx, state.Cookie, yandexSwsDomainSolidWafSettingsSessionAffinityCookieModel{}, diags).(yandexSwsDomainSolidWafSettingsSessionAffinityCookieModel), diags)
+		}(),
+		Header: flattenYandexSwsDomainSolidWafSettingsSessionAffinityHeader(ctx, yandexSwsDomainSolidWafSettingsSessionAffinity.GetHeader(), diags),
 	})
 	diags.Append(diag...)
 	return value
@@ -1178,13 +1206,13 @@ func expandYandexSwsDomainSolidWafSettingsSessionAffinity(ctx context.Context, y
 
 func expandYandexSwsDomainSolidWafSettingsSessionAffinityModel(ctx context.Context, yandexSwsDomainSolidWafSettingsSessionAffinityState yandexSwsDomainSolidWafSettingsSessionAffinityModel, diags *diag.Diagnostics) *load_balancer.SessionAffinity {
 	value := &load_balancer.SessionAffinity{}
-	if !(yandexSwsDomainSolidWafSettingsSessionAffinityState.Connection.IsNull() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Connection.IsUnknown() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Connection.Equal(types.Object{})) {
+	if !(yandexSwsDomainSolidWafSettingsSessionAffinityState.Connection.IsNull() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Connection.IsUnknown() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Connection.Equal(types.Object{})) && resourceCanSetOneofField(value, "connection", diags) {
 		value.SetConnection(expandYandexSwsDomainSolidWafSettingsSessionAffinityConnection(ctx, yandexSwsDomainSolidWafSettingsSessionAffinityState.Connection, diags))
 	}
-	if !(yandexSwsDomainSolidWafSettingsSessionAffinityState.Cookie.IsNull() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Cookie.IsUnknown() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Cookie.Equal(types.Object{})) {
+	if !(yandexSwsDomainSolidWafSettingsSessionAffinityState.Cookie.IsNull() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Cookie.IsUnknown() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Cookie.Equal(types.Object{})) && resourceCanSetOneofField(value, "cookie", diags) {
 		value.SetCookie(expandYandexSwsDomainSolidWafSettingsSessionAffinityCookie(ctx, yandexSwsDomainSolidWafSettingsSessionAffinityState.Cookie, diags))
 	}
-	if !(yandexSwsDomainSolidWafSettingsSessionAffinityState.Header.IsNull() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Header.IsUnknown() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Header.Equal(types.Object{})) {
+	if !(yandexSwsDomainSolidWafSettingsSessionAffinityState.Header.IsNull() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Header.IsUnknown() || yandexSwsDomainSolidWafSettingsSessionAffinityState.Header.Equal(types.Object{})) && resourceCanSetOneofField(value, "header", diags) {
 		value.SetHeader(expandYandexSwsDomainSolidWafSettingsSessionAffinityHeader(ctx, yandexSwsDomainSolidWafSettingsSessionAffinityState.Header, diags))
 	}
 	if diags.HasError() {

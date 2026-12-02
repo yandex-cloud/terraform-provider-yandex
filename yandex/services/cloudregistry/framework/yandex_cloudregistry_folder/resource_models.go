@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -14,6 +16,22 @@ import (
 	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexCloudregistryFolderContentDockerImageManifestDescriptorStructModel struct {
 	Digest types.String `tfsdk:"digest"`
@@ -647,7 +665,12 @@ func flattenYandexCloudregistryFolderContent(ctx context.Context,
 		return types.ObjectNull(yandexCloudregistryFolderContentModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexCloudregistryFolderContentModelType.AttrTypes, yandexCloudregistryFolderContentModel{
-		Docker: flattenYandexCloudregistryFolderContentDocker(ctx, yandexCloudregistryFolderContent.GetDocker(), converter.ExpandObject(ctx, state.Docker, yandexCloudregistryFolderContentDockerModel{}, diags).(yandexCloudregistryFolderContentDockerModel), diags),
+		Docker: func() types.Object {
+			if !resourceHasOneofField(yandexCloudregistryFolderContent, "docker", false) {
+				return types.ObjectNull(yandexCloudregistryFolderContentDockerModelType.AttrTypes)
+			}
+			return flattenYandexCloudregistryFolderContentDocker(ctx, yandexCloudregistryFolderContent.GetDocker(), converter.ExpandObject(ctx, state.Docker, yandexCloudregistryFolderContentDockerModel{}, diags).(yandexCloudregistryFolderContentDockerModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -667,7 +690,7 @@ func expandYandexCloudregistryFolderContent(ctx context.Context, yandexCloudregi
 
 func expandYandexCloudregistryFolderContentModel(ctx context.Context, yandexCloudregistryFolderContentState yandexCloudregistryFolderContentModel, diags *diag.Diagnostics) *cloudregistry.Content {
 	value := &cloudregistry.Content{}
-	if !(yandexCloudregistryFolderContentState.Docker.IsNull() || yandexCloudregistryFolderContentState.Docker.IsUnknown() || yandexCloudregistryFolderContentState.Docker.Equal(types.Object{})) {
+	if !(yandexCloudregistryFolderContentState.Docker.IsNull() || yandexCloudregistryFolderContentState.Docker.IsUnknown() || yandexCloudregistryFolderContentState.Docker.Equal(types.Object{})) && resourceCanSetOneofField(value, "docker", diags) {
 		value.SetDocker(expandYandexCloudregistryFolderContentDocker(ctx, yandexCloudregistryFolderContentState.Docker, diags))
 	}
 	if diags.HasError() {
@@ -739,9 +762,19 @@ func flattenYandexCloudregistryFolderContentDocker(ctx context.Context,
 		return types.ObjectNull(yandexCloudregistryFolderContentDockerModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexCloudregistryFolderContentDockerModelType.AttrTypes, yandexCloudregistryFolderContentDockerModel{
-		ImageManifest:  flattenYandexCloudregistryFolderContentDockerImageManifest(ctx, yandexCloudregistryFolderContentDocker.GetImageManifest(), converter.ExpandObject(ctx, state.ImageManifest, yandexCloudregistryFolderContentDockerImageManifestModel{}, diags).(yandexCloudregistryFolderContentDockerImageManifestModel), diags),
+		ImageManifest: func() types.Object {
+			if !resourceHasOneofField(yandexCloudregistryFolderContentDocker, "image_manifest", false) {
+				return types.ObjectNull(yandexCloudregistryFolderContentDockerImageManifestModelType.AttrTypes)
+			}
+			return flattenYandexCloudregistryFolderContentDockerImageManifest(ctx, yandexCloudregistryFolderContentDocker.GetImageManifest(), converter.ExpandObject(ctx, state.ImageManifest, yandexCloudregistryFolderContentDockerImageManifestModel{}, diags).(yandexCloudregistryFolderContentDockerImageManifestModel), diags)
+		}(),
 		ManifestDigest: types.StringValue(yandexCloudregistryFolderContentDocker.GetManifestDigest()),
-		ManifestList:   flattenYandexCloudregistryFolderContentDockerManifestList(ctx, yandexCloudregistryFolderContentDocker.GetManifestList(), converter.ExpandObject(ctx, state.ManifestList, yandexCloudregistryFolderContentDockerManifestListModel{}, diags).(yandexCloudregistryFolderContentDockerManifestListModel), diags),
+		ManifestList: func() types.Object {
+			if !resourceHasOneofField(yandexCloudregistryFolderContentDocker, "manifest_list", false) {
+				return types.ObjectNull(yandexCloudregistryFolderContentDockerManifestListModelType.AttrTypes)
+			}
+			return flattenYandexCloudregistryFolderContentDockerManifestList(ctx, yandexCloudregistryFolderContentDocker.GetManifestList(), converter.ExpandObject(ctx, state.ManifestList, yandexCloudregistryFolderContentDockerManifestListModel{}, diags).(yandexCloudregistryFolderContentDockerManifestListModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -761,11 +794,11 @@ func expandYandexCloudregistryFolderContentDocker(ctx context.Context, yandexClo
 
 func expandYandexCloudregistryFolderContentDockerModel(ctx context.Context, yandexCloudregistryFolderContentDockerState yandexCloudregistryFolderContentDockerModel, diags *diag.Diagnostics) *cloudregistry.DockerContent {
 	value := &cloudregistry.DockerContent{}
-	if !(yandexCloudregistryFolderContentDockerState.ImageManifest.IsNull() || yandexCloudregistryFolderContentDockerState.ImageManifest.IsUnknown() || yandexCloudregistryFolderContentDockerState.ImageManifest.Equal(types.Object{})) {
+	if !(yandexCloudregistryFolderContentDockerState.ImageManifest.IsNull() || yandexCloudregistryFolderContentDockerState.ImageManifest.IsUnknown() || yandexCloudregistryFolderContentDockerState.ImageManifest.Equal(types.Object{})) && resourceCanSetOneofField(value, "image_manifest", diags) {
 		value.SetImageManifest(expandYandexCloudregistryFolderContentDockerImageManifest(ctx, yandexCloudregistryFolderContentDockerState.ImageManifest, diags))
 	}
 	value.SetManifestDigest(yandexCloudregistryFolderContentDockerState.ManifestDigest.ValueString())
-	if !(yandexCloudregistryFolderContentDockerState.ManifestList.IsNull() || yandexCloudregistryFolderContentDockerState.ManifestList.IsUnknown() || yandexCloudregistryFolderContentDockerState.ManifestList.Equal(types.Object{})) {
+	if !(yandexCloudregistryFolderContentDockerState.ManifestList.IsNull() || yandexCloudregistryFolderContentDockerState.ManifestList.IsUnknown() || yandexCloudregistryFolderContentDockerState.ManifestList.Equal(types.Object{})) && resourceCanSetOneofField(value, "manifest_list", diags) {
 		value.SetManifestList(expandYandexCloudregistryFolderContentDockerManifestList(ctx, yandexCloudregistryFolderContentDockerState.ManifestList, diags))
 	}
 	if diags.HasError() {

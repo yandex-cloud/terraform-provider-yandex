@@ -93,7 +93,7 @@ func flattenYandexSmartcaptchaCaptchaKeysDatasource(ctx context.Context,
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSmartcaptchaCaptchaKeysDatasourceModelType.AttrTypes, yandexSmartcaptchaCaptchaKeysDatasourceModel{
 		CaptchaId: state.CaptchaId,
-		ID:        state.ID,
+		ID:        state.CaptchaId,
 		ClientKey: types.StringValue(yandexSmartcaptchaCaptchaKeysDatasource.GetClientKey()),
 		ServerKey: converter.StringValueWithState(yandexSmartcaptchaCaptchaKeysDatasource.GetServerKey(), state.ServerKey),
 		Timeouts:  to,

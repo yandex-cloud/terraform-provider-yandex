@@ -150,7 +150,7 @@ func (r *yandexSwsWafProfileResource) Create(ctx context.Context, req resource.C
 	defer cancel()
 
 	createReq := &waf.CreateWafProfileRequest{}
-	if !(plan.CoreRuleSet.IsNull() || plan.CoreRuleSet.IsUnknown() || len(plan.CoreRuleSet.Elements()) == 0) {
+	if !(plan.CoreRuleSet.IsNull() || plan.CoreRuleSet.IsUnknown() || len(plan.CoreRuleSet.Elements()) == 0) && resourceCanSetOneofField(createReq, "core_rule_set", &diags) {
 		createReq.SetCoreRuleSet(expandYandexSwsWafProfileCoreRuleSet(ctx, plan.CoreRuleSet, &diags))
 	}
 	createReq.SetFolderId(converter.GetFolderID(plan.FolderId.ValueString(), r.providerConfig, &diags))
@@ -479,7 +479,7 @@ func (r *yandexSwsWafProfileResource) Update(ctx context.Context, req resource.U
 	if len(updatePaths) != 0 {
 
 		updateReq := &waf.UpdateWafProfileRequest{}
-		if !(plan.CoreRuleSet.IsNull() || plan.CoreRuleSet.IsUnknown() || len(plan.CoreRuleSet.Elements()) == 0) {
+		if !(plan.CoreRuleSet.IsNull() || plan.CoreRuleSet.IsUnknown() || len(plan.CoreRuleSet.Elements()) == 0) && resourceCanSetOneofField(updateReq, "core_rule_set", &diags) {
 			updateReq.SetCoreRuleSet(expandYandexSwsWafProfileCoreRuleSet(ctx, plan.CoreRuleSet, &diags))
 		}
 		id := plan.ID.ValueString()

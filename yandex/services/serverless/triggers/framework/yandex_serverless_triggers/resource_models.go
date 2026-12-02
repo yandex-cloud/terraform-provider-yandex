@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -15,6 +17,22 @@ import (
 	triggers "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/triggers/v2"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexServerlessTriggersActionStructModel struct {
 	DeadLetter                types.Object `tfsdk:"dead_letter"`
@@ -168,17 +186,17 @@ func expandYandexServerlessTriggersActionStructModel(ctx context.Context, yandex
 	value := &triggers.Action{}
 	value.SetDeadLetter(expandYandexServerlessTriggersActionStructDeadLetter(ctx, yandexServerlessTriggersActionStructState.DeadLetter, diags))
 	value.SetFilter(expandYandexServerlessTriggersActionStructFilter(ctx, yandexServerlessTriggersActionStructState.Filter, diags))
-	if !(yandexServerlessTriggersActionStructState.GatewayWebsocketBroadcast.IsNull() || yandexServerlessTriggersActionStructState.GatewayWebsocketBroadcast.IsUnknown() || yandexServerlessTriggersActionStructState.GatewayWebsocketBroadcast.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersActionStructState.GatewayWebsocketBroadcast.IsNull() || yandexServerlessTriggersActionStructState.GatewayWebsocketBroadcast.IsUnknown() || yandexServerlessTriggersActionStructState.GatewayWebsocketBroadcast.Equal(types.Object{})) && resourceCanSetOneofField(value, "gateway_websocket_broadcast", diags) {
 		value.SetGatewayWebsocketBroadcast(expandYandexServerlessTriggersActionStructGatewayWebsocketBroadcast(ctx, yandexServerlessTriggersActionStructState.GatewayWebsocketBroadcast, diags))
 	}
-	if !(yandexServerlessTriggersActionStructState.InvokeContainer.IsNull() || yandexServerlessTriggersActionStructState.InvokeContainer.IsUnknown() || yandexServerlessTriggersActionStructState.InvokeContainer.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersActionStructState.InvokeContainer.IsNull() || yandexServerlessTriggersActionStructState.InvokeContainer.IsUnknown() || yandexServerlessTriggersActionStructState.InvokeContainer.Equal(types.Object{})) && resourceCanSetOneofField(value, "invoke_container", diags) {
 		value.SetInvokeContainer(expandYandexServerlessTriggersActionStructInvokeContainer(ctx, yandexServerlessTriggersActionStructState.InvokeContainer, diags))
 	}
-	if !(yandexServerlessTriggersActionStructState.InvokeFunction.IsNull() || yandexServerlessTriggersActionStructState.InvokeFunction.IsUnknown() || yandexServerlessTriggersActionStructState.InvokeFunction.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersActionStructState.InvokeFunction.IsNull() || yandexServerlessTriggersActionStructState.InvokeFunction.IsUnknown() || yandexServerlessTriggersActionStructState.InvokeFunction.Equal(types.Object{})) && resourceCanSetOneofField(value, "invoke_function", diags) {
 		value.SetInvokeFunction(expandYandexServerlessTriggersActionStructInvokeFunction(ctx, yandexServerlessTriggersActionStructState.InvokeFunction, diags))
 	}
 	value.SetRetryPolicy(expandYandexServerlessTriggersActionStructRetryPolicy(ctx, yandexServerlessTriggersActionStructState.RetryPolicy, diags))
-	if !(yandexServerlessTriggersActionStructState.StartWorkflow.IsNull() || yandexServerlessTriggersActionStructState.StartWorkflow.IsUnknown() || yandexServerlessTriggersActionStructState.StartWorkflow.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersActionStructState.StartWorkflow.IsNull() || yandexServerlessTriggersActionStructState.StartWorkflow.IsUnknown() || yandexServerlessTriggersActionStructState.StartWorkflow.Equal(types.Object{})) && resourceCanSetOneofField(value, "start_workflow", diags) {
 		value.SetStartWorkflow(expandYandexServerlessTriggersActionStructStartWorkflow(ctx, yandexServerlessTriggersActionStructState.StartWorkflow, diags))
 	}
 	value.SetTransformer(expandYandexServerlessTriggersActionStructTransformer(ctx, yandexServerlessTriggersActionStructState.Transformer, diags))
@@ -227,7 +245,12 @@ func flattenYandexServerlessTriggersActionStructDeadLetter(ctx context.Context,
 		return types.ObjectNull(yandexServerlessTriggersActionStructDeadLetterModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexServerlessTriggersActionStructDeadLetterModelType.AttrTypes, yandexServerlessTriggersActionStructDeadLetterModel{
-		DeadLetterQueue: flattenYandexServerlessTriggersActionStructDeadLetterDeadLetterQueue(ctx, yandexServerlessTriggersActionStructDeadLetter.GetDeadLetterQueue(), converter.ExpandObject(ctx, state.DeadLetterQueue, yandexServerlessTriggersActionStructDeadLetterDeadLetterQueueModel{}, diags).(yandexServerlessTriggersActionStructDeadLetterDeadLetterQueueModel), diags),
+		DeadLetterQueue: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersActionStructDeadLetter, "dead_letter_queue", false) {
+				return types.ObjectNull(yandexServerlessTriggersActionStructDeadLetterDeadLetterQueueModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersActionStructDeadLetterDeadLetterQueue(ctx, yandexServerlessTriggersActionStructDeadLetter.GetDeadLetterQueue(), converter.ExpandObject(ctx, state.DeadLetterQueue, yandexServerlessTriggersActionStructDeadLetterDeadLetterQueueModel{}, diags).(yandexServerlessTriggersActionStructDeadLetterDeadLetterQueueModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -247,7 +270,7 @@ func expandYandexServerlessTriggersActionStructDeadLetter(ctx context.Context, y
 
 func expandYandexServerlessTriggersActionStructDeadLetterModel(ctx context.Context, yandexServerlessTriggersActionStructDeadLetterState yandexServerlessTriggersActionStructDeadLetterModel, diags *diag.Diagnostics) *triggers.DeadLetter {
 	value := &triggers.DeadLetter{}
-	if !(yandexServerlessTriggersActionStructDeadLetterState.DeadLetterQueue.IsNull() || yandexServerlessTriggersActionStructDeadLetterState.DeadLetterQueue.IsUnknown() || yandexServerlessTriggersActionStructDeadLetterState.DeadLetterQueue.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersActionStructDeadLetterState.DeadLetterQueue.IsNull() || yandexServerlessTriggersActionStructDeadLetterState.DeadLetterQueue.IsUnknown() || yandexServerlessTriggersActionStructDeadLetterState.DeadLetterQueue.Equal(types.Object{})) && resourceCanSetOneofField(value, "dead_letter_queue", diags) {
 		value.SetDeadLetterQueue(expandYandexServerlessTriggersActionStructDeadLetterDeadLetterQueue(ctx, yandexServerlessTriggersActionStructDeadLetterState.DeadLetterQueue, diags))
 	}
 	if diags.HasError() {
@@ -425,7 +448,12 @@ func flattenYandexServerlessTriggersActionStructFilter(ctx context.Context,
 		return types.ObjectNull(yandexServerlessTriggersActionStructFilterModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexServerlessTriggersActionStructFilterModelType.AttrTypes, yandexServerlessTriggersActionStructFilterModel{
-		Jq: types.StringValue(yandexServerlessTriggersActionStructFilter.GetJq()),
+		Jq: func() types.String {
+			if !resourceHasOneofField(yandexServerlessTriggersActionStructFilter, "jq", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexServerlessTriggersActionStructFilter.GetJq())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -445,7 +473,7 @@ func expandYandexServerlessTriggersActionStructFilter(ctx context.Context, yande
 
 func expandYandexServerlessTriggersActionStructFilterModel(ctx context.Context, yandexServerlessTriggersActionStructFilterState yandexServerlessTriggersActionStructFilterModel, diags *diag.Diagnostics) *triggers.Filter {
 	value := &triggers.Filter{}
-	if !(yandexServerlessTriggersActionStructFilterState.Jq.IsNull() || yandexServerlessTriggersActionStructFilterState.Jq.IsUnknown() || yandexServerlessTriggersActionStructFilterState.Jq.Equal(types.StringValue(""))) {
+	if !(yandexServerlessTriggersActionStructFilterState.Jq.IsNull() || yandexServerlessTriggersActionStructFilterState.Jq.IsUnknown()) && resourceCanSetOneofField(value, "jq", diags) {
 		value.SetJq(yandexServerlessTriggersActionStructFilterState.Jq.ValueString())
 	}
 	if diags.HasError() {
@@ -930,7 +958,12 @@ func flattenYandexServerlessTriggersActionStructTransformer(ctx context.Context,
 		return types.ObjectNull(yandexServerlessTriggersActionStructTransformerModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexServerlessTriggersActionStructTransformerModelType.AttrTypes, yandexServerlessTriggersActionStructTransformerModel{
-		Jq: types.StringValue(yandexServerlessTriggersActionStructTransformer.GetJq()),
+		Jq: func() types.String {
+			if !resourceHasOneofField(yandexServerlessTriggersActionStructTransformer, "jq", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexServerlessTriggersActionStructTransformer.GetJq())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -950,7 +983,7 @@ func expandYandexServerlessTriggersActionStructTransformer(ctx context.Context, 
 
 func expandYandexServerlessTriggersActionStructTransformerModel(ctx context.Context, yandexServerlessTriggersActionStructTransformerState yandexServerlessTriggersActionStructTransformerModel, diags *diag.Diagnostics) *triggers.Transformer {
 	value := &triggers.Transformer{}
-	if !(yandexServerlessTriggersActionStructTransformerState.Jq.IsNull() || yandexServerlessTriggersActionStructTransformerState.Jq.IsUnknown() || yandexServerlessTriggersActionStructTransformerState.Jq.Equal(types.StringValue(""))) {
+	if !(yandexServerlessTriggersActionStructTransformerState.Jq.IsNull() || yandexServerlessTriggersActionStructTransformerState.Jq.IsUnknown()) && resourceCanSetOneofField(value, "jq", diags) {
 		value.SetJq(yandexServerlessTriggersActionStructTransformerState.Jq.ValueString())
 	}
 	if diags.HasError() {
@@ -1432,20 +1465,80 @@ func flattenYandexServerlessTriggersSource(ctx context.Context,
 		return types.ObjectNull(yandexServerlessTriggersSourceModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexServerlessTriggersSourceModelType.AttrTypes, yandexServerlessTriggersSourceModel{
-		BillingBudget:     flattenYandexServerlessTriggersSourceBillingBudget(ctx, yandexServerlessTriggersSource.GetBillingBudget(), diags),
-		ContainerRegistry: flattenYandexServerlessTriggersSourceContainerRegistry(ctx, yandexServerlessTriggersSource.GetContainerRegistry(), converter.ExpandObject(ctx, state.ContainerRegistry, yandexServerlessTriggersSourceContainerRegistryModel{}, diags).(yandexServerlessTriggersSourceContainerRegistryModel), diags),
-		IotBrokerMessage:  flattenYandexServerlessTriggersSourceIotBrokerMessage(ctx, yandexServerlessTriggersSource.GetIotBrokerMessage(), converter.ExpandObject(ctx, state.IotBrokerMessage, yandexServerlessTriggersSourceIotBrokerMessageModel{}, diags).(yandexServerlessTriggersSourceIotBrokerMessageModel), diags),
-		IotMessage:        flattenYandexServerlessTriggersSourceIotMessage(ctx, yandexServerlessTriggersSource.GetIotMessage(), converter.ExpandObject(ctx, state.IotMessage, yandexServerlessTriggersSourceIotMessageModel{}, diags).(yandexServerlessTriggersSourceIotMessageModel), diags),
-		Logging:           flattenYandexServerlessTriggersSourceLogging(ctx, yandexServerlessTriggersSource.GetLogging(), converter.ExpandObject(ctx, state.Logging, yandexServerlessTriggersSourceLoggingModel{}, diags).(yandexServerlessTriggersSourceLoggingModel), diags),
-		Mail:              flattenYandexServerlessTriggersSourceMail(ctx, yandexServerlessTriggersSource.GetMail(), converter.ExpandObject(ctx, state.Mail, yandexServerlessTriggersSourceMailModel{}, diags).(yandexServerlessTriggersSourceMailModel), diags),
-		MaxMessage:        flattenYandexServerlessTriggersSourceMaxMessage(ctx, yandexServerlessTriggersSource.GetMaxMessage(), converter.ExpandObject(ctx, state.MaxMessage, yandexServerlessTriggersSourceMaxMessageModel{}, diags).(yandexServerlessTriggersSourceMaxMessageModel), diags),
-		ObjectStorage:     flattenYandexServerlessTriggersSourceObjectStorage(ctx, yandexServerlessTriggersSource.GetObjectStorage(), converter.ExpandObject(ctx, state.ObjectStorage, yandexServerlessTriggersSourceObjectStorageModel{}, diags).(yandexServerlessTriggersSourceObjectStorageModel), diags),
-		TelegramMessage:   flattenYandexServerlessTriggersSourceTelegramMessage(ctx, yandexServerlessTriggersSource.GetTelegramMessage(), converter.ExpandObject(ctx, state.TelegramMessage, yandexServerlessTriggersSourceTelegramMessageModel{}, diags).(yandexServerlessTriggersSourceTelegramMessageModel), diags),
-		Timer:             flattenYandexServerlessTriggersSourceTimer(ctx, yandexServerlessTriggersSource.GetTimer(), diags),
-		YandexForms:       flattenYandexServerlessTriggersSourceYandexForms(ctx, yandexServerlessTriggersSource.GetYandexForms(), converter.ExpandObject(ctx, state.YandexForms, yandexServerlessTriggersSourceYandexFormsModel{}, diags).(yandexServerlessTriggersSourceYandexFormsModel), diags),
-		YandexMessenger:   flattenYandexServerlessTriggersSourceYandexMessenger(ctx, yandexServerlessTriggersSource.GetYandexMessenger(), converter.ExpandObject(ctx, state.YandexMessenger, yandexServerlessTriggersSourceYandexMessengerModel{}, diags).(yandexServerlessTriggersSourceYandexMessengerModel), diags),
-		Yds:               flattenYandexServerlessTriggersSourceYds(ctx, yandexServerlessTriggersSource.GetYds(), converter.ExpandObject(ctx, state.Yds, yandexServerlessTriggersSourceYdsModel{}, diags).(yandexServerlessTriggersSourceYdsModel), diags),
-		Ymq:               flattenYandexServerlessTriggersSourceYmq(ctx, yandexServerlessTriggersSource.GetYmq(), converter.ExpandObject(ctx, state.Ymq, yandexServerlessTriggersSourceYmqModel{}, diags).(yandexServerlessTriggersSourceYmqModel), diags),
+		BillingBudget: flattenYandexServerlessTriggersSourceBillingBudget(ctx, yandexServerlessTriggersSource.GetBillingBudget(), diags),
+		ContainerRegistry: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "container_registry", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceContainerRegistryModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceContainerRegistry(ctx, yandexServerlessTriggersSource.GetContainerRegistry(), converter.ExpandObject(ctx, state.ContainerRegistry, yandexServerlessTriggersSourceContainerRegistryModel{}, diags).(yandexServerlessTriggersSourceContainerRegistryModel), diags)
+		}(),
+		IotBrokerMessage: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "iot_broker_message", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceIotBrokerMessageModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceIotBrokerMessage(ctx, yandexServerlessTriggersSource.GetIotBrokerMessage(), converter.ExpandObject(ctx, state.IotBrokerMessage, yandexServerlessTriggersSourceIotBrokerMessageModel{}, diags).(yandexServerlessTriggersSourceIotBrokerMessageModel), diags)
+		}(),
+		IotMessage: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "iot_message", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceIotMessageModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceIotMessage(ctx, yandexServerlessTriggersSource.GetIotMessage(), converter.ExpandObject(ctx, state.IotMessage, yandexServerlessTriggersSourceIotMessageModel{}, diags).(yandexServerlessTriggersSourceIotMessageModel), diags)
+		}(),
+		Logging: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "logging", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceLoggingModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceLogging(ctx, yandexServerlessTriggersSource.GetLogging(), converter.ExpandObject(ctx, state.Logging, yandexServerlessTriggersSourceLoggingModel{}, diags).(yandexServerlessTriggersSourceLoggingModel), diags)
+		}(),
+		Mail: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "mail", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceMailModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceMail(ctx, yandexServerlessTriggersSource.GetMail(), converter.ExpandObject(ctx, state.Mail, yandexServerlessTriggersSourceMailModel{}, diags).(yandexServerlessTriggersSourceMailModel), diags)
+		}(),
+		MaxMessage: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "max_message", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceMaxMessageModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceMaxMessage(ctx, yandexServerlessTriggersSource.GetMaxMessage(), converter.ExpandObject(ctx, state.MaxMessage, yandexServerlessTriggersSourceMaxMessageModel{}, diags).(yandexServerlessTriggersSourceMaxMessageModel), diags)
+		}(),
+		ObjectStorage: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "object_storage", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceObjectStorageModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceObjectStorage(ctx, yandexServerlessTriggersSource.GetObjectStorage(), converter.ExpandObject(ctx, state.ObjectStorage, yandexServerlessTriggersSourceObjectStorageModel{}, diags).(yandexServerlessTriggersSourceObjectStorageModel), diags)
+		}(),
+		TelegramMessage: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "telegram_message", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceTelegramMessageModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceTelegramMessage(ctx, yandexServerlessTriggersSource.GetTelegramMessage(), converter.ExpandObject(ctx, state.TelegramMessage, yandexServerlessTriggersSourceTelegramMessageModel{}, diags).(yandexServerlessTriggersSourceTelegramMessageModel), diags)
+		}(),
+		Timer: flattenYandexServerlessTriggersSourceTimer(ctx, yandexServerlessTriggersSource.GetTimer(), diags),
+		YandexForms: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "yandex_forms", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceYandexFormsModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceYandexForms(ctx, yandexServerlessTriggersSource.GetYandexForms(), converter.ExpandObject(ctx, state.YandexForms, yandexServerlessTriggersSourceYandexFormsModel{}, diags).(yandexServerlessTriggersSourceYandexFormsModel), diags)
+		}(),
+		YandexMessenger: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "yandex_messenger", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceYandexMessengerModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceYandexMessenger(ctx, yandexServerlessTriggersSource.GetYandexMessenger(), converter.ExpandObject(ctx, state.YandexMessenger, yandexServerlessTriggersSourceYandexMessengerModel{}, diags).(yandexServerlessTriggersSourceYandexMessengerModel), diags)
+		}(),
+		Yds: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "yds", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceYdsModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceYds(ctx, yandexServerlessTriggersSource.GetYds(), converter.ExpandObject(ctx, state.Yds, yandexServerlessTriggersSourceYdsModel{}, diags).(yandexServerlessTriggersSourceYdsModel), diags)
+		}(),
+		Ymq: func() types.Object {
+			if !resourceHasOneofField(yandexServerlessTriggersSource, "ymq", false) {
+				return types.ObjectNull(yandexServerlessTriggersSourceYmqModelType.AttrTypes)
+			}
+			return flattenYandexServerlessTriggersSourceYmq(ctx, yandexServerlessTriggersSource.GetYmq(), converter.ExpandObject(ctx, state.Ymq, yandexServerlessTriggersSourceYmqModel{}, diags).(yandexServerlessTriggersSourceYmqModel), diags)
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -1465,46 +1558,46 @@ func expandYandexServerlessTriggersSource(ctx context.Context, yandexServerlessT
 
 func expandYandexServerlessTriggersSourceModel(ctx context.Context, yandexServerlessTriggersSourceState yandexServerlessTriggersSourceModel, diags *diag.Diagnostics) *triggers.Source {
 	value := &triggers.Source{}
-	if !(yandexServerlessTriggersSourceState.BillingBudget.IsNull() || yandexServerlessTriggersSourceState.BillingBudget.IsUnknown() || yandexServerlessTriggersSourceState.BillingBudget.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.BillingBudget.IsNull() || yandexServerlessTriggersSourceState.BillingBudget.IsUnknown() || yandexServerlessTriggersSourceState.BillingBudget.Equal(types.Object{})) && resourceCanSetOneofField(value, "billing_budget", diags) {
 		value.SetBillingBudget(expandYandexServerlessTriggersSourceBillingBudget(ctx, yandexServerlessTriggersSourceState.BillingBudget, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.ContainerRegistry.IsNull() || yandexServerlessTriggersSourceState.ContainerRegistry.IsUnknown() || yandexServerlessTriggersSourceState.ContainerRegistry.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.ContainerRegistry.IsNull() || yandexServerlessTriggersSourceState.ContainerRegistry.IsUnknown() || yandexServerlessTriggersSourceState.ContainerRegistry.Equal(types.Object{})) && resourceCanSetOneofField(value, "container_registry", diags) {
 		value.SetContainerRegistry(expandYandexServerlessTriggersSourceContainerRegistry(ctx, yandexServerlessTriggersSourceState.ContainerRegistry, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.IotBrokerMessage.IsNull() || yandexServerlessTriggersSourceState.IotBrokerMessage.IsUnknown() || yandexServerlessTriggersSourceState.IotBrokerMessage.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.IotBrokerMessage.IsNull() || yandexServerlessTriggersSourceState.IotBrokerMessage.IsUnknown() || yandexServerlessTriggersSourceState.IotBrokerMessage.Equal(types.Object{})) && resourceCanSetOneofField(value, "iot_broker_message", diags) {
 		value.SetIotBrokerMessage(expandYandexServerlessTriggersSourceIotBrokerMessage(ctx, yandexServerlessTriggersSourceState.IotBrokerMessage, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.IotMessage.IsNull() || yandexServerlessTriggersSourceState.IotMessage.IsUnknown() || yandexServerlessTriggersSourceState.IotMessage.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.IotMessage.IsNull() || yandexServerlessTriggersSourceState.IotMessage.IsUnknown() || yandexServerlessTriggersSourceState.IotMessage.Equal(types.Object{})) && resourceCanSetOneofField(value, "iot_message", diags) {
 		value.SetIotMessage(expandYandexServerlessTriggersSourceIotMessage(ctx, yandexServerlessTriggersSourceState.IotMessage, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.Logging.IsNull() || yandexServerlessTriggersSourceState.Logging.IsUnknown() || yandexServerlessTriggersSourceState.Logging.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.Logging.IsNull() || yandexServerlessTriggersSourceState.Logging.IsUnknown() || yandexServerlessTriggersSourceState.Logging.Equal(types.Object{})) && resourceCanSetOneofField(value, "logging", diags) {
 		value.SetLogging(expandYandexServerlessTriggersSourceLogging(ctx, yandexServerlessTriggersSourceState.Logging, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.Mail.IsNull() || yandexServerlessTriggersSourceState.Mail.IsUnknown() || yandexServerlessTriggersSourceState.Mail.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.Mail.IsNull() || yandexServerlessTriggersSourceState.Mail.IsUnknown() || yandexServerlessTriggersSourceState.Mail.Equal(types.Object{})) && resourceCanSetOneofField(value, "mail", diags) {
 		value.SetMail(expandYandexServerlessTriggersSourceMail(ctx, yandexServerlessTriggersSourceState.Mail, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.MaxMessage.IsNull() || yandexServerlessTriggersSourceState.MaxMessage.IsUnknown() || yandexServerlessTriggersSourceState.MaxMessage.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.MaxMessage.IsNull() || yandexServerlessTriggersSourceState.MaxMessage.IsUnknown() || yandexServerlessTriggersSourceState.MaxMessage.Equal(types.Object{})) && resourceCanSetOneofField(value, "max_message", diags) {
 		value.SetMaxMessage(expandYandexServerlessTriggersSourceMaxMessage(ctx, yandexServerlessTriggersSourceState.MaxMessage, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.ObjectStorage.IsNull() || yandexServerlessTriggersSourceState.ObjectStorage.IsUnknown() || yandexServerlessTriggersSourceState.ObjectStorage.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.ObjectStorage.IsNull() || yandexServerlessTriggersSourceState.ObjectStorage.IsUnknown() || yandexServerlessTriggersSourceState.ObjectStorage.Equal(types.Object{})) && resourceCanSetOneofField(value, "object_storage", diags) {
 		value.SetObjectStorage(expandYandexServerlessTriggersSourceObjectStorage(ctx, yandexServerlessTriggersSourceState.ObjectStorage, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.TelegramMessage.IsNull() || yandexServerlessTriggersSourceState.TelegramMessage.IsUnknown() || yandexServerlessTriggersSourceState.TelegramMessage.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.TelegramMessage.IsNull() || yandexServerlessTriggersSourceState.TelegramMessage.IsUnknown() || yandexServerlessTriggersSourceState.TelegramMessage.Equal(types.Object{})) && resourceCanSetOneofField(value, "telegram_message", diags) {
 		value.SetTelegramMessage(expandYandexServerlessTriggersSourceTelegramMessage(ctx, yandexServerlessTriggersSourceState.TelegramMessage, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.Timer.IsNull() || yandexServerlessTriggersSourceState.Timer.IsUnknown() || yandexServerlessTriggersSourceState.Timer.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.Timer.IsNull() || yandexServerlessTriggersSourceState.Timer.IsUnknown() || yandexServerlessTriggersSourceState.Timer.Equal(types.Object{})) && resourceCanSetOneofField(value, "timer", diags) {
 		value.SetTimer(expandYandexServerlessTriggersSourceTimer(ctx, yandexServerlessTriggersSourceState.Timer, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.YandexForms.IsNull() || yandexServerlessTriggersSourceState.YandexForms.IsUnknown() || yandexServerlessTriggersSourceState.YandexForms.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.YandexForms.IsNull() || yandexServerlessTriggersSourceState.YandexForms.IsUnknown() || yandexServerlessTriggersSourceState.YandexForms.Equal(types.Object{})) && resourceCanSetOneofField(value, "yandex_forms", diags) {
 		value.SetYandexForms(expandYandexServerlessTriggersSourceYandexForms(ctx, yandexServerlessTriggersSourceState.YandexForms, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.YandexMessenger.IsNull() || yandexServerlessTriggersSourceState.YandexMessenger.IsUnknown() || yandexServerlessTriggersSourceState.YandexMessenger.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.YandexMessenger.IsNull() || yandexServerlessTriggersSourceState.YandexMessenger.IsUnknown() || yandexServerlessTriggersSourceState.YandexMessenger.Equal(types.Object{})) && resourceCanSetOneofField(value, "yandex_messenger", diags) {
 		value.SetYandexMessenger(expandYandexServerlessTriggersSourceYandexMessenger(ctx, yandexServerlessTriggersSourceState.YandexMessenger, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.Yds.IsNull() || yandexServerlessTriggersSourceState.Yds.IsUnknown() || yandexServerlessTriggersSourceState.Yds.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.Yds.IsNull() || yandexServerlessTriggersSourceState.Yds.IsUnknown() || yandexServerlessTriggersSourceState.Yds.Equal(types.Object{})) && resourceCanSetOneofField(value, "yds", diags) {
 		value.SetYds(expandYandexServerlessTriggersSourceYds(ctx, yandexServerlessTriggersSourceState.Yds, diags))
 	}
-	if !(yandexServerlessTriggersSourceState.Ymq.IsNull() || yandexServerlessTriggersSourceState.Ymq.IsUnknown() || yandexServerlessTriggersSourceState.Ymq.Equal(types.Object{})) {
+	if !(yandexServerlessTriggersSourceState.Ymq.IsNull() || yandexServerlessTriggersSourceState.Ymq.IsUnknown() || yandexServerlessTriggersSourceState.Ymq.Equal(types.Object{})) && resourceCanSetOneofField(value, "ymq", diags) {
 		value.SetYmq(expandYandexServerlessTriggersSourceYmq(ctx, yandexServerlessTriggersSourceState.Ymq, diags))
 	}
 	if diags.HasError() {
@@ -3549,10 +3642,20 @@ func flattenYandexServerlessTriggersSourceYandexForms(ctx context.Context,
 		return types.ObjectNull(yandexServerlessTriggersSourceYandexFormsModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexServerlessTriggersSourceYandexFormsModelType.AttrTypes, yandexServerlessTriggersSourceYandexFormsModel{
-		CloudOrganizationId: types.StringValue(yandexServerlessTriggersSourceYandexForms.GetCloudOrganizationId()),
-		OauthToken:          converter.SetUnknownStringValue(state.OauthToken),
-		OrganizationId:      types.StringValue(yandexServerlessTriggersSourceYandexForms.GetOrganizationId()),
-		SurveyId:            types.StringValue(yandexServerlessTriggersSourceYandexForms.GetSurveyId()),
+		CloudOrganizationId: func() types.String {
+			if !resourceHasOneofField(yandexServerlessTriggersSourceYandexForms, "cloud_organization_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexServerlessTriggersSourceYandexForms.GetCloudOrganizationId())
+		}(),
+		OauthToken: converter.SetUnknownStringValue(state.OauthToken),
+		OrganizationId: func() types.String {
+			if !resourceHasOneofField(yandexServerlessTriggersSourceYandexForms, "organization_id", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexServerlessTriggersSourceYandexForms.GetOrganizationId())
+		}(),
+		SurveyId: types.StringValue(yandexServerlessTriggersSourceYandexForms.GetSurveyId()),
 	})
 	diags.Append(diag...)
 	return value
@@ -3572,11 +3675,11 @@ func expandYandexServerlessTriggersSourceYandexForms(ctx context.Context, yandex
 
 func expandYandexServerlessTriggersSourceYandexFormsModel(ctx context.Context, yandexServerlessTriggersSourceYandexFormsState yandexServerlessTriggersSourceYandexFormsModel, diags *diag.Diagnostics) *triggers.YandexForms {
 	value := &triggers.YandexForms{}
-	if !(yandexServerlessTriggersSourceYandexFormsState.CloudOrganizationId.IsNull() || yandexServerlessTriggersSourceYandexFormsState.CloudOrganizationId.IsUnknown() || yandexServerlessTriggersSourceYandexFormsState.CloudOrganizationId.Equal(types.StringValue(""))) {
+	if !(yandexServerlessTriggersSourceYandexFormsState.CloudOrganizationId.IsNull() || yandexServerlessTriggersSourceYandexFormsState.CloudOrganizationId.IsUnknown()) && resourceCanSetOneofField(value, "cloud_organization_id", diags) {
 		value.SetCloudOrganizationId(yandexServerlessTriggersSourceYandexFormsState.CloudOrganizationId.ValueString())
 	}
 	value.SetOauthToken(yandexServerlessTriggersSourceYandexFormsState.OauthToken.ValueString())
-	if !(yandexServerlessTriggersSourceYandexFormsState.OrganizationId.IsNull() || yandexServerlessTriggersSourceYandexFormsState.OrganizationId.IsUnknown() || yandexServerlessTriggersSourceYandexFormsState.OrganizationId.Equal(types.StringValue(""))) {
+	if !(yandexServerlessTriggersSourceYandexFormsState.OrganizationId.IsNull() || yandexServerlessTriggersSourceYandexFormsState.OrganizationId.IsUnknown()) && resourceCanSetOneofField(value, "organization_id", diags) {
 		value.SetOrganizationId(yandexServerlessTriggersSourceYandexFormsState.OrganizationId.ValueString())
 	}
 	value.SetSurveyId(yandexServerlessTriggersSourceYandexFormsState.SurveyId.ValueString())

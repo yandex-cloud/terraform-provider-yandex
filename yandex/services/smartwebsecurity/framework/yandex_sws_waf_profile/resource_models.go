@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/reflect/protoreflect"
+
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -15,6 +17,22 @@ import (
 	waf "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/waf"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 )
+
+func resourceCanSetOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, diags *diag.Diagnostics) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	group := field.ContainingOneof()
+	if previous := m.WhichOneof(group); previous != nil && previous != field {
+		diags.AddError("Conflicting oneof fields", "Only one field of "+string(group.FullName())+" may be set. Both "+string(previous.Name())+" and "+string(name)+" have values.")
+		return false
+	}
+	return true
+}
+func resourceHasOneofField(msg protoreflect.ProtoMessage, name protoreflect.Name, keepIfUnreported bool) bool {
+	m := msg.ProtoReflect()
+	field := m.Descriptor().Fields().ByName(name)
+	return m.Has(field) || (keepIfUnreported && m.WhichOneof(field.ContainingOneof()) == nil)
+}
 
 type yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructModel struct {
 	Defined           types.Bool   `tfsdk:"defined"`
@@ -139,14 +157,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthoritySt
 		return types.ObjectNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStruct.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -166,28 +219,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStr
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -267,20 +320,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthoritySt
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityStringMatcherStructListsMatchersModelType)
 	}
@@ -954,16 +996,16 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntM
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_IntMatcher {
 	value := &smartwebsecurity.Condition_IntMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.EqMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.EqMatch.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.EqMatch.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.EqMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.EqMatch.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.EqMatch.Elements()) == 0) && resourceCanSetOneofField(value, "eq_match", diags) {
 		value.SetEqMatch(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatch(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.EqMatch, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.GeMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.GeMatch.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.GeMatch.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.GeMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.GeMatch.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.GeMatch.Elements()) == 0) && resourceCanSetOneofField(value, "ge_match", diags) {
 		value.SetGeMatch(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatch(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.GeMatch, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.LeMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.LeMatch.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.LeMatch.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.LeMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.LeMatch.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.LeMatch.Elements()) == 0) && resourceCanSetOneofField(value, "le_match", diags) {
 		value.SetLeMatch(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatch(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.LeMatch, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.NeMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.NeMatch.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.NeMatch.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.NeMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.NeMatch.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.NeMatch.Elements()) == 0) && resourceCanSetOneofField(value, "ne_match", diags) {
 		value.SetNeMatch(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatch(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructState.NeMatch, diags))
 	}
 	if diags.HasError() {
@@ -1007,20 +1049,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreInt
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatch *smartwebsecurity.Condition_IntEQMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatch == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatch.String() == (&smartwebsecurity.Condition_IntEQMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatchType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatchModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatchModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatchModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructEqMatchModelType)
 	}
@@ -1092,20 +1123,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreInt
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatch *smartwebsecurity.Condition_IntGEMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatch == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatch.String() == (&smartwebsecurity.Condition_IntGEMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatchType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatchModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatchModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatchModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructGeMatchModelType)
 	}
@@ -1177,20 +1197,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreInt
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatch *smartwebsecurity.Condition_IntLEMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatch == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatch.String() == (&smartwebsecurity.Condition_IntLEMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatchType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatchModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatchModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatchModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructLeMatchModelType)
 	}
@@ -1262,20 +1271,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreInt
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatch *smartwebsecurity.Condition_IntNEMatcher,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatch == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatch.String() == (&smartwebsecurity.Condition_IntNEMatcher{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatchModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatchType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatchModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatchType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatchModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatchType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatchModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatchModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatchModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatch == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBotScoreIntMatcherStructNeMatchModelType)
 	}
@@ -1538,14 +1536,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatch
 		state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValue.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueModelType, []attr.Value{value})
@@ -1570,28 +1603,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatche
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -1671,20 +1704,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatch
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionCookieMatcherStructValueListsMatchersModelType)
 	}
@@ -2383,14 +2405,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrint
 		return types.ObjectNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStruct.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -2410,28 +2467,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintS
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -2511,20 +2568,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrint
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintStringMatcherStructListsMatchersModelType)
 	}
@@ -3326,14 +3372,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatch
 		state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValue.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueModelType, []attr.Value{value})
@@ -3358,28 +3439,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatche
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -3459,20 +3540,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatch
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHeaderMatcherStructValueListsMatchersModelType)
 	}
@@ -4171,14 +4241,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodS
 		return types.ObjectNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStruct.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	return value
@@ -4198,28 +4303,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodSt
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -4299,20 +4404,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodS
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodStringMatcherStructListsMatchersModelType)
 	}
@@ -5114,14 +5208,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQ
 		state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValue.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueModelType, []attr.Value{value})
@@ -5146,28 +5275,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQu
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -5247,20 +5376,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQ
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriQueryMatcherStructValueListsMatchersModelType)
 	}
@@ -6836,14 +6954,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAu
 		state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherModelType, []attr.Value{value})
@@ -6868,28 +7021,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAut
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -6969,20 +7122,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAu
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionAuthorityAuthorityMatcherListsMatchersModelType)
 	}
@@ -7798,14 +7940,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMat
 		state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherModelType, []attr.Value{value})
@@ -7830,28 +8007,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatc
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -7931,20 +8108,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMat
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionBodyBodyMatcherListsMatchersModelType)
 	}
@@ -9728,14 +9894,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrint
 		state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3Matcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherModelType, []attr.Value{value})
@@ -9760,28 +9961,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJ
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -9861,20 +10062,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrint
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa3MatcherListsMatchersModelType)
 	}
@@ -10642,14 +10832,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrint
 		state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4Matcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherModelType, []attr.Value{value})
@@ -10674,28 +10899,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJ
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -10775,20 +11000,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrint
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionFingerPrintJa4MatcherListsMatchersModelType)
 	}
@@ -11710,14 +11924,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodH
 		state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcher.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherModelType, []attr.Value{value})
@@ -11742,28 +11991,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHt
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -11843,20 +12092,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodH
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionHttpMethodHttpMethodMatcherListsMatchersModelType)
 	}
@@ -12732,14 +12970,49 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriP
 		state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathType[0]
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathModel{
-		Defined:           types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetDefined()),
-		ExactMatch:        types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetExactMatch()),
-		ExactNotMatch:     types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetExactNotMatch()),
-		ListsMatchers:     flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetListsMatchers(), state.ListsMatchers, diags),
-		PireRegexMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetPireRegexMatch()),
-		PireRegexNotMatch: types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetPireRegexNotMatch()),
-		PrefixMatch:       types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetPrefixMatch()),
-		PrefixNotMatch:    types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetPrefixNotMatch()),
+		Defined: func() types.Bool {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath, "defined", false) {
+				return types.BoolNull()
+			}
+			return types.BoolValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetDefined())
+		}(),
+		ExactMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath, "exact_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetExactMatch())
+		}(),
+		ExactNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath, "exact_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetExactNotMatch())
+		}(),
+		ListsMatchers: flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetListsMatchers(), state.ListsMatchers, diags),
+		PireRegexMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath, "pire_regex_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetPireRegexMatch())
+		}(),
+		PireRegexNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath, "pire_regex_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetPireRegexNotMatch())
+		}(),
+		PrefixMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath, "prefix_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetPrefixMatch())
+		}(),
+		PrefixNotMatch: func() types.String {
+			if !resourceHasOneofField(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath, "prefix_not_match", false) {
+				return types.StringNull()
+			}
+			return types.StringValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPath.GetPrefixNotMatch())
+		}(),
 	})
 	diags.Append(diag...)
 	valueList, diag := types.ListValue(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathModelType, []attr.Value{value})
@@ -12764,28 +13037,28 @@ func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPa
 
 func expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathModel(ctx context.Context, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathModel, diags *diag.Diagnostics) *smartwebsecurity.Condition_StringMatcher {
 	value := &smartwebsecurity.Condition_StringMatcher{}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.Defined.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.Defined.Equal(types.BoolValue(false))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.Defined.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.Defined.IsUnknown()) && resourceCanSetOneofField(value, "defined", diags) {
 		value.SetDefined(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.Defined.ValueBool())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_match", diags) {
 		value.SetExactMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "exact_not_match", diags) {
 		value.SetExactNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ExactNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ListsMatchers.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ListsMatchers.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ListsMatchers.IsUnknown() || len(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ListsMatchers.Elements()) == 0) && resourceCanSetOneofField(value, "lists_matchers", diags) {
 		value.SetListsMatchers(expandYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchers(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.ListsMatchers, diags))
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_match", diags) {
 		value.SetPireRegexMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "pire_regex_not_match", diags) {
 		value.SetPireRegexNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PireRegexNotMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_match", diags) {
 		value.SetPrefixMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixMatch.ValueString())
 	}
-	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixNotMatch.IsUnknown() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixNotMatch.Equal(types.StringValue(""))) {
+	if !(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixNotMatch.IsNull() || yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixNotMatch.IsUnknown()) && resourceCanSetOneofField(value, "prefix_not_match", diags) {
 		value.SetPrefixNotMatch(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathState.PrefixNotMatch.ValueString())
 	}
 	if diags.HasError() {
@@ -12865,20 +13138,9 @@ func flattenYandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriP
 	yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchers *smartwebsecurity.Condition_ListsMatchers,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchers == nil || (yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchers.String() == (&smartwebsecurity.Condition_ListsMatchers{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchersModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchersType := make([]yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchersModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchersType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchersModelType)
-				}
-				state = yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchersType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchersModelType.AttrTypes, yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchersModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchersModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchers == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileExclusionRuleStructConditionRequestUriPathListsMatchersModelType)
 	}
@@ -16460,15 +16722,15 @@ func expandYandexSwsWafProfileWafProfileRuleSetStruct(ctx context.Context, yande
 func expandYandexSwsWafProfileWafProfileRuleSetStructModel(ctx context.Context, yandexSwsWafProfileWafProfileRuleSetStructState yandexSwsWafProfileWafProfileRuleSetStructModel, diags *diag.Diagnostics) *waf.WafProfile_WafProfileRuleSet {
 	value := &waf.WafProfile_WafProfileRuleSet{}
 	value.SetAction(waf.WafProfile_WafProfileRuleSet_RuleSetAction(waf.WafProfile_WafProfileRuleSet_RuleSetAction_value[yandexSwsWafProfileWafProfileRuleSetStructState.Action.ValueString()]))
-	if !(yandexSwsWafProfileWafProfileRuleSetStructState.CoreRuleSet.IsNull() || yandexSwsWafProfileWafProfileRuleSetStructState.CoreRuleSet.IsUnknown() || len(yandexSwsWafProfileWafProfileRuleSetStructState.CoreRuleSet.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileRuleSetStructState.CoreRuleSet.IsNull() || yandexSwsWafProfileWafProfileRuleSetStructState.CoreRuleSet.IsUnknown() || len(yandexSwsWafProfileWafProfileRuleSetStructState.CoreRuleSet.Elements()) == 0) && resourceCanSetOneofField(value, "core_rule_set", diags) {
 		value.SetCoreRuleSet(expandYandexSwsWafProfileWafProfileRuleSetStructCoreRuleSet(ctx, yandexSwsWafProfileWafProfileRuleSetStructState.CoreRuleSet, diags))
 	}
 	value.SetIsEnabled(yandexSwsWafProfileWafProfileRuleSetStructState.IsEnabled.ValueBool())
-	if !(yandexSwsWafProfileWafProfileRuleSetStructState.MlRuleSet.IsNull() || yandexSwsWafProfileWafProfileRuleSetStructState.MlRuleSet.IsUnknown() || len(yandexSwsWafProfileWafProfileRuleSetStructState.MlRuleSet.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileRuleSetStructState.MlRuleSet.IsNull() || yandexSwsWafProfileWafProfileRuleSetStructState.MlRuleSet.IsUnknown() || len(yandexSwsWafProfileWafProfileRuleSetStructState.MlRuleSet.Elements()) == 0) && resourceCanSetOneofField(value, "ml_rule_set", diags) {
 		value.SetMlRuleSet(expandYandexSwsWafProfileWafProfileRuleSetStructMlRuleSet(ctx, yandexSwsWafProfileWafProfileRuleSetStructState.MlRuleSet, diags))
 	}
 	value.SetPriority((yandexSwsWafProfileWafProfileRuleSetStructState.Priority.ValueInt64()))
-	if !(yandexSwsWafProfileWafProfileRuleSetStructState.YaRuleSet.IsNull() || yandexSwsWafProfileWafProfileRuleSetStructState.YaRuleSet.IsUnknown() || len(yandexSwsWafProfileWafProfileRuleSetStructState.YaRuleSet.Elements()) == 0) {
+	if !(yandexSwsWafProfileWafProfileRuleSetStructState.YaRuleSet.IsNull() || yandexSwsWafProfileWafProfileRuleSetStructState.YaRuleSet.IsUnknown() || len(yandexSwsWafProfileWafProfileRuleSetStructState.YaRuleSet.Elements()) == 0) && resourceCanSetOneofField(value, "ya_rule_set", diags) {
 		value.SetYaRuleSet(expandYandexSwsWafProfileWafProfileRuleSetStructYaRuleSet(ctx, yandexSwsWafProfileWafProfileRuleSetStructState.YaRuleSet, diags))
 	}
 	if diags.HasError() {
@@ -16536,20 +16798,9 @@ func flattenYandexSwsWafProfileWafProfileRuleSetStructCoreRuleSet(ctx context.Co
 	yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSet *waf.WafProfile_WafProfileRuleSet_WafProfileCoreRuleSet,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSet == nil || (yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSet.String() == (&waf.WafProfile_WafProfileRuleSet_WafProfileCoreRuleSet{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSetModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSetType := make([]yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSetModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSetType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSetModelType)
-				}
-				state = yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSetType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSetModelType.AttrTypes, yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSetModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSetModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSet == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileRuleSetStructCoreRuleSetModelType)
 	}
@@ -16773,20 +17024,9 @@ func flattenYandexSwsWafProfileWafProfileRuleSetStructMlRuleSet(ctx context.Cont
 	yandexSwsWafProfileWafProfileRuleSetStructMlRuleSet *waf.WafProfile_WafProfileRuleSet_WafProfileMlRuleSet,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileRuleSetStructMlRuleSet == nil || (yandexSwsWafProfileWafProfileRuleSetStructMlRuleSet.String() == (&waf.WafProfile_WafProfileRuleSet_WafProfileMlRuleSet{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileRuleSetStructMlRuleSetModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileRuleSetStructMlRuleSetType := make([]yandexSwsWafProfileWafProfileRuleSetStructMlRuleSetModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileRuleSetStructMlRuleSetType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileRuleSetStructMlRuleSetModelType)
-				}
-				state = yandexSwsWafProfileWafProfileRuleSetStructMlRuleSetType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileRuleSetStructMlRuleSetModelType.AttrTypes, yandexSwsWafProfileWafProfileRuleSetStructMlRuleSetModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileRuleSetStructMlRuleSetModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileRuleSetStructMlRuleSet == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileRuleSetStructMlRuleSetModelType)
 	}
@@ -17045,20 +17285,9 @@ func flattenYandexSwsWafProfileWafProfileRuleSetStructYaRuleSet(ctx context.Cont
 	yandexSwsWafProfileWafProfileRuleSetStructYaRuleSet *waf.WafProfile_WafProfileRuleSet_WafProfileYaRuleSet,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileWafProfileRuleSetStructYaRuleSet == nil || (yandexSwsWafProfileWafProfileRuleSetStructYaRuleSet.String() == (&waf.WafProfile_WafProfileRuleSet_WafProfileYaRuleSet{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileWafProfileRuleSetStructYaRuleSetModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileWafProfileRuleSetStructYaRuleSetType := make([]yandexSwsWafProfileWafProfileRuleSetStructYaRuleSetModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileWafProfileRuleSetStructYaRuleSetType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileWafProfileRuleSetStructYaRuleSetModelType)
-				}
-				state = yandexSwsWafProfileWafProfileRuleSetStructYaRuleSetType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileWafProfileRuleSetStructYaRuleSetModelType.AttrTypes, yandexSwsWafProfileWafProfileRuleSetStructYaRuleSetModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileWafProfileRuleSetStructYaRuleSetModelType, []attr.Value{value})
+	if yandexSwsWafProfileWafProfileRuleSetStructYaRuleSet == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileWafProfileRuleSetStructYaRuleSetModelType)
 	}
@@ -17517,7 +17746,7 @@ func expandYandexSwsWafProfileModel(ctx context.Context, yandexSwsWafProfileStat
 	value := &waf.WafProfile{}
 	value.SetAnalyzeRequestBody(expandYandexSwsWafProfileAnalyzeRequestBody(ctx, yandexSwsWafProfileState.AnalyzeRequestBody, diags))
 	value.SetCloudId(yandexSwsWafProfileState.CloudId.ValueString())
-	if !(yandexSwsWafProfileState.CoreRuleSet.IsNull() || yandexSwsWafProfileState.CoreRuleSet.IsUnknown() || len(yandexSwsWafProfileState.CoreRuleSet.Elements()) == 0) {
+	if !(yandexSwsWafProfileState.CoreRuleSet.IsNull() || yandexSwsWafProfileState.CoreRuleSet.IsUnknown() || len(yandexSwsWafProfileState.CoreRuleSet.Elements()) == 0) && resourceCanSetOneofField(value, "core_rule_set", diags) {
 		value.SetCoreRuleSet(expandYandexSwsWafProfileCoreRuleSet(ctx, yandexSwsWafProfileState.CoreRuleSet, diags))
 	}
 	value.SetCreatedAt(converter.ParseTimestamp(yandexSwsWafProfileState.CreatedAt.ValueString(), diags))
@@ -17709,20 +17938,9 @@ func flattenYandexSwsWafProfileCoreRuleSet(ctx context.Context,
 	yandexSwsWafProfileCoreRuleSet *waf.WafProfile_CoreRuleSet,
 	listState types.List,
 	diags *diag.Diagnostics) types.List {
-	if yandexSwsWafProfileCoreRuleSet == nil || (yandexSwsWafProfileCoreRuleSet.String() == (&waf.WafProfile_CoreRuleSet{}).String()) {
-		if !listState.IsNull() && len(listState.Elements()) != 0 {
-			var state yandexSwsWafProfileCoreRuleSetModel
-			if !listState.IsNull() && len(listState.Elements()) != 0 {
-				yandexSwsWafProfileCoreRuleSetType := make([]yandexSwsWafProfileCoreRuleSetModel, 0, len(listState.Elements()))
-				diags.Append(listState.ElementsAs(ctx, &yandexSwsWafProfileCoreRuleSetType, false)...)
-				if diags.HasError() {
-					return types.ListNull(yandexSwsWafProfileCoreRuleSetModelType)
-				}
-				state = yandexSwsWafProfileCoreRuleSetType[0]
-			}
-			value, diag := types.ObjectValueFrom(ctx, yandexSwsWafProfileCoreRuleSetModelType.AttrTypes, yandexSwsWafProfileCoreRuleSetModelFillUnknown(state))
-			diags.Append(diag...)
-			return types.ListValueMust(yandexSwsWafProfileCoreRuleSetModelType, []attr.Value{value})
+	if yandexSwsWafProfileCoreRuleSet == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
 		}
 		return types.ListNull(yandexSwsWafProfileCoreRuleSetModelType)
 	}
