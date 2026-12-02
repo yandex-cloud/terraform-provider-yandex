@@ -6,6 +6,7 @@ import (
 	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
 
 	"context"
+	"errors"
 	"fmt"
 	"regexp"
 	"sort"
@@ -1661,12 +1662,11 @@ resource "yandex_mdb_mysql_cluster" "%s" {
 `, resourceName)
 }
 
-// Requires an endpoint and folder where MySQL 9.7 creation is enabled.
+// Requires an endpoint and folder where MySQL 9.7 creation and upgrades are enabled.
 func TestAccMDBMySQLCluster_mysql97(t *testing.T) {
 	t.Parallel()
 	for _, resourceType := range []string{"yandex_mdb_mysql_cluster", "yandex_mdb_mysql_cluster_v2"} {
-		// Restore "8.4" after the MDB semi-sync fix for HA upgrades to 9.7.
-		for _, initialVersion := range []string{"9.7"} {
+		for _, initialVersion := range []string{"9.7", "8.4"} {
 			t.Run(resourceType+"/from_"+initialVersion, func(t *testing.T) {
 				suite := testSuite{acceptance.New(t)}
 				name := acctest.RandomWithPrefix("tf-mysql97")
@@ -1724,6 +1724,18 @@ func TestAccMDBMySQLCluster_mysql97(t *testing.T) {
 						},
 						importStep,
 						{
+							PreConfig: func() {
+								if initialVersion != "8.4" {
+									return
+								}
+								cfg, err := suite.Config()
+								if err != nil {
+									t.Fatal(err)
+								}
+								if err := waitForMySQLClusterReadyForUpgrade(t.Context(), mysqlsdk.NewClusterClient(cfg.SDK), clusterID); err != nil {
+									t.Fatal(err)
+								}
+							},
 							Config: updatedConfig,
 							ConfigPlanChecks: resource.ConfigPlanChecks{
 								PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate)},
@@ -1761,6 +1773,55 @@ func TestAccMDBMySQLCluster_mysql97(t *testing.T) {
 				})
 			})
 		}
+	}
+}
+
+func waitForMySQLClusterReadyForUpgrade(ctx context.Context, client mysqlsdk.ClusterClient, clusterID string) error {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+	defer cancel()
+
+	var lastCluster *mysql.Cluster
+	var lastHosts []string
+	check := func() (bool, error) {
+		probeCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		defer cancel()
+		cluster, err := client.Get(probeCtx, &mysql.GetClusterRequest{ClusterId: clusterID})
+		if err != nil {
+			return false, fmt.Errorf("get cluster: %w", err)
+		}
+		lastCluster = cluster
+		hosts, err := client.HostsIterator(probeCtx, &mysql.ListClusterHostsRequest{ClusterId: clusterID}).TakeAll()
+		if err != nil {
+			return false, fmt.Errorf("list hosts: %w", err)
+		}
+		aliveRoles := make(map[mysql.Host_Role]bool)
+		lastHosts = lastHosts[:0]
+		for _, host := range hosts {
+			lastHosts = append(lastHosts, fmt.Sprintf("%s=%s/%s", host.GetName(), host.GetRole(), host.GetHealth()))
+			if host.GetHealth() == mysql.Host_ALIVE {
+				aliveRoles[host.GetRole()] = true
+			}
+		}
+		return cluster.GetStatus() == mysql.Cluster_RUNNING && cluster.GetHealth() == mysql.Cluster_ALIVE &&
+			len(hosts) == 2 && aliveRoles[mysql.Host_MASTER] && aliveRoles[mysql.Host_REPLICA], nil
+	}
+
+	for {
+		ready, err := check()
+		if ready {
+			return nil
+		}
+		code := status.Code(err)
+		if err == nil || code == codes.Unavailable || code == codes.DeadlineExceeded || errors.Is(err, context.DeadlineExceeded) {
+			select {
+			case <-time.After(10 * time.Second):
+				continue
+			case <-ctx.Done():
+				err = errors.Join(ctx.Err(), err)
+			}
+		}
+		return fmt.Errorf("waiting for MySQL cluster %s before upgrade (status=%s health=%s hosts=%v): %w",
+			clusterID, lastCluster.GetStatus(), lastCluster.GetHealth(), lastHosts, err)
 	}
 }
 
