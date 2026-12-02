@@ -3,13 +3,16 @@ package mdb_redis_cluster_v2_test
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/redis/framework/mdb_redis_cluster_v2"
 )
 
 const diskEncryptionKeyResource = `
@@ -1001,7 +1004,9 @@ func TestAccMDBRedisClusterV2_empty_labels(t *testing.T) {
 // TestAccMDBRedisClusterV2_create_with_falsy_config verifies that a cluster can be
 // created with explicit "falsy" config values (timeout=0, notify_keyspace_events="",
 // use_luajit=false, io_threads_allowed=false) without triggering
-// "inconsistent values for sensitive attribute" error.
+// "inconsistent values for sensitive attribute" error, and that adding
+// notify_keyspace_events="" to an existing cluster does not send a no-op update
+// ("FailedPrecondition: no changes detected").
 // Reproduces MDBEXTSUPPORT-3921.
 func TestAccMDBRedisClusterV2_create_with_falsy_config(t *testing.T) {
 	t.Parallel()
@@ -1023,7 +1028,31 @@ func TestAccMDBRedisClusterV2_create_with_falsy_config(t *testing.T) {
 	ops := []Op{
 		OpCreate,
 	}
+	modifiedOps := []Op{
+		OpCreate,
+		OpModify,
+	}
+	resetOps := []Op{
+		OpCreate,
+		OpModify,
+		OpModify,
+	}
 	conf := testAccBaseConfig(redisName, redisDesc)
+	falsyConfig := func(notifyKeyspaceEvents *string) *redisConfigTest {
+		return &redisConfigTest{
+			Config: &config{
+				Version:              &version,
+				Password:             &password,
+				Timeout:              newPtr(0),
+				NotifyKeyspaceEvents: notifyKeyspaceEvents,
+				UseLuajit:            newPtr(false),
+				IoThreadsAllowed:     newPtr(false),
+			},
+			TlsEnabled:         &tlsEnabled,
+			Hosts:              nonShardedHosts,
+			DeletionProtection: newPtr(false),
+		}
+	}
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
@@ -1032,19 +1061,7 @@ func TestAccMDBRedisClusterV2_create_with_falsy_config(t *testing.T) {
 		Steps: []resource.TestStep{
 			// Create Redis Cluster with falsy config values
 			{
-				Config: makeConfig(t, conf, &redisConfigTest{
-					Config: &config{
-						Version:              &version,
-						Password:             &password,
-						Timeout:              newPtr(0),
-						NotifyKeyspaceEvents: newPtr(""),
-						UseLuajit:            newPtr(false),
-						IoThreadsAllowed:     newPtr(false),
-					},
-					TlsEnabled:         &tlsEnabled,
-					Hosts:              nonShardedHosts,
-					DeletionProtection: newPtr(false),
-				}),
+				Config: makeConfig(t, conf, falsyConfig(newPtr(""))),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckMDBRedisClusterExists(redisResource, &r, 1, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
@@ -1073,8 +1090,72 @@ func TestAccMDBRedisClusterV2_create_with_falsy_config(t *testing.T) {
 					"config.notify_keyspace_events",
 				},
 			},
+			// Set notify_keyspace_events to a non-empty value
+			{
+				Config: makeConfig(t, conf, falsyConfig(newPtr("Ex"))),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(redisResource, "config.notify_keyspace_events", "Ex"),
+					testAccCheckMDBRedisOperations(redisResource, modifiedOps),
+				),
+			},
+			// Reset notify_keyspace_events to an explicit empty string through the API
+			{
+				Config: makeConfig(t, conf, falsyConfig(newPtr(""))),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(redisResource, "config.notify_keyspace_events", ""),
+					testAccCheckMDBRedisOperations(redisResource, resetOps),
+				),
+			},
+			// Remove notify_keyspace_events: "" and unset are the same server value, no API call
+			{
+				Config: makeConfig(t, conf, falsyConfig(nil)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr(redisResource, "config.notify_keyspace_events"),
+					testAccCheckMDBRedisOperations(redisResource, resetOps),
+				),
+			},
+			// Add notify_keyspace_events="" to the existing cluster, no API call
+			{
+				Config: makeConfig(t, conf, falsyConfig(newPtr(""))),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(redisResource, "config.notify_keyspace_events", ""),
+					testAccCheckMDBRedisOperations(redisResource, resetOps),
+				),
+			},
 		},
 	})
+}
+
+func TestConfigEvalUpdateMaskNotifyKeyspaceEvents(t *testing.T) {
+	const notifyPath = "config_spec.redis.notify_keyspace_events"
+
+	cases := []struct {
+		name  string
+		state types.String
+		plan  types.String
+		want  []string
+	}{
+		{name: "null to empty string", state: types.StringNull(), plan: types.StringValue(""), want: nil},
+		{name: "empty string to null", state: types.StringValue(""), plan: types.StringNull(), want: nil},
+		{name: "empty string unchanged", state: types.StringValue(""), plan: types.StringValue(""), want: nil},
+		{name: "value unchanged", state: types.StringValue("Ex"), plan: types.StringValue("Ex"), want: nil},
+		{name: "null to value", state: types.StringNull(), plan: types.StringValue("Ex"), want: []string{notifyPath}},
+		{name: "value to empty string", state: types.StringValue("Ex"), plan: types.StringValue(""), want: []string{notifyPath}},
+		{name: "value to null", state: types.StringValue("Ex"), plan: types.StringNull(), want: []string{notifyPath}},
+		{name: "value to other value", state: types.StringValue("Ex"), plan: types.StringValue("Elg"), want: []string{notifyPath}},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var state, plan mdb_redis_cluster_v2.Config
+			state.NotifyKeyspaceEvents = tc.state
+			plan.NotifyKeyspaceEvents = tc.plan
+
+			if got := plan.EvalUpdateMask(&state); !slices.Equal(got, tc.want) {
+				t.Fatalf("EvalUpdateMask() = %v, want %v", got, tc.want)
+			}
+		})
+	}
 }
 
 /*func TestAccMDBRedisClusterV2_diskEncryption(t *testing.T) {

@@ -219,7 +219,8 @@ func (c Config) EvalUpdateMask(o *Config) []string {
 	if !c.MaxmemoryPolicy.Equal(o.MaxmemoryPolicy) {
 		updateMask = append(updateMask, "maxmemory_policy")
 	}
-	if !c.NotifyKeyspaceEvents.Equal(o.NotifyKeyspaceEvents) {
+	// API stores notify_keyspace_events="" as unset, so null and "" are the same server value.
+	if c.NotifyKeyspaceEvents.ValueString() != o.NotifyKeyspaceEvents.ValueString() {
 		updateMask = append(updateMask, "notify_keyspace_events")
 	}
 	if !c.SlowlogLogSlowerThan.Equal(o.SlowlogLogSlowerThan) {

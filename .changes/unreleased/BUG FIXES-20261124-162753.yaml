@@ -1,0 +1,3 @@
+kind: BUG FIXES
+body: 'redis: fix "no changes detected" error in yandex_mdb_redis_cluster_v2 when notify_keyspace_events = "" is added to or removed from an existing cluster, and detect out-of-band resets of notify_keyspace_events'
+time: 2026-11-24T16:27:53+03:00

@@ -101,6 +101,38 @@ func TestConfigToStatePreservesStateOnlyFields(t *testing.T) {
 	}
 }
 
+func TestConfigToStateNotifyKeyspaceEvents(t *testing.T) {
+	ctx := context.Background()
+	cases := []struct {
+		name    string
+		current types.String
+		api     string
+		want    types.String
+	}{
+		{name: "explicit empty string is kept", current: types.StringValue(""), api: "", want: types.StringValue("")},
+		{name: "out-of-band reset is detected", current: types.StringValue("Ex"), api: "", want: types.StringNull()},
+		{name: "unset stays null", current: types.StringNull(), api: "", want: types.StringNull()},
+		{name: "api value replaces empty string", current: types.StringValue(""), api: "Ex", want: types.StringValue("Ex")},
+		{name: "api value replaces null", current: types.StringNull(), api: "Ex", want: types.StringValue("Ex")},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			apiConfig := testRedisAPIConfig()
+			apiConfig.Redis.UserConfig.NotifyKeyspaceEvents = tc.api
+
+			var diagnostics diag.Diagnostics
+			got := configToState(ctx, apiConfig, configModel{NotifyKeyspaceEvents: tc.current}, &diagnostics)
+			if diagnostics.HasError() {
+				t.Fatalf("configToState() diagnostics: %#v", diagnostics)
+			}
+			if !got.NotifyKeyspaceEvents.Equal(tc.want) {
+				t.Fatalf("notify_keyspace_events = %#v, want %#v", got.NotifyKeyspaceEvents, tc.want)
+			}
+		})
+	}
+}
+
 func assertModelMatchesAttributes[T any](t *testing.T, model any, attributes map[string]T) {
 	t.Helper()
 
