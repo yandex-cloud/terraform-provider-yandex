@@ -7,13 +7,18 @@ import (
 
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 	"google.golang.org/genproto/protobuf/field_mask"
 
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	postgresqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/postgresql/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+
 	svc_postgresql "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/postgresql/pluginsdk"
 )
 
@@ -32,7 +37,7 @@ func sweepAllMDBPostgreSQLClusterV2(_ string) error {
 
 	resp, err := postgresqlsdk.NewClusterClient(conf.SDK).List(context.Background(), &postgresql.ListClustersRequest{
 		FolderId: conf.FolderID,
-		PageSize: sdkcommon.DefaultMDBPageSize,
+		PageSize: mdbsdkcommon.DefaultMDBPageSize,
 	})
 	if err != nil {
 		return fmt.Errorf("error getting PostgreSQL clusters: %s", err)

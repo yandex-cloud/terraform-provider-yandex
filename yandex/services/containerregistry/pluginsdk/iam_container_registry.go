@@ -7,10 +7,13 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	containerregistrysdk "github.com/yandex-cloud/go-sdk/services/containerregistry/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -31,7 +34,7 @@ type ContainerRegistryIamUpdater struct {
 	Config     *providerconfig.Config
 }
 
-func newContainerRegistryIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func newContainerRegistryIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &ContainerRegistryIamUpdater{
 		registryID: d.Get("registry_id").(string),
 		Config:     config,
@@ -43,15 +46,15 @@ func containerRegistryIDParseFunc(d *schema.ResourceData, _ *providerconfig.Conf
 	return nil
 }
 
-func (u *ContainerRegistryIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *ContainerRegistryIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetContainerRegistryAccessBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *ContainerRegistryIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *ContainerRegistryIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	req := &access.SetAccessBindingsRequest{
 		ResourceId:     u.registryID,
 		AccessBindings: policy.Bindings,
@@ -74,7 +77,7 @@ func (u *ContainerRegistryIamUpdater) SetResourceIamPolicy(ctx context.Context, 
 	return nil
 }
 
-func (u *ContainerRegistryIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
+func (u *ContainerRegistryIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
 	bSize := yandexContainerRegistryUpdateAccessBindingsBatchSize
 	deltas := policy.Deltas
 	dLen := len(deltas)

@@ -6,19 +6,22 @@ import (
 	"log"
 	"time"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	greenplumsdk "github.com/yandex-cloud/go-sdk/services/mdb/greenplum/v1"
-
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -157,7 +160,7 @@ func ResourceYandexMDBGreenplumCluster() *schema.Resource {
 							Description:  "Timestamp of the moment to which the Greenplum cluster should be restored. (Format: `2006-01-02T15:04:05` - UTC). When not set, current time is used.",
 							Optional:     true,
 							ForceNew:     true,
-							ValidateFunc: sdkcommon.StringToTimeValidateFunc,
+							ValidateFunc: mdbsdkcommon.StringToTimeValidateFunc,
 						},
 						"restore_pxf": {
 							Type:        schema.TypeBool,
@@ -345,7 +348,7 @@ func ResourceYandexMDBGreenplumCluster() *schema.Resource {
 						"day": {
 							Type:         schema.TypeString,
 							Description:  "Day of the week (in `DDD` format). Allowed values: `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT`, `SUN`.",
-							ValidateFunc: sdkcommon.MdbMaintenanceWindowSchemaValidateFunc,
+							ValidateFunc: mdbsdkcommon.MdbMaintenanceWindowSchemaValidateFunc,
 							Optional:     true,
 						},
 						"hour": {
@@ -914,7 +917,7 @@ func PrepareCreateGreenplumClusterRequest(d *schema.ResourceData, meta *provider
 		return nil, fmt.Errorf("error resolving environment while creating Greenplum Cluster: %s", err)
 	}
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, meta)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, meta)
 	if err != nil {
 		return nil, fmt.Errorf("error while expanding network id on Greenplum Cluster create: %s", err)
 	}
@@ -1098,7 +1101,7 @@ func readGreenplumClusterRead(d *schema.ResourceData, meta interface{}, datasour
 		return err
 	}
 
-	if err := d.Set("backup_window_start", sdkcommon.FlattenMDBBackupWindowStart(cluster.Config.BackupWindowStart)); err != nil {
+	if err := d.Set("backup_window_start", mdbsdkcommon.FlattenMDBBackupWindowStart(cluster.Config.BackupWindowStart)); err != nil {
 		return err
 	}
 
@@ -1116,7 +1119,7 @@ func listGreenplumMasterHosts(ctx context.Context, config *providerconfig.Config
 	for {
 		resp, err := greenplumsdk.NewClusterClient(config.SDK).ListMasterHosts(ctx, &greenplum.ListClusterHostsRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1141,7 +1144,7 @@ func listGreenplumSegmentHosts(ctx context.Context, config *providerconfig.Confi
 	for {
 		resp, err := greenplumsdk.NewClusterClient(config.SDK).ListSegmentHosts(ctx, &greenplum.ListClusterHostsRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1265,7 +1268,7 @@ func prepareUpdateGreenplumClusterRequest(d *schema.ResourceData, config *provid
 		return nil, fmt.Errorf("error while expanding maintenance_window on Greenplum Cluster update: %s", err)
 	}
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, config)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, config)
 	if err != nil {
 		return nil, fmt.Errorf("error while expanding network id on Greenplum Cluster update: %s", err)
 	}

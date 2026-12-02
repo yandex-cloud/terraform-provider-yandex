@@ -10,6 +10,7 @@ import (
 	mysqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 )
 
 const (
@@ -74,7 +75,7 @@ func resourceYandexMDBMySQLDatabaseCreate(d *schema.ResourceData, meta interface
 		return mysqlsdk.NewDatabaseClient(config.SDK).Create(ctx, request)
 	})
 
-	databaseID := sdkcommon.ConstructResourceId(request.ClusterId, request.DatabaseSpec.Name)
+	databaseID := mdbsdkcommon.ConstructResourceId(request.ClusterId, request.DatabaseSpec.Name)
 	d.SetId(databaseID)
 
 	if err != nil {
@@ -98,7 +99,7 @@ func resourceYandexMDBMySQLDatabaseRead(d *schema.ResourceData, meta interface{}
 	ctx, cancel := config.ContextWithTimeout(d.Timeout(schema.TimeoutRead))
 	defer cancel()
 
-	clusterID, dbname, err := sdkcommon.DeconstructResourceId(d.Id())
+	clusterID, dbname, err := mdbsdkcommon.DeconstructResourceId(d.Id())
 	if err != nil {
 		return err
 	}

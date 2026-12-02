@@ -14,7 +14,7 @@ import (
 	vpcv1sdk "github.com/yandex-cloud/go-sdk/services/vpc/v1"
 	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers/iam"
+	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
 
 const timeout = 15 * time.Minute

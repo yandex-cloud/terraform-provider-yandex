@@ -6,13 +6,18 @@ import (
 
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 	"google.golang.org/genproto/protobuf/field_mask"
 
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	mysqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+
 	svc_mysql "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/mysql/pluginsdk"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -33,7 +38,7 @@ func sweepAllMDBMySQLCluster(_ string) error {
 
 	resp, err := mysqlsdk.NewClusterClient(conf.SDK).List(conf.Context(), &mysql.ListClustersRequest{
 		FolderId: conf.FolderID,
-		PageSize: sdkcommon.DefaultMDBPageSize,
+		PageSize: mdbsdkcommon.DefaultMDBPageSize,
 	})
 	if err != nil {
 		return fmt.Errorf("error getting MySQL clusters: %s", err)

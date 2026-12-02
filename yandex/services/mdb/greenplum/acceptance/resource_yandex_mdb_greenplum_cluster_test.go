@@ -6,18 +6,20 @@ import (
 	"strings"
 	"testing"
 
-	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
-
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
-	greenplumsdk "github.com/yandex-cloud/go-sdk/services/mdb/greenplum/v1"
-	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
+	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
+
+	greenplumsdk "github.com/yandex-cloud/go-sdk/services/mdb/greenplum/v1"
+
+	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
+
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
 const (
@@ -293,7 +295,7 @@ func (suite testSuite) testAccCheckMDBGreenplumClusterExists(resourceName string
 
 		resp, err := greenplumsdk.NewClusterClient(config.SDK).ListMasterHosts(context.Background(), &greenplum.ListClusterHostsRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -305,7 +307,7 @@ func (suite testSuite) testAccCheckMDBGreenplumClusterExists(resourceName string
 
 		resp, err = greenplumsdk.NewClusterClient(config.SDK).ListSegmentHosts(context.Background(), &greenplum.ListClusterHostsRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err

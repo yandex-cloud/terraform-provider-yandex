@@ -8,8 +8,12 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	lockboxsdk "github.com/yandex-cloud/go-sdk/services/lockbox/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -30,7 +34,7 @@ type LockboxSecretIamUpdater struct {
 	Config   *providerconfig.Config
 }
 
-func newLockboxSecretIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func newLockboxSecretIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &LockboxSecretIamUpdater{
 		secretId: d.Get("secret_id").(string),
 		Config:   config,
@@ -45,15 +49,15 @@ func LockboxSecretIDParseFunc(d *schema.ResourceData, _ *providerconfig.Config) 
 	return nil
 }
 
-func (u *LockboxSecretIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *LockboxSecretIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetLockboxSecretAccessBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *LockboxSecretIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *LockboxSecretIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	req := &access.SetAccessBindingsRequest{
 		ResourceId:     u.secretId,
 		AccessBindings: policy.Bindings,
@@ -76,7 +80,7 @@ func (u *LockboxSecretIamUpdater) SetResourceIamPolicy(ctx context.Context, poli
 	return nil
 }
 
-func (u *LockboxSecretIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
+func (u *LockboxSecretIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
 	bSize := yandexIAMLockboxUpdateAccessBindingsBatchSize
 	deltas := policy.Deltas
 	dLen := len(deltas)

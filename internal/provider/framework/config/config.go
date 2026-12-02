@@ -25,7 +25,6 @@ import (
 	"github.com/yandex-cloud/go-sdk/v2/pkg/options/retry"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport/middleware/idempotency"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport/middleware/requestid"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/storage/s3"
 	"github.com/yandex-cloud/terraform-provider-yandex/version"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -34,7 +33,6 @@ import (
 
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/logging"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/yqsdk"
 )
 
 const (
@@ -43,7 +41,6 @@ const (
 
 type State struct {
 	Endpoint                       types.String `tfsdk:"endpoint"`
-	YQEndpoint                     types.String `tfsdk:"yq_endpoint"`
 	FolderID                       types.String `tfsdk:"folder_id"`
 	CloudID                        types.String `tfsdk:"cloud_id"`
 	OrganizationID                 types.String `tfsdk:"organization_id"`
@@ -53,25 +50,7 @@ type State struct {
 	Plaintext                      types.Bool   `tfsdk:"plaintext"`
 	Insecure                       types.Bool   `tfsdk:"insecure"`
 	MaxRetries                     types.Int64  `tfsdk:"max_retries"`
-	StorageEndpoint                types.String `tfsdk:"storage_endpoint"`
-	YMQEndpoint                    types.String `tfsdk:"ymq_endpoint"`
-	DatalensEndpoint               types.String `tfsdk:"datalens_endpoint"`
 	Region                         types.String `tfsdk:"region_id"`
-
-	// These storage access keys are optional and only used when
-	// storage data/resource doesn't have own access keys explicitly specified.
-	StorageAccessKey types.String `tfsdk:"storage_access_key"`
-	StorageSecretKey types.String `tfsdk:"storage_secret_key"`
-
-	// These YMQ access keys are optional and only used when
-	// Message Queue resource doesn't have own access keys explicitly specified.
-	YMQAccessKey types.String `tfsdk:"ymq_access_key"`
-	YMQSecretKey types.String `tfsdk:"ymq_secret_key"`
-
-	SharedCredentialsFile types.String `tfsdk:"shared_credentials_file"`
-	Profile               types.String `tfsdk:"profile"`
-	//
-	//sharedCredentials *SharedCredentials
 }
 
 // TODO: remove yandex.Config when it is not used
@@ -89,10 +68,9 @@ type Config struct {
 
 	UserAgent types.String
 	SDKv2     *ycsdkv2.SDK
-	YqSdk     *yqsdk.SDK
 	iamToken  *iamToken
-
-	defaultS3Client *s3.Client
+	// ServiceData is supplied by provider assembly; the core does not interpret it.
+	ServiceData any
 }
 
 // Client configures and returns a fully initialized Yandex Cloud SDK
@@ -160,28 +138,6 @@ func (c *Config) InitAndValidate(ctx context.Context, terraformVersion string, s
 		return diags
 	}
 
-	yqSDKConfig := &yqsdk.Config{
-		AuthTokenProvider: func(ctx context.Context) (string, error) { return c.getIAMToken(ctx) },
-		FolderID:          c.ProviderState.FolderID.ValueString(),
-		TLSConfig: &tls.Config{
-			InsecureSkipVerify: c.ProviderState.Insecure.ValueBool(),
-		},
-		Endpoint:  c.ProviderState.YQEndpoint.ValueString(),
-		Plaintext: c.ProviderState.Plaintext.ValueBool(),
-	}
-
-	c.YqSdk, err = yqsdk.NewYQSDK(ctx, *yqSDKConfig)
-	if err != nil {
-		diags.AddError("Failed to configure", err.Error())
-		return diags
-	}
-
-	err = c.initializeDefaultS3Client(ctx)
-	if err != nil {
-		diags.AddError("Failed to configure", err.Error())
-		return diags
-	}
-
 	return diags
 }
 
@@ -201,7 +157,7 @@ func (c *Config) initYcTool(ctx context.Context, terraformVersion string, provid
 		return diags
 	}
 
-	iamToken, err := c.getIAMToken(ctx)
+	iamToken, err := c.GetIAMToken(ctx)
 	if err != nil {
 		diags.AddError("cannot get iam token", err.Error())
 		return diags
@@ -277,41 +233,14 @@ func (c *Config) initYcTool(ctx context.Context, terraformVersion string, provid
 	return nil
 }
 
-func (c *Config) initializeDefaultS3Client(ctx context.Context) (err error) {
-	accessKey := c.ProviderState.StorageAccessKey.ValueString()
-	secretKey := c.ProviderState.StorageSecretKey.ValueString()
-
-	// accessKey, secretKey := c.resolveStorageAccessKeys()
-	iamToken, err := c.getIAMToken(ctx)
-	if err != nil {
-		log.Println("[WARN] Failed to get IAM token for default storage client:", err)
-		iamToken = ""
-	}
-
-	if (accessKey == "" || secretKey == "") && iamToken == "" {
-		return nil
-	}
-
-	c.defaultS3Client, err = s3.NewClient(ctx, accessKey, secretKey, iamToken, c.ProviderState.StorageEndpoint.ValueString())
-	return err
-}
-
-func (c *Config) GetS3Client(ctx context.Context, accessKey, secretKey string) (*s3.Client, error) {
-	if accessKey == "" || secretKey == "" {
-		if c.defaultS3Client == nil {
-			return nil, fmt.Errorf("failed to get default storage client")
-		}
-		return c.defaultS3Client, nil
-	}
-
-	// iamToken is not needed here, since we cannot specify it in the resource.
-	// Otherwise, defaultS3Client must be initialised.
-	return s3.NewClient(ctx, accessKey, secretKey, "", c.ProviderState.StorageEndpoint.ValueString())
-}
-
 func (c *Config) Credentials(ctx context.Context) (credentials.Credentials, error) {
-	if c.ProviderState.ServiceAccountKeyFileOrContent.ValueString() != "" {
-		contents, _, err := pathOrContents(c.ProviderState.ServiceAccountKeyFileOrContent.ValueString())
+	return Credentials(ctx, c.ProviderState)
+}
+
+// Credentials reads native provider settings without modifying the configuration.
+func Credentials(ctx context.Context, state State) (credentials.Credentials, error) {
+	if state.ServiceAccountKeyFileOrContent.ValueString() != "" {
+		contents, _, err := pathOrContents(state.ServiceAccountKeyFileOrContent.ValueString())
 		if err != nil {
 			return nil, fmt.Errorf("Error loading Credentials: %s", err)
 		}
@@ -323,15 +252,15 @@ func (c *Config) Credentials(ctx context.Context) (credentials.Credentials, erro
 		return credentials.ServiceAccountKey(key)
 	}
 
-	if c.ProviderState.Token.ValueString() != "" {
+	if state.Token.ValueString() != "" {
 		if strings.HasPrefix(
-			c.ProviderState.Token.ValueString(), "t1.",
+			state.Token.ValueString(), "t1.",
 		) && strings.Count(
-			c.ProviderState.Token.ValueString(), ".",
+			state.Token.ValueString(), ".",
 		) == 2 {
-			return credentials.IAMToken(c.ProviderState.Token.ValueString()), nil
+			return credentials.IAMToken(state.Token.ValueString()), nil
 		}
-		return credentials.OAuthToken(c.ProviderState.Token.ValueString()), nil
+		return credentials.OAuthToken(state.Token.ValueString()), nil
 	}
 
 	if sa := credentials.InstanceServiceAccount(); checkServiceAccountAvailable(ctx, sa) {
@@ -343,7 +272,7 @@ func (c *Config) Credentials(ctx context.Context) (credentials.Credentials, erro
 		"authenticate via instance service account")
 }
 
-func (c *Config) getIAMToken(ctx context.Context) (string, error) {
+func (c *Config) GetIAMToken(ctx context.Context) (string, error) {
 	if c.iamToken != nil && c.iamToken.IsValid() {
 		return c.iamToken.Token, nil
 	}

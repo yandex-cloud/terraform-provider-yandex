@@ -11,6 +11,7 @@ import (
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/resourceid"
 	datalens "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/datalens/internal/client"
+	datalensprovider "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/datalens/providerconfig"
 )
 
 // Ensure provider defined types fully satisfy framework interfaces.
@@ -51,7 +52,7 @@ func (r *connectionResource) Configure(_ context.Context, req resource.Configure
 	r.providerConfig = providerConfig
 
 	dlClient, err := datalens.NewClient(datalens.Config{
-		Endpoint: providerConfig.ProviderState.DatalensEndpoint.ValueString(),
+		Endpoint: datalensprovider.FrameworkState(providerConfig).DatalensEndpoint.ValueString(),
 		TokenProvider: func(ctx context.Context) (string, error) {
 			resp, err := providerConfig.SDKv2.CreateIAMToken(ctx)
 			if err != nil {

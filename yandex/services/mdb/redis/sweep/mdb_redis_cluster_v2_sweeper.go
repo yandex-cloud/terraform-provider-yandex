@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-multierror"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
-	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	provider_config "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 	"google.golang.org/genproto/protobuf/field_mask"
 
 	"strings"

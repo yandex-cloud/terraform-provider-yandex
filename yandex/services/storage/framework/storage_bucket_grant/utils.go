@@ -4,7 +4,7 @@ import (
 	"slices"
 
 	"github.com/aws/aws-sdk-go/service/s3"
-	storage "github.com/yandex-cloud/terraform-provider-yandex/pkg/storage/s3"
+	storage "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/framework/s3"
 )
 
 // DetectACLFromGrants analyzes S3 grants and tries to detect if they match a predefined ACL pattern

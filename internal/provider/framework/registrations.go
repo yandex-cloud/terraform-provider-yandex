@@ -6,6 +6,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	airflow "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/airflow/framework"
 	billing "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/billing/framework"
+	cic "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/cic/framework"
 	cloud_registry "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/cloudregistry/framework"
 	datalens "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/datalens/framework"
 	datasphere "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/datasphere/framework"
@@ -31,7 +32,7 @@ import (
 
 func (p *Provider) Resources(ctx context.Context) []func() resource.Resource {
 	return slices.Concat(
-		generatedResourcesWithCICLogging(ctx),
+		cic.Resources(ctx, generatedResources()),
 		airflow.Resources(),
 		billing.Resources(),
 		clickhouse.Resources(),
@@ -58,7 +59,7 @@ func (p *Provider) Resources(ctx context.Context) []func() resource.Resource {
 }
 func (p *Provider) DataSources(ctx context.Context) []func() datasource.DataSource {
 	return slices.Concat(
-		generatedDataSourcesWithCICLogging(ctx),
+		cic.DataSources(ctx, generatedDataSources()),
 		airflow.DataSources(),
 		billing.DataSources(),
 		clickhouse.DataSources(),

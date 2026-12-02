@@ -3,29 +3,21 @@ package testhelpers
 import (
 	"context"
 	"fmt"
-	"log"
 	"os"
 	"strings"
 	"testing"
 
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
-	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
-
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/resourcemanager/v1"
-	resourcemanagersdk "github.com/yandex-cloud/go-sdk/services/resourcemanager/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/options"
-	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
+	"github.com/yandex-cloud/terraform-provider-yandex/common"
+	"github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/envlookup"
+	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/providermux"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex"
-	"google.golang.org/genproto/googleapis/rpc/errdetails"
-	"google.golang.org/grpc/status"
-
-	"github.com/yandex-cloud/terraform-provider-yandex/common"
 )
 
 var AccProviders map[string]tfprotov6.ProviderServer
@@ -188,7 +180,7 @@ func setTestIDs() error {
 	organizationID = os.Getenv("YC_ORGANIZATION_ID")
 
 	folderID = os.Getenv("YC_FOLDER_ID")
-	folder := getFolderByID(sdk, folderID)
+	folder := envlookup.FolderByID(sdk, folderID)
 	if folder != nil {
 		folderName = folder.Name
 		if cloudID == "" {
@@ -199,59 +191,17 @@ func setTestIDs() error {
 	} else {
 		folderName = "no folder name detected"
 	}
-	cloudName = getCloudNameByID(sdk, cloudID)
+	cloudName = envlookup.CloudNameByID(sdk, cloudID)
 
 	userLogin1 = os.Getenv("YC_LOGIN")
 	userLogin2 = os.Getenv("YC_LOGIN_2")
 
-	userID1 = loginToUserID(sdk, userLogin1)
-	userID2 = loginToUserID(sdk, userLogin2)
+	userID1 = envlookup.UserIDByLogin(sdk, userLogin1)
+	userID2 = envlookup.UserIDByLogin(sdk, userLogin2)
 
 	storageEndpoint = os.Getenv("YC_STORAGE_ENDPOINT_URL")
 
 	return nil
-}
-
-func getCloudNameByID(sdk *ycsdk.SDK, cloudID string) string {
-	cloud, err := resourcemanagersdk.NewCloudClient(sdk).Get(context.Background(), &resourcemanager.GetCloudRequest{
-		CloudId: cloudID,
-	})
-	if err != nil {
-		log.Printf("could not get cloud name for %s: %s", cloudID, err)
-		if reqID, ok := isRequestIDPresent(err); ok {
-			log.Printf("[DEBUG] request ID is %s\n", reqID)
-		}
-		return "no cloud name detected"
-	}
-	return cloud.Name
-}
-
-func getFolderByID(sdk *ycsdk.SDK, folderID string) *resourcemanager.Folder {
-	folder, err := resourcemanagersdk.NewFolderClient(sdk).Get(context.Background(), &resourcemanager.GetFolderRequest{
-		FolderId: folderID,
-	})
-	if err != nil {
-		log.Printf("could not get folder name for %s: %s", folderID, err)
-		if reqID, ok := isRequestIDPresent(err); ok {
-			log.Printf("[DEBUG] request ID is %s\n", reqID)
-		}
-		return nil
-	}
-	return folder
-}
-
-func loginToUserID(sdk *ycsdk.SDK, loginName string) (userID string) {
-	account, err := iamsdk.NewYandexPassportUserAccountClient(sdk).GetByLogin(context.Background(), &iam.GetUserAccountByLoginRequest{
-		Login: loginName,
-	})
-	if err != nil {
-		log.Printf("could not get user Id for %s: %s", loginName, err)
-		if reqID, ok := isRequestIDPresent(err); ok {
-			log.Printf("[DEBUG] request ID is %s\n", reqID)
-		}
-		return "not initialized"
-	}
-	return account.Id
 }
 
 func saveAndUnsetEnvVars(varNames []string) map[string]string {
@@ -272,16 +222,4 @@ func restoreEnvVars(storage map[string]string) error {
 		}
 	}
 	return nil
-}
-
-func isRequestIDPresent(err error) (string, bool) {
-	st, ok := status.FromError(err)
-	if ok {
-		for _, d := range st.Details() {
-			if reqInfo, ok := d.(*errdetails.RequestInfo); ok {
-				return reqInfo.RequestId, true
-			}
-		}
-	}
-	return "", false
 }

@@ -4,14 +4,19 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
+
 	postgresqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/postgresql/v1"
+
 	sdkresolversv2 "github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -53,7 +58,7 @@ func DataSourceYandexMDBPostgreSQLCluster() *schema.Resource {
 				Type:        schema.TypeSet,
 				Description: ResourceYandexMDBPostgreSQLCluster().Schema["database"].Description,
 				Computed:    true,
-				Set:         sdkcommon.MysqlDatabaseHash,
+				Set:         mdbsdkcommon.MysqlDatabaseHash,
 				Elem:        dataSourceYandexMDBPostgreSQLClusterDatabaseBlock(),
 			},
 			"user": {

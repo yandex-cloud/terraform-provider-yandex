@@ -14,6 +14,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 	"google.golang.org/genproto/protobuf/field_mask"
 )
 
@@ -110,7 +111,7 @@ func resourceYandexMDBKafkaTopicCreate(d *schema.ResourceData, meta interface{})
 		return fmt.Errorf("error while requesting API to create Kafka topic: %s", err)
 	}
 
-	topicID := sdkcommon.ConstructResourceId(req.ClusterId, req.TopicSpec.Name)
+	topicID := mdbsdkcommon.ConstructResourceId(req.ClusterId, req.TopicSpec.Name)
 	d.SetId(topicID)
 
 	_, err = op.Wait(ctx)

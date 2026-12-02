@@ -167,7 +167,7 @@ func getCloudRegistryResourceAccessBindings(s *terraform.State, resourceName str
 		return nil, fmt.Errorf("can't find %s in state", resourceName)
 	}
 
-	return getCloudRegistryAccessBindings(context.Background(), config, rs.Primary.ID)
+	return getCloudRegistryAccessBindings(context.Background(), config.Config, rs.Primary.ID)
 }
 
 func testAccCheckCloudRegistryExists(n string, registry *cloudregistry.Registry) resource.TestCheckFunc {

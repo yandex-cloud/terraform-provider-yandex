@@ -1,0 +1,3 @@
+kind: ENHANCEMENTS
+body: 'provider: moved service configuration and resource tests into the packages maintained by each service team. Existing Terraform configurations remain compatible.'
+time: 2026-12-01T23:02:32.655372+03:00

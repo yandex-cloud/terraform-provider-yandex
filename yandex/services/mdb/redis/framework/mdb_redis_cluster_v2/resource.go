@@ -24,9 +24,12 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/common/defaultschema"
-	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	vpcschema "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/framework/defaultschema"
+
+	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
+
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 	"golang.org/x/exp/maps"
 )
@@ -94,7 +97,7 @@ func (r *redisClusterResource) Schema(ctx context.Context,
 				Required:            true,
 				MarkdownDescription: common.ResourceDescriptions["name"],
 			},
-			"network_id": defaultschema.NetworkId(stringplanmodifier.RequiresReplace()),
+			"network_id": vpcschema.NetworkId(stringplanmodifier.RequiresReplace()),
 			"environment": schema.StringAttribute{
 				Required: true,
 				PlanModifiers: []planmodifier.String{
@@ -207,7 +210,7 @@ func (r *redisClusterResource) Schema(ctx context.Context,
 			},
 			"folder_id":           defaultschema.FolderId(),
 			"created_at":          defaultschema.CreatedAt(),
-			"security_group_ids":  defaultschema.SecurityGroupIds(),
+			"security_group_ids":  vpcschema.SecurityGroupIds(),
 			"deletion_protection": defaultschema.DeletionProtection(),
 			"auth_sentinel": schema.BoolAttribute{
 				Optional: true,

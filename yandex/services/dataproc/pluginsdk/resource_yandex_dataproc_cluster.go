@@ -9,12 +9,15 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 	"google.golang.org/genproto/protobuf/field_mask"
 
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
 	dataprocsdk "github.com/yandex-cloud/go-sdk/services/dataproc/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -624,7 +627,7 @@ func listDataprocSubclusters(ctx context.Context, config *providerconfig.Config,
 	for {
 		resp, err := client.List(ctx, &dataproc.ListSubclustersRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {

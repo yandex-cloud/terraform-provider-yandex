@@ -10,24 +10,27 @@ import (
 	"regexp"
 	"strings"
 
+	storagesdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sdkcommon"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/storage/s3"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sdkcommon/s3"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 
 	awspolicy "github.com/jen20/awspolicyequivalence"
-	storagepb "github.com/yandex-cloud/go-genproto/yandex/cloud/storage/v1"
-	storagesdk "github.com/yandex-cloud/go-sdk/services/storage/v1"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/types/known/fieldmaskpb"
-	"google.golang.org/protobuf/types/known/wrapperspb"
-
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/hashcode"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	storagepb "github.com/yandex-cloud/go-genproto/yandex/cloud/storage/v1"
+
+	storagesdk "github.com/yandex-cloud/go-sdk/services/storage/v1"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/hashcode"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
+	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 var storageClassSet = []string{
@@ -660,7 +663,7 @@ func ResourceYandexStorageBucket() *schema.Resource {
 				Optional:    true,
 				Computed:    true,
 				MaxItems:    1,
-				Set:         sdkcommon.StorageBucketS3SetFunc("list", "read", "config_read"),
+				Set:         storagesdkcommon.StorageBucketS3SetFunc("list", "read", "config_read"),
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"list": {
@@ -687,7 +690,7 @@ func ResourceYandexStorageBucket() *schema.Resource {
 				Description: "Manages https certificates for bucket. See [https](https://yandex.cloud/docs/storage/operations/hosting/certificate) for more information.",
 				Optional:    true,
 				MaxItems:    1,
-				Set:         sdkcommon.StorageBucketS3SetFunc("certificate_id"),
+				Set:         storagesdkcommon.StorageBucketS3SetFunc("certificate_id"),
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"certificate_id": {

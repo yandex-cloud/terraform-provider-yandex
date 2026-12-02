@@ -41,17 +41,15 @@ func ConfigForSweepers() (*providerconfig.Config, error) {
 		zone = defaultZoneForSweepers
 	}
 
-	conf := &providerconfig.Config{
-		Zone:                           zone,
-		Insecure:                       insecure,
-		MaxRetries:                     maxRetries,
-		Token:                          token,
-		ServiceAccountKeyFileOrContent: saKeyFile,
-		CloudID:                        cloudID,
-		FolderID:                       folderID,
-		Endpoint:                       os.Getenv("YC_ENDPOINT"),
-		StorageEndpoint:                os.Getenv("YC_STORAGE_ENDPOINT_URL"),
-	}
+	conf := providerconfig.NewSweeperConfig()
+	conf.Zone = zone
+	conf.Insecure = insecure
+	conf.MaxRetries = maxRetries
+	conf.Token = token
+	conf.ServiceAccountKeyFileOrContent = saKeyFile
+	conf.CloudID = cloudID
+	conf.FolderID = folderID
+	conf.Endpoint = os.Getenv("YC_ENDPOINT")
 
 	err = conf.InitAndValidate(context.Background(), "", true)
 	if err != nil {

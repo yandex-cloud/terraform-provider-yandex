@@ -3,6 +3,7 @@ package pluginsdk
 import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 )
 
 func DataSourceYandexMDBKafkaUser() *schema.Resource {
@@ -24,7 +25,7 @@ func DataSourceYandexMDBKafkaUser() *schema.Resource {
 func dataSourceYandexMDBKafkaUserRead(d *schema.ResourceData, meta interface{}) error {
 	clusterID := d.Get("cluster_id").(string)
 	userName := d.Get("name").(string)
-	userID := sdkcommon.ConstructResourceId(clusterID, userName)
+	userID := mdbsdkcommon.ConstructResourceId(clusterID, userName)
 	d.SetId(userID)
 	return resourceYandexMDBKafkaUserRead(d, meta)
 }

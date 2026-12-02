@@ -18,6 +18,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 )
 
 const (
@@ -131,7 +132,7 @@ func resourceYandexMDBPostgreSQLDatabaseCreate(d *schema.ResourceData, meta inte
 		return postgresqlsdk.NewDatabaseClient(config.SDK).Create(ctx, request)
 	})
 
-	databaseID := sdkcommon.ConstructResourceId(request.ClusterId, request.DatabaseSpec.Name)
+	databaseID := mdbsdkcommon.ConstructResourceId(request.ClusterId, request.DatabaseSpec.Name)
 	d.SetId(databaseID)
 
 	if err != nil {
@@ -190,7 +191,7 @@ func resourceYandexMDBPostgreSQLDatabaseRead(d *schema.ResourceData, meta interf
 	ctx, cancel := config.ContextWithTimeout(d.Timeout(schema.TimeoutRead))
 	defer cancel()
 
-	clusterID, dbname, err := sdkcommon.DeconstructResourceId(d.Id())
+	clusterID, dbname, err := mdbsdkcommon.DeconstructResourceId(d.Id())
 	if err != nil {
 		return err
 	}
@@ -267,7 +268,7 @@ func resourceYandexMDBPostgreSQLDatabaseUpdate(d *schema.ResourceData, meta inte
 		return fmt.Errorf("error while updating database in PostgreSQL Cluster %q: %s", clusterID, err)
 	}
 
-	databaseID := sdkcommon.ConstructResourceId(clusterID, newName.(string))
+	databaseID := mdbsdkcommon.ConstructResourceId(clusterID, newName.(string))
 	d.SetId(databaseID)
 	return resourceYandexMDBPostgreSQLDatabaseRead(d, meta)
 }

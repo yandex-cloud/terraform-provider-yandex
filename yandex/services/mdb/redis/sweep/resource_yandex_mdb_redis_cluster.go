@@ -4,15 +4,20 @@ import (
 	"fmt"
 	"strings"
 
-	"google.golang.org/genproto/protobuf/field_mask"
-
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+	"google.golang.org/genproto/protobuf/field_mask"
+
 	redissdk "github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+
 	svc_redis "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/redis/pluginsdk"
 )
 
@@ -37,7 +42,7 @@ func sweepAllMDBRedisCluster(_ string) error {
 
 	resp, err := redissdk.NewClusterClient(conf.SDK).List(conf.Context(), &redis.ListClustersRequest{
 		FolderId: conf.FolderID,
-		PageSize: sdkcommon.DefaultMDBPageSize,
+		PageSize: mdbsdkcommon.DefaultMDBPageSize,
 	})
 	if err != nil {
 		return fmt.Errorf("error getting Redis clusters: %s", err)

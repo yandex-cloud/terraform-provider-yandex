@@ -11,9 +11,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/containers/v1"
+	serverlesssdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/sdkcommon"
+
 	containerssdk "github.com/yandex-cloud/go-sdk/services/serverless/containers/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	"google.golang.org/genproto/protobuf/field_mask"
 )
@@ -483,7 +487,7 @@ func containerStorageMountToMount(storageMount map[string]interface{}) interface
 		case "mount_point_path":
 			mount["mount_point_path"] = v.(string)
 		case "read_only":
-			mount["mode"] = sdkcommon.MapBoolModeToString(v.(bool))
+			mount["mode"] = serverlesssdkcommon.MapBoolModeToString(v.(bool))
 		case "bucket":
 			bucket = v.(string)
 		case "prefix":

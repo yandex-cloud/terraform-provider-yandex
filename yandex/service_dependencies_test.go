@@ -12,7 +12,7 @@ import (
 )
 
 // This guards the import direction after moving code out of the provider
-// builder. Existing acceptance-test bridges are intentionally outside its scope.
+// builder. Service libraries are explicit; test support is outside production scope.
 func TestServiceDependencyDirection(t *testing.T) {
 	_, file, _, ok := runtime.Caller(0)
 	if !ok {
@@ -26,12 +26,34 @@ func TestServiceDependencyDirection(t *testing.T) {
 			parts := strings.Split(relative, "/")
 			for i, part := range parts {
 				switch part {
-				case "pluginsdk", "framework", "internal", "acceptance", "sweep", "testfixtures":
+				case "pluginsdk", "framework", "providerconfig", "internal", "acceptance", "sweep", "testfixtures", "sdkcommon", "shared", "common", "yqsdk", "testhelpers", "tests", "mocks":
 					return strings.Join(parts[:i], "/")
 				}
 			}
 		}
 		return ""
+	}
+	// These packages expose service protocols to other services and provider wiring.
+	// Implementations and test support remain private to their service.
+	serviceLibraries := map[string]bool{
+		"yandex/services/iam/sdkcommon":               true,
+		"yandex/services/iam/shared":                  true,
+		"yandex/services/iam/framework/iam_access":    true,
+		"yandex/services/iam/framework/iam_policy":    true,
+		"yandex/services/iam/framework/accessbinding": true,
+		"yandex/services/iam/framework/defaultschema": true,
+		"yandex/services/kms/sdkcommon":               true,
+		"yandex/services/resourcemanager/sdkcommon":   true,
+		"yandex/services/mdb/sdkcommon":               true,
+		"yandex/services/mdb/shared":                  true,
+		"yandex/services/serverless/sdkcommon":        true,
+		"yandex/services/storage/sdkcommon":           true,
+		"yandex/services/storage/sdkcommon/s3":        true,
+		"yandex/services/storage/framework/s3":        true,
+		"yandex/services/vpc/sdkcommon":               true,
+		"yandex/services/vpc/shared":                  true,
+		"yandex/services/vpc/framework/defaultschema": true,
+		"yandex/services/yandex_query/yqsdk":          true,
 	}
 	for path, want := range map[string]string{
 		"yandex/services/mdb/postgresql/pluginsdk/resource.go":    "mdb/postgresql",
@@ -59,7 +81,7 @@ func TestServiceDependencyDirection(t *testing.T) {
 					return err
 				}
 				if entry.IsDir() {
-					if entry.Name() == "sweep" || entry.Name() == "testfixtures" {
+					if entry.Name() == "sweep" || entry.Name() == "testfixtures" || entry.Name() == "testhelpers" {
 						return filepath.SkipDir
 					}
 					return nil
@@ -86,11 +108,14 @@ func TestServiceDependencyDirection(t *testing.T) {
 						continue
 					}
 					if dependency == "yandex" || dependency == "internal/provider/framework" ||
-						dependency == "pkg/testhelpers" || strings.HasPrefix(dependency, "pkg/testhelpers/") ||
+						strings.Contains("/"+dependency+"/", "/testhelpers/") ||
 						strings.HasPrefix(dependency, "internal/acceptance") || strings.Contains(dependency, "/sweep") || strings.Contains(dependency, "/testfixtures") {
 						t.Errorf("%s imports %s", relative, dependency)
 					}
-					if importedOwner := ownerOf(dependency); importedOwner != "" && importedOwner != owner {
+					importedOwner := ownerOf(dependency)
+					providerConfigImport := scope.path == "yandex/providerconfig" &&
+						dependency == services+"/"+importedOwner+"/providerconfig"
+					if importedOwner != "" && importedOwner != owner && !serviceLibraries[dependency] && !providerConfigImport {
 						t.Errorf("%s imports service %s via %s", relative, importedOwner, dependency)
 					}
 				}

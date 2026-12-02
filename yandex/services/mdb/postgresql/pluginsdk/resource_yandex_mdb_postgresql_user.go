@@ -7,18 +7,21 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
 	wrappers "github.com/golang/protobuf/ptypes/wrappers"
-
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
+
 	postgresqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/postgresql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -241,7 +244,7 @@ func resourceYandexMDBPostgreSQLUserCreate(d *schema.ResourceData, meta any) err
 		return postgresqlsdk.NewUserClient(config.SDK).Create(ctx, request)
 	})
 
-	userID := sdkcommon.ConstructResourceId(clusterID, userSpec.Name)
+	userID := mdbsdkcommon.ConstructResourceId(clusterID, userSpec.Name)
 	d.SetId(userID)
 
 	if err != nil {
@@ -351,7 +354,7 @@ func resourceYandexMDBPostgreSQLUserRead(d *schema.ResourceData, meta any) error
 	ctx, cancel := config.ContextWithTimeout(d.Timeout(schema.TimeoutRead))
 	defer cancel()
 
-	clusterId, username, err := sdkcommon.DeconstructResourceId(d.Id())
+	clusterId, username, err := mdbsdkcommon.DeconstructResourceId(d.Id())
 	if err != nil {
 		return err
 	}

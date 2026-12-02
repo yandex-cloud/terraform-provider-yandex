@@ -8,8 +8,8 @@ import (
 	vpcsdk "github.com/yandex-cloud/go-sdk/services/vpc/v1"
 
 	"github.com/hashicorp/go-multierror"
-	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
+	provider_config "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"

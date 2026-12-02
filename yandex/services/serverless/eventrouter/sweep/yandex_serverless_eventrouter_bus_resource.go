@@ -9,8 +9,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
 	eventrouterv1sdk "github.com/yandex-cloud/go-sdk/services/serverless/eventrouter/v1"
-	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
+	provider_config "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 )
 
 func registerYandexServerlessEventrouterBusResource(add func(string, *resource.Sweeper)) {

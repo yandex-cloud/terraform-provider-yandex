@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/yqsdk"
+	yqprovider "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/yandex_query/providerconfig"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/yandex_query/yqsdk"
 	"github.com/ydb-platform/ydb-go-genproto/draft/protos/Ydb_FederatedQuery"
 	"github.com/ydb-platform/ydb-go-genproto/protos/Ydb"
 )
@@ -256,7 +257,7 @@ func (r *baseBindingResource) Configure(ctx context.Context, req resource.Config
 }
 
 func (r *baseBindingResource) GetClient() yqsdk.YQClient {
-	return r.providerConfig.YqSdk.Client()
+	return yqprovider.FrameworkSDK(r.providerConfig).Client()
 }
 
 func formatTypeString(t *Ydb.Type, diagnostics *diag.Diagnostics) string {

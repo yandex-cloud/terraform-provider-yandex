@@ -9,8 +9,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/datacatalog/v1"
 	datacatalogv1sdk "github.com/yandex-cloud/go-sdk/services/datacatalog/v1"
-	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
+	provider_config "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 )
 
 func registerYandexDatacatalogCatalogResource(add func(string, *resource.Sweeper)) {

@@ -1,10 +1,9 @@
 package acceptance
 
 import (
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
 	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
-	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
-	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
-	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
 
 	"context"
 	"fmt"
@@ -13,18 +12,28 @@ import (
 	"testing"
 	"time"
 
+	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
+
+	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
+
+	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
+
 	testconfig "github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/terraform"
-
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
+
 	mysqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
+
 	vpcsdk "github.com/yandex-cloud/go-sdk/services/vpc/v1"
+
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	svc_mysql "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/mysql/pluginsdk"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -578,7 +587,7 @@ func latestMySQLBackup(t *testing.T, clusterID string) *mysql.Backup {
 
 	it := mysqlsdk.NewClusterClient(config.SDK).BackupsIterator(ctx, &mysql.ListClusterBackupsRequest{
 		ClusterId: clusterID,
-		PageSize:  sdkcommon.DefaultMDBPageSize,
+		PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 	})
 	var latest *mysql.Backup
 	for it.Next() {
@@ -697,7 +706,7 @@ func (suite testSuite) testAccCheckMDBMySQLClusterHasDatabases(resource string, 
 
 		resp, err := mysqlsdk.NewDatabaseClient(config.SDK).List(context.Background(), &mysql.ListDatabasesRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -739,7 +748,7 @@ func (suite testSuite) testAccCheckMDBMysqlClusterHasHosts(resource string, expe
 
 		resp, err := mysqlsdk.NewClusterClient(config.SDK).ListHosts(context.Background(), &mysql.ListClusterHostsRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -771,7 +780,7 @@ func (suite testSuite) testAccCheckMDBMysqlClusterHasUsers(resource string, perm
 
 		resp, err := mysqlsdk.NewUserClient(config.SDK).List(context.Background(), &mysql.ListUsersRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err

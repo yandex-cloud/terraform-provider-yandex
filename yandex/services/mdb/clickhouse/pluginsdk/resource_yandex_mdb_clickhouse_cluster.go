@@ -11,17 +11,21 @@ import (
 	"github.com/golang/protobuf/ptypes/wrappers"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	clickhousesdk "github.com/yandex-cloud/go-sdk/services/mdb/clickhouse/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -1453,7 +1457,7 @@ func prepareCreateClickHouseCreateRequest(d *schema.ResourceData, meta *provider
 
 	securityGroupIds := sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids"))
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, meta)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, meta)
 	if err != nil {
 		return nil, nil, fmt.Errorf("error while expanding network id on ClickHouse Cluster create: %s", err)
 	}
@@ -2003,7 +2007,7 @@ func getClickHouseClusterUpdateRequest(d *schema.ResourceData, config *providerc
 		return nil, fmt.Errorf("error expanding labels while updating ClickHouse cluster: %s", err)
 	}
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, config)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, config)
 	if err != nil {
 		return nil, fmt.Errorf("update error while expand clickhouse network_id: %s", err)
 	}
@@ -2935,7 +2939,7 @@ func listClickHouseHosts(ctx context.Context, config *providerconfig.Config, id 
 	for {
 		resp, err := clickhousesdk.NewClusterClient(config.SDK).ListHosts(ctx, &clickhouse.ListClusterHostsRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -2956,7 +2960,7 @@ func listClickHouseUsers(ctx context.Context, config *providerconfig.Config, id 
 	for {
 		resp, err := clickhousesdk.NewUserClient(config.SDK).List(ctx, &clickhouse.ListUsersRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -2977,7 +2981,7 @@ func listClickHouseDatabases(ctx context.Context, config *providerconfig.Config,
 	for {
 		resp, err := clickhousesdk.NewDatabaseClient(config.SDK).List(ctx, &clickhouse.ListDatabasesRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -2998,7 +3002,7 @@ func listClickHouseShards(ctx context.Context, config *providerconfig.Config, id
 	for {
 		resp, err := clickhousesdk.NewClusterClient(config.SDK).ListShards(ctx, &clickhouse.ListClusterShardsRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -3052,7 +3056,7 @@ func listClickHouseShardGroups(ctx context.Context, config *providerconfig.Confi
 	for {
 		resp, err := clickhousesdk.NewClusterClient(config.SDK).ListShardGroups(ctx, &clickhouse.ListClusterShardGroupsRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -3074,7 +3078,7 @@ func listClickHouseFormatSchemas(ctx context.Context, config *providerconfig.Con
 	for {
 		resp, err := clickhousesdk.NewFormatSchemaClient(config.SDK).List(ctx, &clickhouse.ListFormatSchemasRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -3096,7 +3100,7 @@ func listClickHouseMlModels(ctx context.Context, config *providerconfig.Config, 
 	for {
 		resp, err := clickhousesdk.NewMlModelClient(config.SDK).List(ctx, &clickhouse.ListMlModelsRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {

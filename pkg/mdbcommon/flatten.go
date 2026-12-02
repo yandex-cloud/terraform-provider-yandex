@@ -2,85 +2,46 @@ package mdbcommon
 
 import (
 	"context"
-	"reflect"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
+	service "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 	"google.golang.org/genproto/googleapis/type/timeofday"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 func FlattenResources[V any, T resourceModel[V]](ctx context.Context, r T, diags *diag.Diagnostics) types.Object {
-	if r == nil {
-		diags.AddError("Failed to flatten resources.", "Resources of cluster can't be nil. It's error in provider")
-		return types.ObjectNull(ResourceType.AttrTypes)
-	}
-
-	obj, d := types.ObjectValueFrom(ctx, ResourceType.AttrTypes, Resource{
-		ResourcePresetId: types.StringValue(r.GetResourcePresetId()),
-		DiskSize:         types.Int64Value(datasize.ToGigabytes(r.GetDiskSize())),
-		DiskTypeId:       types.StringValue(r.GetDiskTypeId()),
-	})
-
-	diags.Append(d...)
-	return obj
+	return service.FlattenResourcesWithAttributeTypes[V, T](ctx, r, diags, ResourceType.AttrTypes)
 }
 
 func FlattenBackupWindowStart(ctx context.Context, bws *timeofday.TimeOfDay, diags *diag.Diagnostics) types.Object {
-	if bws == nil {
-		return types.ObjectNull(BackupWindowType.AttrTypes)
-	}
-
-	bwsObj, d := types.ObjectValueFrom(ctx, BackupWindowType.AttrTypes, BackupWindow{
-		Hours:   types.Int64Value(int64(bws.GetHours())),
-		Minutes: types.Int64Value(int64(bws.GetMinutes())),
-	})
-	diags.Append(d...)
-	return bwsObj
+	return service.FlattenBackupWindowStartWithAttributeTypes(ctx, bws, diags, BackupWindowType.AttrTypes)
 }
 
 func FlattenBoolWrapper(ctx context.Context, wb *wrapperspb.BoolValue, diags *diag.Diagnostics) types.Bool {
-	if wb == nil {
-		return types.BoolNull()
-	}
-	return types.BoolValue(wb.GetValue())
+	return service.FlattenBoolWrapper(ctx, wb, diags)
 }
 
 func FlattenStringWrapper(ctx context.Context, ws *wrapperspb.StringValue, diags *diag.Diagnostics) types.String {
-	if ws == nil {
-		return types.StringNull()
-	}
-	return types.StringValue(ws.GetValue())
+	return service.FlattenStringWrapper(ctx, ws, diags)
 }
 
-// FlattenStringOrNull returns Null for an empty string, mirroring standard
-// Terraform Optional semantics (omitted in HCL <=> Null in state).
 func FlattenStringOrNull(s string) types.String {
-	if s == "" {
-		return types.StringNull()
-	}
-	return types.StringValue(s)
+	return service.FlattenStringOrNull(s)
 }
 
 func FlattenSetString(ctx context.Context, ss []string, diags *diag.Diagnostics) types.Set {
-	obj, d := types.SetValueFrom(ctx, types.StringType, ss)
-	diags.Append(d...)
-	return obj
+	return service.FlattenSetString(ctx, ss, diags)
 }
 
 func FlattenListString(ctx context.Context, ss []string, diags *diag.Diagnostics) types.List {
-	obj, d := types.ListValueFrom(ctx, types.StringType, ss)
-	diags.Append(d...)
-	return obj
+	return service.FlattenListString(ctx, ss, diags)
 }
 
 func FlattenMapString(ctx context.Context, ms map[string]string, diags *diag.Diagnostics) types.Map {
-	obj, d := types.MapValueFrom(ctx, types.StringType, ms)
-	diags.Append(d...)
-	return obj
+	return service.FlattenMapString(ctx, ms, diags)
 }
 
 func FlattenMaintenanceWindow[
@@ -94,73 +55,13 @@ func FlattenMaintenanceWindow[
 
 	T maintenanceWindow[V, VW, VA, WD, W, A],
 ](ctx context.Context, mw T, diags *diag.Diagnostics) types.Object {
-
-	if mw == nil {
-		diags.AddError("Failed to flatten maintenance window.", "Unsupported nil maintenance window type.")
-		return types.ObjectNull(MaintenanceWindowType.AttrTypes)
-	}
-
-	var maintenanceWindow MaintenanceWindow
-
-	if ap := mw.GetAnytime(); ap != nil {
-		maintenanceWindow.Type = types.StringValue("ANYTIME")
-	} else if wp := mw.GetWeeklyMaintenanceWindow(); wp != nil {
-		maintenanceWindow.Type = types.StringValue("WEEKLY")
-		maintenanceWindow.Day = types.StringValue(
-			weekdayNums[int32(wp.GetDay())],
-		)
-		maintenanceWindow.Hour = types.Int64Value(int64(wp.GetHour()))
-	} else {
-		diags.AddError("Failed to flatten maintenance window.", "Unsupported maintenance policy type.")
-		return types.ObjectNull(MaintenanceWindowType.AttrTypes)
-	}
-
-	obj, d := types.ObjectValueFrom(ctx, MaintenanceWindowType.AttrTypes, maintenanceWindow)
-	diags.Append(d...)
-
-	return obj
+	return service.FlattenMaintenanceWindowWithAttributeTypes[V, VW, VA, WD, W, A, T](ctx, mw, diags, MaintenanceWindowType.AttrTypes)
 }
 
 func FlattenInt64Wrapper(ctx context.Context, pgBrpd *wrapperspb.Int64Value, diags *diag.Diagnostics) types.Int64 {
-	if pgBrpd == nil {
-		return types.Int64Null()
-	}
-	return types.Int64Value(pgBrpd.GetValue())
+	return service.FlattenInt64Wrapper(ctx, pgBrpd, diags)
 }
 
 func FlattenAccess[T any](ctx context.Context, access protoreflect.Message, attrs map[string]attr.Type, diags *diag.Diagnostics) types.Object {
-	if access == nil || !access.IsValid() {
-		return types.ObjectNull(attrs)
-	}
-
-	var zero T
-	tfAccess := reflect.New(reflect.TypeOf(zero)).Elem()
-
-	descriptor := access.Descriptor().Fields().ByName("data_lens")
-	if descriptor != nil && access.Has(descriptor) {
-		tfAccess.FieldByName("DataLens").SetBool(access.Get(descriptor).Bool())
-	}
-	descriptor = access.Descriptor().Fields().ByName("data_transfer")
-	if descriptor != nil && access.Has(descriptor) {
-		tfAccess.FieldByName("DataTransfer").SetBool(access.Get(descriptor).Bool())
-	}
-	descriptor = access.Descriptor().Fields().ByName("serverless")
-	if descriptor != nil && access.Has(descriptor) {
-		tfAccess.FieldByName("Serverless").SetBool(access.Get(descriptor).Bool())
-	}
-	descriptor = access.Descriptor().Fields().ByName("web_sql")
-	if descriptor != nil && access.Has(descriptor) {
-		tfAccess.FieldByName("WebSQL").SetBool(access.Get(descriptor).Bool())
-	}
-	descriptor = access.Descriptor().Fields().ByName("yandex_query")
-	if descriptor != nil && access.Has(descriptor) {
-		tfAccess.FieldByName("YandexQuery").SetBool(access.Get(descriptor).Bool())
-	}
-
-	obj, d := types.ObjectValueFrom(
-		ctx, attrs, tfAccess.Interface().(T),
-	)
-	diags.Append(d...)
-
-	return obj
+	return service.FlattenAccess[T](ctx, access, attrs, diags)
 }

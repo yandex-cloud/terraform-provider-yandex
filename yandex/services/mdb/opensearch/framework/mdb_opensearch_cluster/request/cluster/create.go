@@ -6,9 +6,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
+
 	osconfig "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/model"
@@ -44,7 +45,7 @@ func PrepareCreateRequest(ctx context.Context, plan *model.OpenSearch, adminPass
 	}
 
 	// o.providerConfig.ProviderState.Endpoint -- to restrict network_id (in compute network_id is required)
-	networkID, d := validate.NetworkId(plan.NetworkID, providerConfig)
+	networkID, d := mdbcommon.NetworkId(plan.NetworkID, providerConfig)
 	diags.Append(d)
 	if diags.HasError() {
 		return nil, diags

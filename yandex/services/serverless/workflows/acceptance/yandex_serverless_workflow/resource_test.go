@@ -139,7 +139,7 @@ func testYandexServerlessWorkflowDestroy(s *terraform.State) error {
 			continue
 		}
 
-		_, err := testGetServerlessWorkflowByID(config, rs.Primary.ID)
+		_, err := testGetServerlessWorkflowByID(config.Config, rs.Primary.ID)
 		if err == nil {
 			return fmt.Errorf("Serverless Workflow still exists")
 		}
@@ -169,7 +169,7 @@ func testYandexServerlessWorkflowExists(name string, wf *workflows.Workflow) res
 
 		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
 
-		found, err := testGetServerlessWorkflowByID(config, rs.Primary.ID)
+		found, err := testGetServerlessWorkflowByID(config.Config, rs.Primary.ID)
 		if err != nil {
 			return err
 		}

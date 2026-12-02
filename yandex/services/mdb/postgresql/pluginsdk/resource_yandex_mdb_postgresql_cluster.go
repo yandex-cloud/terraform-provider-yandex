@@ -13,18 +13,23 @@ import (
 	"github.com/golang/protobuf/ptypes/wrappers"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	operationpb "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+
 	postgresqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/postgresql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/operationcompat"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -216,7 +221,7 @@ func resourceYandexMDBPostgreSQLClusterConfig() *schema.Resource {
 							Type:             schema.TypeInt,
 							Description:      "Volume of the storage available to a PostgreSQL host, in gigabytes.",
 							Required:         true,
-							DiffSuppressFunc: sdkcommon.SuppressDiskSizeChangeOnAutoscaling("config.0.disk_size_autoscaling.0.disk_size_limit"),
+							DiffSuppressFunc: mdbsdkcommon.SuppressDiskSizeChangeOnAutoscaling("config.0.disk_size_autoscaling.0.disk_size_limit"),
 						},
 						"disk_type_id": {
 							Type:        schema.TypeString,
@@ -614,7 +619,7 @@ func resourceYandexMDBPostgreSQLClusterRestoreBlock() *schema.Resource {
 				Description:  "Timestamp of the moment to which the PostgreSQL cluster should be restored. (Format: `2006-01-02T15:04:05` - UTC). When not set, current time is used.",
 				Optional:     true,
 				ForceNew:     true,
-				ValidateFunc: sdkcommon.StringToTimeValidateFunc,
+				ValidateFunc: mdbsdkcommon.StringToTimeValidateFunc,
 			},
 		},
 	}
@@ -632,7 +637,7 @@ func resourceYandexMDBPostgreSQLClusterMaintenanceWindow() *schema.Resource {
 			"day": {
 				Type:         schema.TypeString,
 				Description:  "Day of the week (in `DDD` format). Allowed values: `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT`, `SUN`",
-				ValidateFunc: sdkcommon.MdbMaintenanceWindowSchemaValidateFunc,
+				ValidateFunc: mdbsdkcommon.MdbMaintenanceWindowSchemaValidateFunc,
 				Optional:     true,
 			},
 			"hour": {
@@ -999,7 +1004,7 @@ func PrepareCreatePostgreSQLRequest(d *schema.ResourceData, meta *providerconfig
 	securityGroupIds := sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids"))
 	hostGroupIds := sdkcommon.ExpandHostGroupIds(d.Get("host_group_ids"))
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, meta)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, meta)
 	if err != nil {
 		return nil, fmt.Errorf("Error while expanding network id on PostgreSQL Cluster create: %s", err)
 	}
@@ -1136,7 +1141,7 @@ func PrepareUpdatePostgreSQLClusterParamsRequest(d *schema.ResourceData, config 
 		return nil, fmt.Errorf("error expanding maintenance_window while updating PostgreSQL cluster: %s", err)
 	}
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, config)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, config)
 	if err != nil {
 		return nil, fmt.Errorf("error expanding network_id while updating PostgreSQL cluster: %s", err)
 	}
@@ -1677,7 +1682,7 @@ func listPGUsers(ctx context.Context, config *providerconfig.Config, id string) 
 	for {
 		resp, err := postgresqlsdk.NewUserClient(config.SDK).List(ctx, &postgresql.ListUsersRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1880,7 +1885,7 @@ func listPGHostsOnce(ctx context.Context, config *providerconfig.Config, id stri
 	for {
 		request := &postgresql.ListClusterHostsRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		}
 		resp, err := postgresqlsdk.NewClusterClient(config.SDK).ListHosts(ctx, request)

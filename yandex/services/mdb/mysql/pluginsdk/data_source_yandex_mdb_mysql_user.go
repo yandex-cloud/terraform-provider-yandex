@@ -2,8 +2,10 @@ package pluginsdk
 
 import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 )
 
 func DataSourceYandexMDBMySQLUser() *schema.Resource {
@@ -97,7 +99,7 @@ func DataSourceYandexMDBMySQLUser() *schema.Resource {
 func dataSourceYandexMDBMySQLUserRead(d *schema.ResourceData, meta interface{}) error {
 	clusterID := d.Get("cluster_id").(string)
 	username := d.Get("name").(string)
-	userID := sdkcommon.ConstructResourceId(clusterID, username)
+	userID := mdbsdkcommon.ConstructResourceId(clusterID, username)
 	d.SetId(userID)
 	return resourceYandexMDBMySQLUserRead(d, meta)
 }

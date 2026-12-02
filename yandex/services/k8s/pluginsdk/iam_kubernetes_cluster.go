@@ -1,15 +1,20 @@
 package pluginsdk
 
 import (
+	kmssdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/sdkcommon"
+
 	"context"
 	"fmt"
 	"log"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	k8ssdk "github.com/yandex-cloud/go-sdk/services/k8s/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -27,7 +32,7 @@ type KubernetesClusterIamUpdater struct {
 	Config    *providerconfig.Config
 }
 
-func newKubernetesClusterIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func newKubernetesClusterIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &KubernetesClusterIamUpdater{
 		clusterID: d.Get("cluster_id").(string),
 		Config:    config,
@@ -39,21 +44,21 @@ func kubernetesClusterIDParseFunc(d *schema.ResourceData, _ *providerconfig.Conf
 	return nil
 }
 
-func (u *KubernetesClusterIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *KubernetesClusterIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := getKubernetesClusterBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *KubernetesClusterIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *KubernetesClusterIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	req := &access.SetAccessBindingsRequest{
 		ResourceId:     u.clusterID,
 		AccessBindings: policy.Bindings,
 	}
 
-	ctx, cancel := context.WithTimeout(ctx, sdkcommon.YandexIAMKMSDefaultTimeout)
+	ctx, cancel := context.WithTimeout(ctx, kmssdkcommon.YandexIAMKMSDefaultTimeout)
 	defer cancel()
 
 	client := k8ssdk.NewClusterClient(u.Config.SDK)
@@ -71,8 +76,8 @@ func (u *KubernetesClusterIamUpdater) SetResourceIamPolicy(ctx context.Context, 
 	return nil
 }
 
-func (u *KubernetesClusterIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
-	bSize := sdkcommon.YandexIAMKMSUpdateAccessBindingsBatchSize
+func (u *KubernetesClusterIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
+	bSize := kmssdkcommon.YandexIAMKMSUpdateAccessBindingsBatchSize
 	deltas := policy.Deltas
 	dLen := len(deltas)
 

@@ -29,10 +29,13 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/common/defaultschema"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	vpcschema "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/framework/defaultschema"
+
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
+
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 	"golang.org/x/exp/maps"
 )
@@ -109,7 +112,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Optional:    true,
 			},
 			"folder_id":  defaultschema.FolderId(),
-			"network_id": defaultschema.NetworkId(stringplanmodifier.UseStateForUnknown()),
+			"network_id": vpcschema.NetworkId(stringplanmodifier.UseStateForUnknown()),
 			"environment": schema.StringAttribute{
 				Description: "Deployment environment of the PostgreSQL cluster.",
 				Required:    true,
@@ -200,7 +203,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
-			"security_group_ids": defaultschema.SecurityGroupIds(),
+			"security_group_ids": vpcschema.SecurityGroupIds(),
 			"restore": schema.SingleNestedAttribute{
 				Description: "The cluster will be created from the specified backup.",
 				Optional:    true,

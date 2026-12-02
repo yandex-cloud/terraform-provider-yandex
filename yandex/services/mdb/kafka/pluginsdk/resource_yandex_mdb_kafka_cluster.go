@@ -11,15 +11,18 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
 	kafkasdk "github.com/yandex-cloud/go-sdk/services/mdb/kafka/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -924,7 +927,7 @@ func PrepareKafkaCreateRequest(d *schema.ResourceData, meta *providerconfig.Conf
 	securityGroupIds := sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids"))
 	hostGroupIds := sdkcommon.ExpandHostGroupIds(d.Get("host_group_ids"))
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, meta)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, meta)
 	if err != nil {
 		return nil, fmt.Errorf("Error while expanding network id on Kafka Cluster create: %s", err)
 	}
@@ -1136,7 +1139,7 @@ func listKafkaTopics(ctx context.Context, config *providerconfig.Config, id stri
 	for {
 		resp, err := kafkasdk.NewTopicClient(config.SDK).List(ctx, &kafka.ListTopicsRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1157,7 +1160,7 @@ func listKafkaUsers(ctx context.Context, config *providerconfig.Config, id strin
 	for {
 		resp, err := kafkasdk.NewUserClient(config.SDK).List(ctx, &kafka.ListUsersRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1178,7 +1181,7 @@ func listKafkaHosts(ctx context.Context, config *providerconfig.Config, id strin
 	for {
 		resp, err := kafkasdk.NewClusterClient(config.SDK).ListHosts(ctx, &kafka.ListClusterHostsRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1261,7 +1264,7 @@ func kafkaClusterUpdateRequest(d *schema.ResourceData, config *providerconfig.Co
 		return nil, fmt.Errorf("error expanding configSpec while updating Kafka cluster: %s", err)
 	}
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, config)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, config)
 	if err != nil {
 		return nil, fmt.Errorf("error expanding network_id settings while updating Kafka cluster: %s", err)
 	}

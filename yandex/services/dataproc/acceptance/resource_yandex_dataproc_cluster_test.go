@@ -11,22 +11,27 @@ import (
 	"testing"
 	"text/template"
 
-	"github.com/golang/protobuf/ptypes/duration"
-
 	"github.com/golang/protobuf/ptypes"
+	"github.com/golang/protobuf/ptypes/duration"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
 	dataprocsdk "github.com/yandex-cloud/go-sdk/services/dataproc/v1"
+
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+
 	svc_data_proc "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/dataproc/pluginsdk"
 )
 
@@ -1032,7 +1037,7 @@ func (suite testSuite) testAccCheckDataprocSubclusters(resource string, expected
 
 		resp, err := client.List(context.Background(), &dataproc.ListSubclustersRequest{
 			ClusterId: clusterID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err

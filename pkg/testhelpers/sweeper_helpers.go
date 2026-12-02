@@ -10,14 +10,14 @@ import (
 	"strings"
 	"time"
 
-	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
-
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
+	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
+	configuration "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 	"google.golang.org/grpc/codes"
 )
 
@@ -28,16 +28,9 @@ const (
 	sweepRetryTimeout      = 5 * time.Second
 )
 
-type sweeperFunc func(*provider_config.Config, string) error
+type sweeperFunc func(*configuration.Config, string) error
 
-func envOrDefault(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return fallback
-}
-
-func ConfigForSweepers() (*provider_config.Config, error) {
+func ConfigForSweepers() (*configuration.Config, error) {
 	token, saKeyFile := os.Getenv("YC_TOKEN"), os.Getenv("YC_SERVICE_ACCOUNT_KEY_FILE")
 	if token == "" && saKeyFile == "" {
 		return nil, fmt.Errorf("environmental variables YC_TOKEN or YC_SERVICE_ACCOUNT_KEY_FILE must be set")
@@ -62,21 +55,16 @@ func ConfigForSweepers() (*provider_config.Config, error) {
 		zone = defaultZoneForSweepers
 	}
 
-	conf := &provider_config.Config{
-		ProviderState: provider_config.State{
-			Zone:                           types.StringValue(zone),
-			Insecure:                       types.BoolValue(insecure),
-			MaxRetries:                     types.Int64Value(int64(maxRetries)),
-			Token:                          types.StringValue(token),
-			ServiceAccountKeyFileOrContent: types.StringValue(saKeyFile),
-			CloudID:                        types.StringValue(cloudID),
-			FolderID:                       types.StringValue(folderID),
-			Endpoint:                       types.StringValue(os.Getenv("YC_ENDPOINT")),
-			YQEndpoint:                     types.StringValue(common.DefaultYQEndpoint),
-			StorageEndpoint:                types.StringValue(os.Getenv("YC_STORAGE_ENDPOINT_URL")),
-			DatalensEndpoint:               types.StringValue(envOrDefault("YC_DATALENS_ENDPOINT", common.DefaultDatalensEndpoint)),
-		},
-	}
+	conf := configuration.SweeperConfig(provider_config.State{
+		Zone:                           types.StringValue(zone),
+		Insecure:                       types.BoolValue(insecure),
+		MaxRetries:                     types.Int64Value(int64(maxRetries)),
+		Token:                          types.StringValue(token),
+		ServiceAccountKeyFileOrContent: types.StringValue(saKeyFile),
+		CloudID:                        types.StringValue(cloudID),
+		FolderID:                       types.StringValue(folderID),
+		Endpoint:                       types.StringValue(os.Getenv("YC_ENDPOINT")),
+	})
 
 	diags := diag.Diagnostics{}
 	diags.Append(conf.InitAndValidate(context.Background(), "", true, diag.Diagnostics{})...)
@@ -87,14 +75,15 @@ func ConfigForSweepers() (*provider_config.Config, error) {
 	return conf, nil
 }
 
-func SweepWithRetry(sf sweeperFunc, conf *provider_config.Config, resource, id string) bool {
-	return SweepWithRetryByFunc(conf, fmt.Sprintf("%s '%s'", resource, id), func(conf *provider_config.Config) error {
+func SweepWithRetry(sf sweeperFunc, conf *configuration.Config, resource, id string) bool {
+	return SweepWithRetryByFunc(conf, fmt.Sprintf("%s '%s'", resource, id), func(conf *configuration.Config) error {
 		return sf(conf, id)
 	})
 }
 
-func SweepWithRetryByFunc(conf *provider_config.Config, message string, sf func(conf *provider_config.Config) error) bool {
+func SweepWithRetryByFunc(conf *configuration.Config, message string, sf func(conf *configuration.Config) error) bool {
 	DebugLog("started sweeping %s", message)
+
 	for i := 1; i <= int(conf.ProviderState.MaxRetries.ValueInt64()); i++ {
 		err := sf(conf)
 		if err != nil {

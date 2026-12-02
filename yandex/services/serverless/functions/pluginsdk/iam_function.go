@@ -1,16 +1,21 @@
 package pluginsdk
 
 import (
+	rmsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/sdkcommon"
+
 	"context"
 	"fmt"
 	"log"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	functionssdk "github.com/yandex-cloud/go-sdk/services/serverless/functions/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -30,7 +35,7 @@ type FunctionIamUpdater struct {
 	Config     *providerconfig.Config
 }
 
-func newFunctionIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func newFunctionIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &FunctionIamUpdater{
 		functionID: d.Get("function_id").(string),
 		Config:     config,
@@ -42,15 +47,15 @@ func functionIDParseFunc(d *schema.ResourceData, _ *providerconfig.Config) error
 	return nil
 }
 
-func (u *FunctionIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *FunctionIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetFunctionAccessBindings(u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *FunctionIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *FunctionIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	req := &access.SetAccessBindingsRequest{
 		ResourceId:     u.functionID,
 		AccessBindings: policy.Bindings,
@@ -74,8 +79,8 @@ func (u *FunctionIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *s
 	return nil
 }
 
-func (u *FunctionIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
-	bSize := sdkcommon.YandexResourceManagerCloudUpdateAccessBindingsBatchSize
+func (u *FunctionIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
+	bSize := rmsdkcommon.YandexResourceManagerCloudUpdateAccessBindingsBatchSize
 	deltas := policy.Deltas
 	dLen := len(deltas)
 

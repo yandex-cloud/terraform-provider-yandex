@@ -7,20 +7,23 @@ import (
 	"strings"
 	"time"
 
-	"google.golang.org/protobuf/types/known/wrapperspb"
-
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
+	"google.golang.org/protobuf/types/known/wrapperspb"
+
 	mongodbsdk "github.com/yandex-cloud/go-sdk/services/mdb/mongodb/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
-	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 
+	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
+	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	"golang.org/x/exp/maps"
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
@@ -280,7 +283,7 @@ func ResourceYandexMDBMongodbCluster() *schema.Resource {
 							Type:             schema.TypeInt,
 							Description:      "Volume of the storage available to a MongoDB host, in gigabytes.",
 							Required:         true,
-							DiffSuppressFunc: sdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling_mongod.0.disk_size_limit"),
+							DiffSuppressFunc: mdbsdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling_mongod.0.disk_size_limit"),
 						},
 						"disk_type_id": {
 							Type:        schema.TypeString,
@@ -307,7 +310,7 @@ func ResourceYandexMDBMongodbCluster() *schema.Resource {
 							Type:             schema.TypeInt,
 							Description:      "Volume of the storage available to a MongoDB host, in gigabytes.",
 							Required:         true,
-							DiffSuppressFunc: sdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling_mongoinfra.0.disk_size_limit"),
+							DiffSuppressFunc: mdbsdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling_mongoinfra.0.disk_size_limit"),
 						},
 						"disk_type_id": {
 							Type:        schema.TypeString,
@@ -334,7 +337,7 @@ func ResourceYandexMDBMongodbCluster() *schema.Resource {
 							Type:             schema.TypeInt,
 							Description:      "Volume of the storage available to a MongoDB host, in gigabytes.",
 							Required:         true,
-							DiffSuppressFunc: sdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling_mongocfg.0.disk_size_limit"),
+							DiffSuppressFunc: mdbsdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling_mongocfg.0.disk_size_limit"),
 						},
 						"disk_type_id": {
 							Type:        schema.TypeString,
@@ -361,7 +364,7 @@ func ResourceYandexMDBMongodbCluster() *schema.Resource {
 							Type:             schema.TypeInt,
 							Description:      "Volume of the storage available to a MongoDB host, in gigabytes.",
 							Required:         true,
-							DiffSuppressFunc: sdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling_mongos.0.disk_size_limit"),
+							DiffSuppressFunc: mdbsdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling_mongos.0.disk_size_limit"),
 						},
 						"disk_type_id": {
 							Type:        schema.TypeString,
@@ -1266,7 +1269,7 @@ func ResourceYandexMDBMongodbCluster() *schema.Resource {
 							Description:  "Timestamp of the moment to which the MongoDB cluster should be restored. (Format: `2006-01-02T15:04:05` - UTC). When not set, current time is used.",
 							Optional:     true,
 							ForceNew:     true,
-							ValidateFunc: sdkcommon.StringToTimeValidateFunc,
+							ValidateFunc: mdbsdkcommon.StringToTimeValidateFunc,
 						},
 					},
 				},
@@ -1416,7 +1419,7 @@ func prepareCreateMongodbRequest(d *schema.ResourceData, meta *providerconfig.Co
 
 	securityGroupIds := sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids"))
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, meta)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, meta)
 	if err != nil {
 		return nil, fmt.Errorf("Error while expanding network id on MongoDB Cluster create: %s", err)
 	}
@@ -1564,7 +1567,7 @@ func listMongodbHosts(ctx context.Context, config *providerconfig.Config, d *sch
 	for {
 		resp, err := mongodbsdk.NewClusterClient(config.SDK).ListHosts(ctx, &mongodb.ListClusterHostsRequest{
 			ClusterId: d.Id(),
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1585,7 +1588,7 @@ func listMongodbShards(ctx context.Context, config *providerconfig.Config, d *sc
 	for {
 		resp, err := mongodbsdk.NewClusterClient(config.SDK).ListShards(ctx, &mongodb.ListClusterShardsRequest{
 			ClusterId: d.Id(),
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1900,7 +1903,7 @@ func listMongodbUsers(ctx context.Context, config *providerconfig.Config, id str
 	for {
 		resp, err := mongodbsdk.NewUserClient(config.SDK).List(ctx, &mongodb.ListUsersRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1921,7 +1924,7 @@ func listMongodbDatabases(ctx context.Context, config *providerconfig.Config, id
 	for {
 		resp, err := mongodbsdk.NewDatabaseClient(config.SDK).List(ctx, &mongodb.ListDatabasesRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {

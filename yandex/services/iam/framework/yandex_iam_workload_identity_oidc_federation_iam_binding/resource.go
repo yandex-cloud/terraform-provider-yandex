@@ -19,7 +19,7 @@ import (
 	oidcsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1/workload/oidc"
 	globallock "github.com/yandex-cloud/terraform-provider-yandex/common/mutexkv"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
-	accessbinding "github.com/yandex-cloud/terraform-provider-yandex/pkg/iam_access"
+	accessbinding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/framework/iam_access"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"

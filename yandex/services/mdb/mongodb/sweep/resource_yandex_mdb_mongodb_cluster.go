@@ -9,10 +9,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
 	mongodbsdk "github.com/yandex-cloud/go-sdk/services/mdb/mongodb/v1"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	"google.golang.org/genproto/protobuf/field_mask"
 )
@@ -32,7 +36,7 @@ func sweepAllMDBMongoDBCluster(_ string) error {
 
 	resp, err := mongodbsdk.NewClusterClient(conf.SDK).List(conf.Context(), &mongodb.ListClustersRequest{
 		FolderId: conf.FolderID,
-		PageSize: sdkcommon.DefaultMDBPageSize,
+		PageSize: mdbsdkcommon.DefaultMDBPageSize,
 	})
 	if err != nil {
 		return fmt.Errorf("error getting MongoDB clusters: %s", err)

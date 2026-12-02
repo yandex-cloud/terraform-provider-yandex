@@ -7,10 +7,13 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	ydbsdk "github.com/yandex-cloud/go-sdk/services/ydb/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -31,7 +34,7 @@ type YDBDatabaseIamUpdater struct {
 	Config     *providerconfig.Config
 }
 
-func newYDBDatabaseIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func newYDBDatabaseIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &YDBDatabaseIamUpdater{
 		databaseID: d.Get("database_id").(string),
 		Config:     config,
@@ -43,15 +46,15 @@ func ydbDatabaseIDParseFunc(d *schema.ResourceData, _ *providerconfig.Config) er
 	return nil
 }
 
-func (u *YDBDatabaseIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *YDBDatabaseIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetYDBDatabaseAccessBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *YDBDatabaseIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *YDBDatabaseIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	req := &access.SetAccessBindingsRequest{
 		ResourceId:     u.databaseID,
 		AccessBindings: policy.Bindings,
@@ -75,7 +78,7 @@ func (u *YDBDatabaseIamUpdater) SetResourceIamPolicy(ctx context.Context, policy
 	return nil
 }
 
-func (u *YDBDatabaseIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
+func (u *YDBDatabaseIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
 	bSize := yandexIAMYDBUpdateAccessBindingsBatchSize
 	deltas := policy.Deltas
 	dLen := len(deltas)

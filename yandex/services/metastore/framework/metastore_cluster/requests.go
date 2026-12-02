@@ -11,12 +11,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/metastore/v1"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
-	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
-	"google.golang.org/protobuf/types/known/fieldmaskpb"
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
 func BuildCreateClusterRequest(ctx context.Context, plan *ClusterModel, providerConfig *config.State) (*metastore.CreateClusterRequest, diag.Diagnostics) {

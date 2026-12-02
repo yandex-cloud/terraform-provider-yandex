@@ -6,8 +6,8 @@ import (
 	"github.com/aws/aws-sdk-go/service/s3"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/stretchr/testify/assert"
-	storage "github.com/yandex-cloud/terraform-provider-yandex/pkg/storage/s3"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
+	storage "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/framework/s3"
 	storage_bucket_grant "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/framework/storage_bucket_grant"
 	fixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/testfixtures"
 )

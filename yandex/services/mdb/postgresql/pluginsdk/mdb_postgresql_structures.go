@@ -11,18 +11,23 @@ import (
 	"sort"
 	"strings"
 
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
+
 	wrappers "github.com/golang/protobuf/ptypes/wrappers"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/stretchr/objx"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	config "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1/config"
+
 	mdbv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/hashcode"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
@@ -45,7 +50,7 @@ func flattenPGClusterConfig(c *postgresql.ClusterConfig) ([]interface{}, error) 
 	out["version"] = c.Version
 	out["pooler_config"] = flattenPGPoolerConfig(c.PoolerConfig)
 	out["resources"] = flattenPGResources(c.Resources)
-	out["backup_window_start"] = sdkcommon.FlattenMDBBackupWindowStart(c.BackupWindowStart)
+	out["backup_window_start"] = mdbsdkcommon.FlattenMDBBackupWindowStart(c.BackupWindowStart)
 	out["backup_retain_period_days"] = c.BackupRetainPeriodDays.GetValue()
 	out["performance_diagnostics"] = FlattenPGPerformanceDiagnostics(c.PerformanceDiagnostics)
 	out["disk_size_autoscaling"] = flattenPGDiskSizeAutoscaling(c.DiskSizeAutoscaling)
@@ -1132,7 +1137,7 @@ func expandPGConfigSpec(d *schema.ResourceData) (*postgresql.ConfigSpec, []strin
 		BackupRetainPeriodDays: expandPGBackupRetainPeriodDays(d),
 		PoolerConfig:           poolerConfig,
 		Resources:              resources,
-		BackupWindowStart:      sdkcommon.ExpandMDBBackupWindowStart(d, "config.0.backup_window_start.0"),
+		BackupWindowStart:      mdbsdkcommon.ExpandMDBBackupWindowStart(d, "config.0.backup_window_start.0"),
 		Access:                 expandPGAccess(d),
 		PerformanceDiagnostics: ExpandPGPerformanceDiagnostics(d),
 		DiskSizeAutoscaling:    expandPGDiskSizeAutoscaling(d),

@@ -1,15 +1,20 @@
 package pluginsdk
 
 import (
+	kmssdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/sdkcommon"
+
 	"context"
 	"fmt"
 	"log"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	kmsencryptionsdk "github.com/yandex-cloud/go-sdk/services/kms/v1/asymmetricencryption"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -27,7 +32,7 @@ type KMSAsymmetricEncryptionKeyIamUpdater struct {
 	Config                    *providerconfig.Config
 }
 
-func newKMSAsymmetricEncryptionKeyIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func newKMSAsymmetricEncryptionKeyIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &KMSAsymmetricEncryptionKeyIamUpdater{
 		asymmetricEncryptionKeyID: d.Get("asymmetric_encryption_key_id").(string),
 		Config:                    config,
@@ -39,15 +44,15 @@ func kmsAsymmetricEncryptionKeyIDParseFunc(d *schema.ResourceData, _ *providerco
 	return nil
 }
 
-func (u *KMSAsymmetricEncryptionKeyIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *KMSAsymmetricEncryptionKeyIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetKMSAsymmetricEncryptionKeyAccessBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *KMSAsymmetricEncryptionKeyIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *KMSAsymmetricEncryptionKeyIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	client := kmsencryptionsdk.NewAsymmetricEncryptionKeyClient(u.Config.SDK)
 
 	req := &access.SetAccessBindingsRequest{
@@ -55,7 +60,7 @@ func (u *KMSAsymmetricEncryptionKeyIamUpdater) SetResourceIamPolicy(ctx context.
 		AccessBindings: policy.Bindings,
 	}
 
-	ctx, cancel := context.WithTimeout(ctx, sdkcommon.YandexIAMKMSDefaultTimeout)
+	ctx, cancel := context.WithTimeout(ctx, kmssdkcommon.YandexIAMKMSDefaultTimeout)
 	defer cancel()
 
 	op, err := client.SetAccessBindings(ctx, req)
@@ -71,10 +76,10 @@ func (u *KMSAsymmetricEncryptionKeyIamUpdater) SetResourceIamPolicy(ctx context.
 	return nil
 }
 
-func (u *KMSAsymmetricEncryptionKeyIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
+func (u *KMSAsymmetricEncryptionKeyIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
 	client := kmsencryptionsdk.NewAsymmetricEncryptionKeyClient(u.Config.SDK)
 
-	bSize := sdkcommon.YandexIAMKMSUpdateAccessBindingsBatchSize
+	bSize := kmssdkcommon.YandexIAMKMSUpdateAccessBindingsBatchSize
 	deltas := policy.Deltas
 	dLen := len(deltas)
 

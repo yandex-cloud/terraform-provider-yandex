@@ -7,17 +7,24 @@ import (
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
 	greenplumsdk "github.com/yandex-cloud/go-sdk/services/mdb/greenplum/v1"
+
 	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+
 	iamsweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sweep"
+
 	svc_greenplum "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/greenplum/pluginsdk"
 )
 
@@ -36,7 +43,7 @@ func sweepAllMDBGreenplumCluster(_ string) error {
 
 	resp, err := greenplumsdk.NewClusterClient(conf.SDK).List(conf.Context(), &greenplum.ListClustersRequest{
 		FolderId: conf.FolderID,
-		PageSize: sdkcommon.DefaultMDBPageSize,
+		PageSize: mdbsdkcommon.DefaultMDBPageSize,
 	})
 	if err != nil {
 		return fmt.Errorf("error getting Greenplum clusters: %s", err)
@@ -53,7 +60,7 @@ func sweepAllMDBGreenplumCluster(_ string) error {
 
 	sas, err := iamClient.Iterator(conf.Context(), &iam.ListServiceAccountsRequest{
 		FolderId: conf.FolderID,
-		PageSize: sdkcommon.DefaultMDBPageSize,
+		PageSize: mdbsdkcommon.DefaultMDBPageSize,
 	}).TakeAll()
 	if err != nil {
 		return fmt.Errorf("error getting service account: %s", err)

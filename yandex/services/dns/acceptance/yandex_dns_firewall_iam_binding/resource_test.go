@@ -13,7 +13,7 @@ import (
 	dnsv1sdk "github.com/yandex-cloud/go-sdk/services/dns/v1"
 	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers/iam"
+	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )

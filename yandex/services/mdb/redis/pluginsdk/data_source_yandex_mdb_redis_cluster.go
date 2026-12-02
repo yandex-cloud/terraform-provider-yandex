@@ -5,13 +5,17 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
 	redissdk "github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
+
 	sdkresolversv2 "github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -409,7 +413,7 @@ func dataSourceYandexMDBRedisClusterRead(d *schema.ResourceData, meta interface{
 	for {
 		resp, err := redissdk.NewClusterClient(config.SDK).ListHosts(ctx, &redis.ListClusterHostsRequest{
 			ClusterId: clusterID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -465,7 +469,7 @@ func dataSourceYandexMDBRedisClusterRead(d *schema.ResourceData, meta interface{
 			"use_luajit":                          conf.UseLuajit,
 			"zset_max_listpack_entries":           conf.ZsetMaxListpackEntries,
 			"io_threads_allowed":                  conf.IoThreadsAllowed,
-			"backup_window_start":                 sdkcommon.FlattenMDBBackupWindowStart(cluster.GetConfig().GetBackupWindowStart()),
+			"backup_window_start":                 mdbsdkcommon.FlattenMDBBackupWindowStart(cluster.GetConfig().GetBackupWindowStart()),
 		},
 	})
 	if err != nil {

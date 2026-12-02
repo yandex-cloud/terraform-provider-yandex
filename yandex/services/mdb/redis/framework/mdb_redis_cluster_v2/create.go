@@ -7,10 +7,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
+
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
+
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 )
 
@@ -69,7 +71,7 @@ func prepareCreateRedisRequest(ctx context.Context, meta *provider_config.Config
 
 	securityGroupIds := mdbcommon.ExpandSecurityGroupIds(ctx, plan.SecurityGroupIDs, &diags)
 
-	networkID, d := validate.NetworkId(plan.NetworkID, &meta.ProviderState)
+	networkID, d := mdbcommon.NetworkId(plan.NetworkID, &meta.ProviderState)
 	diagnostics.Append(d)
 
 	persistenceMode, err := parsePersistenceMode(plan.PersistenceMode.ValueString())

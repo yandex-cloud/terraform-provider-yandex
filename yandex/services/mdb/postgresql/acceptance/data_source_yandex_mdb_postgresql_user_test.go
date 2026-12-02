@@ -12,7 +12,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	postgresqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/postgresql/v1"
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 )
 
 func TestAccDataSourceMDBPostgreSQLUser_basic(t *testing.T) {
@@ -135,7 +135,7 @@ func testAccDataSourceMDBPGUserCheckResourceIDField(resourceName string) resourc
 			return fmt.Errorf("No ID is set")
 		}
 
-		expectedResourceId := sdkcommon.ConstructResourceId(rs.Primary.Attributes["cluster_id"], rs.Primary.Attributes["name"])
+		expectedResourceId := mdbsdkcommon.ConstructResourceId(rs.Primary.Attributes["cluster_id"], rs.Primary.Attributes["name"])
 
 		if expectedResourceId != rs.Primary.ID {
 			return fmt.Errorf("Wrong resource %s id. Expected %s, got %s", resourceName, expectedResourceId, rs.Primary.ID)
@@ -198,7 +198,7 @@ func (suite testSuite) testAccCheckMDBPostgreSQLUserDestroy(s *terraform.State) 
 			continue
 		}
 
-		clusterId, username, err := sdkcommon.DeconstructResourceId(rs.Primary.ID)
+		clusterId, username, err := mdbsdkcommon.DeconstructResourceId(rs.Primary.ID)
 		if err != nil {
 			return err
 		}

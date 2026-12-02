@@ -2,7 +2,6 @@ package testhelpers
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"fmt"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -10,7 +9,6 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
@@ -34,17 +32,6 @@ func AccCheckCreatedAtAttr(resourceName string) resource.TestCheckFunc {
 			return fmt.Errorf("can't parse timestamp in attr '%s': %s", createdAtAttrName, createdAt)
 		}
 		return nil
-	}
-}
-
-func ImportIamBindingIdFunc(resourceName, role string) func(*terraform.State) (string, error) {
-	return func(s *terraform.State) (string, error) {
-		rs, ok := s.RootModule().Resources[resourceName]
-		if !ok {
-			return "", fmt.Errorf("can't find %s in state", resourceName)
-		}
-		tflog.Error(context.Background(), rs.Primary.ID)
-		return fmt.Sprintf("%s,%s", rs.Primary.ID, role), nil
 	}
 }
 

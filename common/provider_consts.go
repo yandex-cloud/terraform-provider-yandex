@@ -1,20 +1,32 @@
 package common
 
-const (
-	DefaultMaxRetries       = 5
-	DefaultEndpoint         = "api.cloud.yandex.net:443"
-	DefaultStorageEndpoint  = "storage.yandexcloud.net"
-	DefaultYMQEndpoint      = "message-queue.api.cloud.yandex.net"
-	DefaultRegion           = "ru-central1"
-	DefaultYQEndpoint       = "grpc.yandex-query.cloud.yandex.net:2135"
-	DefaultDatalensEndpoint = "https://api.datalens.tech"
+import (
+	datalensconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/datalens/providerconfig"
+	messagequeueconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/message_queue/providerconfig"
+	storageconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/providerconfig"
+	yqconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/yandex_query/providerconfig"
 )
 
+const (
+	DefaultMaxRetries = 5
+	DefaultEndpoint   = "api.cloud.yandex.net:443"
+	// Deprecated: use yandex/services/storage/providerconfig.DefaultEndpoint.
+	DefaultStorageEndpoint = storageconfig.DefaultEndpoint
+	// Deprecated: use yandex/services/message_queue/providerconfig.DefaultEndpoint.
+	DefaultYMQEndpoint = messagequeueconfig.DefaultEndpoint
+	DefaultRegion      = "ru-central1"
+	// Deprecated: use yandex/services/yandex_query/providerconfig.DefaultEndpoint.
+	DefaultYQEndpoint = yqconfig.DefaultEndpoint
+	// Deprecated: use yandex/services/datalens/providerconfig.DefaultEndpoint.
+	DefaultDatalensEndpoint = datalensconfig.DefaultEndpoint
+)
+
+// Descriptions preserves the legacy description catalog and its map override semantics.
+// New service fields can use service-owned descriptions without extending this catalog.
 var Descriptions = map[string]string{
 	"endpoint": "The endpoint for API calls, default value is **" + DefaultEndpoint + "**.\n" +
 		"This can also be defined by environment variable `YC_ENDPOINT`.",
-	"yq_endpoint": "The Yandex Query API endpoint, default value is **" + DefaultYQEndpoint + "**.\n" +
-		"This can also be defined by environment variable `YC_YQ_ENDPOINT`.",
+
 	"folder_id": "The ID of the [Folder](https://yandex.cloud/docs/resource-manager/concepts/resources-hierarchy#folder) to operate under, if not specified by a given resource.\n" +
 		"This can also be specified using environment variable `YC_FOLDER_ID`.",
 
@@ -40,29 +52,16 @@ var Descriptions = map[string]string{
 
 	"max_retries": "This is the maximum number of times an API call is retried, in the case where requests are being throttled or experiencing transient failures. The delay between the subsequent API calls increases exponentially.",
 
-	"storage_endpoint": "Yandex Cloud [Object Storage Endpoint](https://yandex.cloud/docs/storage/s3/#request-url), which is used to connect to `S3 API`. Default value is **" + DefaultStorageEndpoint + "**.",
-
-	"storage_access_key": "Yandex Cloud Object Storage access key, which is used when a storage data/resource doesn't have an access key explicitly specified. \n" +
-		"This can also be specified using environment variable `YC_STORAGE_ACCESS_KEY`.",
-
-	"storage_secret_key": "Yandex Cloud Object Storage secret key, which is used when a storage data/resource doesn't have a secret key explicitly specified.\n" +
-		"This can also be specified using environment variable `YC_STORAGE_SECRET_KEY`.",
-
-	"ymq_endpoint": "Yandex Cloud Message Queue service endpoint. Default value is **" + DefaultYMQEndpoint + "**.",
-
-	"ymq_access_key": "Yandex Cloud Message Queue service access key, which is used when a YMQ queue resource doesn't have an access key explicitly specified.\n" +
-		"  This can also be specified using environment variable `YC_MESSAGE_QUEUE_ACCESS_KEY`.",
-
-	"ymq_secret_key": "Yandex Cloud Message Queue service secret key, which is used when a YMQ queue resource doesn't have a secret key explicitly specified.\n" +
-		"This can also be specified using environment variable `YC_MESSAGE_QUEUE_SECRET_KEY`.",
-
-	"shared_credentials_file": "Shared credentials file path.\nSupported keys: `storage_access_key` and `storage_secret_key`.\n\n" +
-		"~> The `storage_access_key` and `storage_secret_key` attributes from the shared credentials file are used only when the provider and a storage data/resource do not have an access/secret keys explicitly specified.\n",
-
-	"profile": "Profile name to use in the shared credentials file. Default value is `default`.",
-
 	"organization_id": "The ID of the [Cloud Organization](https://yandex.cloud/docs/organization/quickstart) to operate under.",
 
-	"datalens_endpoint": "Yandex DataLens [DataLens API Endpoint](https://yandex.cloud/docs/datalens/). Default value is **" + DefaultDatalensEndpoint + "**.\n" +
-		"This can also be defined by environment variable `YC_DATALENS_ENDPOINT`.",
+	"storage_endpoint":        storageconfig.EndpointDescription,
+	"storage_access_key":      storageconfig.AccessKeyDescription,
+	"storage_secret_key":      storageconfig.SecretKeyDescription,
+	"shared_credentials_file": storageconfig.SharedCredentialsFileDescription,
+	"profile":                 storageconfig.ProfileDescription,
+	"ymq_endpoint":            messagequeueconfig.EndpointDescription,
+	"ymq_access_key":          messagequeueconfig.AccessKeyDescription,
+	"ymq_secret_key":          messagequeueconfig.SecretKeyDescription,
+	"datalens_endpoint":       datalensconfig.EndpointDescription,
+	"yq_endpoint":             yqconfig.EndpointDescription,
 }

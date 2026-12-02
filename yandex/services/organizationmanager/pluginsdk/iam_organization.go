@@ -7,10 +7,13 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	organizationmanagersdk "github.com/yandex-cloud/go-sdk/services/organizationmanager/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -31,7 +34,7 @@ type OrganizationIamUpdater struct {
 	Config         *providerconfig.Config
 }
 
-func newOrganizationIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func newOrganizationIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &OrganizationIamUpdater{
 		organizationID: d.Get("organization_id").(string),
 		Config:         config,
@@ -43,15 +46,15 @@ func organizationIDParseFunc(d *schema.ResourceData, _ *providerconfig.Config) e
 	return nil
 }
 
-func (u *OrganizationIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *OrganizationIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetOrganizationAccessBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *OrganizationIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *OrganizationIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	client := organizationmanagersdk.NewOrganizationClient(u.Config.SDK)
 
 	req := &access.SetAccessBindingsRequest{
@@ -78,7 +81,7 @@ func (u *OrganizationIamUpdater) SetResourceIamPolicy(ctx context.Context, polic
 	return nil
 }
 
-func (u *OrganizationIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
+func (u *OrganizationIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
 	client := organizationmanagersdk.NewOrganizationClient(u.Config.SDK)
 
 	bSize := yandexOrganizationManagerOrganizationUpdateAccessBindingsBatchSize

@@ -11,21 +11,25 @@ import (
 	"testing"
 	"text/template"
 
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
 	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
-
-	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
-	vpcfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/testfixtures"
-
-	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
+	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
+
+	vpcfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/testfixtures"
+
+	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
+
 	mongodbsdk "github.com/yandex-cloud/go-sdk/services/mdb/mongodb/v1"
 
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	"golang.org/x/exp/maps"
 	"google.golang.org/protobuf/types/known/wrapperspb"
@@ -2605,7 +2609,7 @@ func (suite testSuite) testAccCheckMDBMongoDBClusterExists(n string, r *mongodb.
 
 		resp, err := mongodbsdk.NewClusterClient(config.SDK).ListHosts(context.Background(), &mongodb.ListClusterHostsRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -2729,7 +2733,7 @@ func (suite testSuite) testAccCheckMDBMongoDBClusterHasHostParameters(n string, 
 
 		resp, err := mongodbsdk.NewClusterClient(config.SDK).ListHosts(context.Background(), &mongodb.ListClusterHostsRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -2903,7 +2907,7 @@ func (suite testSuite) testAccCheckMDBMongoDBClusterHasUsers(r string, perms map
 
 		resp, err := mongodbsdk.NewUserClient(config.SDK).List(context.Background(), &mongodb.ListUsersRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -2954,7 +2958,7 @@ func (suite testSuite) testAccCheckMDBMongoDBClusterHasDatabases(r string, datab
 
 		resp, err := mongodbsdk.NewDatabaseClient(config.SDK).List(context.Background(), &mongodb.ListDatabasesRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -2996,7 +3000,7 @@ func (suite testSuite) testAccCheckMDBMongoDBClusterHasShards(r string, shards [
 
 		resp, err := mongodbsdk.NewClusterClient(config.SDK).ListShards(context.Background(), &mongodb.ListClusterShardsRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err

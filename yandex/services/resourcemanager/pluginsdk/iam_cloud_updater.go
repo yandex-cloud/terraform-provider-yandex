@@ -1,14 +1,20 @@
 package pluginsdk
 
 import (
+	rmsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/sdkcommon"
+
 	"context"
 	"fmt"
 	"log"
 	"time"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	resourcemanagersdk "github.com/yandex-cloud/go-sdk/services/resourcemanager/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -23,15 +29,15 @@ func NewCloudIamUpdater(cloudID string, config *providerconfig.Config) *CloudIam
 	return &CloudIamUpdater{cloudID: cloudID, Config: config}
 }
 
-func (u *CloudIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *CloudIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetCloudAccessBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *CloudIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *CloudIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	req := &access.SetAccessBindingsRequest{
 		ResourceId:     u.cloudID,
 		AccessBindings: policy.Bindings,
@@ -58,8 +64,8 @@ func (u *CloudIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkc
 	return nil
 }
 
-func (u *CloudIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
-	bSize := sdkcommon.YandexResourceManagerCloudUpdateAccessBindingsBatchSize
+func (u *CloudIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
+	bSize := rmsdkcommon.YandexResourceManagerCloudUpdateAccessBindingsBatchSize
 	deltas := policy.Deltas
 	dLen := len(deltas)
 

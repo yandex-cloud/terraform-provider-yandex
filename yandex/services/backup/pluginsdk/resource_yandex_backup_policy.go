@@ -10,10 +10,15 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	storagesdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sdkcommon"
+
 	backuppb "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
+
 	backupsdk "github.com/yandex-cloud/go-sdk/services/backup/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -96,7 +101,7 @@ func ResourceYandexBackupPolicy() *schema.Resource {
 				MaxItems:    1,
 				Required:    true,
 				Elem:        resourceYandexBackupPolicyRetryConfigurationResource(),
-				Set:         sdkcommon.StorageBucketS3SetFunc("enabled", "interval", "max_attempts"),
+				Set:         storagesdkcommon.StorageBucketS3SetFunc("enabled", "interval", "max_attempts"),
 			},
 
 			"vm_snapshot_reattempts": {
@@ -157,7 +162,7 @@ func ResourceYandexBackupPolicy() *schema.Resource {
 				Required:    true,
 				MaxItems:    1,
 				Elem:        resourceYandexBacupPolicyRetentionSchema(),
-				Set:         sdkcommon.StorageBucketS3SetFunc("after_backup", "rules"),
+				Set:         storagesdkcommon.StorageBucketS3SetFunc("after_backup", "rules"),
 			},
 
 			"scheduling": {
@@ -349,7 +354,7 @@ func resourceYandexBacupPolicyRetentionSchema() *schema.Resource {
 				Description: "A list of retention rules.",
 				Optional:    true,
 				Elem:        resourceYandexBackupRetentionRuleSchema(),
-				Set:         sdkcommon.StorageBucketS3SetFunc("max_age", "max_count", "repeat_period"),
+				Set:         storagesdkcommon.StorageBucketS3SetFunc("max_age", "max_count", "repeat_period"),
 			},
 		},
 	}
@@ -370,7 +375,7 @@ func resourceYandexBackupPolicySchedulingResource() *schema.Resource {
 				Type:        schema.TypeSet,
 				Description: "Perform backup periodically at specific time. Exactly on of options should be set: `execute_by_interval` or `execute_by_time`.",
 				Optional:    true,
-				Set:         sdkcommon.StorageBucketS3SetFunc("weekdays", "repeat_at", "repeat_every", "monthdays", "include_last_day_of_month", "months", "type", "run_later"),
+				Set:         storagesdkcommon.StorageBucketS3SetFunc("weekdays", "repeat_at", "repeat_every", "monthdays", "include_last_day_of_month", "months", "type", "run_later"),
 				Elem:        resourceYandexBackupPolicySchedulingRuleTimeResource(),
 				Deprecated:  sdkcommon.FieldDeprecatedForAnother("execute_by_time", "backup_sets"),
 			},
@@ -380,7 +385,7 @@ func resourceYandexBackupPolicySchedulingResource() *schema.Resource {
 				Description: "A list of schedules with backup sets that compose the whole scheme.",
 				Optional:    true,
 				MinItems:    1,
-				Set:         sdkcommon.StorageBucketS3SetFunc("execute_by_interval", "execute_by_time", "type"),
+				Set:         storagesdkcommon.StorageBucketS3SetFunc("execute_by_interval", "execute_by_time", "type"),
 				Elem:        resourceYandexBackupPolicySchedulingBackupSetResource(),
 			},
 
@@ -439,7 +444,7 @@ func resourceYandexBackupPolicySchedulingBackupSetResource() *schema.Resource {
 				Type:        schema.TypeSet,
 				Description: "Perform backup periodically at specific time. Exactly on of options should be set: `execute_by_interval` or `execute_by_time`.",
 				Optional:    true,
-				Set:         sdkcommon.StorageBucketS3SetFunc("weekdays", "repeat_at", "repeat_every", "monthdays", "include_last_day_of_month", "months", "type", "run_later"),
+				Set:         storagesdkcommon.StorageBucketS3SetFunc("weekdays", "repeat_at", "repeat_every", "monthdays", "include_last_day_of_month", "months", "type", "run_later"),
 				Elem:        resourceYandexBackupPolicySchedulingRuleTimeResource(),
 			},
 

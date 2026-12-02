@@ -12,24 +12,29 @@ import (
 	"strings"
 	"testing"
 
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
 	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
 
+	"github.com/golang/protobuf/ptypes/wrappers"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	iamfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testfixtures"
 
 	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
-	"github.com/golang/protobuf/ptypes/wrappers"
-	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/terraform"
-
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	cfg "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1/config"
+
 	clickhousesdk "github.com/yandex-cloud/go-sdk/services/mdb/clickhouse/v1"
+
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	svc_clickhouse "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/pluginsdk"
 )
 
@@ -1556,7 +1561,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterExists(n string, r *click
 
 		resp, err := clickhousesdk.NewClusterClient(config.SDK).ListHosts(context.Background(), &clickhouse.ListClusterHostsRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -1595,7 +1600,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterHasShards(r *clickhouse.C
 
 		resp, err := clickhousesdk.NewClusterClient(config.SDK).ListShards(context.Background(), &clickhouse.ListClusterShardsRequest{
 			ClusterId: r.Id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -1628,7 +1633,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterHasShardGroups(r *clickho
 
 		resp, err := clickhousesdk.NewClusterClient(config.SDK).ListShardGroups(context.Background(), &clickhouse.ListClusterShardGroupsRequest{
 			ClusterId: r.Id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -1690,7 +1695,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterHasUsers(r string, perms 
 
 		resp, err := clickhousesdk.NewUserClient(config.SDK).List(context.Background(), &clickhouse.ListUsersRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -1805,7 +1810,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterHasDatabases(r string, da
 
 		resp, err := clickhousesdk.NewDatabaseClient(config.SDK).List(context.Background(), &clickhouse.ListDatabasesRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -1860,7 +1865,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterHasFormatSchemas(r string
 
 		resp, err := clickhousesdk.NewFormatSchemaClient(config.SDK).List(context.Background(), &clickhouse.ListFormatSchemasRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -1908,7 +1913,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterHasMlModels(r string, tar
 
 		resp, err := clickhousesdk.NewMlModelClient(config.SDK).List(context.Background(), &clickhouse.ListMlModelsRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err

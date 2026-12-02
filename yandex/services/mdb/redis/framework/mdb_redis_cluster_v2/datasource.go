@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 )
 
@@ -48,7 +47,7 @@ func (o *redisClusterDataSource) Metadata(ctx context.Context, req datasource.Me
 
 // Read implements datasource.DataSource.
 func (o *redisClusterDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
-	clusterId, diagnostics := mdbcommon.GetClusterIdForDatasource(ctx, o.providerConfig, req.Config)
+	clusterId, diagnostics := GetClusterIdForDatasource(ctx, o.providerConfig, req.Config)
 	resp.Diagnostics.Append(diagnostics...)
 	if resp.Diagnostics.HasError() {
 		return

@@ -8,8 +8,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/hashcode"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/storage/s3"
+	storagesdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sdkcommon"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sdkcommon/s3"
 )
 
 func resourceYandexStorageBucketV0() *schema.Resource {
@@ -522,7 +522,7 @@ func resourceYandexStorageBucketV0() *schema.Resource {
 				Optional:    true,
 				Computed:    true,
 				MaxItems:    1,
-				Set:         sdkcommon.StorageBucketS3SetFunc("list", "read", "config_read"),
+				Set:         storagesdkcommon.StorageBucketS3SetFunc("list", "read", "config_read"),
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"list": {
@@ -549,7 +549,7 @@ func resourceYandexStorageBucketV0() *schema.Resource {
 				Description: "Manages https certificates for bucket.",
 				Optional:    true,
 				MaxItems:    1,
-				Set:         sdkcommon.StorageBucketS3SetFunc("certificate_id"),
+				Set:         storagesdkcommon.StorageBucketS3SetFunc("certificate_id"),
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"certificate_id": {

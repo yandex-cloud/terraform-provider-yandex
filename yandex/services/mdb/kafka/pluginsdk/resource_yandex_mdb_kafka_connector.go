@@ -11,12 +11,15 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
+
 	kafkasdk "github.com/yandex-cloud/go-sdk/services/mdb/kafka/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
-	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 
+	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
+	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/proto"
 )
@@ -609,7 +612,7 @@ func resourceYandexMDBKafkaConnectorCreate(d *schema.ResourceData, meta interfac
 		return fmt.Errorf("error while requesting API to create Kafka connector: %s", err)
 	}
 
-	conectorName := sdkcommon.ConstructResourceId(req.ClusterId, req.ConnectorSpec.Name)
+	conectorName := mdbsdkcommon.ConstructResourceId(req.ClusterId, req.ConnectorSpec.Name)
 	d.SetId(conectorName)
 
 	_, err = op.Wait(ctx)

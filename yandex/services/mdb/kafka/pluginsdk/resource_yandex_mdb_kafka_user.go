@@ -7,10 +7,14 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
+
 	kafkasdk "github.com/yandex-cloud/go-sdk/services/mdb/kafka/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	"google.golang.org/genproto/protobuf/field_mask"
 )
@@ -145,7 +149,7 @@ func resourceYandexMDBKafkaUserCreate(d *schema.ResourceData, meta interface{}) 
 	if err = createKafkaUser(ctx, config, clusterID, userSpec); err != nil {
 		return err
 	}
-	userID := sdkcommon.ConstructResourceId(clusterID, userSpec.Name)
+	userID := mdbsdkcommon.ConstructResourceId(clusterID, userSpec.Name)
 	d.SetId(userID)
 	return resourceYandexMDBKafkaUserRead(d, meta)
 }
@@ -180,7 +184,7 @@ func resourceYandexMDBKafkaUserRead(d *schema.ResourceData, meta interface{}) er
 	config := meta.(*providerconfig.Config)
 	ctx, cancel := config.ContextWithTimeout(d.Timeout(schema.TimeoutRead))
 	defer cancel()
-	clusterID, userName, err := sdkcommon.DeconstructResourceId(d.Id())
+	clusterID, userName, err := mdbsdkcommon.DeconstructResourceId(d.Id())
 	if err != nil {
 		return err
 	}

@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 )
 
 func TestYandexProvider_PGSettingsMapGetPrimitiveMap(t *testing.T) {

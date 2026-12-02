@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/storage/s3"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sdkcommon/s3"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"

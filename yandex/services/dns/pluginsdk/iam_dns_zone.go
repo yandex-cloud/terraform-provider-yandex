@@ -7,10 +7,13 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	dnssdk "github.com/yandex-cloud/go-sdk/services/dns/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -31,7 +34,7 @@ type DnsZoneIamUpdater struct {
 	Config    *providerconfig.Config
 }
 
-func newDnsZoneIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func newDnsZoneIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &DnsZoneIamUpdater{
 		dnsZoneId: d.Get("dns_zone_id").(string),
 		Config:    config,
@@ -43,15 +46,15 @@ func dnsZoneIDParseFunc(d *schema.ResourceData, _ *providerconfig.Config) error 
 	return nil
 }
 
-func (u *DnsZoneIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *DnsZoneIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetDnsZoneAccessBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *DnsZoneIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *DnsZoneIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	client := dnssdk.NewDnsZoneClient(u.Config.SDK)
 
 	req := &access.SetAccessBindingsRequest{
@@ -75,7 +78,7 @@ func (u *DnsZoneIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sd
 	return nil
 }
 
-func (u *DnsZoneIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
+func (u *DnsZoneIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
 	client := dnssdk.NewDnsZoneClient(u.Config.SDK)
 
 	bSize := yandexIAMDnsZoneUpdateAccessBindingsBatchSize

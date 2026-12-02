@@ -8,9 +8,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
-	storage "github.com/yandex-cloud/terraform-provider-yandex/pkg/storage/s3"
+	storage "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/framework/s3"
+	storageprovider "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/providerconfig"
 )
 
 var (
@@ -155,5 +155,5 @@ func (r *storageBucketPolicyResource) readBucketPolicy(ctx context.Context, mode
 }
 
 func (r *storageBucketPolicyResource) getS3Client(ctx context.Context, model *StorageBucketPolicyResourceModel) (*storage.Client, error) {
-	return r.providerConfig.GetS3Client(ctx, model.AccessKey.ValueString(), model.SecretKey.ValueString())
+	return storageprovider.FrameworkS3Client(ctx, r.providerConfig, model.AccessKey.ValueString(), model.SecretKey.ValueString())
 }

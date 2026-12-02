@@ -3,6 +3,7 @@ package yandex_datasphere_project_iam_binding_test
 import (
 	"context"
 	"fmt"
+	iamhelpers "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 	"reflect"
 	"sort"
 	"testing"
@@ -42,7 +43,7 @@ func TestAccDatasphereProjectResourceIamBinding(t *testing.T) {
 			},
 			{
 				ResourceName:                         "yandex_datasphere_project_iam_binding.test-project-binding",
-				ImportStateIdFunc:                    test.ImportIamBindingIdFunc(fixtures.ProjectResourceName, role),
+				ImportStateIdFunc:                    iamhelpers.ImportIamBindingIdFunc(fixtures.ProjectResourceName, role),
 				ImportState:                          true,
 				ImportStateVerifyIdentifierAttribute: "project_id",
 			},

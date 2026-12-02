@@ -11,9 +11,14 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	storagesdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sdkcommon"
+
 	backuppb "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
+
 	backupsdk "github.com/yandex-cloud/go-sdk/services/backup/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -611,7 +616,7 @@ func flattenBackupPolicySettingsRetention(d *schema.ResourceData, retention *bac
 		resultRules = append(resultRules, resultRule)
 	}
 
-	result["rules"] = schema.NewSet(sdkcommon.StorageBucketS3SetFunc("max_age", "max_count", "repeat_period"), resultRules)
+	result["rules"] = schema.NewSet(storagesdkcommon.StorageBucketS3SetFunc("max_age", "max_count", "repeat_period"), resultRules)
 
 	return d.Set("retention", []any{result})
 }
@@ -668,7 +673,7 @@ func flattenYandexBackupPolicySchedulingBackupSet(bss []*backuppb.PolicySettings
 				repeatAt = append(repeatAt, flattenBackupPolicySettingsTimeOfDay(repeatAtValue))
 			}
 
-			schemaSetFunc := sdkcommon.StorageBucketS3SetFunc("weekdays", "repeat_at", "repeat_every", "monthdays", "include_last_day_of_month", "months", "type", "run_later")
+			schemaSetFunc := storagesdkcommon.StorageBucketS3SetFunc("weekdays", "repeat_at", "repeat_every", "monthdays", "include_last_day_of_month", "months", "type", "run_later")
 			item := schema.NewSet(schemaSetFunc, []any{
 				map[string]any{
 					"repeat_at":                 repeatAt,

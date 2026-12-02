@@ -8,9 +8,13 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
+
 	mysqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
@@ -234,7 +238,7 @@ func resourceYandexMDBMySQLUserCreate(d *schema.ResourceData, meta interface{}) 
 		return mysqlsdk.NewUserClient(config.SDK).Create(ctx, request)
 	})
 
-	userID := sdkcommon.ConstructResourceId(clusterID, userSpec.Name)
+	userID := mdbsdkcommon.ConstructResourceId(clusterID, userSpec.Name)
 	d.SetId(userID)
 
 	if err != nil {
@@ -311,7 +315,7 @@ func resourceYandexMDBMySQLUserRead(d *schema.ResourceData, meta interface{}) er
 	ctx, cancel := config.ContextWithTimeout(d.Timeout(schema.TimeoutRead))
 	defer cancel()
 
-	clusterID, username, err := sdkcommon.DeconstructResourceId(d.Id())
+	clusterID, username, err := mdbsdkcommon.DeconstructResourceId(d.Id())
 	if err != nil {
 		return err
 	}

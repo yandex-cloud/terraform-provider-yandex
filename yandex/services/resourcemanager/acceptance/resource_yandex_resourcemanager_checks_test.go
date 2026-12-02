@@ -3,12 +3,13 @@ package acceptance
 import (
 	"testing"
 
-	svc_resource_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/pluginsdk"
-
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
+	svc_resource_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/pluginsdk"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -20,7 +21,7 @@ func memberID(ab *access.AccessBinding) string {
 	return ab.Subject.Id
 }
 
-func userAccountIDs(p *sdkcommon.Policy) []string {
+func userAccountIDs(p *iamsdkcommon.Policy) []string {
 	usersMap := map[string]bool{}
 	for _, b := range p.Bindings {
 		if memberType(b) == "userAccount" {
@@ -34,7 +35,7 @@ func userAccountIDs(p *sdkcommon.Policy) []string {
 	return userIDs
 }
 
-func getFolderIamPolicyByFolderID(folderID string, config *providerconfig.Config) (*sdkcommon.Policy, error) {
+func getFolderIamPolicyByFolderID(folderID string, config *providerconfig.Config) (*iamsdkcommon.Policy, error) {
 	f, err := svc_resource_manager.NewFolderIamUpdaterFromFolderID(folderID, config)
 	if err != nil {
 		return nil, err

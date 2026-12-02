@@ -4,10 +4,11 @@ import (
 	"encoding/json"
 	"strconv"
 
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/hashcode"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
-
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/hashcode"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
+	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
 var iamBinding = &schema.Schema{
@@ -27,7 +28,7 @@ var iamBinding = &schema.Schema{
 				Required:    true,
 				Elem: &schema.Schema{
 					Type:         schema.TypeString,
-					ValidateFunc: sdkcommon.ValidateIamMember,
+					ValidateFunc: iamsdkcommon.ValidateIamMember,
 				},
 				Set: schema.HashString,
 			},
@@ -51,7 +52,7 @@ func DataSourceYandexIAMPolicy() *schema.Resource {
 }
 
 func dataSourceYandexIAMPolicyRead(d *schema.ResourceData, meta interface{}) error {
-	var policy sdkcommon.Policy
+	var policy iamsdkcommon.Policy
 
 	// The schema supports multiple binding{} blocks
 	bset := d.Get("binding").(*schema.Set)
@@ -61,7 +62,7 @@ func dataSourceYandexIAMPolicyRead(d *schema.ResourceData, meta interface{}) err
 		binding := v.(map[string]interface{})
 		role := binding["role"].(string)
 		for _, member := range sdkcommon.ConvertStringSet(binding["members"].(*schema.Set)) {
-			policy.Bindings = append(policy.Bindings, sdkcommon.RoleMemberToAccessBinding(role, member))
+			policy.Bindings = append(policy.Bindings, iamsdkcommon.RoleMemberToAccessBinding(role, member))
 		}
 	}
 

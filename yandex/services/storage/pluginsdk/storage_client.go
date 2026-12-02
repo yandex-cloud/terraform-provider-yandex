@@ -3,24 +3,15 @@ package pluginsdk
 import (
 	"context"
 	"errors"
-	"fmt"
 
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/storage/s3"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sdkcommon/s3"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func GetS3ClientByKeys(ctx context.Context, accessKey, secretKey string, c *providerconfig.Config) (*s3.Client, error) {
-	if accessKey == "" || secretKey == "" {
-		if c.DefaultS3Client() == nil {
-			return nil, fmt.Errorf("failed to get default storage client")
-		}
-		return c.DefaultS3Client(), nil
-	}
-	// iamToken is not needed here, since we cannot specify it in the resource.
-	// Otherwise, defaultS3Client must be initialised.
-	return s3.NewClient(ctx, accessKey, secretKey, "", c.StorageEndpoint)
+	return c.GetS3Client(ctx, accessKey, secretKey)
 }
 
 func getS3Client(ctx context.Context, d *schema.ResourceData, c *providerconfig.Config) (*s3.Client, error) {

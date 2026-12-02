@@ -150,7 +150,7 @@ func testYandexEventrouterBusDestroy(s *terraform.State) error {
 			continue
 		}
 
-		_, err := testGetEventrouterBusByID(config, rs.Primary.ID)
+		_, err := testGetEventrouterBusByID(config.Config, rs.Primary.ID)
 		if err == nil {
 			return fmt.Errorf("Event Router bus still exists")
 		}
@@ -180,7 +180,7 @@ func testYandexEventrouterBusExists(name string, bus *eventrouter.Bus) resource.
 
 		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
 
-		found, err := testGetEventrouterBusByID(config, rs.Primary.ID)
+		found, err := testGetEventrouterBusByID(config.Config, rs.Primary.ID)
 		if err != nil {
 			return err
 		}

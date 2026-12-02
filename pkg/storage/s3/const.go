@@ -1,28 +1,27 @@
 package s3
 
 import (
-	"github.com/aws/aws-sdk-go/service/s3"
+	service "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/framework/s3"
 )
 
-const (
-	BucketACLPrivate = "private"
-)
+const BucketACLPrivate = service.BucketACLPrivate
 
-const (
-	BucketOwnerFullControl           = "bucket-owner-full-control"
-	BucketCannedACLPublicRead        = s3.BucketCannedACLPublicRead
-	BucketCannedACLPublicReadWrite   = s3.BucketCannedACLPublicReadWrite
-	BucketCannedACLAuthenticatedRead = s3.BucketCannedACLAuthenticatedRead
-	BucketCannedACLPrivate           = s3.BucketCannedACLPrivate
-)
+const BucketOwnerFullControl = service.BucketOwnerFullControl
 
-const (
-	TypeCanonicalUser = s3.TypeCanonicalUser
-	TypeGroup         = s3.TypeGroup
-)
+const BucketCannedACLPublicRead = service.BucketCannedACLPublicRead
 
-const (
-	PermissionFullControl = s3.PermissionFullControl
-	PermissionRead        = s3.PermissionRead
-	PermissionWrite       = s3.PermissionWrite
-)
+const BucketCannedACLPublicReadWrite = service.BucketCannedACLPublicReadWrite
+
+const BucketCannedACLAuthenticatedRead = service.BucketCannedACLAuthenticatedRead
+
+const BucketCannedACLPrivate = service.BucketCannedACLPrivate
+
+const TypeCanonicalUser = service.TypeCanonicalUser
+
+const TypeGroup = service.TypeGroup
+
+const PermissionFullControl = service.PermissionFullControl
+
+const PermissionRead = service.PermissionRead
+
+const PermissionWrite = service.PermissionWrite

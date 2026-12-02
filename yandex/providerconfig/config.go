@@ -15,7 +15,8 @@ import (
 
 	"github.com/yandex-cloud/go-sdk/v2/pkg/options/retry"
 
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/storage/s3"
+	storageprovider "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/providerconfig"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sdkcommon/s3"
 
 	"github.com/google/uuid"
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware"
@@ -63,32 +64,24 @@ type Config struct {
 	Plaintext                      bool
 	Insecure                       bool
 	MaxRetries                     int
+	Region                         string
 	StorageEndpoint                string
 	YMQEndpoint                    string
-	Region                         string
-
-	// These storage access keys are optional and only used when
-	// storage data/resource doesn't have own access keys explicitly specified.
-	StorageAccessKey string
-	StorageSecretKey string
-
-	// These YMQ access keys are optional and only used when
-	// Message Queue resource doesn't have own access keys explicitly specified.
-	YMQAccessKey string
-	YMQSecretKey string
-
-	SharedCredentialsFile string
-	Profile               string
+	StorageAccessKey               string
+	StorageSecretKey               string
+	YMQAccessKey                   string
+	YMQSecretKey                   string
+	SharedCredentialsFile          string
+	Profile                        string
 
 	// contextWithClientTraceID is a context that has client-trace-id in its metadata
 	// It is initialized from stopContext at the same time as SDK v2.
 	contextWithClientTraceID context.Context
 
-	userAgent         string
-	SDK               *ycsdkv2.SDK
-	sharedCredentials *SharedCredentials
-	defaultS3Client   *s3.Client
-	iamToken          *iamToken
+	userAgent      string
+	SDK            *ycsdkv2.SDK
+	iamToken       *iamToken
+	storageClients storageprovider.SDKClientProvider
 }
 
 // this function return context with added client trace id
@@ -194,11 +187,7 @@ func (c *Config) InitAndValidate(stopContext context.Context, terraformVersion s
 		return err
 	}
 
-	if err := c.initSharedCredentials(); err != nil {
-		return err
-	}
-
-	return c.initializeDefaultS3Client(stopContext)
+	return c.storageClients.Initialize(stopContext, c.storageSettings(), c.GetIAMToken)
 }
 
 type sdkV2EndpointsResolver struct {
@@ -322,47 +311,6 @@ func discoverSDKV2Endpoints(
 	return resolved, nil
 }
 
-func (c *Config) initSharedCredentials() error {
-	if c.SharedCredentialsFile == "" {
-		return nil
-	}
-
-	sharedCredentialsProvider := SharedCredentialsProvider{c.SharedCredentialsFile, c.Profile}
-	sharedCredentials, err := sharedCredentialsProvider.Retrieve()
-	if err != nil {
-		return err
-	}
-	c.sharedCredentials = sharedCredentials
-	return nil
-}
-
-func (c *Config) resolveStorageAccessKeys() (string, string) {
-	if c.sharedCredentials == nil || (c.StorageAccessKey != "" && c.StorageSecretKey != "") {
-		return c.StorageAccessKey, c.StorageSecretKey // from 'provider "yandex" {...}' or ENV vars
-	}
-	return c.sharedCredentials.StorageAccessKey, c.sharedCredentials.StorageSecretKey
-}
-
-func (c *Config) initializeDefaultS3Client(ctx context.Context) (err error) {
-	if c.StorageEndpoint == "" {
-		return nil
-	}
-
-	accessKey, secretKey := c.resolveStorageAccessKeys()
-	iamToken, err := c.GetIAMToken(ctx)
-	if err != nil {
-		log.Println("[WARN] Failed to get IAM token for default storage client:", err)
-		iamToken = ""
-	}
-
-	if (accessKey == "" || secretKey == "") && iamToken == "" {
-		return nil
-	}
-
-	c.defaultS3Client, err = s3.NewClient(ctx, accessKey, secretKey, iamToken, c.StorageEndpoint)
-	return err
-}
-
 func (c *Config) credentialsV2() (credentials.Credentials, error) {
 	if c.ServiceAccountKeyFileOrContent != "" {
 		contents, _, err := pathOrContents(c.ServiceAccountKeyFileOrContent)
@@ -460,7 +408,22 @@ func (c *Config) SetUserAgent(userAgent string) {
 	c.userAgent = userAgent
 }
 
+// storageSettings adapts the public Config fields without retaining another copy.
+func (c *Config) storageSettings() storageprovider.StorageSDKConfig {
+	return storageprovider.StorageSDKConfig{
+		StorageEndpoint:       c.StorageEndpoint,
+		StorageAccessKey:      c.StorageAccessKey,
+		StorageSecretKey:      c.StorageSecretKey,
+		SharedCredentialsFile: c.SharedCredentialsFile,
+		Profile:               c.Profile,
+	}
+}
+
 // DefaultS3Client returns the shared storage client initialized during configuration.
 func (c *Config) DefaultS3Client() *s3.Client {
-	return c.defaultS3Client
+	return c.storageClients.DefaultS3Client()
+}
+
+func (c *Config) GetS3Client(ctx context.Context, accessKey, secretKey string) (*s3.Client, error) {
+	return c.storageClients.GetS3Client(ctx, accessKey, secretKey, c.StorageEndpoint)
 }

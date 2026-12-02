@@ -18,9 +18,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/storage/s3"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	svc_object_storage "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/pluginsdk"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sdkcommon/s3"
 )
 
 func TestAccStorageObject_source(t *testing.T) {

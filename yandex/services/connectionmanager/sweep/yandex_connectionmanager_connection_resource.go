@@ -9,8 +9,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	connectionmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/connectionmanager/v1"
 	connectionmanagerv1sdk "github.com/yandex-cloud/go-sdk/services/connectionmanager/v1"
-	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
+	provider_config "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 )
 
 func registerYandexConnectionmanagerConnectionResource(add func(string, *resource.Sweeper)) {

@@ -26,10 +26,14 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/common/defaultschema"
-	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
+	vpcschema "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/framework/defaultschema"
+
+	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
+
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
+
 	mysqlcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/mysql/common"
 )
 
@@ -99,7 +103,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Optional:    true,
 			},
 			"folder_id":  defaultschema.FolderId(),
-			"network_id": defaultschema.NetworkId(),
+			"network_id": vpcschema.NetworkId(),
 			"environment": schema.StringAttribute{
 				Description: "Deployment environment of the MySQL cluster.",
 				Required:    true,
@@ -383,7 +387,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
-			"security_group_ids": defaultschema.SecurityGroupIds(),
+			"security_group_ids": vpcschema.SecurityGroupIds(),
 			// Optional nested attribute maintenance_window required all optional nested attributes
 			// But if the block is specified explicitly, then the type attribute is required
 			"maintenance_windows": maintenance.Schema(),

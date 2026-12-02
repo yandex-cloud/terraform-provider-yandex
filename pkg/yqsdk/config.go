@@ -1,16 +1,7 @@
 package yqsdk
 
 import (
-	"context"
-	"crypto/tls"
+	service "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/yandex_query/yqsdk"
 )
 
-type authTokenProviderType func(context.Context) (string, error)
-
-type Config struct {
-	AuthTokenProvider authTokenProviderType
-	FolderID          string
-	TLSConfig         *tls.Config
-	Endpoint          string
-	Plaintext         bool
-}
+type Config = service.Config

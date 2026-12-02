@@ -5,17 +5,19 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
-	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
-
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/resourcemanager/v1"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
+	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
+
 	resourcemanagersdk "github.com/yandex-cloud/go-sdk/services/resourcemanager/v1"
+
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	svc_resource_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/pluginsdk"
 )
 
@@ -316,7 +318,7 @@ func (suite testSuite) testAccFolderExistingPolicy(folder *resourcemanager.Folde
 	}
 }
 
-func checkBindingInPolicy(policy *sdkcommon.Policy, tBinding *access.AccessBinding) bool {
+func checkBindingInPolicy(policy *iamsdkcommon.Policy, tBinding *access.AccessBinding) bool {
 	for _, cBinding := range policy.Bindings {
 		if cBinding.RoleId != tBinding.RoleId {
 			continue

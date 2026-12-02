@@ -6,8 +6,12 @@ import (
 	"log"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	resourcemanagersdk "github.com/yandex-cloud/go-sdk/services/resourcemanager/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -18,22 +22,22 @@ type FolderIamUpdater struct {
 	Config   *providerconfig.Config
 }
 
-func NewFolderIamUpdaterFromFolderID(folderId string, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func NewFolderIamUpdaterFromFolderID(folderId string, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &FolderIamUpdater{
 		folderID: folderId,
 		Config:   config,
 	}, nil
 }
 
-func (u *FolderIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *FolderIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetFolderAccessBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, err
+	return &iamsdkcommon.Policy{bindings}, err
 }
 
-func (u *FolderIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *FolderIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	req := &access.SetAccessBindingsRequest{
 		ResourceId:     u.folderID,
 		AccessBindings: policy.Bindings,
@@ -57,7 +61,7 @@ func (u *FolderIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdk
 	return nil
 }
 
-func (u *FolderIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
+func (u *FolderIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
 	bSize := yandexResourceManagerFolderUpdateAccessBindingsBatchSize
 	deltas := policy.Deltas
 	dLen := len(deltas)

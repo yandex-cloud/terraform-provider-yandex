@@ -6,22 +6,25 @@ import (
 	"log"
 	"time"
 
-	redissdk "github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
-	"github.com/yandex-cloud/terraform-provider-yandex/common"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
-	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
-	"google.golang.org/protobuf/types/known/wrapperspb"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 
 	"github.com/golang/protobuf/ptypes/wrappers"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"google.golang.org/genproto/protobuf/field_mask"
-
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
+	redissdk "github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
+	"github.com/yandex-cloud/terraform-provider-yandex/common"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
+
+	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
+	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+	"google.golang.org/genproto/protobuf/field_mask"
+	"google.golang.org/protobuf/types/known/wrapperspb"
+
 	config "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1/config"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 )
 
 const (
@@ -268,7 +271,7 @@ func ResourceYandexMDBRedisCluster() *schema.Resource {
 							Type:             schema.TypeInt,
 							Description:      "Volume of the storage available to a host, in gigabytes.",
 							Required:         true,
-							DiffSuppressFunc: sdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling.0.disk_size_limit"),
+							DiffSuppressFunc: mdbsdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling.0.disk_size_limit"),
 						},
 						"disk_type_id": {
 							Type:        schema.TypeString,
@@ -607,11 +610,11 @@ func prepareCreateRedisRequest(d *schema.ResourceData, meta *providerconfig.Conf
 		Access:              expandRedisAccess(d),
 	}
 
-	configSpec.BackupWindowStart = sdkcommon.ExpandMDBBackupWindowStart(d, "config.0.backup_window_start.0")
+	configSpec.BackupWindowStart = mdbsdkcommon.ExpandMDBBackupWindowStart(d, "config.0.backup_window_start.0")
 
 	securityGroupIds := sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids"))
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, meta)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, meta)
 	if err != nil {
 		return nil, fmt.Errorf("Error while expanding network id on Redis Cluster create: %s", err)
 	}
@@ -713,7 +716,7 @@ func resourceYandexMDBRedisClusterRead(d *schema.ResourceData, meta interface{})
 		conf,
 		password,
 		passwordWoVersion,
-		hasPasswordWoVersion, sdkcommon.FlattenMDBBackupWindowStart(cluster.GetConfig().GetBackupWindowStart()),
+		hasPasswordWoVersion, mdbsdkcommon.FlattenMDBBackupWindowStart(cluster.GetConfig().GetBackupWindowStart()),
 	)
 
 	err = d.Set("config", []map[string]interface{}{configState})
@@ -977,7 +980,7 @@ func updateRedisClusterParams(d *schema.ResourceData, meta interface{}) error {
 			if req.ConfigSpec == nil {
 				req.ConfigSpec = &redis.ConfigSpec{}
 			}
-			req.ConfigSpec.BackupWindowStart = sdkcommon.ExpandMDBBackupWindowStart(d, "config.0.backup_window_start.0")
+			req.ConfigSpec.BackupWindowStart = mdbsdkcommon.ExpandMDBBackupWindowStart(d, "config.0.backup_window_start.0")
 			req.UpdateMask.Paths = append(req.UpdateMask.Paths, "config_spec.backup_window_start")
 		}
 	}
@@ -1169,7 +1172,7 @@ func listRedisHosts(ctx context.Context, config *providerconfig.Config, d *schem
 	for {
 		resp, err := redissdk.NewClusterClient(config.SDK).ListHosts(ctx, &redis.ListClusterHostsRequest{
 			ClusterId: d.Id(),
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1190,7 +1193,7 @@ func listRedisShards(ctx context.Context, config *providerconfig.Config, d *sche
 	for {
 		resp, err := redissdk.NewClusterClient(config.SDK).ListShards(ctx, &redis.ListClusterShardsRequest{
 			ClusterId: d.Id(),
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {

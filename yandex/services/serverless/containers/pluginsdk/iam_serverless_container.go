@@ -7,10 +7,13 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	containerssdk "github.com/yandex-cloud/go-sdk/services/serverless/containers/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -31,7 +34,7 @@ type ServerlessContainerIamUpdater struct {
 	Config      *providerconfig.Config
 }
 
-func newServerlessContainerIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func newServerlessContainerIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &ServerlessContainerIamUpdater{
 		containerID: d.Get("container_id").(string),
 		Config:      config,
@@ -43,15 +46,15 @@ func serverlessContainerIDParseFunc(d *schema.ResourceData, _ *providerconfig.Co
 	return nil
 }
 
-func (u *ServerlessContainerIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *ServerlessContainerIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetServerlessContainerAccessBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *ServerlessContainerIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *ServerlessContainerIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	req := &access.SetAccessBindingsRequest{
 		ResourceId:     u.containerID,
 		AccessBindings: policy.Bindings,
@@ -75,7 +78,7 @@ func (u *ServerlessContainerIamUpdater) SetResourceIamPolicy(ctx context.Context
 	return nil
 }
 
-func (u *ServerlessContainerIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
+func (u *ServerlessContainerIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
 	bSize := yandexIAMServerlessContainerUpdateAccessBindingsBatchSize
 	deltas := policy.Deltas
 	dLen := len(deltas)

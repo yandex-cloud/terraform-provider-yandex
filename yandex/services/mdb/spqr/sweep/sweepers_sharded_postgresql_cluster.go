@@ -8,12 +8,16 @@ import (
 
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 	"google.golang.org/genproto/protobuf/field_mask"
 
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	spqrsdk "github.com/yandex-cloud/go-sdk/services/mdb/spqr/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -32,7 +36,7 @@ func sweepAllMDBShardedPostgreSQLCluster(_ string) error {
 
 	resp, err := spqrsdk.NewClusterClient(conf.SDK).List(context.Background(), &spqr.ListClustersRequest{
 		FolderId: conf.FolderID,
-		PageSize: sdkcommon.DefaultMDBPageSize,
+		PageSize: mdbsdkcommon.DefaultMDBPageSize,
 	})
 	if err != nil {
 		return fmt.Errorf("error getting Sharded PostgreSQL clusters: %s", err)

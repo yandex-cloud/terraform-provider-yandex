@@ -16,6 +16,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	configutil "github.com/yandex-cloud/terraform-provider-yandex/pkg/config"
+	configuration "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 )
 
 type saKeyValidator struct{}
@@ -48,7 +50,7 @@ func (v saKeyValidator) ValidateString(ctx context.Context, req validator.String
 
 type Provider struct {
 	emptyFolder bool
-	config      *provider_config.Config
+	config      *configuration.Config
 	configOnce  sync.Once
 }
 
@@ -76,14 +78,6 @@ func (p *Provider) Schema(ctx context.Context, req provider.SchemaRequest, resp 
 			"endpoint": schema.StringAttribute{
 				Optional:    true,
 				Description: common.Descriptions["endpoint"],
-			},
-			"yq_endpoint": schema.StringAttribute{
-				Optional:    true,
-				Description: common.Descriptions["yq_endpoint"],
-			},
-			"datalens_endpoint": schema.StringAttribute{
-				Optional:    true,
-				Description: common.Descriptions["datalens_endpoint"],
 			},
 			"folder_id": schema.StringAttribute{
 				Optional:    true,
@@ -117,19 +111,6 @@ func (p *Provider) Schema(ctx context.Context, req provider.SchemaRequest, resp 
 					saKeyValidator{},
 				},
 			},
-			"storage_endpoint": schema.StringAttribute{
-				Optional:    true,
-				Description: common.Descriptions["storage_endpoint"],
-			},
-			"storage_access_key": schema.StringAttribute{
-				Optional:    true,
-				Description: common.Descriptions["storage_access_key"],
-			},
-			"storage_secret_key": schema.StringAttribute{
-				Optional:    true,
-				Sensitive:   true,
-				Description: common.Descriptions["storage_secret_key"],
-			},
 			"insecure": schema.BoolAttribute{
 				Optional:    true,
 				Description: common.Descriptions["insecure"],
@@ -142,40 +123,14 @@ func (p *Provider) Schema(ctx context.Context, req provider.SchemaRequest, resp 
 				Optional:    true,
 				Description: common.Descriptions["max_retries"],
 			},
-			"ymq_endpoint": schema.StringAttribute{
-				Optional:    true,
-				Description: common.Descriptions["ymq_endpoint"],
-			},
-			"ymq_access_key": schema.StringAttribute{
-				Optional:    true,
-				Description: common.Descriptions["ymq_access_key"],
-			},
-			"ymq_secret_key": schema.StringAttribute{
-				Optional:    true,
-				Sensitive:   true,
-				Description: common.Descriptions["ymq_secret_key"],
-			},
-			"shared_credentials_file": schema.StringAttribute{
-				Optional:    true,
-				Description: common.Descriptions["shared_credentials_file"],
-			},
-			"profile": schema.StringAttribute{
-				Optional:    true,
-				Description: common.Descriptions["profile"],
-			},
 		},
 	}
-}
-
-func setToDefaultIfNeeded(field types.String, osEnvName string, defaultVal string) types.String {
-	if len(field.ValueString()) != 0 {
-		return field
+	attributes, err := configuration.Attributes(resp.Schema.Attributes, common.Descriptions)
+	if err != nil {
+		resp.Diagnostics.AddError("Conflicting provider attributes", err.Error())
+		return
 	}
-	field = types.StringValue(os.Getenv(osEnvName))
-	if len(field.ValueString()) == 0 {
-		field = types.StringValue(defaultVal)
-	}
-	return field
+	resp.Schema.Attributes = attributes
 }
 
 func setToDefaultBoolIfNeeded(field types.Bool, osEnvName string, defaultVal bool) types.Bool {
@@ -191,31 +146,20 @@ func setToDefaultBoolIfNeeded(field types.Bool, osEnvName string, defaultVal boo
 }
 
 func setDefaults(config provider_config.State) provider_config.State {
-	config.Endpoint = setToDefaultIfNeeded(config.Endpoint, "YC_ENDPOINT", common.DefaultEndpoint)
-	config.YQEndpoint = setToDefaultIfNeeded(config.YQEndpoint, "YC_YQ_ENDPOINT", common.DefaultYQEndpoint)
-	config.FolderID = setToDefaultIfNeeded(config.FolderID, "YC_FOLDER_ID", "")
-	config.CloudID = setToDefaultIfNeeded(config.CloudID, "YC_CLOUD_ID", "")
-	config.OrganizationID = setToDefaultIfNeeded(config.OrganizationID, "YC_ORGANIZATION_ID", "")
-	config.Region = setToDefaultIfNeeded(config.Region, "YC_REGION", common.DefaultRegion)
-	config.Zone = setToDefaultIfNeeded(config.Zone, "YC_ZONE", "")
-	config.Token = setToDefaultIfNeeded(config.Token, "YC_TOKEN", "")
-	config.ServiceAccountKeyFileOrContent = setToDefaultIfNeeded(config.ServiceAccountKeyFileOrContent, "YC_SERVICE_ACCOUNT_KEY_FILE", "")
-	config.StorageEndpoint = setToDefaultIfNeeded(config.StorageEndpoint, "YC_STORAGE_ENDPOINT_URL", common.DefaultStorageEndpoint)
-	config.StorageAccessKey = setToDefaultIfNeeded(config.StorageAccessKey, "YC_STORAGE_ACCESS_KEY", "")
-	config.StorageSecretKey = setToDefaultIfNeeded(config.StorageSecretKey, "YC_STORAGE_SECRET_KEY", "")
-	config.YMQEndpoint = setToDefaultIfNeeded(config.YMQEndpoint, "YC_MESSAGE_QUEUE_ENDPOINT", common.DefaultYMQEndpoint)
-	config.DatalensEndpoint = setToDefaultIfNeeded(config.DatalensEndpoint, "YC_DATALENS_ENDPOINT", common.DefaultDatalensEndpoint)
-	config.YMQAccessKey = setToDefaultIfNeeded(config.YMQAccessKey, "YC_MESSAGE_QUEUE_ACCESS_KEY", "")
-	config.YMQSecretKey = setToDefaultIfNeeded(config.YMQSecretKey, "YC_MESSAGE_QUEUE_SECRET_KEY", "")
+	config.Endpoint = types.StringValue(configutil.StringOrEnv(config.Endpoint.ValueString(), "YC_ENDPOINT", common.DefaultEndpoint))
+	config.FolderID = types.StringValue(configutil.StringOrEnv(config.FolderID.ValueString(), "YC_FOLDER_ID", ""))
+	config.CloudID = types.StringValue(configutil.StringOrEnv(config.CloudID.ValueString(), "YC_CLOUD_ID", ""))
+	config.OrganizationID = types.StringValue(configutil.StringOrEnv(config.OrganizationID.ValueString(), "YC_ORGANIZATION_ID", ""))
+	config.Region = types.StringValue(configutil.StringOrEnv(config.Region.ValueString(), "YC_REGION", common.DefaultRegion))
+	config.Zone = types.StringValue(configutil.StringOrEnv(config.Zone.ValueString(), "YC_ZONE", ""))
+	config.Token = types.StringValue(configutil.StringOrEnv(config.Token.ValueString(), "YC_TOKEN", ""))
+	config.ServiceAccountKeyFileOrContent = types.StringValue(configutil.StringOrEnv(config.ServiceAccountKeyFileOrContent.ValueString(), "YC_SERVICE_ACCOUNT_KEY_FILE", ""))
 
 	config.Insecure = setToDefaultBoolIfNeeded(config.Insecure, "YC_INSECURE", false)
 	config.Plaintext = setToDefaultBoolIfNeeded(config.Plaintext, "YC_PLAINTEXT", false)
 
 	if config.MaxRetries.IsUnknown() || config.MaxRetries.IsNull() {
 		config.MaxRetries = types.Int64Value(common.DefaultMaxRetries)
-	}
-	if config.Profile.IsUnknown() || config.Profile.IsNull() {
-		config.Profile = types.StringValue("default")
 	}
 
 	return config
@@ -229,24 +173,27 @@ func (p *Provider) Configure(ctx context.Context, req provider.ConfigureRequest,
 	}
 	// Unmarshal config
 	p.configOnce.Do(func() {
-		p.config = &provider_config.Config{}
-		resp.Diagnostics.Append(req.Config.Get(ctx, &(*p.config).ProviderState)...)
+		p.config = &configuration.Config{}
+		var state configuration.State
+		resp.Diagnostics.Append(req.Config.Get(ctx, &state)...)
 		p.config.UserAgent = types.StringValue(req.TerraformVersion)
-		p.config.ProviderState = setDefaults(p.config.ProviderState)
+		state.State = setDefaults(state.State)
+		state.ApplyDefaults()
 		if p.emptyFolder {
-			p.config.ProviderState.FolderID = types.StringValue("")
+			state.FolderID = types.StringValue("")
 		}
 
+		p.config.ProviderState = state
 		resp.Diagnostics.Append(p.config.InitAndValidate(ctx, req.TerraformVersion, false, resp.Diagnostics)...)
 	})
 
-	resp.ResourceData = p.config
-	resp.DataSourceData = p.config
+	resp.ResourceData = &p.config.Config
+	resp.DataSourceData = &p.config.Config
 }
 
-func (p *Provider) GetConfig() provider_config.Config {
+func (p *Provider) GetConfig() configuration.Config {
 	if p.config == nil {
-		return provider_config.Config{}
+		return configuration.Config{}
 	}
 	return *p.config
 }

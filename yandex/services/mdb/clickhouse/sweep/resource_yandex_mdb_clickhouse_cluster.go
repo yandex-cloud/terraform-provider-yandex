@@ -4,16 +4,20 @@ import (
 	"fmt"
 	"strings"
 
-	"google.golang.org/genproto/protobuf/field_mask"
-
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+	"google.golang.org/genproto/protobuf/field_mask"
+
 	clickhousesdk "github.com/yandex-cloud/go-sdk/services/mdb/clickhouse/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+
 	svc_clickhouse "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/pluginsdk"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -34,7 +38,7 @@ func sweepAllMDBClickHouseCluster(_ string) error {
 
 	resp, err := clickhousesdk.NewClusterClient(conf.SDK).List(conf.Context(), &clickhouse.ListClustersRequest{
 		FolderId: conf.FolderID,
-		PageSize: sdkcommon.DefaultMDBPageSize,
+		PageSize: mdbsdkcommon.DefaultMDBPageSize,
 	})
 	if err != nil {
 		return fmt.Errorf("error getting ClickHouse clusters: %s", err)

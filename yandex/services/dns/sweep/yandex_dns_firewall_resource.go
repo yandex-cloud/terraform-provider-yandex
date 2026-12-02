@@ -9,8 +9,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 	dnsv1sdk "github.com/yandex-cloud/go-sdk/services/dns/v1"
-	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
+	provider_config "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 )
 
 const yandexDnsFirewallDefaultTimeout = 5 * time.Minute

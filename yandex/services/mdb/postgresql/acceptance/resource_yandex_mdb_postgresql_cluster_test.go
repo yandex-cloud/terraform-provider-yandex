@@ -11,21 +11,24 @@ import (
 	"strings"
 	"testing"
 
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
 
 	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
-	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/terraform"
-
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	postgresqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/postgresql/v1"
+
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+
 	svc_postgresql "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/postgresql/pluginsdk"
 )
 
@@ -393,7 +396,7 @@ func testAccPGListHosts(ctx context.Context, config *providerconfig.Config, clus
 	for {
 		response, err := client.ListHosts(ctx, &postgresql.ListClusterHostsRequest{
 			ClusterId: clusterID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -847,7 +850,7 @@ func (suite testSuite) testAccCheckMDBPGClusterExists(n string, r *postgresql.Cl
 
 		resp, err := postgresqlsdk.NewClusterClient(config.SDK).ListHosts(context.Background(), &postgresql.ListClusterHostsRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -914,7 +917,7 @@ func (suite testSuite) testAccCheckMDBPGClusterHasUsers(r string, perms map[stri
 
 		resp, err := postgresqlsdk.NewUserClient(config.SDK).List(context.Background(), &postgresql.ListUsersRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -1052,7 +1055,7 @@ func (suite testSuite) testAccCheckConnLimitUpdateUserSettings(r string) resourc
 
 		resp, err := postgresqlsdk.NewUserClient(config.SDK).List(context.Background(), &postgresql.ListUsersRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -1098,7 +1101,7 @@ func (suite testSuite) testAccCheckSettingsUpdateUserSettings(r string) resource
 
 		resp, err := postgresqlsdk.NewUserClient(config.SDK).List(context.Background(), &postgresql.ListUsersRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err
@@ -1356,7 +1359,7 @@ func (suite testSuite) testAccCheckMDBPGClusterHasDatabases(r string, databases 
 
 		resp, err := postgresqlsdk.NewDatabaseClient(config.SDK).List(context.Background(), &postgresql.ListDatabasesRequest{
 			ClusterId: rs.Primary.ID,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 		})
 		if err != nil {
 			return err

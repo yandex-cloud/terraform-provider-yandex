@@ -6,12 +6,13 @@ import (
 	"regexp"
 	"testing"
 
-	computefixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/testfixtures"
-
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
+	computefixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/testfixtures"
+
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
 func TestAccDataSourceYandexIAMPolicy(t *testing.T) {
@@ -74,7 +75,7 @@ func testPolicyUnmarshal(n string) resource.TestCheckFunc {
 		}
 
 		policyData := rs.Primary.Attributes["policy_data"]
-		var policy sdkcommon.Policy
+		var policy iamsdkcommon.Policy
 
 		err := json.Unmarshal([]byte(policyData), &policy)
 

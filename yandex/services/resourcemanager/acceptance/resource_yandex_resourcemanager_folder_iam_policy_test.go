@@ -7,15 +7,16 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
-	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
-
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
+	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
+
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
-	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	svc_resource_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/pluginsdk"
 )
 
@@ -26,7 +27,7 @@ func TestAccFolderIamPolicy_basic(t *testing.T) {
 	folderID := acceptanceenv.FolderID()
 	userID1 := acceptanceenv.UserID2()
 
-	policy := &sdkcommon.Policy{
+	policy := &iamsdkcommon.Policy{
 		Bindings: []*access.AccessBinding{
 			{
 				RoleId: "resource-manager.viewer",
@@ -57,7 +58,7 @@ func TestAccFolderIamPolicy_update(t *testing.T) {
 	folderID := acceptanceenv.FolderID()
 	userID1 := acceptanceenv.UserID1()
 
-	policy1 := &sdkcommon.Policy{
+	policy1 := &iamsdkcommon.Policy{
 		Bindings: []*access.AccessBinding{
 			{
 				RoleId: "resource-manager.viewer",
@@ -68,7 +69,7 @@ func TestAccFolderIamPolicy_update(t *testing.T) {
 			},
 		},
 	}
-	policy2 := &sdkcommon.Policy{
+	policy2 := &iamsdkcommon.Policy{
 		Bindings: []*access.AccessBinding{
 			{
 				RoleId: "resource-manager.editor",
@@ -125,7 +126,7 @@ func (suite testSuite) testAccCheckYandexResourceManagerFolderIamPolicyDestroy(s
 	return nil
 }
 
-func (suite testSuite) testAccCheckYandexResourceManagerFolderIamPolicy(n string, policy *sdkcommon.Policy) resource.TestCheckFunc {
+func (suite testSuite) testAccCheckYandexResourceManagerFolderIamPolicy(n string, policy *iamsdkcommon.Policy) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -146,8 +147,8 @@ func (suite testSuite) testAccCheckYandexResourceManagerFolderIamPolicy(n string
 			return err
 		}
 
-		sort.Sort(sdkcommon.SortableBindings(bindings))
-		sort.Sort(sdkcommon.SortableBindings(policy.Bindings))
+		sort.Sort(iamsdkcommon.SortableBindings(bindings))
+		sort.Sort(iamsdkcommon.SortableBindings(policy.Bindings))
 		if !reflect.DeepEqual(bindings, policy.Bindings) {
 			return fmt.Errorf("Incorrect IAM policy bindings. Expected '%s', got '%s'", policy.Bindings, bindings)
 		}
@@ -156,11 +157,11 @@ func (suite testSuite) testAccCheckYandexResourceManagerFolderIamPolicy(n string
 	}
 }
 
-func testAccFolderIamPolicy_basic(cloudID, folderID string, policy *sdkcommon.Policy) string {
+func testAccFolderIamPolicy_basic(cloudID, folderID string, policy *iamsdkcommon.Policy) string {
 	prerequisiteMembership, deps := rmfixtures.CloudMemberRole(cloudID, userAccountIDs(policy)...)
 
 	var bindingBuffer bytes.Buffer
-	rolesMap := sdkcommon.RolesToMembersMap(policy.Bindings)
+	rolesMap := iamsdkcommon.RolesToMembersMap(policy.Bindings)
 
 	for role, members := range rolesMap {
 		bindingBuffer.WriteString("binding {\n")

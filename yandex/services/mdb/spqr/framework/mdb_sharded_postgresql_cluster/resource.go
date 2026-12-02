@@ -26,9 +26,11 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/common/defaultschema"
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
+	vpcschema "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/framework/defaultschema"
+
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"google.golang.org/genproto/protobuf/field_mask"
 )
@@ -96,7 +98,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Default:             stringdefault.StaticString(""),
 			},
 			"folder_id":  defaultschema.FolderId(),
-			"network_id": defaultschema.NetworkId(),
+			"network_id": vpcschema.NetworkId(),
 			"environment": schema.StringAttribute{
 				MarkdownDescription: "Deployment environment of the Sharded PostgreSQL cluster.",
 				Required:            true,
@@ -145,7 +147,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				},
 			},
 			"deletion_protection": defaultschema.DeletionProtection(),
-			"security_group_ids":  defaultschema.SecurityGroupIds(),
+			"security_group_ids":  vpcschema.SecurityGroupIds(),
 			"maintenance_windows": maintenance.Schema(),
 			"maintenance_window": schema.SingleNestedAttribute{
 				MarkdownDescription: "Maintenance policy of the Sharded PostgreSQL cluster.",

@@ -7,10 +7,13 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	oidcsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1/workload/oidc"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -30,7 +33,7 @@ type WorkloadIdentityOidcFederationIamUpdater struct {
 	Config       *providerconfig.Config
 }
 
-func newWorkloadIdentityOidcFederationIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func newWorkloadIdentityOidcFederationIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &WorkloadIdentityOidcFederationIamUpdater{
 		federationID: d.Get("federation_id").(string),
 		Config:       config,
@@ -42,15 +45,15 @@ func workloadIdentityOidcFederationIDParseFunc(d *schema.ResourceData, _ *provid
 	return nil
 }
 
-func (u *WorkloadIdentityOidcFederationIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *WorkloadIdentityOidcFederationIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetWorkloadIdentityOidcFederationAccessBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *WorkloadIdentityOidcFederationIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *WorkloadIdentityOidcFederationIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	req := &access.SetAccessBindingsRequest{
 		ResourceId:     u.federationID,
 		AccessBindings: policy.Bindings,
@@ -74,7 +77,7 @@ func (u *WorkloadIdentityOidcFederationIamUpdater) SetResourceIamPolicy(ctx cont
 	return nil
 }
 
-func (u *WorkloadIdentityOidcFederationIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
+func (u *WorkloadIdentityOidcFederationIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
 	bSize := yandexIAMWorkloadIdentityOidcFederationUpdateAccessBindingsBatchSize
 	deltas := policy.Deltas
 	dLen := len(deltas)

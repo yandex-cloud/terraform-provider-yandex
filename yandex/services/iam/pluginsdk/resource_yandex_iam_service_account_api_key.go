@@ -7,14 +7,16 @@ import (
 	"slices"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+
 	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/encryption"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
-	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
-	"google.golang.org/genproto/protobuf/field_mask"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
+	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/internal/encryption"
+	"google.golang.org/genproto/protobuf/field_mask"
 )
 
 func ResourceYandexIAMServiceAccountAPIKey() *schema.Resource {

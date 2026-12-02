@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
+	vpcsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/sdkcommon"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
@@ -243,7 +243,7 @@ func securityRuleCidrsFromMap(res map[string]interface{}) (*vpc.CidrBlocks, bool
 		v6Blocks = v
 	}
 
-	return sdkcommon.SecurityRuleCirds(v4Blocks, v6Blocks)
+	return vpcsdkcommon.SecurityRuleCirds(v4Blocks, v6Blocks)
 }
 
 // return nil on ANY-typed port range
@@ -252,7 +252,7 @@ func securityRulePortsFromMap(res map[string]interface{}) (*vpc.PortRange, error
 	fromPort := int64(res["from_port"].(int))
 	toPort := int64(res["to_port"].(int))
 
-	return sdkcommon.SecurityRulePorts(port, fromPort, toPort)
+	return vpcsdkcommon.SecurityRulePorts(port, fromPort, toPort)
 }
 
 func flattenSecurityGroupRulesProto(g *vpc.SecurityGroupRule) (port, fromPort, toPort int64) {

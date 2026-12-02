@@ -3,6 +3,7 @@ package yandex_datasphere_community_iam_binding_test
 import (
 	"context"
 	"fmt"
+	iamhelpers "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 	"reflect"
 	"sort"
 	"testing"
@@ -41,7 +42,7 @@ func TestAccDatasphereCommunityResourceIamBinding(t *testing.T) {
 			},
 			{
 				ResourceName:                         "yandex_datasphere_community_iam_binding.test-community-binding",
-				ImportStateIdFunc:                    test.ImportIamBindingIdFunc(fixtures.CommunityResourceName, role),
+				ImportStateIdFunc:                    iamhelpers.ImportIamBindingIdFunc(fixtures.CommunityResourceName, role),
 				ImportState:                          true,
 				ImportStateVerifyIdentifierAttribute: "community_id",
 			},

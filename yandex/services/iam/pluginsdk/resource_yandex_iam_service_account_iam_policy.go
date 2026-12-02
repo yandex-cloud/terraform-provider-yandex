@@ -4,6 +4,8 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
@@ -12,14 +14,14 @@ const iamPolicyDescription string = "**IAM policy for a service account**\nWhen 
 const YandexIAMServiceAccountDefaultTimeout = 1 * time.Minute
 
 func ResourceYandexIAMServiceAccountIAMPolicy() *schema.Resource {
-	return sdkcommon.ResourceIamPolicy(
+	return iamsdkcommon.ResourceIamPolicy(
 		IamServiceAccountSchema,
 		newServiceAccountIamUpdater, sdkcommon.WithTimeout(
 			&schema.ResourceTimeout{
 				Default: schema.DefaultTimeout(YandexIAMServiceAccountDefaultTimeout),
 			}), sdkcommon.WithImporter(
 			&schema.ResourceImporter{
-				StateContext: sdkcommon.IamPolicyImport(serviceAccountIDParseFunc),
+				StateContext: iamsdkcommon.IamPolicyImport(serviceAccountIDParseFunc),
 			}), sdkcommon.WithDescription(iamPolicyDescription),
 	)
 }

@@ -3,14 +3,11 @@ package sdkcommon
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
 	"net"
 	"regexp"
-	"sort"
-	"strconv"
 	"strings"
 	"text/template"
 	"time"
@@ -27,7 +24,6 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/davecgh/go-spew/spew"
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkoperationv2 "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	sdkresolversv2 "github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
@@ -54,10 +50,6 @@ var spewConfig = spew.ConfigState{
 	SortKeys:                true,
 }
 
-type Policy struct {
-	Bindings []*access.AccessBinding
-}
-
 func GetZone(d *schema.ResourceData, config *providerconfig.Config) (string, error) {
 	res, ok := d.GetOk("zone")
 	if !ok {
@@ -67,30 +59,6 @@ func GetZone(d *schema.ResourceData, config *providerconfig.Config) (string, err
 		return "", fmt.Errorf("cannot determine zone: please set 'zone' key in this resource or at provider level")
 	}
 	return res.(string), nil
-}
-
-// doesn't show change disk_size on decreasing if enabled autoscaling disk limit
-// Example for `autoscalingPath` = disk_size_autoscaling.0.disk_size_limit
-func SuppressDiskSizeChangeOnAutoscaling(autoscalingPath string) schema.SchemaDiffSuppressFunc {
-	return func(_, old, new string, d *schema.ResourceData) bool {
-		autoscaling := d.Get(autoscalingPath).(int)
-
-		newInt, err := strconv.Atoi(new)
-		if err != nil {
-			return false
-		}
-
-		oldInt, err := strconv.Atoi(old)
-		if err != nil {
-			return false
-		}
-
-		if oldInt > newInt && autoscaling > 0 {
-			return true
-		}
-
-		return false
-	}
 }
 
 func GetFolderID(d *schema.ResourceData, config *providerconfig.Config) (string, error) {
@@ -207,89 +175,6 @@ func ConvertStringArrToInterface(sslice []string) []interface{} {
 	return islice
 }
 
-func mergeSchemas(a, b map[string]*schema.Schema) map[string]*schema.Schema {
-	merged := make(map[string]*schema.Schema, len(a)+len(b))
-
-	for k, v := range a {
-		merged[k] = v
-	}
-
-	for k, v := range b {
-		merged[k] = v
-	}
-
-	return merged
-}
-
-func RoleMemberToAccessBinding(role, member string) *access.AccessBinding {
-	chunks := strings.SplitN(member, ":", 2)
-	return &access.AccessBinding{
-		RoleId: role,
-		Subject: &access.Subject{
-			Type: chunks[0],
-			Id:   chunks[1],
-		},
-	}
-}
-
-func mergeBindings(bindings []*access.AccessBinding) []*access.AccessBinding {
-	bm := RolesToMembersMap(bindings)
-	var rb []*access.AccessBinding
-
-	for role, members := range bm {
-		for member := range members {
-			rb = append(rb, RoleMemberToAccessBinding(role, member))
-		}
-	}
-
-	return rb
-}
-
-// Map a role to a map of members, allowing easy merging of multiple bindings.
-func RolesToMembersMap(bindings []*access.AccessBinding) map[string]map[string]bool {
-	bm := make(map[string]map[string]bool)
-	// Get each binding
-	for _, b := range bindings {
-		// Initialize members map
-		if _, ok := bm[b.RoleId]; !ok {
-			bm[b.RoleId] = make(map[string]bool)
-		}
-		// Get each member (user/principal) for the binding
-		m := canonicalMember(b)
-		bm[b.RoleId][m] = true
-	}
-	return bm
-}
-
-func roleToMembersList(role string, bindings []*access.AccessBinding) []string {
-	var members []string
-
-	for _, b := range bindings {
-		if b.RoleId != role {
-			continue
-		}
-		m := canonicalMember(b)
-		members = append(members, m)
-	}
-	return members
-}
-
-func removeRoleFromBindings(roleForRemove string, bindings []*access.AccessBinding) []*access.AccessBinding {
-	bm := RolesToMembersMap(bindings)
-	var rb []*access.AccessBinding
-
-	for role, members := range bm {
-		if role == roleForRemove {
-			continue
-		}
-		for member := range members {
-			rb = append(rb, RoleMemberToAccessBinding(role, member))
-		}
-	}
-
-	return rb
-}
-
 func CountBatches(size, batchSize int) int {
 	iterations := size / batchSize
 	if size%batchSize > 0 {
@@ -298,69 +183,12 @@ func CountBatches(size, batchSize int) int {
 	return iterations
 }
 
-func (p Policy) String() string {
-	result := ""
-	for i, binding := range p.Bindings {
-		result = result + fmt.Sprintf("\n#:%d role:%-27s\taccount:%-24s\ttype:%s",
-			i, binding.RoleId, binding.Subject.Id, binding.Subject.Type)
-	}
-	return result + "\n"
-}
-
 func ConvertStringSet(set *schema.Set) []string {
 	s := make([]string, set.Len())
 	for i, v := range set.List() {
 		s[i] = v.(string)
 	}
 	return s
-}
-
-func shouldSuppressDiffForPolicies(k, old, new string, d *schema.ResourceData) bool {
-	var oldPolicy, newPolicy Policy
-	if err := json.Unmarshal([]byte(old), &oldPolicy); err != nil {
-		log.Printf("[ERROR] Could not unmarshal old policy %s: %v", old, err)
-		return false
-	}
-	if err := json.Unmarshal([]byte(new), &newPolicy); err != nil {
-		log.Printf("[ERROR] Could not unmarshal new policy %s: %v", new, err)
-		return false
-	}
-	oldPolicy.Bindings = mergeBindings(oldPolicy.Bindings)
-	newPolicy.Bindings = mergeBindings(newPolicy.Bindings)
-	if len(newPolicy.Bindings) != len(oldPolicy.Bindings) {
-		return false
-	}
-	sort.Sort(SortableBindings(newPolicy.Bindings))
-	sort.Sort(SortableBindings(oldPolicy.Bindings))
-	for pos, newBinding := range newPolicy.Bindings {
-		oldBinding := oldPolicy.Bindings[pos]
-		if oldBinding.RoleId != newBinding.RoleId {
-			return false
-		}
-		if oldBinding.Subject.Type != newBinding.Subject.Type {
-			return false
-		}
-		if oldBinding.Subject.Id != newBinding.Subject.Id {
-			return false
-		}
-	}
-	return true
-}
-
-type SortableBindings []*access.AccessBinding
-
-func (b SortableBindings) Len() int {
-	return len(b)
-}
-func (b SortableBindings) Swap(i, j int) {
-	b[i], b[j] = b[j], b[i]
-}
-func (b SortableBindings) Less(i, j int) bool {
-	return b.String(i) < b.String(j)
-}
-
-func (b SortableBindings) String(i int) string {
-	return fmt.Sprintf("%s\x00%s\x00%s", b[i].RoleId, b[i].Subject.Type, b[i].Subject.Id)
 }
 
 func ValidateCidrBlocks(v interface{}, k string) (warnings []string, errors []error) {
@@ -702,21 +530,6 @@ func splitFieldPath(path string) []string {
 		paths = append(paths, sb.String())
 	}
 	return paths
-}
-
-func ConstructResourceId(clusterID string, resourceName string) string {
-	return fmt.Sprintf("%s:%s", clusterID, resourceName)
-}
-
-func DeconstructResourceId(resourceID string) (string, string, error) {
-	parts := strings.SplitN(resourceID, ":", 2)
-	if len(parts) != 2 {
-		return "", "", fmt.Errorf("invalid resource id format: %q", resourceID)
-	}
-
-	clusterID := parts[0]
-	resourceName := parts[1]
-	return clusterID, resourceName, nil
 }
 
 func ExpandEnum(keyName string, value string, enumValues map[string]int32) (*int32, error) {

@@ -12,14 +12,20 @@ import (
 	"github.com/golang/protobuf/ptypes/wrappers"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/stretchr/objx"
-
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
+
 	config "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1/config"
+
 	mdbv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
+
 	mysqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/hashcode"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
@@ -459,7 +465,7 @@ func ListMysqlHosts(ctx context.Context, config *providerconfig.Config, id strin
 	for {
 		resp, err := mysqlsdk.NewClusterClient(config.SDK).ListHosts(ctx, &mysql.ListClusterHostsRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -952,7 +958,7 @@ func listMysqlUsers(ctx context.Context, config *providerconfig.Config, id strin
 	for {
 		resp, err := mysqlsdk.NewUserClient(config.SDK).List(ctx, &mysql.ListUsersRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1064,7 +1070,7 @@ func listMysqlDatabases(ctx context.Context, config *providerconfig.Config, id s
 	for {
 		resp, err := mysqlsdk.NewDatabaseClient(config.SDK).List(ctx, &mysql.ListDatabasesRequest{
 			ClusterId: id,
-			PageSize:  sdkcommon.DefaultMDBPageSize,
+			PageSize:  mdbsdkcommon.DefaultMDBPageSize,
 			PageToken: pageToken,
 		})
 		if err != nil {
@@ -1083,7 +1089,7 @@ func listMysqlDatabases(ctx context.Context, config *providerconfig.Config, id s
 }
 
 func flattenMysqlDatabases(dbs []*mysql.Database) *schema.Set {
-	out := schema.NewSet(sdkcommon.MysqlDatabaseHash, nil)
+	out := schema.NewSet(mdbsdkcommon.MysqlDatabaseHash, nil)
 
 	for _, d := range dbs {
 		m := make(map[string]interface{})
@@ -1330,7 +1336,7 @@ func expandMySQLConfigSpec(d *schema.ResourceData) (*mysql.ConfigSpec, error) {
 	configSpec := &mysql.ConfigSpec{
 		Version:                d.Get("version").(string),
 		Resources:              expandMysqlResources(d),
-		BackupWindowStart:      sdkcommon.ExpandMDBBackupWindowStart(d, "backup_window_start.0"),
+		BackupWindowStart:      mdbsdkcommon.ExpandMDBBackupWindowStart(d, "backup_window_start.0"),
 		Access:                 expandMySQLAccess(d),
 		PerformanceDiagnostics: expandMyPerformanceDiagnostics(d),
 		DiskSizeAutoscaling:    expandMyDiskSizeAutoscaling(d),

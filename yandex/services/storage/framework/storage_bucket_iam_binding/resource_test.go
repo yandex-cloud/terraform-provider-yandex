@@ -131,7 +131,7 @@ func testAccStorageBucketProjectIam(resourceName, role string, members []string)
 		bucketUpdater := iam_binding.BucketIAMUpdater{
 			ResourceId:     resourceId,
 			Bucket:         bucketName,
-			ProviderConfig: &config,
+			ProviderConfig: &config.Config,
 		}
 
 		bindings, err := bucketUpdater.GetAccessBindings(context.Background(), resourceId)
@@ -194,7 +194,7 @@ func testAccStorageBucketProjectIamNotExists(resourceName, role string) resource
 		bucketUpdater := iam_binding.BucketIAMUpdater{
 			ResourceId:     resourceId,
 			Bucket:         bucketName,
-			ProviderConfig: &config,
+			ProviderConfig: &config.Config,
 		}
 
 		bindings, err := bucketUpdater.GetAccessBindings(context.Background(), resourceId)

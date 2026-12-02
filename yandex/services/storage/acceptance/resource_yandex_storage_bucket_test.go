@@ -3,9 +3,10 @@ package acceptance
 import (
 	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
+
 	iamfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testfixtures"
+
 	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
-	object_storagesweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sweep"
 
 	"context"
 	"encoding/json"
@@ -16,22 +17,28 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/storage/s3"
-
 	"github.com/aws/aws-sdk-go/aws"
 	"github.com/aws/aws-sdk-go/aws/awserr"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sdkcommon/s3"
+	object_storagesweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sweep"
+
 	awsS3 "github.com/aws/aws-sdk-go/service/s3"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1"
+
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	testenv "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+
 	svc_object_storage "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/pluginsdk"
 )
 
@@ -1589,8 +1596,16 @@ func testAccBucketName(randInt int) string {
 	return fmt.Sprintf("tf-test-bucket-%d", randInt)
 }
 
+var testStorageEndpoint = sync.OnceValue(func() string {
+	acceptanceenv.Load()
+	if os.Getenv("TF_ACC") == "" {
+		return "no.storage.endpoint"
+	}
+	return os.Getenv("YC_STORAGE_ENDPOINT_URL")
+})
+
 func testAccBucketDomainName(randInt int) string {
-	name, _ := bucketDomainName(fmt.Sprintf("tf-test-bucket-%d", randInt), acceptanceenv.StorageEndpoint())
+	name, _ := bucketDomainName(fmt.Sprintf("tf-test-bucket-%d", randInt), testStorageEndpoint())
 	return name
 }
 

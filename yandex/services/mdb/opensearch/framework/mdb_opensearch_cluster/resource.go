@@ -37,6 +37,7 @@ import (
 	common_schema "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/schema"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/schema/descriptions"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/validate"
+	vpcschema "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/framework/defaultschema"
 )
 
 const (
@@ -794,7 +795,7 @@ func (o *openSearchClusterResource) Schema(ctx context.Context, req resource.Sch
 				},
 			},
 			"hosts":      common_schema.Hosts(),
-			"network_id": defaultschema.NetworkId(stringplanmodifier.RequiresReplace()),
+			"network_id": vpcschema.NetworkId(stringplanmodifier.RequiresReplace()),
 			"health": schema.StringAttribute{
 				MarkdownDescription: descriptions.Health,
 				Computed:            true,
@@ -803,7 +804,7 @@ func (o *openSearchClusterResource) Schema(ctx context.Context, req resource.Sch
 				MarkdownDescription: descriptions.Status,
 				Computed:            true,
 			},
-			"security_group_ids": defaultschema.SecurityGroupIds(),
+			"security_group_ids": vpcschema.SecurityGroupIds(),
 			"service_account_id": schema.StringAttribute{
 				MarkdownDescription: descriptions.ServiceAccountID,
 				Optional:            true,

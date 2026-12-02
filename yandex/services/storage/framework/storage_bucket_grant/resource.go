@@ -11,9 +11,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
-
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
-	storage "github.com/yandex-cloud/terraform-provider-yandex/pkg/storage/s3"
+	storage "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/framework/s3"
+	storageprovider "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/providerconfig"
 )
 
 var (
@@ -247,7 +247,7 @@ func (r *storageBucketGrantResource) readBucketGrant(ctx context.Context, model 
 }
 
 func (r *storageBucketGrantResource) getS3Client(ctx context.Context, model *StorageBucketGrantResourceModel) (*storage.Client, error) {
-	return r.providerConfig.GetS3Client(ctx, model.AccessKey.ValueString(), model.SecretKey.ValueString())
+	return storageprovider.FrameworkS3Client(ctx, r.providerConfig, model.AccessKey.ValueString(), model.SecretKey.ValueString())
 }
 
 // Convert Terraform model grants to S3 grant structures

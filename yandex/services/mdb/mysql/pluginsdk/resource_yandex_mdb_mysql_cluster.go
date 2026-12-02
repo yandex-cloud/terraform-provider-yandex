@@ -9,16 +9,21 @@ import (
 	"github.com/golang/protobuf/ptypes/timestamp"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
+	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
+
+	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	mysqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
-	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+
 	mysqlcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/mysql/common"
 )
 
@@ -98,7 +103,7 @@ func ResourceYandexMDBMySQLCluster() *schema.Resource {
 							Type:             schema.TypeInt,
 							Description:      "Volume of the storage available to a MySQL host, in gigabytes.",
 							Required:         true,
-							DiffSuppressFunc: sdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling.0.disk_size_limit"),
+							DiffSuppressFunc: mdbsdkcommon.SuppressDiskSizeChangeOnAutoscaling("disk_size_autoscaling.0.disk_size_limit"),
 						},
 					},
 				},
@@ -107,7 +112,7 @@ func ResourceYandexMDBMySQLCluster() *schema.Resource {
 				Type:        schema.TypeSet,
 				Description: "To manage databases, please switch to using a separate resource type `yandex_mdb_mysql_databases`.",
 				Optional:    true,
-				Set:         sdkcommon.MysqlDatabaseHash,
+				Set:         mdbsdkcommon.MysqlDatabaseHash,
 				Deprecated:  sdkcommon.UseResourceInstead("database", "yandex_mdb_mysql_database"),
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
@@ -362,7 +367,7 @@ func ResourceYandexMDBMySQLCluster() *schema.Resource {
 							Description:  "Timestamp of the moment to which the MySQL cluster should be restored. (Format: `2006-01-02T15:04:05` - UTC). Required when `source_cluster_id` is used.",
 							Optional:     true,
 							ForceNew:     true,
-							ValidateFunc: sdkcommon.StringToTimeValidateFunc,
+							ValidateFunc: mdbsdkcommon.StringToTimeValidateFunc,
 						},
 						"source_cluster_id": {
 							Type:         schema.TypeString,
@@ -449,7 +454,7 @@ func ResourceYandexMDBMySQLCluster() *schema.Resource {
 						"day": {
 							Type:         schema.TypeString,
 							Description:  "Day of the week (in `DDD` format). Allowed values: `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT`, `SUN`",
-							ValidateFunc: sdkcommon.MdbMaintenanceWindowSchemaValidateFunc,
+							ValidateFunc: mdbsdkcommon.MdbMaintenanceWindowSchemaValidateFunc,
 							Optional:     true,
 						},
 						"hour": {
@@ -719,7 +724,7 @@ func prepareCreateMySQLRequest(d *schema.ResourceData, meta *providerconfig.Conf
 		return nil, err
 	}
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, meta)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, meta)
 	if err != nil {
 		return nil, fmt.Errorf("Error while expanding network id on MySQL Cluster create: %s", err)
 	}
@@ -858,7 +863,7 @@ func resourceYandexMDBMySQLClusterRead(d *schema.ResourceData, meta interface{})
 		return err
 	}
 
-	backupWindowStart := sdkcommon.FlattenMDBBackupWindowStart(cluster.GetConfig().GetBackupWindowStart())
+	backupWindowStart := mdbsdkcommon.FlattenMDBBackupWindowStart(cluster.GetConfig().GetBackupWindowStart())
 	if err := d.Set("backup_window_start", backupWindowStart); err != nil {
 		return err
 	}
@@ -1057,7 +1062,7 @@ func prepareMySQLClusterUpdateRequest(d *schema.ResourceData, config *providerco
 		return nil, fmt.Errorf("error expanding maintenance_window while updating MySQL cluster: %s", err)
 	}
 
-	networkID, err := sdkcommon.ExpandAndValidateNetworkId(d, config)
+	networkID, err := mdbsdkcommon.ExpandAndValidateNetworkId(d, config)
 	if err != nil {
 		return nil, fmt.Errorf("error expanding network_id while updating MySQL cluster: %s", err)
 	}

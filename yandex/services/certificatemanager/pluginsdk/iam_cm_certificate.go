@@ -8,8 +8,12 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
+
 	certificatemanagersdk "github.com/yandex-cloud/go-sdk/services/certificatemanager/v1"
+
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
+
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -30,7 +34,7 @@ type CMCertificateIamUpdater struct {
 	Config        *providerconfig.Config
 }
 
-func newCMCertificateIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (sdkcommon.ResourceIamUpdater, error) {
+func newCMCertificateIamUpdater(d *schema.ResourceData, config *providerconfig.Config) (iamsdkcommon.ResourceIamUpdater, error) {
 	return &CMCertificateIamUpdater{
 		certificateId: d.Get("certificate_id").(string),
 		Config:        config,
@@ -45,15 +49,15 @@ func CMCertificateIDParseFunc(d *schema.ResourceData, _ *providerconfig.Config) 
 	return nil
 }
 
-func (u *CMCertificateIamUpdater) GetResourceIamPolicy(ctx context.Context) (*sdkcommon.Policy, error) {
+func (u *CMCertificateIamUpdater) GetResourceIamPolicy(ctx context.Context) (*iamsdkcommon.Policy, error) {
 	bindings, err := GetCMCertificateAccessBindings(ctx, u.Config, u.GetResourceID())
 	if err != nil {
 		return nil, err
 	}
-	return &sdkcommon.Policy{bindings}, nil
+	return &iamsdkcommon.Policy{bindings}, nil
 }
 
-func (u *CMCertificateIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *sdkcommon.Policy) error {
+func (u *CMCertificateIamUpdater) SetResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.Policy) error {
 	client := certificatemanagersdk.NewCertificateClient(u.Config.SDK)
 
 	req := &access.SetAccessBindingsRequest{
@@ -76,7 +80,7 @@ func (u *CMCertificateIamUpdater) SetResourceIamPolicy(ctx context.Context, poli
 	return nil
 }
 
-func (u *CMCertificateIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *sdkcommon.PolicyDelta) error {
+func (u *CMCertificateIamUpdater) UpdateResourceIamPolicy(ctx context.Context, policy *iamsdkcommon.PolicyDelta) error {
 	client := certificatemanagersdk.NewCertificateClient(u.Config.SDK)
 
 	bSize := yandexIAMCMUpdateAccessBindingsBatchSize
