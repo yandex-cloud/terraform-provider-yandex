@@ -1,0 +1,3 @@
+kind: BUG FIXES
+body: 'mdb_greenplum: prevent persistent resource group diffs for omitted settings populated by API defaults in yandex_mdb_greenplum_resource_group'
+time: 2026-12-01T16:52:55+03:00

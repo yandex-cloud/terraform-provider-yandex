@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -993,9 +992,7 @@ func YandexMdbGreenplumClusterV2DatasourceSchema(ctx context.Context) schema.Sch
 						Computed: true,
 
 						Validators: []validator.String{
-							stringvalidator.ConflictsWith(
-								path.MatchRelative().AtParent().AtName("log_group_id"),
-							), stringvalidator.RegexMatches(regexp.MustCompile("^(([a-zA-Z][-a-zA-Z0-9_.]{0,63})?)$"), "error validating regexp"),
+							stringvalidator.RegexMatches(regexp.MustCompile("^(([a-zA-Z][-a-zA-Z0-9_.]{0,63})?)$"), "error validating regexp"),
 						},
 					},
 
@@ -1004,16 +1001,6 @@ func YandexMdbGreenplumClusterV2DatasourceSchema(ctx context.Context) schema.Sch
 						Description: "send Greenplum logs" +
 							// proto paths: +
 							// -> yandex.cloud.mdb.greenplum.v1.Cluster.loggingyandex.cloud.mdb.greenplum.v1.LoggingConfig.greenplum_enabled
-							"package: yandex.cloud.mdb.greenplum.v1\n" +
-							"filename: yandex/cloud/mdb/greenplum/v1/cluster.proto\n",
-						Computed: true,
-					},
-
-					"log_group_id": schema.StringAttribute{
-						MarkdownDescription: "",
-						Description: "" +
-							// proto paths: +
-							// -> yandex.cloud.mdb.greenplum.v1.Cluster.loggingyandex.cloud.mdb.greenplum.v1.LoggingConfig.log_group_id
 							"package: yandex.cloud.mdb.greenplum.v1\n" +
 							"filename: yandex/cloud/mdb/greenplum/v1/cluster.proto\n",
 						Computed: true,
@@ -1029,8 +1016,8 @@ func YandexMdbGreenplumClusterV2DatasourceSchema(ctx context.Context) schema.Sch
 						Computed: true,
 					},
 				},
-				MarkdownDescription: "Cloud logging configuration",
-				Description: "Cloud logging configuration" +
+				MarkdownDescription: "Monium Logs configuration",
+				Description: "Monium Logs configuration" +
 					// proto paths: +
 					// -> yandex.cloud.mdb.greenplum.v1.Cluster.logging
 					"package: yandex.cloud.mdb.greenplum.v1\n" +

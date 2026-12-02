@@ -6,6 +6,8 @@ subcategory: "Managed Service for Greenplum®"
 
 Manages a Greenplum or Apache Cloudberry resource group within the Yandex Cloud. For more information, see [the official documentation](https://yandex.cloud/docs/managed-greenplum/).
 
+Optional resource group settings use API defaults on creation. If a setting is omitted from the configuration later, its current value is retained.
+
 ## Example usage
 
 ```terraform

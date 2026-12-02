@@ -339,7 +339,14 @@ func testAccMDBGreenplumServiceAccountTemplate(greenplumName string) string {
 		  description = "test service account for terraform mdb-greenplum cluster"
 		  folder_id   = "%s"
 		}
-		`, buildGreenplumSAResourceName(greenplumName), buildGreenplumSAName(greenplumName), folderID)
+
+		resource "yandex_resourcemanager_folder_iam_member" "greenplum_logs_writer" {
+		  folder_id = yandex_iam_service_account.%s.folder_id
+		  role      = "monium.logs.writer"
+		  member    = "serviceAccount:${yandex_iam_service_account.%s.id}"
+		}
+		`, buildGreenplumSAResourceName(greenplumName), buildGreenplumSAName(greenplumName), folderID,
+		buildGreenplumSAResourceName(greenplumName), buildGreenplumSAResourceName(greenplumName))
 }
 
 func testAccMDBGreenplumClusterConfigTemplate(name, description, resourcePresetId string) string {
@@ -347,6 +354,8 @@ func testAccMDBGreenplumClusterConfigTemplate(name, description, resourcePresetI
 		greenplumVPCDependencies +
 		fmt.Sprintf(`
 resource "yandex_mdb_greenplum_cluster" "foo" {
+  depends_on = [yandex_resourcemanager_folder_iam_member.greenplum_logs_writer]
+
   name        = "%s"
   description = "%s"
   environment = "PRESTABLE"

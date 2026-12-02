@@ -1801,9 +1801,7 @@ func YandexMdbGreenplumClusterV2ResourceSchema(ctx context.Context) schema.Schem
 							stringplanmodifier.UseStateForUnknown(),
 						},
 						Validators: []validator.String{
-							stringvalidator.ConflictsWith(
-								path.MatchRelative().AtParent().AtName("log_group_id"),
-							), stringvalidator.RegexMatches(regexp.MustCompile("^(([a-zA-Z][-a-zA-Z0-9_.]{0,63})?)$"), "error validating regexp"),
+							stringvalidator.RegexMatches(regexp.MustCompile("^(([a-zA-Z][-a-zA-Z0-9_.]{0,63})?)$"), "error validating regexp"),
 						},
 					},
 
@@ -1824,28 +1822,6 @@ func YandexMdbGreenplumClusterV2ResourceSchema(ctx context.Context) schema.Schem
 						},
 					},
 
-					"log_group_id": schema.StringAttribute{
-						MarkdownDescription: "",
-						Description: "" +
-							// proto paths: +
-							// -> yandex.cloud.mdb.greenplum.v1.Cluster.loggingyandex.cloud.mdb.greenplum.v1.LoggingConfig.log_group_id
-							// -> yandex.cloud.mdb.greenplum.v1.CreateClusterRequest.loggingyandex.cloud.mdb.greenplum.v1.LoggingConfig.log_group_id
-							// -> yandex.cloud.mdb.greenplum.v1.UpdateClusterRequest.loggingyandex.cloud.mdb.greenplum.v1.LoggingConfig.log_group_id
-							"package: yandex.cloud.mdb.greenplum.v1\n" +
-							"filename: yandex/cloud/mdb/greenplum/v1/cluster.proto\n",
-						Optional: true,
-						Computed: true,
-
-						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
-						},
-						Validators: []validator.String{
-							stringvalidator.ConflictsWith(
-								path.MatchRelative().AtParent().AtName("folder_id"),
-							), stringvalidator.RegexMatches(regexp.MustCompile("^(([a-zA-Z][-a-zA-Z0-9_.]{0,63})?)$"), "error validating regexp"),
-						},
-					},
-
 					"pooler_enabled": schema.BoolAttribute{
 						MarkdownDescription: "send Pooler logs",
 						Description: "send Pooler logs" +
@@ -1863,8 +1839,8 @@ func YandexMdbGreenplumClusterV2ResourceSchema(ctx context.Context) schema.Schem
 						},
 					},
 				},
-				MarkdownDescription: "Cloud logging configuration",
-				Description: "Cloud logging configuration" +
+				MarkdownDescription: "Monium Logs configuration",
+				Description: "Monium Logs configuration" +
 					// proto paths: +
 					// -> yandex.cloud.mdb.greenplum.v1.Cluster.logging
 					// -> yandex.cloud.mdb.greenplum.v1.CreateClusterRequest.logging

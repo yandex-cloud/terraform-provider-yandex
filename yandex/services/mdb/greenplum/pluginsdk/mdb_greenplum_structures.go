@@ -85,7 +85,6 @@ func flattenGreenplumLogging(c *greenplum.LoggingConfig) []map[string]interface{
 	out := map[string]interface{}{}
 	if c != nil {
 		out["enabled"] = c.Enabled
-		out["log_group_id"] = c.GetLogGroupId()
 		out["folder_id"] = c.GetFolderId()
 		out["command_center_enabled"] = c.CommandCenterEnabled
 		out["greenplum_enabled"] = c.GreenplumEnabled
@@ -260,9 +259,6 @@ func expandGreenplumLogging(d *schema.ResourceData) *greenplum.LoggingConfig {
 	if v, ok := d.GetOk("logging.0.enabled"); ok {
 		out.Enabled = v.(bool)
 	}
-	if v, ok := d.GetOk("logging.0.log_group_id"); ok {
-		out.SetLogGroupId(v.(string))
-	}
 	if v, ok := d.GetOk("logging.0.folder_id"); ok {
 		out.SetFolderId(v.(string))
 	}
@@ -300,7 +296,6 @@ func expandGreenplumUpdateMask(d *schema.ResourceData) *field_mask.FieldMask {
 		"security_group_ids":  "security_group_ids",
 
 		"logging.0.enabled":                "logging.enabled",
-		"logging.0.log_group_id":           "logging.log_group_id",
 		"logging.0.folder_id":              "logging.folder_id",
 		"logging.0.command_center_enabled": "logging.command_center_enabled",
 		"logging.0.greenplum_enabled":      "logging.greenplum_enabled",

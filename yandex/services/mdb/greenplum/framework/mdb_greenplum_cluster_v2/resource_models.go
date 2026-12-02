@@ -2794,7 +2794,6 @@ type yandexMdbGreenplumClusterV2LoggingModel struct {
 	Enabled              types.Bool   `tfsdk:"enabled"`
 	FolderId             types.String `tfsdk:"folder_id"`
 	GreenplumEnabled     types.Bool   `tfsdk:"greenplum_enabled"`
-	LogGroupId           types.String `tfsdk:"log_group_id"`
 	PoolerEnabled        types.Bool   `tfsdk:"pooler_enabled"`
 }
 
@@ -2810,9 +2809,6 @@ func (m *yandexMdbGreenplumClusterV2LoggingModel) GetFolderId() types.String {
 func (m *yandexMdbGreenplumClusterV2LoggingModel) GetGreenplumEnabled() types.Bool {
 	return m.GreenplumEnabled
 }
-func (m *yandexMdbGreenplumClusterV2LoggingModel) GetLogGroupId() types.String {
-	return m.LogGroupId
-}
 func (m *yandexMdbGreenplumClusterV2LoggingModel) GetPoolerEnabled() types.Bool {
 	return m.PoolerEnabled
 }
@@ -2823,7 +2819,6 @@ func NewYandexMdbGreenplumClusterV2LoggingModel() yandexMdbGreenplumClusterV2Log
 		Enabled:              types.BoolNull(),
 		FolderId:             types.StringNull(),
 		GreenplumEnabled:     types.BoolNull(),
-		LogGroupId:           types.StringNull(),
 		PoolerEnabled:        types.BoolNull(),
 	}
 }
@@ -2841,9 +2836,6 @@ func yandexMdbGreenplumClusterV2LoggingModelFillUnknown(target yandexMdbGreenplu
 	if target.GreenplumEnabled.IsUnknown() || target.GreenplumEnabled.IsNull() {
 		target.GreenplumEnabled = types.BoolNull()
 	}
-	if target.LogGroupId.IsUnknown() || target.LogGroupId.IsNull() {
-		target.LogGroupId = types.StringNull()
-	}
 	if target.PoolerEnabled.IsUnknown() || target.PoolerEnabled.IsNull() {
 		target.PoolerEnabled = types.BoolNull()
 	}
@@ -2856,7 +2848,6 @@ var yandexMdbGreenplumClusterV2LoggingModelType = types.ObjectType{
 		"enabled":                types.BoolType,
 		"folder_id":              types.StringType,
 		"greenplum_enabled":      types.BoolType,
-		"log_group_id":           types.StringType,
 		"pooler_enabled":         types.BoolType,
 	},
 }
@@ -2872,7 +2863,6 @@ func flattenYandexMdbGreenplumClusterV2Logging(ctx context.Context,
 		Enabled:              types.BoolValue(yandexMdbGreenplumClusterV2Logging.GetEnabled()),
 		FolderId:             types.StringValue(yandexMdbGreenplumClusterV2Logging.GetFolderId()),
 		GreenplumEnabled:     types.BoolValue(yandexMdbGreenplumClusterV2Logging.GetGreenplumEnabled()),
-		LogGroupId:           types.StringValue(yandexMdbGreenplumClusterV2Logging.GetLogGroupId()),
 		PoolerEnabled:        types.BoolValue(yandexMdbGreenplumClusterV2Logging.GetPoolerEnabled()),
 	})
 	diags.Append(diag...)
@@ -2899,9 +2889,6 @@ func expandYandexMdbGreenplumClusterV2LoggingModel(ctx context.Context, yandexMd
 		value.SetFolderId(yandexMdbGreenplumClusterV2LoggingState.FolderId.ValueString())
 	}
 	value.SetGreenplumEnabled(yandexMdbGreenplumClusterV2LoggingState.GreenplumEnabled.ValueBool())
-	if !(yandexMdbGreenplumClusterV2LoggingState.LogGroupId.IsNull() || yandexMdbGreenplumClusterV2LoggingState.LogGroupId.IsUnknown() || yandexMdbGreenplumClusterV2LoggingState.LogGroupId.Equal(types.StringValue(""))) {
-		value.SetLogGroupId(yandexMdbGreenplumClusterV2LoggingState.LogGroupId.ValueString())
-	}
 	value.SetPoolerEnabled(yandexMdbGreenplumClusterV2LoggingState.PoolerEnabled.ValueBool())
 	if diags.HasError() {
 		return nil

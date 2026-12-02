@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -60,7 +61,7 @@ func (r *bindingResource) Configure(_ context.Context,
 
 func getSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: "Manages a Greenplum or Apache Cloudberry resource group within the Yandex Cloud. For more information, see [the official documentation](https://yandex.cloud/docs/managed-greenplum/).",
+		MarkdownDescription: "Manages a Greenplum or Apache Cloudberry resource group within the Yandex Cloud. For more information, see [the official documentation](https://yandex.cloud/docs/managed-greenplum/).\n\nOptional resource group settings use API defaults on creation. If a setting is omitted from the configuration later, its current value is retained.",
 		Attributes: map[string]schema.Attribute{
 			"timeouts": timeouts.Attributes(ctx, timeouts.Opts{
 				Create: true,
@@ -94,43 +95,61 @@ func getSchema(ctx context.Context) schema.Schema {
 				Default:             booldefault.StaticBool(true),
 			},
 			"concurrency": schema.Int64Attribute{
-				Description: "The maximum number of concurrent transactions, including active and idle transactions, that are permitted in the resource group.",
-				Optional:    true,
+				Description:   "The maximum number of concurrent transactions, including active and idle transactions, that are permitted in the resource group.",
+				Optional:      true,
+				Computed:      true,
+				PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 			"cpu_rate_limit": schema.Int64Attribute{
-				Description: "The percentage of CPU resources available to this resource group.",
-				Optional:    true,
+				Description:   "The percentage of CPU resources available to this resource group.",
+				Optional:      true,
+				Computed:      true,
+				PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 			"memory_limit": schema.Int64Attribute{
-				Description: "The percentage of reserved memory resources available to this resource group.",
-				Optional:    true,
+				Description:   "The percentage of reserved memory resources available to this resource group.",
+				Optional:      true,
+				Computed:      true,
+				PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 			"memory_shared_quota": schema.Int64Attribute{
-				Description: "The percentage of reserved memory to share across transactions submitted in this resource group.",
-				Optional:    true,
+				Description:   "The percentage of reserved memory to share across transactions submitted in this resource group.",
+				Optional:      true,
+				Computed:      true,
+				PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 			"memory_spill_ratio": schema.Int64Attribute{
-				Description: "The memory usage threshold for memory-intensive transactions. When a transaction reaches this threshold, it spills to disk.",
-				Optional:    true,
+				Description:   "The memory usage threshold for memory-intensive transactions. When a transaction reaches this threshold, it spills to disk.",
+				Optional:      true,
+				Computed:      true,
+				PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 			"cpu_max_percent": schema.Int64Attribute{
 				MarkdownDescription: "Apache Cloudberry: the maximum percentage of CPU resources the group can use.",
 				Optional:            true,
 				Validators:          []validator.Int64{int64validator.Between(-1, 100)},
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 			"cpu_weight": schema.Int64Attribute{
 				MarkdownDescription: "Apache Cloudberry: the scheduling priority of the resource group.",
 				Optional:            true,
 				Validators:          []validator.Int64{int64validator.Between(1, 500)},
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 			"memory_quota": schema.Int64Attribute{
 				MarkdownDescription: "Apache Cloudberry: the memory limit in MB for the resource group.",
 				Optional:            true,
 				Validators:          []validator.Int64{int64validator.AtLeast(-1)},
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 			"min_cost": schema.Int64Attribute{
 				MarkdownDescription: "Apache Cloudberry: the minimum cost of a query plan to be included in the resource group.",
 				Optional:            true,
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 		},
 	}

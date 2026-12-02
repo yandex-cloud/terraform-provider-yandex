@@ -18,6 +18,9 @@ import (
 func DataSourceYandexMDBGreenplumCluster() *schema.Resource {
 	window := ResourceYandexMDBGreenplumCluster().Schema["maintenance_window"]
 	windowFields := window.Elem.(*schema.Resource).Schema
+	loggingSchema := ResourceYandexMDBGreenplumCluster().Schema["logging"]
+	loggingFields := loggingSchema.Elem.(*schema.Resource).Schema
+
 	return &schema.Resource{
 		Description: "Get information about a Yandex Managed Greenplum cluster. For more information, see [the official documentation](https://yandex.cloud/docs/managed-greenplum/).\n\n~> Either `cluster_id` or `name` should be specified.\n",
 
@@ -104,33 +107,35 @@ func DataSourceYandexMDBGreenplumCluster() *schema.Resource {
 				Computed:    true,
 			},
 			"logging": {
-				Type:     schema.TypeList,
-				Computed: true,
+				Type:        schema.TypeList,
+				Description: loggingSchema.Description,
+				Computed:    true,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"enabled": {
-							Type:     schema.TypeBool,
-							Computed: true,
-						},
-						"log_group_id": {
-							Type:     schema.TypeString,
-							Computed: true,
+							Type:        schema.TypeBool,
+							Description: loggingFields["enabled"].Description,
+							Computed:    true,
 						},
 						"folder_id": {
-							Type:     schema.TypeString,
-							Computed: true,
+							Type:        schema.TypeString,
+							Description: loggingFields["folder_id"].Description,
+							Computed:    true,
 						},
 						"command_center_enabled": {
-							Type:     schema.TypeBool,
-							Computed: true,
+							Type:        schema.TypeBool,
+							Description: loggingFields["command_center_enabled"].Description,
+							Computed:    true,
 						},
 						"greenplum_enabled": {
-							Type:     schema.TypeBool,
-							Computed: true,
+							Type:        schema.TypeBool,
+							Description: loggingFields["greenplum_enabled"].Description,
+							Computed:    true,
 						},
 						"pooler_enabled": {
-							Type:     schema.TypeBool,
-							Computed: true,
+							Type:        schema.TypeBool,
+							Description: loggingFields["pooler_enabled"].Description,
+							Computed:    true,
 						},
 					},
 				},

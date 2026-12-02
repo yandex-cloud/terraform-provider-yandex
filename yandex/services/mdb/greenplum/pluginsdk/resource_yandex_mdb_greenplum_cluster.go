@@ -368,7 +368,7 @@ func ResourceYandexMDBGreenplumCluster() *schema.Resource {
 			},
 			"service_account_id": {
 				Type:        schema.TypeString,
-				Description: "ID of service account to use with Yandex Cloud resources (e.g. S3, Cloud Logging).",
+				Description: "ID of service account to use with Yandex Cloud resources (e.g. S3, Monium Logs).",
 				Optional:    true,
 			},
 			"logging": {
@@ -376,40 +376,33 @@ func ResourceYandexMDBGreenplumCluster() *schema.Resource {
 				MaxItems:    1,
 				Optional:    true,
 				Computed:    true,
-				Description: "Cloud Logging settings.",
+				Description: "Monium Logs settings.",
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"enabled": {
 							Type:        schema.TypeBool,
 							Optional:    true,
-							Description: "Flag that indicates whether log delivery to Cloud Logging is enabled.",
-						},
-						"log_group_id": {
-							Type:          schema.TypeString,
-							Optional:      true,
-							ConflictsWith: []string{"logging.0.folder_id"},
-							Description:   "Cloud Logging group ID to send logs to.",
+							Description: "Flag that indicates whether log delivery to Monium Logs is enabled.",
 						},
 						"folder_id": {
-							Type:          schema.TypeString,
-							Optional:      true,
-							ConflictsWith: []string{"logging.0.log_group_id"},
-							Description:   "ID of folder to which deliver logs.",
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: "ID of folder to which deliver logs.",
 						},
 						"command_center_enabled": {
 							Type:        schema.TypeBool,
 							Optional:    true,
-							Description: "Deliver Yandex Command Center's logs to Cloud Logging.",
+							Description: "Deliver Yandex Command Center's logs to Monium Logs.",
 						},
 						"greenplum_enabled": {
 							Type:        schema.TypeBool,
 							Optional:    true,
-							Description: "Deliver Greenplum's logs to Cloud Logging.",
+							Description: "Deliver Greenplum's logs to Monium Logs.",
 						},
 						"pooler_enabled": {
 							Type:        schema.TypeBool,
 							Optional:    true,
-							Description: "Deliver connection pooler's logs to Cloud Logging.",
+							Description: "Deliver connection pooler's logs to Monium Logs.",
 						},
 					},
 				},

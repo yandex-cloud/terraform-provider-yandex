@@ -866,9 +866,6 @@ func (r *clusterResource) Update(ctx context.Context, req resource.UpdateRequest
 	if !yandexMdbGreenplumClusterV2LoggingPlan.GreenplumEnabled.Equal(yandexMdbGreenplumClusterV2LoggingState.GreenplumEnabled) {
 		updatePaths = append(updatePaths, "logging.greenplum_enabled")
 	}
-	if !yandexMdbGreenplumClusterV2LoggingPlan.LogGroupId.Equal(yandexMdbGreenplumClusterV2LoggingState.LogGroupId) {
-		updatePaths = append(updatePaths, "logging.log_group_id")
-	}
 	if !yandexMdbGreenplumClusterV2LoggingPlan.PoolerEnabled.Equal(yandexMdbGreenplumClusterV2LoggingState.PoolerEnabled) {
 		updatePaths = append(updatePaths, "logging.pooler_enabled")
 	}
