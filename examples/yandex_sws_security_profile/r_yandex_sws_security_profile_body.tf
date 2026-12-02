@@ -1,6 +1,7 @@
 resource "yandex_sws_security_profile" "body" {
-  name           = "body-filter"
-  default_action = "ALLOW"
+  name                     = "body-filter"
+  default_action           = "ALLOW"
+  disallow_data_processing = false
 
   analyze_request_body {
     size_limit        = 8

@@ -57,8 +57,9 @@ func TestAccSmartwebsecuritySecurityProfile_bodyRoundTrip(t *testing.T) {
 func testAccSecurityProfileBody(name string, priority int, field, value string) string {
 	return fmt.Sprintf(`
 resource "yandex_sws_security_profile" "body" {
-  name           = "%[1]s"
-  default_action = "ALLOW"
+  name                     = "%[1]s"
+  default_action           = "ALLOW"
+  disallow_data_processing = false
   analyze_request_body {
     size_limit        = 8
     size_limit_action = "IGNORE"
