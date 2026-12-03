@@ -410,6 +410,10 @@ func (m *MongosConfig_SetParameter) SetRedactClientLogData(v *wrapperspb.BoolVal
 	m.RedactClientLogData = v
 }
 
+func (m *MongosConfig_SetParameter) SetHeartbeatFrequencyMs(v *wrapperspb.Int64Value) {
+	m.HeartbeatFrequencyMs = v
+}
+
 func (m *MongosConfig_AuditLog) SetFilter(v string) {
 	m.Filter = v
 }

@@ -168,6 +168,7 @@ func YandexIamWorkloadIdentityOidcFederationResourceSchema(ctx context.Context) 
 					stringplanmodifier.UseStateForUnknown(),
 				},
 				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^([a-z][-_0-9a-zA-Z.]*)$"), "error validating regexp"),
 					stringvalidator.LengthBetween(0, 50),
 				},
 			},

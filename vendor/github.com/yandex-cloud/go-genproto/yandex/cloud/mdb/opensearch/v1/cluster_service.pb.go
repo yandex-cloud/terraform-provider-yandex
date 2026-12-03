@@ -4741,10 +4741,10 @@ const file_yandex_cloud_mdb_opensearch_v1_cluster_service_proto_rawDesc = "" +
 	"\n" +
 	"subnet_ids\x18\x05 \x03(\tB\x10\x82\xc81\x04<=10\x8a\xc81\x04<=50R\tsubnetIds\x12(\n" +
 	"\x10assign_public_ip\x18\x06 \x01(\bR\x0eassignPublicIp\x12g\n" +
-	"\x15disk_size_autoscaling\x18\a \x01(\v23.yandex.cloud.mdb.opensearch.v1.DiskSizeAutoscalingR\x13diskSizeAutoscalingJ\x04\b\x01\x10\x02\"\xf4\x04\n" +
+	"\x15disk_size_autoscaling\x18\a \x01(\v23.yandex.cloud.mdb.opensearch.v1.DiskSizeAutoscalingR\x13diskSizeAutoscalingJ\x04\b\x01\x10\x02\"\xf0\x04\n" +
 	"\x10ConfigUpdateSpec\x12\x18\n" +
-	"\aversion\x18\x01 \x01(\tR\aversion\x124\n" +
-	"\x0eadmin_password\x18\x02 \x01(\tB\r\xe8\xc71\x01\x8a\xc81\x0510-72R\radminPassword\x12d\n" +
+	"\aversion\x18\x01 \x01(\tR\aversion\x120\n" +
+	"\x0eadmin_password\x18\x02 \x01(\tB\t\x8a\xc81\x0510-72R\radminPassword\x12d\n" +
 	"\x0fopensearch_spec\x18\x03 \x01(\v2;.yandex.cloud.mdb.opensearch.v1.OpenSearchClusterUpdateSpecR\x0eopensearchSpec\x12d\n" +
 	"\x0fdashboards_spec\x18\x04 \x01(\v2;.yandex.cloud.mdb.opensearch.v1.DashboardsClusterUpdateSpecR\x0edashboardsSpec\x12>\n" +
 	"\x06access\x18\x05 \x01(\v2&.yandex.cloud.mdb.opensearch.v1.AccessR\x06access\x12c\n" +

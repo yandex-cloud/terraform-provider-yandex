@@ -2426,8 +2426,11 @@ type MongosConfig_SetParameter struct {
 	// stored on the database to the diagnostic log.
 	// https://mongo-db.ru/reference/configuration-options/index.html#mongodb-setting-security.redactClientLogData
 	RedactClientLogData *wrapperspb.BoolValue `protobuf:"bytes,14,opt,name=redact_client_log_data,json=redactClientLogData,proto3" json:"redact_client_log_data,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// The interval in milliseconds at which mongos monitors replica set members.
+	// The default is 10000. Changing this setting requires a restart.
+	HeartbeatFrequencyMs *wrapperspb.Int64Value `protobuf:"bytes,15,opt,name=heartbeat_frequency_ms,json=heartbeatFrequencyMs,proto3" json:"heartbeat_frequency_ms,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *MongosConfig_SetParameter) Reset() {
@@ -2554,6 +2557,13 @@ func (x *MongosConfig_SetParameter) GetShardingTaskExecutorPoolMinSizeForConfigS
 func (x *MongosConfig_SetParameter) GetRedactClientLogData() *wrapperspb.BoolValue {
 	if x != nil {
 		return x.RedactClientLogData
+	}
+	return nil
+}
+
+func (x *MongosConfig_SetParameter) GetHeartbeatFrequencyMs() *wrapperspb.Int64Value {
+	if x != nil {
+		return x.HeartbeatFrequencyMs
 	}
 	return nil
 }
@@ -3052,7 +3062,7 @@ const file_yandex_cloud_mdb_mongodb_v1_config_mongodb_proto_rawDesc = "" +
 	"\x06filter\x18\x01 \x01(\tR\x06filter\x1a\xb0\x01\n" +
 	"\x05Oplog\x12P\n" +
 	"\x10max_size_percent\x18\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\t\xfa\xc71\x050-100R\x0emaxSizePercent\x12U\n" +
-	"\x13min_retention_hours\x18\x02 \x01(\v2\x1c.google.protobuf.DoubleValueB\a\xfa\xc71\x03>=0R\x11minRetentionHoursJ\x04\b\a\x10\b\"\xfd \n" +
+	"\x13min_retention_hours\x18\x02 \x01(\v2\x1c.google.protobuf.DoubleValueB\a\xfa\xc71\x03>=0R\x11minRetentionHoursJ\x04\b\a\x10\b\"\xdf!\n" +
 	"\fMongosConfig\x12J\n" +
 	"\x03net\x18\x03 \x01(\v28.yandex.cloud.mdb.mongodb.v1.config.MongosConfig.NetworkR\x03net\x12b\n" +
 	"\rset_parameter\x18\x04 \x01(\v2=.yandex.cloud.mdb.mongodb.v1.config.MongosConfig.SetParameterR\fsetParameter\x12V\n" +
@@ -3077,7 +3087,7 @@ const file_yandex_cloud_mdb_mongodb_v1_config_mongodb_proto_rawDesc = "" +
 	"\x04ZSTD\x10\x03\x12\f\n" +
 	"\bDISABLED\x10\x04\x1ai\n" +
 	"\vReplication\x12Z\n" +
-	"\x17local_ping_threshold_ms\x18\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\x06\xfa\xc71\x02>0R\x14localPingThresholdMs\x1a\xa6\x0f\n" +
+	"\x17local_ping_threshold_ms\x18\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\x06\xfa\xc71\x02>0R\x14localPingThresholdMs\x1a\x88\x10\n" +
 	"\fSetParameter\x12Z\n" +
 	"\x1baudit_authorization_success\x18\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x19auditAuthorizationSuccess\x12H\n" +
 	"\x11read_hedging_mode\x18\x02 \x01(\v2\x1c.google.protobuf.StringValueR\x0freadHedgingMode\x12|\n" +
@@ -3093,7 +3103,8 @@ const file_yandex_cloud_mdb_mongodb_v1_config_mongodb_proto_rawDesc = "" +
 	"Fwarm_min_connections_in_sharding_task_executor_pool_on_startup_wait_ms\x18\v \x01(\v2\x1b.google.protobuf.Int64ValueB\x10\xfa\xc71\f0-2147483647R;warmMinConnectionsInShardingTaskExecutorPoolOnStartupWaitMs\x12\xa0\x01\n" +
 	"7sharding_task_executor_pool_max_size_for_config_servers\x18\f \x01(\v2\x1b.google.protobuf.Int64ValueB\x11\xfa\xc71\r-1-2147483647R/shardingTaskExecutorPoolMaxSizeForConfigServers\x12\xa0\x01\n" +
 	"7sharding_task_executor_pool_min_size_for_config_servers\x18\r \x01(\v2\x1b.google.protobuf.Int64ValueB\x11\xfa\xc71\r-1-2147483647R/shardingTaskExecutorPoolMinSizeForConfigServers\x12O\n" +
-	"\x16redact_client_log_data\x18\x0e \x01(\v2\x1a.google.protobuf.BoolValueR\x13redactClientLogData\x1a\"\n" +
+	"\x16redact_client_log_data\x18\x0e \x01(\v2\x1a.google.protobuf.BoolValueR\x13redactClientLogData\x12`\n" +
+	"\x16heartbeat_frequency_ms\x18\x0f \x01(\v2\x1b.google.protobuf.Int64ValueB\r\xfa\xc71\t500-10000R\x14heartbeatFrequencyMs\x1a\"\n" +
 	"\bAuditLog\x12\x16\n" +
 	"\x06filter\x18\x01 \x01(\tR\x06filter\x1a\xd3\x01\n" +
 	"\x12OperationProfiling\x12O\n" +
@@ -3297,23 +3308,24 @@ var file_yandex_cloud_mdb_mongodb_v1_config_mongodb_proto_depIdxs = []int32{
 	46,  // 98: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.SetParameter.sharding_task_executor_pool_max_size_for_config_servers:type_name -> google.protobuf.Int64Value
 	46,  // 99: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.SetParameter.sharding_task_executor_pool_min_size_for_config_servers:type_name -> google.protobuf.Int64Value
 	45,  // 100: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.SetParameter.redact_client_log_data:type_name -> google.protobuf.BoolValue
-	46,  // 101: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.OperationProfiling.slow_op_threshold:type_name -> google.protobuf.Int64Value
-	47,  // 102: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.OperationProfiling.slow_op_sample_rate:type_name -> google.protobuf.DoubleValue
-	43,  // 103: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.secondary_throttle:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle
-	45,  // 104: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.wait_for_delete:type_name -> google.protobuf.BoolValue
-	45,  // 105: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.attempt_to_balance_jumbo_chunks:type_name -> google.protobuf.BoolValue
-	4,   // 106: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.Network.Compression.compressors:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig.Network.Compression.Compressor
-	45,  // 107: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.enabled:type_name -> google.protobuf.BoolValue
-	44,  // 108: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.write_concern:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.WriteConcern
-	46,  // 109: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.WriteConcern.nodes:type_name -> google.protobuf.Int64Value
-	45,  // 110: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.WriteConcern.majority:type_name -> google.protobuf.BoolValue
-	45,  // 111: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.WriteConcern.journal:type_name -> google.protobuf.BoolValue
-	46,  // 112: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.WriteConcern.timeout_ms:type_name -> google.protobuf.Int64Value
-	113, // [113:113] is the sub-list for method output_type
-	113, // [113:113] is the sub-list for method input_type
-	113, // [113:113] is the sub-list for extension type_name
-	113, // [113:113] is the sub-list for extension extendee
-	0,   // [0:113] is the sub-list for field type_name
+	46,  // 101: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.SetParameter.heartbeat_frequency_ms:type_name -> google.protobuf.Int64Value
+	46,  // 102: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.OperationProfiling.slow_op_threshold:type_name -> google.protobuf.Int64Value
+	47,  // 103: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.OperationProfiling.slow_op_sample_rate:type_name -> google.protobuf.DoubleValue
+	43,  // 104: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.secondary_throttle:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle
+	45,  // 105: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.wait_for_delete:type_name -> google.protobuf.BoolValue
+	45,  // 106: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.attempt_to_balance_jumbo_chunks:type_name -> google.protobuf.BoolValue
+	4,   // 107: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.Network.Compression.compressors:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig.Network.Compression.Compressor
+	45,  // 108: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.enabled:type_name -> google.protobuf.BoolValue
+	44,  // 109: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.write_concern:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.WriteConcern
+	46,  // 110: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.WriteConcern.nodes:type_name -> google.protobuf.Int64Value
+	45,  // 111: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.WriteConcern.majority:type_name -> google.protobuf.BoolValue
+	45,  // 112: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.WriteConcern.journal:type_name -> google.protobuf.BoolValue
+	46,  // 113: yandex.cloud.mdb.mongodb.v1.config.MongosConfig.BalancerConfig.SecondaryThrottle.WriteConcern.timeout_ms:type_name -> google.protobuf.Int64Value
+	114, // [114:114] is the sub-list for method output_type
+	114, // [114:114] is the sub-list for method input_type
+	114, // [114:114] is the sub-list for extension type_name
+	114, // [114:114] is the sub-list for extension extendee
+	0,   // [0:114] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_mdb_mongodb_v1_config_mongodb_proto_init() }

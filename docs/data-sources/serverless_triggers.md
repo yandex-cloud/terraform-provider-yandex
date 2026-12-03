@@ -63,6 +63,25 @@ subcategory: "Serverless Triggers"
     - `image_name` (*Read-Only*) (String). Filter events by image name. Optional.
     - `registry_id` (*Read-Only*) (String). ID of the registry to monitor.
     - `tag` (*Read-Only*) (String). Filter events by image tag. Optional.
+  - `iot_broker_message` [Block]. IoT Core Broker source: fires on matching IoT Core Broker messages.
+    - `batch_settings` [Block]. Batch settings for processing events.
+      - `cutoff` (*Read-Only*) (String). Maximum time to wait before flushing an incomplete batch.
+ Ensures events are never held indefinitely regardless of batch size.
+      - `max_bytes` (*Read-Only*) (Number). Maximum size of events in a batch.
+      - `max_count` (*Read-Only*) (Number). Maximum number of events in a batch.
+ At least one of max_count, max_bytes must be greater than 0.
+    - `broker_id` (*Read-Only*) (String). ID of the IoT Core broker.
+    - `mqtt_topic` (*Read-Only*) (String). MQTT topic whose messages activate the trigger.
+  - `iot_message` [Block]. IoT Core source: fires on matching IoT Core messages.
+    - `batch_settings` [Block]. Batch settings for processing events.
+      - `cutoff` (*Read-Only*) (String). Maximum time to wait before flushing an incomplete batch.
+ Ensures events are never held indefinitely regardless of batch size.
+      - `max_bytes` (*Read-Only*) (Number). Maximum size of events in a batch.
+      - `max_count` (*Read-Only*) (Number). Maximum number of events in a batch.
+ At least one of max_count, max_bytes must be greater than 0.
+    - `device_id` (*Read-Only*) (String). ID of the IoT Core device in the registry.
+    - `mqtt_topic` (*Read-Only*) (String). MQTT topic whose messages activate the trigger.
+    - `registry_id` (*Read-Only*) (String). ID of the IoT Core registry.
   - `logging` [Block]. Logging source: fires on matching log events.
     - `batch_settings` [Block]. Batch settings for accumulating log events.
       - `cutoff` (*Read-Only*) (String). Maximum time to wait before flushing an incomplete batch.
@@ -114,6 +133,12 @@ subcategory: "Serverless Triggers"
     - `cron_expression` (*Read-Only*) (String). Cron expression defining the trigger schedule.
  See http://man7.org/linux/man-pages/man5/crontab.5.html for the format; some limitations apply.
     - `payload` (*Read-Only*) (String). Payload passed to the invoked target on each firing.
+  - `vk_messenger` [Block]. VK source: fires on VK community Callback API events.
+    - `bot_token` (*Read-Only*) (String). Access token of the VK community.
+ Input only, always empty in output. Required on Create.
+ On Update, a token for another community registers a new callback server.
+    - `events` (*Read-Only*) (Set Of String). Types of VK events to receive. Optional, default is ["message_new"].
+ Order is not significant. Updating this to an empty list restores the default.
   - `yandex_forms` [Block]. Yandex Forms source: fires when a response is submitted to a form.
     - `cloud_organization_id` (*Read-Only*) (String). ID of the Yandex Identity Hub organization.
     - `oauth_token` (*Read-Only*) (String). OAuth token of a user with permission to modify the form's integration settings.

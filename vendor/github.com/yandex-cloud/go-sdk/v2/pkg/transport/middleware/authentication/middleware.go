@@ -99,7 +99,7 @@ func (c *IamTokenMiddleware) InterceptStream(ctx context.Context, desc *grpc.Str
 }
 
 // contextWithAuthMetadata adds authentication metadata to the provided context if required by the given method.
-// It retrieves an IAM token if necessary and appends it to the outgoing context's authorization header.
+// It sets a single authorization header with the IAM token issued for this request.
 func (c *IamTokenMiddleware) contextWithAuthMetadata(ctx context.Context, method string, opts []grpc.CallOption) (context.Context, error) {
 	if !needAuth(method) {
 		c.logger.Debug("Authentication not required for method", zap.String("method", method))
@@ -119,7 +119,12 @@ func (c *IamTokenMiddleware) contextWithAuthMetadata(ctx context.Context, method
 
 	c.logger.Debug("Successfully obtained IAM token and set authorization header")
 
-	return metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer "+token), nil
+	md, ok := metadata.FromOutgoingContext(ctx)
+	if !ok {
+		md = metadata.MD{}
+	}
+	md.Set("authorization", "Bearer "+token)
+	return metadata.NewOutgoingContext(ctx, md), nil
 }
 
 // GetIAMToken retrieves an IAM token for a given subject, either from cache or by creating a new token if expired or absent.

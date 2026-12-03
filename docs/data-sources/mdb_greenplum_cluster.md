@@ -48,11 +48,11 @@ output "network_id" {
 - `id` (String). 
 - `labels` (*Read-Only*) (Map Of String). A set of key/value label pairs which assigned to resource.
 - `logging` (*Read-Only*) (List Of Object). Monium Logs settings.
-  - `command_center_enabled` . Deliver Yandex Command Center's logs to Monium Logs.
-  - `enabled` . Flag that indicates whether log delivery to Monium Logs is enabled.
-  - `folder_id` . ID of folder to which deliver logs.
-  - `greenplum_enabled` . Deliver Greenplum's logs to Monium Logs.
-  - `pooler_enabled` . Deliver connection pooler's logs to Monium Logs.
+  - `command_center_enabled` . 
+  - `enabled` . 
+  - `folder_id` . 
+  - `greenplum_enabled` . 
+  - `pooler_enabled` . 
 - `maintenance_window` (*Read-Only*) (List Of Object). Maintenance policy of the Greenplum cluster.
   - `day` . 
   - `hour` . 

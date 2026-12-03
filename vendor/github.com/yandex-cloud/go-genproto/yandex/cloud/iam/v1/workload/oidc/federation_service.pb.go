@@ -611,9 +611,9 @@ const file_yandex_cloud_iam_v1_workload_oidc_federation_service_proto_rawDesc = 
 	"\n" +
 	":yandex/cloud/iam/v1/workload/oidc/federation_service.proto\x12!yandex.cloud.iam.v1.workload.oidc\x1a\x1cgoogle/api/annotations.proto\x1a google/protobuf/field_mask.proto\x1a yandex/cloud/access/access.proto\x1a yandex/cloud/api/operation.proto\x1a2yandex/cloud/iam/v1/workload/oidc/federation.proto\x1a&yandex/cloud/operation/operation.proto\x1a\x1dyandex/cloud/validation.proto\"I\n" +
 	"\x14GetFederationRequest\x121\n" +
-	"\rfederation_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\ffederationId\"\xf0\x03\n" +
-	"\x17CreateFederationRequest\x12)\n" +
-	"\tfolder_id\x18\x02 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\bfolderId\x12;\n" +
+	"\rfederation_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\ffederationId\"\x88\x04\n" +
+	"\x17CreateFederationRequest\x12A\n" +
+	"\tfolder_id\x18\x02 \x01(\tB$\xe8\xc71\x01\xf2\xc71\x14[a-z][-_0-9a-zA-Z.]*\x8a\xc81\x04<=50R\bfolderId\x12;\n" +
 	"\x04name\x18\x03 \x01(\tB'\xe8\xc71\x01\xf2\xc71\x1f[a-z]([-a-z0-9]{0,61}[a-z0-9])?R\x04name\x12+\n" +
 	"\vdescription\x18\x04 \x01(\tB\t\x8a\xc81\x05<=256R\vdescription\x12\x1a\n" +
 	"\bdisabled\x18\x05 \x01(\bR\bdisabled\x120\n" +
@@ -645,9 +645,9 @@ const file_yandex_cloud_iam_v1_workload_oidc_federation_service_proto_rawDesc = 
 	"\x17DeleteFederationRequest\x121\n" +
 	"\rfederation_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\ffederationId\"?\n" +
 	"\x18DeleteFederationMetadata\x12#\n" +
-	"\rfederation_id\x18\x01 \x01(\tR\ffederationId\"\x97\x01\n" +
-	"\x16ListFederationsRequest\x12)\n" +
-	"\tfolder_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\bfolderId\x12'\n" +
+	"\rfederation_id\x18\x01 \x01(\tR\ffederationId\"\xaf\x01\n" +
+	"\x16ListFederationsRequest\x12A\n" +
+	"\tfolder_id\x18\x01 \x01(\tB$\xe8\xc71\x01\xf2\xc71\x14[a-z][-_0-9a-zA-Z.]*\x8a\xc81\x04<=50R\bfolderId\x12'\n" +
 	"\tpage_size\x18\x02 \x01(\x03B\n" +
 	"\xfa\xc71\x060-1000R\bpageSize\x12)\n" +
 	"\n" +

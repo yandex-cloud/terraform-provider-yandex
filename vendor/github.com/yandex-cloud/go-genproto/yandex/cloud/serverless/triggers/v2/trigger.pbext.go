@@ -134,6 +134,12 @@ func (m *Source) SetYandexForms(v *YandexForms) {
 	}
 }
 
+func (m *Source) SetVkMessenger(v *VkMessenger) {
+	m.Source = &Source_VkMessenger{
+		VkMessenger: v,
+	}
+}
+
 func (m *Timer) SetCronExpression(v string) {
 	m.CronExpression = v
 }
@@ -358,6 +364,14 @@ func (m *YandexForms) SetCloudOrganizationId(v string) {
 	m.Organization = &YandexForms_CloudOrganizationId{
 		CloudOrganizationId: v,
 	}
+}
+
+func (m *VkMessenger) SetBotToken(v string) {
+	m.BotToken = v
+}
+
+func (m *VkMessenger) SetEvents(v []string) {
+	m.Events = v
 }
 
 type Action_Action = isAction_Action

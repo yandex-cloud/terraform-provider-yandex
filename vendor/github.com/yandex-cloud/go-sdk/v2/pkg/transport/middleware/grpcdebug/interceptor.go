@@ -39,6 +39,7 @@ var sensitivePayloadFields = map[string]struct{}{
 	"actor_token":                 {},
 	"refresh_token":               {},
 	"access_token":                {},
+	"bot_token":                   {},
 	"private_key":                 {},
 	"secret":                      {},
 	"password":                    {},

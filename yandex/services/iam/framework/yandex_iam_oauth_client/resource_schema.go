@@ -67,6 +67,7 @@ func YandexIamOauthClientResourceSchema(ctx context.Context) schema.Schema {
 					stringplanmodifier.UseStateForUnknown(),
 				},
 				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^([a-z][-_0-9a-zA-Z.]*)$"), "error validating regexp"),
 					stringvalidator.LengthBetween(0, 255),
 				},
 			},

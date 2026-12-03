@@ -534,6 +534,168 @@ func YandexServerlessTriggersDatasourceSchema(ctx context.Context) schema.Schema
 						Computed: true,
 					},
 
+					"iot_broker_message": schema.SingleNestedAttribute{
+
+						Attributes: map[string]schema.Attribute{
+
+							"batch_settings": schema.SingleNestedAttribute{
+
+								Attributes: map[string]schema.Attribute{
+
+									"cutoff": schema.StringAttribute{
+										MarkdownDescription: "Maximum time to wait before flushing an incomplete batch.\n Ensures events are never held indefinitely regardless of batch size.",
+										Description: "Maximum time to wait before flushing an incomplete batch.\n Ensures events are never held indefinitely regardless of batch size." +
+											// proto paths: +
+											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.cutoff
+											"package: yandex.cloud.serverless.triggers.v2\n" +
+											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+										Computed: true,
+									},
+
+									"max_bytes": schema.Int64Attribute{
+										MarkdownDescription: "Maximum size of events in a batch.",
+										Description: "Maximum size of events in a batch." +
+											// proto paths: +
+											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_bytes
+											"package: yandex.cloud.serverless.triggers.v2\n" +
+											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+										Computed: true,
+									},
+
+									"max_count": schema.Int64Attribute{
+										MarkdownDescription: "Maximum number of events in a batch.\n At least one of max_count, max_bytes must be greater than 0.",
+										Description: "Maximum number of events in a batch.\n At least one of max_count, max_bytes must be greater than 0." +
+											// proto paths: +
+											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_count
+											"package: yandex.cloud.serverless.triggers.v2\n" +
+											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+										Computed: true,
+									},
+								},
+								MarkdownDescription: "Batch settings for processing events.",
+								Description: "Batch settings for processing events." +
+									// proto paths: +
+									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings
+									"package: yandex.cloud.serverless.triggers.v2\n" +
+									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+								Computed: true,
+							},
+
+							"broker_id": schema.StringAttribute{
+								MarkdownDescription: "ID of the IoT Core broker.",
+								Description: "ID of the IoT Core broker." +
+									// proto paths: +
+									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.broker_id
+									"package: yandex.cloud.serverless.triggers.v2\n" +
+									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+								Computed: true,
+							},
+
+							"mqtt_topic": schema.StringAttribute{
+								MarkdownDescription: "MQTT topic whose messages activate the trigger.",
+								Description: "MQTT topic whose messages activate the trigger." +
+									// proto paths: +
+									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.mqtt_topic
+									"package: yandex.cloud.serverless.triggers.v2\n" +
+									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+								Computed: true,
+							},
+						},
+						MarkdownDescription: "IoT Core Broker source: fires on matching IoT Core Broker messages.",
+						Description: "IoT Core Broker source: fires on matching IoT Core Broker messages." +
+							// proto paths: +
+							// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message
+							"package: yandex.cloud.serverless.triggers.v2\n" +
+							"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+						Computed: true,
+					},
+
+					"iot_message": schema.SingleNestedAttribute{
+
+						Attributes: map[string]schema.Attribute{
+
+							"batch_settings": schema.SingleNestedAttribute{
+
+								Attributes: map[string]schema.Attribute{
+
+									"cutoff": schema.StringAttribute{
+										MarkdownDescription: "Maximum time to wait before flushing an incomplete batch.\n Ensures events are never held indefinitely regardless of batch size.",
+										Description: "Maximum time to wait before flushing an incomplete batch.\n Ensures events are never held indefinitely regardless of batch size." +
+											// proto paths: +
+											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.cutoff
+											"package: yandex.cloud.serverless.triggers.v2\n" +
+											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+										Computed: true,
+									},
+
+									"max_bytes": schema.Int64Attribute{
+										MarkdownDescription: "Maximum size of events in a batch.",
+										Description: "Maximum size of events in a batch." +
+											// proto paths: +
+											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_bytes
+											"package: yandex.cloud.serverless.triggers.v2\n" +
+											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+										Computed: true,
+									},
+
+									"max_count": schema.Int64Attribute{
+										MarkdownDescription: "Maximum number of events in a batch.\n At least one of max_count, max_bytes must be greater than 0.",
+										Description: "Maximum number of events in a batch.\n At least one of max_count, max_bytes must be greater than 0." +
+											// proto paths: +
+											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_count
+											"package: yandex.cloud.serverless.triggers.v2\n" +
+											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+										Computed: true,
+									},
+								},
+								MarkdownDescription: "Batch settings for processing events.",
+								Description: "Batch settings for processing events." +
+									// proto paths: +
+									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings
+									"package: yandex.cloud.serverless.triggers.v2\n" +
+									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+								Computed: true,
+							},
+
+							"device_id": schema.StringAttribute{
+								MarkdownDescription: "ID of the IoT Core device in the registry.",
+								Description: "ID of the IoT Core device in the registry." +
+									// proto paths: +
+									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.device_id
+									"package: yandex.cloud.serverless.triggers.v2\n" +
+									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+								Computed: true,
+							},
+
+							"mqtt_topic": schema.StringAttribute{
+								MarkdownDescription: "MQTT topic whose messages activate the trigger.",
+								Description: "MQTT topic whose messages activate the trigger." +
+									// proto paths: +
+									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.mqtt_topic
+									"package: yandex.cloud.serverless.triggers.v2\n" +
+									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+								Computed: true,
+							},
+
+							"registry_id": schema.StringAttribute{
+								MarkdownDescription: "ID of the IoT Core registry.",
+								Description: "ID of the IoT Core registry." +
+									// proto paths: +
+									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.registry_id
+									"package: yandex.cloud.serverless.triggers.v2\n" +
+									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+								Computed: true,
+							},
+						},
+						MarkdownDescription: "IoT Core source: fires on matching IoT Core messages.",
+						Description: "IoT Core source: fires on matching IoT Core messages." +
+							// proto paths: +
+							// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message
+							"package: yandex.cloud.serverless.triggers.v2\n" +
+							"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+						Computed: true,
+					},
+
 					"logging": schema.SingleNestedAttribute{
 
 						Attributes: map[string]schema.Attribute{
@@ -963,6 +1125,41 @@ func YandexServerlessTriggersDatasourceSchema(ctx context.Context) schema.Schema
 						Description: "Timer source: fires on a cron schedule." +
 							// proto paths: +
 							// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.timer
+							"package: yandex.cloud.serverless.triggers.v2\n" +
+							"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+						Computed: true,
+					},
+
+					"vk_messenger": schema.SingleNestedAttribute{
+
+						Attributes: map[string]schema.Attribute{
+
+							"bot_token": schema.StringAttribute{
+								MarkdownDescription: "Access token of the VK community.\n Input only, always empty in output. Required on Create.\n On Update, a token for another community registers a new callback server.",
+								Description: "Access token of the VK community.\n Input only, always empty in output. Required on Create.\n On Update, a token for another community registers a new callback server." +
+									// proto paths: +
+									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.vk_messenger -> yandex.cloud.serverless.triggers.v2.VkMessenger.bot_token
+									"package: yandex.cloud.serverless.triggers.v2\n" +
+									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+								Computed:  true,
+								Sensitive: true,
+							},
+
+							"events": schema.SetAttribute{
+								ElementType:         types.StringType,
+								MarkdownDescription: "Types of VK events to receive. Optional, default is [\"message_new\"].\n Order is not significant. Updating this to an empty list restores the default.",
+								Description: "Types of VK events to receive. Optional, default is [\"message_new\"].\n Order is not significant. Updating this to an empty list restores the default." +
+									// proto paths: +
+									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.vk_messenger -> yandex.cloud.serverless.triggers.v2.VkMessenger.events
+									"package: yandex.cloud.serverless.triggers.v2\n" +
+									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
+								Computed: true,
+							},
+						},
+						MarkdownDescription: "VK source: fires on VK community Callback API events.",
+						Description: "VK source: fires on VK community Callback API events." +
+							// proto paths: +
+							// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.vk_messenger
 							"package: yandex.cloud.serverless.triggers.v2\n" +
 							"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
 						Computed: true,

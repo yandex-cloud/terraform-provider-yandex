@@ -979,9 +979,9 @@ const file_yandex_cloud_iam_v1_service_account_service_proto_rawDesc = "" +
 	"\n" +
 	"1yandex/cloud/iam/v1/service_account_service.proto\x12\x13yandex.cloud.iam.v1\x1a\x1cgoogle/api/annotations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a yandex/cloud/access/access.proto\x1a yandex/cloud/api/operation.proto\x1a)yandex/cloud/iam/v1/service_account.proto\x1a&yandex/cloud/operation/operation.proto\x1a\x1dyandex/cloud/validation.proto\"V\n" +
 	"\x18GetServiceAccountRequest\x12:\n" +
-	"\x12service_account_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x10serviceAccountId\"\xbf\x01\n" +
-	"\x1aListServiceAccountsRequest\x12)\n" +
-	"\tfolder_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\bfolderId\x12'\n" +
+	"\x12service_account_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x10serviceAccountId\"\xd7\x01\n" +
+	"\x1aListServiceAccountsRequest\x12A\n" +
+	"\tfolder_id\x18\x01 \x01(\tB$\xe8\xc71\x01\xf2\xc71\x14[a-z][-_0-9a-zA-Z.]*\x8a\xc81\x04<=50R\bfolderId\x12'\n" +
 	"\tpage_size\x18\x02 \x01(\x03B\n" +
 	"\xfa\xc71\x060-1000R\bpageSize\x12)\n" +
 	"\n" +
@@ -991,9 +991,9 @@ const file_yandex_cloud_iam_v1_service_account_service_proto_rawDesc = "" +
 	"\x8a\xc81\x06<=1000R\x06filter\"\x95\x01\n" +
 	"\x1bListServiceAccountsResponse\x12N\n" +
 	"\x10service_accounts\x18\x01 \x03(\v2#.yandex.cloud.iam.v1.ServiceAccountR\x0fserviceAccounts\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xfb\x03\n" +
-	"\x1bCreateServiceAccountRequest\x12)\n" +
-	"\tfolder_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\bfolderId\x12;\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x93\x04\n" +
+	"\x1bCreateServiceAccountRequest\x12A\n" +
+	"\tfolder_id\x18\x01 \x01(\tB$\xe8\xc71\x01\xf2\xc71\x14[a-z][-_0-9a-zA-Z.]*\x8a\xc81\x04<=50R\bfolderId\x12;\n" +
 	"\x04name\x18\x02 \x01(\tB'\xe8\xc71\x01\xf2\xc71\x1f[a-z]([-a-z0-9]{0,61}[a-z0-9])?R\x04name\x12+\n" +
 	"\vdescription\x18\x03 \x01(\tB\t\x8a\xc81\x05<=256R\vdescription\x12\x91\x01\n" +
 	"\x06labels\x18\x04 \x03(\v2<.yandex.cloud.iam.v1.CreateServiceAccountRequest.LabelsEntryB;\xf2\xc71\v[-_0-9a-z]*\x82\xc81\x04<=64\x8a\xc81\x04<=63\xb2\xc81\x18\x12\x10[a-z][-_0-9a-z]*\x1a\x041-63R\x06labels\x12r\n" +

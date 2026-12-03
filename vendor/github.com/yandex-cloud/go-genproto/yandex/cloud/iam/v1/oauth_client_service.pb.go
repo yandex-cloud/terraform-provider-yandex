@@ -741,14 +741,14 @@ var File_yandex_cloud_iam_v1_oauth_client_service_proto protoreflect.FileDescrip
 
 const file_yandex_cloud_iam_v1_oauth_client_service_proto_rawDesc = "" +
 	"\n" +
-	".yandex/cloud/iam/v1/oauth_client_service.proto\x12\x13yandex.cloud.iam.v1\x1a\x1cgoogle/api/annotations.proto\x1a google/protobuf/field_mask.proto\x1a yandex/cloud/api/operation.proto\x1a&yandex/cloud/iam/v1/oauth_client.proto\x1a&yandex/cloud/operation/operation.proto\x1a\x1dyandex/cloud/validation.proto\"\x94\x01\n" +
+	".yandex/cloud/iam/v1/oauth_client_service.proto\x12\x13yandex.cloud.iam.v1\x1a\x1cgoogle/api/annotations.proto\x1a google/protobuf/field_mask.proto\x1a yandex/cloud/api/operation.proto\x1a&yandex/cloud/iam/v1/oauth_client.proto\x1a&yandex/cloud/operation/operation.proto\x1a\x1dyandex/cloud/validation.proto\"\xaf\x01\n" +
 	"\x17ListOAuthClientsRequest\x12'\n" +
 	"\tpage_size\x18\x01 \x01(\x03B\n" +
 	"\xfa\xc71\x060-1000R\bpageSize\x12)\n" +
 	"\n" +
 	"page_token\x18\x02 \x01(\tB\n" +
-	"\x8a\xc81\x06<=2000R\tpageToken\x12%\n" +
-	"\tfolder_id\x18\x03 \x01(\tB\b\x8a\xc81\x04<=50R\bfolderId\"\x91\x01\n" +
+	"\x8a\xc81\x06<=2000R\tpageToken\x12@\n" +
+	"\tfolder_id\x18\x03 \x01(\tB#\xf2\xc71\x17([a-z][-_0-9a-zA-Z.]*)?\x8a\xc81\x04<=50R\bfolderId\"\x91\x01\n" +
 	"\x18ListOAuthClientsResponse\x12M\n" +
 	"\roauth_clients\x18\x01 \x03(\v2(.yandex.cloud.iam.v1.OAuthClientListViewR\foauthClients\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x15\n" +
@@ -765,12 +765,12 @@ const file_yandex_cloud_iam_v1_oauth_client_service_proto_rawDesc = "" +
 	"\x19UpdateOAuthClientMetadata\x12&\n" +
 	"\x0foauth_client_id\x18\x01 \x01(\tR\roauthClientId\"C\n" +
 	"\x19DeleteOAuthClientMetadata\x12&\n" +
-	"\x0foauth_client_id\x18\x01 \x01(\tR\roauthClientId\"\xe6\x03\n" +
+	"\x0foauth_client_id\x18\x01 \x01(\tR\roauthClientId\"\xfe\x03\n" +
 	"\x18CreateOAuthClientRequest\x12;\n" +
 	"\x04name\x18\x01 \x01(\tB'\xe8\xc71\x01\xf2\xc71\x1f[a-z]([-a-z0-9]{0,61}[a-z0-9])?R\x04name\x129\n" +
 	"\rredirect_uris\x18\x02 \x03(\tB\x14\x82\xc81\x06<=1000\x8a\xc81\x06<=1000R\fredirectUris\x12;\n" +
-	"\x06scopes\x18\x03 \x03(\tB#\xf2\xc71\f[!#-\\[\\]-~]+\x82\xc81\x06<=1000\x8a\xc81\x05<=255R\x06scopes\x12*\n" +
-	"\tfolder_id\x18\x04 \x01(\tB\r\xe8\xc71\x01\x8a\xc81\x05<=255R\bfolderId\x12J\n" +
+	"\x06scopes\x18\x03 \x03(\tB#\xf2\xc71\f[!#-\\[\\]-~]+\x82\xc81\x06<=1000\x8a\xc81\x05<=255R\x06scopes\x12B\n" +
+	"\tfolder_id\x18\x04 \x01(\tB%\xe8\xc71\x01\xf2\xc71\x14[a-z][-_0-9a-zA-Z.]*\x8a\xc81\x05<=255R\bfolderId\x12J\n" +
 	"\x16authentication_methods\x18\a \x03(\tB\x13\x82\xc81\x06<=1000\x8a\xc81\x05<=255R\x15authenticationMethods\x12O\n" +
 	"\x19post_logout_redirect_uris\x18\b \x03(\tB\x14\x82\xc81\x06<=1000\x8a\xc81\x06<=1000R\x16postLogoutRedirectUris\x12'\n" +
 	"\n" +
