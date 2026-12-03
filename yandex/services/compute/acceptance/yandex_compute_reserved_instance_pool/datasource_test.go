@@ -98,24 +98,55 @@ func testAccDataReservedInstancePoolEqApi(resourcePath string, dataSourcePath st
 		if err := resource.TestCheckResourceAttr(dataSourcePath, "size", strconv.FormatInt(found.Size, 10))(s); err != nil {
 			return err
 		}
-		if err := resource.TestCheckResourceAttr(dataSourcePath, "resources_spec.memory", strconv.FormatInt(found.ResourcesSpec.Memory, 10))(s); err != nil {
-			return err
-		}
-		if err := resource.TestCheckResourceAttr(dataSourcePath, "resources_spec.cores", strconv.FormatInt(found.ResourcesSpec.Cores, 10))(s); err != nil {
-			return err
-		}
-		if err := resource.TestCheckResourceAttr(dataSourcePath, "resources_spec.gpus", strconv.FormatInt(found.ResourcesSpec.Gpus, 10))(s); err != nil {
-			return err
-		}
-		if err := resource.TestCheckResourceAttr(dataSourcePath, "resources_spec.core_fraction", strconv.FormatInt(found.ResourcesSpec.CoreFraction, 10))(s); err != nil {
+		if err := testAccDataResourceSpecEqApi(s, dataSourcePath, found); err != nil {
 			return err
 		}
 		if err := resource.TestCheckResourceAttr(dataSourcePath, "network_settings.type", found.NetworkSettings.Type.String())(s); err != nil {
 			return err
 		}
+		if err := testAccDataPlacementPolicyEqApi(s, dataSourcePath, found); err != nil {
+			return err
+		}
 
 		return nil
 	}
+}
+
+func testAccDataResourceSpecEqApi(s *terraform.State, dataSourcePath string, found *compute.ReservedInstancePool) error {
+	if err := resource.TestCheckResourceAttr(dataSourcePath, "resources_spec.memory", strconv.FormatInt(found.ResourcesSpec.Memory, 10))(s); err != nil {
+		return err
+	}
+	if err := resource.TestCheckResourceAttr(dataSourcePath, "resources_spec.cores", strconv.FormatInt(found.ResourcesSpec.Cores, 10))(s); err != nil {
+		return err
+	}
+	if err := resource.TestCheckResourceAttr(dataSourcePath, "resources_spec.gpus", strconv.FormatInt(found.ResourcesSpec.Gpus, 10))(s); err != nil {
+		return err
+	}
+	if err := resource.TestCheckResourceAttr(dataSourcePath, "resources_spec.core_fraction", strconv.FormatInt(found.ResourcesSpec.CoreFraction, 10))(s); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func testAccDataPlacementPolicyEqApi(s *terraform.State, dataSourcePath string, found *compute.ReservedInstancePool) error {
+	if found.PlacementPolicy == nil {
+		if err := resource.TestCheckNoResourceAttr(dataSourcePath, "placement_policy")(s); err != nil {
+			return err
+		}
+
+		return nil
+	}
+
+	if err := resource.TestCheckResourceAttr(dataSourcePath, "placement_policy.placement_group_id", found.PlacementPolicy.PlacementGroupId)(s); err != nil {
+		return err
+	}
+	if err := resource.TestCheckResourceAttr(dataSourcePath, "placement_policy.placement_group_partition", strconv.FormatInt(found.PlacementPolicy.PlacementGroupPartition, 10))(s); err != nil {
+		return err
+	}
+	// no need to check host affinity rules - pool not support it
+
+	return nil
 }
 
 func testAccDataSourceReservedInstancePool(poolName string) string {

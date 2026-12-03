@@ -1,0 +1,3 @@
+kind: FEATURES
+body: 'compute: added placement_policy configuration for reserved instance pools'
+time: 2026-12-02T21:39:33.532653+03:00

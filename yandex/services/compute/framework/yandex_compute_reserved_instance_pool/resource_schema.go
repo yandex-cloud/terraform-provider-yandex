@@ -417,6 +417,7 @@ func YandexComputeReservedInstancePoolResourceSchema(ctx context.Context) schema
 									Computed: true,
 
 									PlanModifiers: []planmodifier.String{
+										stringplanmodifier.RequiresReplaceIfConfigured(),
 										stringplanmodifier.UseStateForUnknown(),
 									},
 								},
@@ -433,6 +434,7 @@ func YandexComputeReservedInstancePoolResourceSchema(ctx context.Context) schema
 									Computed: true,
 
 									PlanModifiers: []planmodifier.String{
+										stringplanmodifier.RequiresReplaceIfConfigured(),
 										stringplanmodifier.UseStateForUnknown(),
 									},
 									Validators: []validator.String{
@@ -453,6 +455,7 @@ func YandexComputeReservedInstancePoolResourceSchema(ctx context.Context) schema
 									Computed: true,
 
 									PlanModifiers: []planmodifier.List{
+										listplanmodifier.RequiresReplaceIfConfigured(),
 										listplanmodifier.UseStateForUnknown(),
 										planmodifiers.NilRelaxedList(),
 									},
@@ -473,6 +476,7 @@ func YandexComputeReservedInstancePoolResourceSchema(ctx context.Context) schema
 						Computed: true,
 
 						PlanModifiers: []planmodifier.List{
+							listplanmodifier.RequiresReplaceIfConfigured(),
 							listplanmodifier.UseStateForUnknown(),
 							planmodifiers.NilRelaxedList(),
 						},
@@ -490,6 +494,7 @@ func YandexComputeReservedInstancePoolResourceSchema(ctx context.Context) schema
 						Computed: true,
 
 						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.RequiresReplaceIfConfigured(),
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
@@ -506,6 +511,7 @@ func YandexComputeReservedInstancePoolResourceSchema(ctx context.Context) schema
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.RequiresReplaceIfConfigured(),
 							int64planmodifier.UseStateForUnknown(),
 						},
 					},
@@ -521,6 +527,7 @@ func YandexComputeReservedInstancePoolResourceSchema(ctx context.Context) schema
 				Computed: true,
 
 				PlanModifiers: []planmodifier.Object{
+					objectplanmodifier.RequiresReplaceIfConfigured(),
 					objectplanmodifier.UseStateForUnknown(),
 				},
 			},
