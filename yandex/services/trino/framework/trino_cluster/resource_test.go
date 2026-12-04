@@ -10,6 +10,7 @@ import (
 	"testing"
 	"text/template"
 
+	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
@@ -123,6 +124,7 @@ type trinoClusterConfigParams struct {
 	QueryProperties      map[string]string
 	AdditionalProperties map[string]string
 	EventListeners       *EventListenersParams
+	MoniumLogging        bool
 }
 
 type EventListenersParams struct {
@@ -223,6 +225,13 @@ EOT
 	day  = "{{ .MaintenanceWindow.Day }}"
 	hour = {{ .MaintenanceWindow.Hour }}
 	{{ end }}
+  }
+  {{ end }}
+
+  {{ if .MoniumLogging }}
+  logging = {
+    monium    = {}
+    min_level = "WARN"
   }
   {{ end }}
 
@@ -561,6 +570,59 @@ func TestAccMDBTrinoCluster_basic(t *testing.T) {
 				),
 			},
 			trinoClusterImportStep("yandex_trino_cluster.trino_cluster"),
+		},
+	})
+}
+
+func TestAccMDBTrinoCluster_moniumLogging(t *testing.T) {
+	t.Parallel()
+
+	const resourceName = "yandex_trino_cluster.trino_cluster"
+	params := trinoClusterConfigParams{
+		RandSuffix:  fmt.Sprintf("%d", acctest.RandInt()),
+		FolderID:    os.Getenv("YC_FOLDER_ID"),
+		Coordinator: trinoComponentParams{ResourcePresetID: "c4-m16"},
+		Worker: trinoWorkerParams{
+			ResourcePresetID: "c4-m16",
+			FixedScale:       &FixedScaleParams{Count: 1},
+		},
+		Version: "483",
+	}
+
+	moniumRole := fmt.Sprintf(`
+resource "yandex_resourcemanager_folder_iam_member" "trino-monium-writer" {
+  folder_id = %q
+  role      = "monium.logs.writer"
+  member    = "serviceAccount:${yandex_iam_service_account.trino-sa-%s.id}"
+}
+`, params.FolderID, params.RandSuffix)
+	withoutLogging := trinoClusterConfig(t, params) + moniumRole
+	params.MoniumLogging = true
+	withLogging := trinoClusterConfig(t, params) + moniumRole
+
+	sameCluster := statecheck.CompareValue(compare.ValuesSame())
+	step := func(config string, logging knownvalue.Check) resource.TestStep {
+		return resource.TestStep{
+			Config: config,
+			ConfigStateChecks: []statecheck.StateCheck{
+				sameCluster.AddStateValue(resourceName, tfjsonpath.New("id")),
+				statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("logging"), logging),
+			},
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
+		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
+		CheckDestroy:             testAccCheckTrinoClusterDestroy,
+		Steps: []resource.TestStep{
+			step(withoutLogging, knownvalue.Null()),
+			step(withLogging, knownvalue.ObjectExact(map[string]knownvalue.Check{
+				"monium":    knownvalue.ObjectExact(nil),
+				"min_level": knownvalue.StringExact("WARN"),
+			})),
+			trinoClusterImportStep(resourceName),
+			step(withoutLogging, knownvalue.Null()),
 		},
 	})
 }

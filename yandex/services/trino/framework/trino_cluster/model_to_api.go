@@ -169,37 +169,11 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 		updateMaskPaths = append(updateMaskPaths, "network_spec.private_access")
 	}
 
-	var loggingConfig *trino.LoggingConfig
-	if !plan.Logging.IsNull() {
-		minLevel, d := logLevelToAPI(plan.Logging.MinLevel)
-		diags.Append(d)
-		if diags.HasError() {
-			return nil, nil, diags
-		}
-
-		loggingConfig = &trino.LoggingConfig{
-			Enabled:  plan.Logging.Enabled.ValueBool(),
-			MinLevel: minLevel,
-		}
-
-		// both folder_id and log_group_id are specified or both are not specified
-		if plan.Logging.FolderId.IsNull() == plan.Logging.LogGroupId.IsNull() {
-			diags.AddError("Invalid Trino cluster logging configuration",
-				"Exactly one of the attributes `folder_id` and `log_group_id` must be specified")
-			return nil, nil, diags
-		}
-
-		if !plan.Logging.FolderId.IsNull() {
-			loggingConfig.Destination = &trino.LoggingConfig_FolderId{
-				FolderId: plan.Logging.FolderId.ValueString(),
-			}
-		} else {
-			loggingConfig.Destination = &trino.LoggingConfig_LogGroupId{
-				LogGroupId: plan.Logging.LogGroupId.ValueString(),
-			}
-		}
+	loggingConfig := expandLogging(plan.Logging, &diags)
+	if diags.HasError() {
+		return nil, nil, diags
 	}
-	if state != nil && !loggingValuesAreEqual(plan.Logging, state.Logging) {
+	if state != nil && !plan.Logging.Equal(state.Logging) {
 		updateMaskPaths = append(updateMaskPaths, "logging")
 	}
 
@@ -412,6 +386,23 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 	return params, updateMaskPaths, diags
 }
 
+func expandLogging(value LoggingValue, diags *diag.Diagnostics) *trino.LoggingConfig {
+	if value.IsNull() {
+		return nil
+	}
+
+	minLevel, d := logLevelToAPI(value.MinLevel)
+	diags.Append(d)
+	if diags.HasError() {
+		return nil
+	}
+
+	return &trino.LoggingConfig{
+		Destination: &trino.LoggingConfig_Monium{Monium: &trino.LoggingConfig_MoniumLoggingConfig{}},
+		MinLevel:    minLevel,
+	}
+}
+
 func logLevelToAPI(minLevelValue types.String) (logging.LogLevel_Level, diag.Diagnostic) {
 	if minLevelValue.IsNull() {
 		return logging.LogLevel_LEVEL_UNSPECIFIED, nil
@@ -496,22 +487,6 @@ func stringsAreEqual(str1, str2 types.String) bool {
 	if str1.ValueString() == "" && str2.ValueString() == "" {
 		return true
 	}
-	return false
-}
-
-func (v LoggingValue) IsExplicitlyDisabled() bool {
-	return !v.IsNull() && !v.Enabled.ValueBool()
-}
-
-func loggingValuesAreEqual(val1, val2 LoggingValue) bool {
-	if val1.Equal(val2) {
-		return true
-	}
-	// if one of values is null and the other is empty then we assume that they are equal
-	if (val1.IsExplicitlyDisabled() && val2.IsNull()) || (val1.IsNull() && val2.IsExplicitlyDisabled()) {
-		return true
-	}
-
 	return false
 }
 

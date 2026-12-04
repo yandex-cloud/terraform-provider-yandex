@@ -105,13 +105,7 @@ func clusterToState(ctx context.Context, cluster *trino.Cluster, state *ClusterM
 		state.EventListeners = eventListeners
 	}
 
-	loggingConfig, diags := loggingValueFromAPI(cluster.GetLogging())
-	if diags.HasError() {
-		return diags
-	}
-	if !state.Logging.IsNull() || loggingConfig.IsNull() || loggingConfig.Enabled.ValueBool() {
-		state.Logging = loggingConfig
-	}
+	state.Logging = loggingValueFromAPI(cluster.GetLogging())
 
 	if windows := cluster.GetMaintenanceWindows(); windows != nil {
 		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.FlattenTyped(ctx, state.MaintenanceWindows, state.MaintenanceWindow, windows, datasource, &diags)
@@ -286,37 +280,21 @@ func nullableStringSliceToList(ctx context.Context, s []string) (types.List, dia
 	return types.ListValueFrom(ctx, types.StringType, s)
 }
 
-func loggingValueFromAPI(cfg *trino.LoggingConfig) (LoggingValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-	if cfg == nil {
-		return NewLoggingValueNull(), diags
+func loggingValueFromAPI(cfg *trino.LoggingConfig) LoggingValue {
+	if cfg.GetMonium() == nil {
+		return NewLoggingValueNull()
 	}
 
-	minLevel := types.StringValue(cfg.GetMinLevel().String())
-	if cfg.GetMinLevel() == 0 {
-		minLevel = types.StringNull()
+	minLevel := types.StringNull()
+	if cfg.GetMinLevel() != 0 {
+		minLevel = types.StringValue(cfg.GetMinLevel().String())
 	}
 
-	loggingValue := LoggingValue{
-		Enabled:    types.BoolValue(cfg.GetEnabled()),
-		FolderId:   types.StringNull(),
-		LogGroupId: types.StringNull(),
-		MinLevel:   minLevel,
-		state:      attr.ValueStateKnown,
+	return LoggingValue{
+		Monium:   types.ObjectValueMust(nil, nil),
+		MinLevel: minLevel,
+		state:    attr.ValueStateKnown,
 	}
-
-	switch t := cfg.GetDestination().(type) {
-	case *trino.LoggingConfig_FolderId:
-		loggingValue.FolderId = types.StringValue(t.FolderId)
-	case *trino.LoggingConfig_LogGroupId:
-		loggingValue.LogGroupId = types.StringValue(t.LogGroupId)
-	default:
-		diags.AddError("Failed to parse Trino cluster value received from Cloud API",
-			"Logging destination has unexpected type")
-		return NewLoggingValueNull(), diags
-	}
-
-	return loggingValue, diags
 }
 
 func maintenanceWindowFromAPI(mw *trino.MaintenanceWindow) (MaintenanceWindowValue, diag.Diagnostics) {
