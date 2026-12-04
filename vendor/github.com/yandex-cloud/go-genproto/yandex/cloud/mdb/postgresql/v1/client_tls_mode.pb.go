@@ -25,10 +25,11 @@ const (
 type ClientTLSMode int32
 
 const (
-	// The mode is not set explicitly. The cluster uses the CLIENT_TLS_MODE_ALLOW rules.
+	// Create uses CLIENT_TLS_MODE_REQUIRE when the mode is omitted or unspecified.
+	// Existing clusters with no explicit mode use the CLIENT_TLS_MODE_ALLOW rules.
 	ClientTLSMode_CLIENT_TLS_MODE_UNSPECIFIED ClientTLSMode = 0
-	// Default TLS rules: connections to hosts with public access require TLS,
-	// other client connections are accepted with or without TLS.
+	// Connections to hosts with public access require TLS.
+	// Other client connections are accepted with or without TLS.
 	ClientTLSMode_CLIENT_TLS_MODE_ALLOW ClientTLSMode = 1
 	// Require TLS for client connections.
 	ClientTLSMode_CLIENT_TLS_MODE_REQUIRE ClientTLSMode = 2

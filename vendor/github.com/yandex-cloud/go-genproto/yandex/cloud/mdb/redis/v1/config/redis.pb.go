@@ -173,8 +173,11 @@ type RedisConfig struct {
 	SetMaxListpackValue *wrapperspb.Int64Value `protobuf:"bytes,31,opt,name=set_max_listpack_value,json=setMaxListpackValue,proto3" json:"set_max_listpack_value,omitempty"`
 	// Controls max value size in zset before conversion from memory-efficient listpack to CPU-efficient hash table and skiplist.
 	ZsetMaxListpackValue *wrapperspb.Int64Value `protobuf:"bytes,32,opt,name=zset_max_listpack_value,json=zsetMaxListpackValue,proto3" json:"zset_max_listpack_value,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Prefer forkless RDB saves and full replication syncs when eligible (Valkey 9.2+).
+	// Disabled by default. Enabling reserves four additional bytes per key. Changing this setting requires a restart.
+	PreferForkless *wrapperspb.BoolValue `protobuf:"bytes,33,opt,name=prefer_forkless,json=preferForkless,proto3" json:"prefer_forkless,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *RedisConfig) Reset() {
@@ -431,6 +434,13 @@ func (x *RedisConfig) GetZsetMaxListpackValue() *wrapperspb.Int64Value {
 	return nil
 }
 
+func (x *RedisConfig) GetPreferForkless() *wrapperspb.BoolValue {
+	if x != nil {
+		return x.PreferForkless
+	}
+	return nil
+}
+
 type RedisConfigSet struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Effective settings for a Valkey cluster (a combination of settings
@@ -562,7 +572,7 @@ var File_yandex_cloud_mdb_redis_v1_config_redis_proto protoreflect.FileDescripto
 
 const file_yandex_cloud_mdb_redis_v1_config_redis_proto_rawDesc = "" +
 	"\n" +
-	",yandex/cloud/mdb/redis/v1/config/redis.proto\x12 yandex.cloud.mdb.redis.v1.config\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"\xce\x19\n" +
+	",yandex/cloud/mdb/redis/v1/config/redis.proto\x12 yandex.cloud.mdb.redis.v1.config\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"\x93\x1a\n" +
 	"\vRedisConfig\x12h\n" +
 	"\x10maxmemory_policy\x18\x01 \x01(\x0e2=.yandex.cloud.mdb.redis.v1.config.RedisConfig.MaxmemoryPolicyR\x0fmaxmemoryPolicy\x125\n" +
 	"\atimeout\x18\x02 \x01(\v2\x1b.google.protobuf.Int64ValueR\atimeout\x12C\n" +
@@ -604,7 +614,8 @@ const file_yandex_cloud_mdb_redis_v1_config_redis_proto_rawDesc = "" +
 	"\x16set_max_listpack_value\x18\x1f \x01(\v2\x1b.google.protobuf.Int64ValueB\n" +
 	"\xfa\xc71\x060-2048R\x13setMaxListpackValue\x12^\n" +
 	"\x17zset_max_listpack_value\x18  \x01(\v2\x1b.google.protobuf.Int64ValueB\n" +
-	"\xfa\xc71\x060-2048R\x14zsetMaxListpackValue\x1a\xf8\x01\n" +
+	"\xfa\xc71\x060-2048R\x14zsetMaxListpackValue\x12C\n" +
+	"\x0fprefer_forkless\x18! \x01(\v2\x1a.google.protobuf.BoolValueR\x0epreferForkless\x1a\xf8\x01\n" +
 	"\x17ClientOutputBufferLimit\x12C\n" +
 	"\n" +
 	"hard_limit\x18\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\a\xfa\xc71\x03>=0R\thardLimit\x12C\n" +
@@ -682,17 +693,18 @@ var file_yandex_cloud_mdb_redis_v1_config_redis_proto_depIdxs = []int32{
 	4,  // 27: yandex.cloud.mdb.redis.v1.config.RedisConfig.set_max_listpack_entries:type_name -> google.protobuf.Int64Value
 	4,  // 28: yandex.cloud.mdb.redis.v1.config.RedisConfig.set_max_listpack_value:type_name -> google.protobuf.Int64Value
 	4,  // 29: yandex.cloud.mdb.redis.v1.config.RedisConfig.zset_max_listpack_value:type_name -> google.protobuf.Int64Value
-	1,  // 30: yandex.cloud.mdb.redis.v1.config.RedisConfigSet.effective_config:type_name -> yandex.cloud.mdb.redis.v1.config.RedisConfig
-	1,  // 31: yandex.cloud.mdb.redis.v1.config.RedisConfigSet.user_config:type_name -> yandex.cloud.mdb.redis.v1.config.RedisConfig
-	1,  // 32: yandex.cloud.mdb.redis.v1.config.RedisConfigSet.default_config:type_name -> yandex.cloud.mdb.redis.v1.config.RedisConfig
-	4,  // 33: yandex.cloud.mdb.redis.v1.config.RedisConfig.ClientOutputBufferLimit.hard_limit:type_name -> google.protobuf.Int64Value
-	4,  // 34: yandex.cloud.mdb.redis.v1.config.RedisConfig.ClientOutputBufferLimit.soft_limit:type_name -> google.protobuf.Int64Value
-	4,  // 35: yandex.cloud.mdb.redis.v1.config.RedisConfig.ClientOutputBufferLimit.soft_seconds:type_name -> google.protobuf.Int64Value
-	36, // [36:36] is the sub-list for method output_type
-	36, // [36:36] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	5,  // 30: yandex.cloud.mdb.redis.v1.config.RedisConfig.prefer_forkless:type_name -> google.protobuf.BoolValue
+	1,  // 31: yandex.cloud.mdb.redis.v1.config.RedisConfigSet.effective_config:type_name -> yandex.cloud.mdb.redis.v1.config.RedisConfig
+	1,  // 32: yandex.cloud.mdb.redis.v1.config.RedisConfigSet.user_config:type_name -> yandex.cloud.mdb.redis.v1.config.RedisConfig
+	1,  // 33: yandex.cloud.mdb.redis.v1.config.RedisConfigSet.default_config:type_name -> yandex.cloud.mdb.redis.v1.config.RedisConfig
+	4,  // 34: yandex.cloud.mdb.redis.v1.config.RedisConfig.ClientOutputBufferLimit.hard_limit:type_name -> google.protobuf.Int64Value
+	4,  // 35: yandex.cloud.mdb.redis.v1.config.RedisConfig.ClientOutputBufferLimit.soft_limit:type_name -> google.protobuf.Int64Value
+	4,  // 36: yandex.cloud.mdb.redis.v1.config.RedisConfig.ClientOutputBufferLimit.soft_seconds:type_name -> google.protobuf.Int64Value
+	37, // [37:37] is the sub-list for method output_type
+	37, // [37:37] is the sub-list for method input_type
+	37, // [37:37] is the sub-list for extension type_name
+	37, // [37:37] is the sub-list for extension extendee
+	0,  // [0:37] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_mdb_redis_v1_config_redis_proto_init() }

@@ -134,6 +134,10 @@ func (m *RedisConfig) SetZsetMaxListpackValue(v *wrapperspb.Int64Value) {
 	m.ZsetMaxListpackValue = v
 }
 
+func (m *RedisConfig) SetPreferForkless(v *wrapperspb.BoolValue) {
+	m.PreferForkless = v
+}
+
 func (m *RedisConfig_ClientOutputBufferLimit) SetHardLimit(v *wrapperspb.Int64Value) {
 	m.HardLimit = v
 }
