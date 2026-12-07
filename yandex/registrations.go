@@ -16,7 +16,6 @@ import (
 	data_proc "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/dataproc/pluginsdk"
 	dns "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/dns/pluginsdk"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/pluginsdk"
-	iot_core "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iot_core/pluginsdk"
 	managed_kubernetes "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/k8s/pluginsdk"
 	kms "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/pluginsdk"
 	network_load_balancer "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/loadbalancer/pluginsdk"
@@ -68,7 +67,6 @@ func registerServices(provider *schema.Provider) error {
 		{service: "serverless/eventrouter", resources: eventrouter.Resources(), dataSources: eventrouter.DataSources()},
 		{service: "mdb/greenplum", resources: greenplum.Resources(), dataSources: greenplum.DataSources()},
 		{service: "iam", resources: iam.Resources(), dataSources: iam.DataSources()},
-		{service: "iot_core", resources: iot_core.Resources(), dataSources: iot_core.DataSources()},
 		{service: "mdb/kafka", resources: kafka.Resources(), dataSources: kafka.DataSources()},
 		{service: "kms", resources: kms.Resources(), dataSources: kms.DataSources()},
 		{service: "lockbox", resources: lockbox.Resources(), dataSources: lockbox.DataSources()},

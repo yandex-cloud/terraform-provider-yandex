@@ -677,30 +677,6 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
-  iot_core_broker:
-    Category: "IoT Core"
-    Type: sdk
-    HasR: true
-    HasD: true
-    HasI: false
-    #HasF: false
-    #HasE: false
-  iot_core_device:
-    Category: "IoT Core"
-    Type: sdk
-    HasR: true
-    HasD: true
-    HasI: false
-    #HasF: false
-    #HasE: false
-  iot_core_registry:
-    Category: "IoT Core"
-    Type: sdk
-    HasR: true
-    HasD: true
-    HasI: false
-    #HasF: false
-    #HasE: false
   kms_asymmetric_encryption_key:
     Category: "Key Management Service (KMS)"
     Type: sdk

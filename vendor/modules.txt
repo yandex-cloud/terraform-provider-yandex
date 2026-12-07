@@ -1212,8 +1212,6 @@ github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1
 github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/awscompatibility
 github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload
 github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload/oidc
-github.com/yandex-cloud/go-genproto/yandex/cloud/iot/broker/v1
-github.com/yandex-cloud/go-genproto/yandex/cloud/iot/devices/v1
 github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/marketplace/v1
 github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1
 github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1
@@ -1331,10 +1329,6 @@ github.com/yandex-cloud/go-sdk/services/dns/v1
 # github.com/yandex-cloud/go-sdk/services/gitlab v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e
 ## explicit; go 1.26.10
 github.com/yandex-cloud/go-sdk/services/gitlab/v1
-# github.com/yandex-cloud/go-sdk/services/iot v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/iot/broker/v1
-github.com/yandex-cloud/go-sdk/services/iot/devices/v1
 # github.com/yandex-cloud/go-sdk/services/k8s v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e
 ## explicit; go 1.26.10
 github.com/yandex-cloud/go-sdk/services/k8s/marketplace/v1

@@ -29,7 +29,6 @@ import (
 	data_procsweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/dataproc/sweep"
 	datatransfersweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/datatransfer/sweep"
 	iamsweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sweep"
-	iot_coresweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iot_core/sweep"
 	managed_kubernetessweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/k8s/sweep"
 	kmssweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/sweep"
 	network_load_balancersweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/loadbalancer/sweep"
@@ -99,7 +98,6 @@ func TestMain(m *testing.M) {
 	eventroutersweep.Register(add)
 	greenplumsweep.Register(add)
 	iamsweep.Register(add)
-	iot_coresweep.Register(add)
 	kafkasweep.Register(add)
 	kmssweep.Register(add)
 	lockboxsweep.Register(add)

@@ -1017,8 +1017,6 @@ github.com/yandex-cloud/go-sdk/services/dns v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa
 github.com/yandex-cloud/go-sdk/services/dns v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e/go.mod h1:3q74818+n2qQFAflau3UbgY04vDD5UENPo39EWX4HZU=
 github.com/yandex-cloud/go-sdk/services/gitlab v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e h1:VStpOjldZxQrzsBvEaaEUDIBd27+BrsoNPYtKgVTaVE=
 github.com/yandex-cloud/go-sdk/services/gitlab v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e/go.mod h1:l5nxOsvn4BQFYfMNoISSXCBMVrwlSQMOsX22PjTzCps=
-github.com/yandex-cloud/go-sdk/services/iot v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e h1:LlGYIrWNTEfV60FVQOtnqxq/ftkmJtuypsGM5pblinM=
-github.com/yandex-cloud/go-sdk/services/iot v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e/go.mod h1:2vunCErexVXtpxLurgroiDNqaBvQddW0PQWJ8Esjy4s=
 github.com/yandex-cloud/go-sdk/services/k8s v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e h1:luYVHFmiCVjBU3cT85vAop7OBeN6eNe3s8AdFf/M+OQ=
 github.com/yandex-cloud/go-sdk/services/k8s v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e/go.mod h1:q1vReb0VIseuVZ98MWSX7Idi0n4FhEHeeqpogkaabWM=
 github.com/yandex-cloud/go-sdk/services/kms v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e h1:lrE4R082MnBwS2NSEYqe1EZSCYnPsISZANGq7Abrdfo=

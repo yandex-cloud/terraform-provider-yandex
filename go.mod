@@ -282,7 +282,6 @@ require (
 	github.com/yandex-cloud/go-sdk/services/datatransfer v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e
 	github.com/yandex-cloud/go-sdk/services/dns v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e
 	github.com/yandex-cloud/go-sdk/services/gitlab v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e
-	github.com/yandex-cloud/go-sdk/services/iot v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e
 	github.com/yandex-cloud/go-sdk/services/k8s v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e
 	github.com/yandex-cloud/go-sdk/services/kms v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e
 	github.com/yandex-cloud/go-sdk/services/loadbalancer v0.0.0-tf.8f3eb95b1f6fda7f5b8817e4aa114b059275a98e
