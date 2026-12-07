@@ -120,21 +120,6 @@ func stringsAreEqual(str1, str2 types.String) bool {
 	return false
 }
 
-func (v LoggingValue) isExplicitlyDisabled() bool {
-	return !v.IsNull() && !v.Enabled.ValueBool()
-}
-
-func loggingValuesAreEqual(val1, val2 LoggingValue) bool {
-	// if one of values is null and the other is empty then we assume that they are equal
-	if (val1.isExplicitlyDisabled() && val2.IsNull()) || (val1.IsNull() && val2.isExplicitlyDisabled()) {
-		return true
-	}
-	if val1.Equal(val2) {
-		return true
-	}
-	return false
-}
-
 func clusterConfigsAreEqual(ctx context.Context, val1, val2 ConfigValue, diags *diag.Diagnostics) bool {
 	if val1.Equal(val2) {
 		return true

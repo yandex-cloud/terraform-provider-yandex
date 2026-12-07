@@ -243,22 +243,16 @@ func ClusterResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"logging": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
-					"enabled": schema.BoolAttribute{
-						Optional:            true,
-						Computed:            true,
-						Description:         "Enable log delivery to Cloud Logging. Default: true.",
-						MarkdownDescription: "Enable log delivery to Cloud Logging. Default: true.",
-						Default:             booldefault.StaticBool(true),
-					},
-					"folder_id": schema.StringAttribute{
-						Optional:            true,
-						Description:         "Logs will be written to **default log group** of specified folder. Exactly one of the attributes `folder_id` or `log_group_id` should be specified.",
-						MarkdownDescription: "Logs will be written to **default log group** of specified folder. Exactly one of the attributes `folder_id` or `log_group_id` should be specified.",
-					},
-					"log_group_id": schema.StringAttribute{
-						Optional:            true,
-						Description:         "Logs will be written to the **specified log group**. Exactly one of the attributes `folder_id` or `log_group_id` should be specified.",
-						MarkdownDescription: "Logs will be written to the **specified log group**. Exactly one of the attributes `folder_id` or `log_group_id` should be specified.",
+					"monium": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{},
+						CustomType: MoniumType{
+							ObjectType: types.ObjectType{
+								AttrTypes: MoniumValue{}.AttributeTypes(ctx),
+							},
+						},
+						Required:            true,
+						Description:         "Enables delivery of cluster logs to the default Monium cluster.",
+						MarkdownDescription: "Enables delivery of cluster logs to the default Monium cluster.",
 					},
 				},
 				CustomType: LoggingType{
@@ -266,9 +260,9 @@ func ClusterResourceSchema(ctx context.Context) schema.Schema {
 						AttrTypes: LoggingValue{}.AttributeTypes(ctx),
 					},
 				},
-				Required:            true,
-				Description:         "Cloud Logging configuration.",
-				MarkdownDescription: "Cloud Logging configuration.",
+				Optional:            true,
+				Description:         "Monium logging configuration. Omit this attribute to disable log delivery.",
+				MarkdownDescription: "Monium logging configuration. Omit this attribute to disable log delivery.",
 			},
 			"maintenance_windows": schema.SingleNestedAttribute{
 				Description:         "Maintenance schedule in UTC.",
@@ -3621,58 +3615,22 @@ func (t LoggingType) ValueFromObject(ctx context.Context, in basetypes.ObjectVal
 
 	attributes := in.Attributes()
 
-	enabledAttribute, ok := attributes["enabled"]
+	moniumAttribute, ok := attributes["monium"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`enabled is missing from object`)
+			`monium is missing from object`)
 
 		return nil, diags
 	}
 
-	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+	moniumVal, ok := moniumAttribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
-	}
-
-	folderIdAttribute, ok := attributes["folder_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`folder_id is missing from object`)
-
-		return nil, diags
-	}
-
-	folderIdVal, ok := folderIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`folder_id expected to be basetypes.StringValue, was: %T`, folderIdAttribute))
-	}
-
-	logGroupIdAttribute, ok := attributes["log_group_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`log_group_id is missing from object`)
-
-		return nil, diags
-	}
-
-	logGroupIdVal, ok := logGroupIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`log_group_id expected to be basetypes.StringValue, was: %T`, logGroupIdAttribute))
+			fmt.Sprintf(`monium expected to be basetypes.ObjectValue, was: %T`, moniumAttribute))
 	}
 
 	if diags.HasError() {
@@ -3680,10 +3638,8 @@ func (t LoggingType) ValueFromObject(ctx context.Context, in basetypes.ObjectVal
 	}
 
 	return LoggingValue{
-		Enabled:    enabledVal,
-		FolderId:   folderIdVal,
-		LogGroupId: logGroupIdVal,
-		state:      attr.ValueStateKnown,
+		Monium: moniumVal,
+		state:  attr.ValueStateKnown,
 	}, diags
 }
 
@@ -3750,58 +3706,22 @@ func NewLoggingValue(attributeTypes map[string]attr.Type, attributes map[string]
 		return NewLoggingValueUnknown(), diags
 	}
 
-	enabledAttribute, ok := attributes["enabled"]
+	moniumAttribute, ok := attributes["monium"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`enabled is missing from object`)
+			`monium is missing from object`)
 
 		return NewLoggingValueUnknown(), diags
 	}
 
-	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+	moniumVal, ok := moniumAttribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
-	}
-
-	folderIdAttribute, ok := attributes["folder_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`folder_id is missing from object`)
-
-		return NewLoggingValueUnknown(), diags
-	}
-
-	folderIdVal, ok := folderIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`folder_id expected to be basetypes.StringValue, was: %T`, folderIdAttribute))
-	}
-
-	logGroupIdAttribute, ok := attributes["log_group_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`log_group_id is missing from object`)
-
-		return NewLoggingValueUnknown(), diags
-	}
-
-	logGroupIdVal, ok := logGroupIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`log_group_id expected to be basetypes.StringValue, was: %T`, logGroupIdAttribute))
+			fmt.Sprintf(`monium expected to be basetypes.ObjectValue, was: %T`, moniumAttribute))
 	}
 
 	if diags.HasError() {
@@ -3809,10 +3729,8 @@ func NewLoggingValue(attributeTypes map[string]attr.Type, attributes map[string]
 	}
 
 	return LoggingValue{
-		Enabled:    enabledVal,
-		FolderId:   folderIdVal,
-		LogGroupId: logGroupIdVal,
-		state:      attr.ValueStateKnown,
+		Monium: moniumVal,
+		state:  attr.ValueStateKnown,
 	}, diags
 }
 
@@ -3884,51 +3802,33 @@ func (t LoggingType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = LoggingValue{}
 
 type LoggingValue struct {
-	Enabled    basetypes.BoolValue   `tfsdk:"enabled"`
-	FolderId   basetypes.StringValue `tfsdk:"folder_id"`
-	LogGroupId basetypes.StringValue `tfsdk:"log_group_id"`
-	state      attr.ValueState
+	Monium basetypes.ObjectValue `tfsdk:"monium"`
+	state  attr.ValueState
 }
 
 func (v LoggingValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 3)
+	attrTypes := make(map[string]tftypes.Type, 1)
 
 	var val tftypes.Value
 	var err error
 
-	attrTypes["enabled"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["folder_id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["log_group_id"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["monium"] = basetypes.ObjectType{
+		AttrTypes: MoniumValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 3)
+		vals := make(map[string]tftypes.Value, 1)
 
-		val, err = v.Enabled.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["enabled"] = val
-
-		val, err = v.FolderId.ToTerraformValue(ctx)
+		val, err = v.Monium.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["folder_id"] = val
-
-		val, err = v.LogGroupId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["log_group_id"] = val
+		vals["monium"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -3959,10 +3859,31 @@ func (v LoggingValue) String() string {
 func (v LoggingValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
+	var monium basetypes.ObjectValue
+
+	if v.Monium.IsNull() {
+		monium = types.ObjectNull(
+			MoniumValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Monium.IsUnknown() {
+		monium = types.ObjectUnknown(
+			MoniumValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Monium.IsNull() && !v.Monium.IsUnknown() {
+		monium = types.ObjectValueMust(
+			MoniumValue{}.AttributeTypes(ctx),
+			v.Monium.Attributes(),
+		)
+	}
+
 	attributeTypes := map[string]attr.Type{
-		"enabled":      basetypes.BoolType{},
-		"folder_id":    basetypes.StringType{},
-		"log_group_id": basetypes.StringType{},
+		"monium": basetypes.ObjectType{
+			AttrTypes: MoniumValue{}.AttributeTypes(ctx),
+		},
 	}
 
 	if v.IsNull() {
@@ -3976,9 +3897,7 @@ func (v LoggingValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"enabled":      v.Enabled,
-			"folder_id":    v.FolderId,
-			"log_group_id": v.LogGroupId,
+			"monium": monium,
 		})
 
 	return objVal, diags
@@ -3999,15 +3918,7 @@ func (v LoggingValue) Equal(o attr.Value) bool {
 		return true
 	}
 
-	if !v.Enabled.Equal(other.Enabled) {
-		return false
-	}
-
-	if !v.FolderId.Equal(other.FolderId) {
-		return false
-	}
-
-	if !v.LogGroupId.Equal(other.LogGroupId) {
+	if !v.Monium.Equal(other.Monium) {
 		return false
 	}
 
@@ -4024,10 +3935,270 @@ func (v LoggingValue) Type(ctx context.Context) attr.Type {
 
 func (v LoggingValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"enabled":      basetypes.BoolType{},
-		"folder_id":    basetypes.StringType{},
-		"log_group_id": basetypes.StringType{},
+		"monium": basetypes.ObjectType{
+			AttrTypes: MoniumValue{}.AttributeTypes(ctx),
+		},
 	}
+}
+
+var _ basetypes.ObjectTypable = MoniumType{}
+
+type MoniumType struct {
+	basetypes.ObjectType
+}
+
+func (t MoniumType) Equal(o attr.Type) bool {
+	other, ok := o.(MoniumType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t MoniumType) String() string {
+	return "MoniumType"
+}
+
+func (t MoniumType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return MoniumValue{
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewMoniumValueNull() MoniumValue {
+	return MoniumValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewMoniumValueUnknown() MoniumValue {
+	return MoniumValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewMoniumValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (MoniumValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing MoniumValue Attribute Value",
+				"While creating a MoniumValue value, a missing attribute value was detected. "+
+					"A MoniumValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("MoniumValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid MoniumValue Attribute Type",
+				"While creating a MoniumValue value, an invalid attribute value was detected. "+
+					"A MoniumValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("MoniumValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("MoniumValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra MoniumValue Attribute Value",
+				"While creating a MoniumValue value, an extra attribute value was detected. "+
+					"A MoniumValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra MoniumValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewMoniumValueUnknown(), diags
+	}
+
+	if diags.HasError() {
+		return NewMoniumValueUnknown(), diags
+	}
+
+	return MoniumValue{
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewMoniumValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) MoniumValue {
+	object, diags := NewMoniumValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewMoniumValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t MoniumType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewMoniumValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewMoniumValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewMoniumValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewMoniumValueMust(MoniumValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t MoniumType) ValueType(ctx context.Context) attr.Value {
+	return MoniumValue{}
+}
+
+var _ basetypes.ObjectValuable = MoniumValue{}
+
+type MoniumValue struct {
+	state attr.ValueState
+}
+
+func (v MoniumValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 0)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 0)
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v MoniumValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v MoniumValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v MoniumValue) String() string {
+	return "MoniumValue"
+}
+
+func (v MoniumValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{})
+
+	return objVal, diags
+}
+
+func (v MoniumValue) Equal(o attr.Value) bool {
+	other, ok := o.(MoniumValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	return true
+}
+
+func (v MoniumValue) Type(ctx context.Context) attr.Type {
+	return MoniumType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v MoniumValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{}
 }
 
 var _ basetypes.ObjectTypable = MaintenanceWindowType{}

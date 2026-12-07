@@ -319,31 +319,8 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 		updateMaskPaths = append(updateMaskPaths, "network_spec.security_group_ids")
 	}
 
-	var loggingConfig *spark.LoggingConfig
-
-	if !plan.Logging.IsNull() {
-		loggingConfig = &spark.LoggingConfig{
-			Enabled: plan.Logging.Enabled.ValueBool(),
-		}
-
-		// both folder_id and log_group_id are specified or both are not specified
-		if plan.Logging.Enabled.ValueBool() && plan.Logging.FolderId.IsNull() == plan.Logging.LogGroupId.IsNull() {
-			diags.AddError("Invalid Spark cluster logging configuration",
-				"Exactly one of the attributes `folder_id` and `log_group_id` must be specified")
-			return nil, nil, diags
-		}
-
-		if !plan.Logging.FolderId.IsNull() {
-			loggingConfig.Destination = &spark.LoggingConfig_FolderId{
-				FolderId: plan.Logging.FolderId.ValueString(),
-			}
-		} else if !plan.Logging.LogGroupId.IsNull() {
-			loggingConfig.Destination = &spark.LoggingConfig_LogGroupId{
-				LogGroupId: plan.Logging.LogGroupId.ValueString(),
-			}
-		}
-	}
-	if state != nil && !loggingValuesAreEqual(plan.Logging, state.Logging) {
+	loggingConfig := expandLogging(plan.Logging)
+	if state != nil && !plan.Logging.Equal(state.Logging) {
 		updateMaskPaths = append(updateMaskPaths, "logging")
 	}
 
@@ -389,6 +366,15 @@ func extractPools(ctx context.Context, model *ClusterModel, diags *diag.Diagnost
 	}
 
 	return driverPool, executorPool
+}
+
+func expandLogging(value LoggingValue) *spark.LoggingConfig {
+	if value.IsNull() {
+		return nil
+	}
+	return &spark.LoggingConfig{
+		Destination: &spark.LoggingConfig_Monium{Monium: &spark.LoggingConfig_MoniumLoggingConfig{}},
+	}
 }
 
 func BuildUpdateClusterRequest(ctx context.Context, state *ClusterModel, plan *ClusterModel) (*spark.UpdateClusterRequest, diag.Diagnostics) {

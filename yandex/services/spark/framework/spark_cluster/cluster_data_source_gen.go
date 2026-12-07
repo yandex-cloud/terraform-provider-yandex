@@ -205,20 +205,16 @@ func ClusterDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"logging": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
-					"enabled": schema.BoolAttribute{
+					"monium": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{},
+						CustomType: MoniumType{
+							ObjectType: types.ObjectType{
+								AttrTypes: MoniumValue{}.AttributeTypes(ctx),
+							},
+						},
 						Computed:            true,
-						Description:         "Enable log delivery to Cloud Logging.",
-						MarkdownDescription: "Enable log delivery to Cloud Logging.",
-					},
-					"folder_id": schema.StringAttribute{
-						Computed:            true,
-						Description:         "Logs will be written to **default log group** of specified folder. Exactly one of the attributes `folder_id` or `log_group_id` should be specified.",
-						MarkdownDescription: "Logs will be written to **default log group** of specified folder. Exactly one of the attributes `folder_id` or `log_group_id` should be specified.",
-					},
-					"log_group_id": schema.StringAttribute{
-						Computed:            true,
-						Description:         "Logs will be written to the **specified log group**. Exactly one of the attributes `folder_id` or `log_group_id` should be specified.",
-						MarkdownDescription: "Logs will be written to the **specified log group**. Exactly one of the attributes `folder_id` or `log_group_id` should be specified.",
+						Description:         "Enables delivery of cluster logs to the default Monium cluster.",
+						MarkdownDescription: "Enables delivery of cluster logs to the default Monium cluster.",
 					},
 				},
 				CustomType: LoggingType{
@@ -227,8 +223,8 @@ func ClusterDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Computed:            true,
-				Description:         "Cloud Logging configuration.",
-				MarkdownDescription: "Cloud Logging configuration.",
+				Description:         "Monium logging configuration.",
+				MarkdownDescription: "Monium logging configuration.",
 			},
 			"maintenance_windows": schema.SingleNestedAttribute{
 				Description:         "Maintenance schedule in UTC.",

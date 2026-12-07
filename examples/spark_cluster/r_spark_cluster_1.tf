@@ -37,8 +37,7 @@ resource "yandex_spark_cluster" "my_spark_cluster" {
   }
 
   logging = {
-    enabled   = true
-    folder_id = var.folder_id
+    monium = {}
   }
 
   maintenance_window = {

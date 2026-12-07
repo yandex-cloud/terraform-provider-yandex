@@ -271,27 +271,14 @@
             "name": "logging",
             "single_nested": {
               "computed_optional_required": "computed",
-              "description": "Cloud Logging configuration.",
+              "description": "Monium logging configuration.",
               "attributes": [
                 {
-                  "name": "enabled",
-                  "bool": {
+                  "name": "monium",
+                  "single_nested": {
                     "computed_optional_required": "computed",
-                    "description": "Enable log delivery to Cloud Logging."
-                  }
-                },
-                {
-                  "name": "folder_id",
-                  "string": {
-                    "computed_optional_required": "computed",
-                    "description": "Logs will be written to **default log group** of specified folder. Exactly one of the attributes `folder_id` or `log_group_id` should be specified."
-                  }
-                },
-                {
-                  "name": "log_group_id",
-                  "string": {
-                    "computed_optional_required": "computed",
-                    "description": "Logs will be written to the **specified log group**. Exactly one of the attributes `folder_id` or `log_group_id` should be specified."
+                    "description": "Enables delivery of cluster logs to the default Monium cluster.",
+                    "attributes": []
                   }
                 }
               ]
@@ -785,31 +772,15 @@
           {
             "name": "logging",
             "single_nested": {
-              "computed_optional_required": "required",
-              "description": "Cloud Logging configuration.",
+              "computed_optional_required": "optional",
+              "description": "Monium logging configuration. Omit this attribute to disable log delivery.",
               "attributes": [
                 {
-                  "name": "enabled",
-                  "bool": {
-                    "computed_optional_required": "computed_optional",
-                    "description": "Enable log delivery to Cloud Logging. Default: true.",
-                    "default": {
-                      "static": true
-                    }
-                  }
-                },
-                {
-                  "name": "folder_id",
-                  "string": {
-                    "computed_optional_required": "optional",
-                    "description": "Logs will be written to **default log group** of specified folder. Exactly one of the attributes `folder_id` or `log_group_id` should be specified."
-                  }
-                },
-                {
-                  "name": "log_group_id",
-                  "string": {
-                    "computed_optional_required": "optional",
-                    "description": "Logs will be written to the **specified log group**. Exactly one of the attributes `folder_id` or `log_group_id` should be specified."
+                  "name": "monium",
+                  "single_nested": {
+                    "computed_optional_required": "required",
+                    "description": "Enables delivery of cluster logs to the default Monium cluster.",
+                    "attributes": []
                   }
                 }
               ]

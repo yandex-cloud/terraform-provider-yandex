@@ -60,13 +60,7 @@ func clusterToState(ctx context.Context, cluster *spark.Cluster, state *ClusterM
 	state.DeletionProtection = types.BoolValue(cluster.GetDeletionProtection())
 	state.ServiceAccountId = types.StringValue(cluster.ServiceAccountId)
 
-	loggingConfig, diags := loggingConfigFromAPI(cluster.GetLogging())
-	if diags.HasError() {
-		return diags
-	}
-	if !loggingValuesAreEqual(state.Logging, loggingConfig) {
-		state.Logging = loggingConfig
-	}
+	state.Logging = loggingConfigFromAPI(cluster.GetLogging())
 
 	if windows := cluster.GetMaintenanceWindows(); windows != nil {
 		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.FlattenTyped(ctx, state.MaintenanceWindows, state.MaintenanceWindow, windows, datasource, &diags)
@@ -139,33 +133,15 @@ func networkConfigFromAPI(ctx context.Context, cfg *spark.NetworkConfig) (Networ
 	}, diags
 }
 
-func loggingConfigFromAPI(cfg *spark.LoggingConfig) (LoggingValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-	if cfg == nil {
-		return NewLoggingValueNull(), diags
+func loggingConfigFromAPI(cfg *spark.LoggingConfig) LoggingValue {
+	if cfg.GetMonium() == nil {
+		return NewLoggingValueNull()
 	}
 
-	loggingValue := LoggingValue{
-		Enabled:    types.BoolValue(cfg.GetEnabled()),
-		FolderId:   types.StringNull(),
-		LogGroupId: types.StringNull(),
-		state:      attr.ValueStateKnown,
+	return LoggingValue{
+		Monium: types.ObjectValueMust(nil, nil),
+		state:  attr.ValueStateKnown,
 	}
-
-	if cfg.GetEnabled() {
-		switch t := cfg.GetDestination().(type) {
-		case *spark.LoggingConfig_FolderId:
-			loggingValue.FolderId = types.StringValue(t.FolderId)
-		case *spark.LoggingConfig_LogGroupId:
-			loggingValue.LogGroupId = types.StringValue(t.LogGroupId)
-		default:
-			diags.AddError("Failed to parse Spark cluster value received from Cloud API",
-				"Logging destination has unexpected type. Please update provider.")
-			return NewLoggingValueNull(), diags
-		}
-	}
-
-	return loggingValue, diags
 }
 
 func maintenanceWindowFromAPI(mw *spark.MaintenanceWindow) (MaintenanceWindowValue, diag.Diagnostics) {

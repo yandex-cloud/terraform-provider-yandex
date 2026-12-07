@@ -10,7 +10,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/stretchr/testify/require"
 	sparkv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/spark/v1"
 	sparksdk "github.com/yandex-cloud/go-sdk/services/spark/v1"
@@ -67,6 +70,7 @@ resource "yandex_resourcemanager_folder_iam_member" "spark-sa-bindings-{{ .RandS
 }
 
 type sparkClusterConfigParams struct {
+	MoniumLogging             bool
 	RandSuffix                string
 	Description               string
 	IncludeBlockLabels        bool
@@ -176,9 +180,11 @@ resource "yandex_spark_cluster" "spark_cluster" {
 
   service_account_id = yandex_iam_service_account.spark-sa-{{ .RandSuffix }}.id
 
+  {{ if .MoniumLogging }}
   logging = {
-    enabled = false
+    monium = {}
   }
+  {{ end }}
 
   {{ if .IncludeBlockMaintenance }}
   maintenance_window = {
@@ -236,8 +242,6 @@ func sparkClusterImportStep(name string) resource.TestStep {
 		ResourceName:      name,
 		ImportState:       true,
 		ImportStateVerify: true,
-		// Read preserves logging.enabled=false after create, but leaves logging null after import.
-		ImportStateVerifyIgnore: []string{"logging"},
 	}
 }
 
@@ -279,6 +283,20 @@ func TestAccSparkCluster_basic(t *testing.T) {
 	metastoreClusterID := os.Getenv("YC_METASTORE_ID")
 	var cluster sparkv1.Cluster
 
+	const resourceName = "yandex_spark_cluster.spark_cluster"
+	moniumWriter := fmt.Sprintf(`
+resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
+  folder_id = %q
+  role      = "monium.logs.writer"
+  member    = "serviceAccount:${yandex_iam_service_account.spark-sa-%s.id}"
+}
+`, os.Getenv("YC_FOLDER_ID"), randSuffix)
+
+	disabledLogging := statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("logging"), knownvalue.Null())
+	enabledLogging := statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("logging"), knownvalue.ObjectExact(map[string]knownvalue.Check{
+		"monium": knownvalue.ObjectExact(nil),
+	}))
+
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
 		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
@@ -297,7 +315,8 @@ func TestAccSparkCluster_basic(t *testing.T) {
 					IncludeBlockHistoryServer: true,
 					HistoryServerEnabled:      true,
 					IncludeBlockTimeouts:      true,
-				}),
+				}) + moniumWriter,
+				ConfigStateChecks: []statecheck.StateCheck{disabledLogging},
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckSparkExists("yandex_spark_cluster.spark_cluster", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_spark_cluster.spark_cluster", "service_account_id"),
@@ -322,6 +341,7 @@ func TestAccSparkCluster_basic(t *testing.T) {
 			sparkClusterImportStep("yandex_spark_cluster.spark_cluster"),
 			{
 				Config: sparkClusterConfig(t, sparkClusterConfigParams{
+					MoniumLogging:      true,
 					RandSuffix:         randSuffix,
 					Description:        "acc-step-02 [created with terraform]",
 					IncludeBlockLabels: true,
@@ -347,7 +367,8 @@ func TestAccSparkCluster_basic(t *testing.T) {
 					MaintenanceWindowDay:      "TUE",
 					MaintenanceWindowHour:     10,
 					IncludeBlockTimeouts:      true,
-				}),
+				}) + moniumWriter,
+				ConfigStateChecks: []statecheck.StateCheck{enabledLogging},
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckSparkExists("yandex_spark_cluster.spark_cluster", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_spark_cluster.spark_cluster", "service_account_id"),
@@ -398,7 +419,8 @@ func TestAccSparkCluster_basic(t *testing.T) {
 					IncludeBlockMaintenance:   true,
 					MaintenanceWindowWeekly:   false,
 					IncludeBlockTimeouts:      true,
-				}),
+				}) + moniumWriter,
+				ConfigStateChecks: []statecheck.StateCheck{disabledLogging},
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckSparkExists("yandex_spark_cluster.spark_cluster", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_spark_cluster.spark_cluster", "service_account_id"),
