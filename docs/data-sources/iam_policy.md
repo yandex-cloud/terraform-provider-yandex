@@ -1,5 +1,5 @@
 ---
-subcategory: "Unknown"
+subcategory: "Identity and Access Management"
 ---
 
 # yandex_iam_policy (DataSource)

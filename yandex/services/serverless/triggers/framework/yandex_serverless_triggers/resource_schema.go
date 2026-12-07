@@ -739,7 +739,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"container_registry": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -750,8 +750,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("max_message"),
@@ -931,7 +929,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -942,321 +940,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("billing_budget"),
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
-								path.MatchRelative().AtParent().AtName("telegram_message"),
-								path.MatchRelative().AtParent().AtName("yandex_messenger"),
-								path.MatchRelative().AtParent().AtName("max_message"),
-								path.MatchRelative().AtParent().AtName("yandex_forms"),
-								path.MatchRelative().AtParent().AtName("vk_messenger"),
-							),
-						},
-					},
-
-					"iot_broker_message": schema.SingleNestedAttribute{
-
-						Attributes: map[string]schema.Attribute{
-
-							"batch_settings": schema.SingleNestedAttribute{
-
-								Attributes: map[string]schema.Attribute{
-
-									"cutoff": schema.StringAttribute{
-										MarkdownDescription: "Maximum time to wait before flushing an incomplete batch.\n Ensures events are never held indefinitely regardless of batch size.",
-										Description: "Maximum time to wait before flushing an incomplete batch.\n Ensures events are never held indefinitely regardless of batch size." +
-											// proto paths: +
-											// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.cutoff
-											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.cutoff
-											// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.cutoff
-											"package: yandex.cloud.serverless.triggers.v2\n" +
-											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-										Required: true,
-
-										PlanModifiers: []planmodifier.String{
-											stringplanmodifier.UseStateForUnknown(),
-											planmodifiers.DurationPlanModifier(),
-										},
-									},
-
-									"max_bytes": schema.Int64Attribute{
-										MarkdownDescription: "Maximum size of events in a batch.",
-										Description: "Maximum size of events in a batch." +
-											// proto paths: +
-											// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_bytes
-											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_bytes
-											// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_bytes
-											"package: yandex.cloud.serverless.triggers.v2\n" +
-											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-										Optional: true,
-										Computed: true,
-
-										PlanModifiers: []planmodifier.Int64{
-											int64planmodifier.UseStateForUnknown(),
-										},
-										Validators: []validator.Int64{
-											int64validator.Between(0, 65536),
-										},
-									},
-
-									"max_count": schema.Int64Attribute{
-										MarkdownDescription: "Maximum number of events in a batch.\n At least one of max_count, max_bytes must be greater than 0.",
-										Description: "Maximum number of events in a batch.\n At least one of max_count, max_bytes must be greater than 0." +
-											// proto paths: +
-											// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_count
-											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_count
-											// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_count
-											"package: yandex.cloud.serverless.triggers.v2\n" +
-											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-										Optional: true,
-										Computed: true,
-
-										PlanModifiers: []planmodifier.Int64{
-											int64planmodifier.UseStateForUnknown(),
-										},
-										Validators: []validator.Int64{
-											int64validator.Between(0, 1000),
-										},
-									},
-								},
-								MarkdownDescription: "Batch settings for processing events.",
-								Description: "Batch settings for processing events." +
-									// proto paths: +
-									// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings
-									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings
-									// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings
-									"package: yandex.cloud.serverless.triggers.v2\n" +
-									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-								Optional: true,
-								Computed: true,
-
-								PlanModifiers: []planmodifier.Object{
-									objectplanmodifier.UseStateForUnknown(),
-								},
-							},
-
-							"broker_id": schema.StringAttribute{
-								MarkdownDescription: "ID of the IoT Core broker.",
-								Description: "ID of the IoT Core broker." +
-									// proto paths: +
-									// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.broker_id
-									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.broker_id
-									// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.broker_id
-									"package: yandex.cloud.serverless.triggers.v2\n" +
-									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-								Required: true,
-
-								PlanModifiers: []planmodifier.String{
-									stringplanmodifier.UseStateForUnknown(),
-								},
-							},
-
-							"mqtt_topic": schema.StringAttribute{
-								MarkdownDescription: "MQTT topic whose messages activate the trigger.",
-								Description: "MQTT topic whose messages activate the trigger." +
-									// proto paths: +
-									// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.mqtt_topic
-									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.mqtt_topic
-									// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.mqtt_topic
-									"package: yandex.cloud.serverless.triggers.v2\n" +
-									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-								Optional: true,
-								Computed: true,
-
-								PlanModifiers: []planmodifier.String{
-									stringplanmodifier.UseStateForUnknown(),
-								},
-							},
-						},
-						MarkdownDescription: "IoT Core Broker source: fires on matching IoT Core Broker messages.",
-						Description: "IoT Core Broker source: fires on matching IoT Core Broker messages." +
-							// proto paths: +
-							// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message
-							// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message
-							// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_broker_message
-							"package: yandex.cloud.serverless.triggers.v2\n" +
-							"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-						Optional: true,
-						Computed: true,
-
-						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
-						},
-						Validators: []validator.Object{
-							objectvalidator.ConflictsWith(
-								path.MatchRelative().AtParent().AtName("timer"),
-								path.MatchRelative().AtParent().AtName("ymq"),
-								path.MatchRelative().AtParent().AtName("yds"),
-								path.MatchRelative().AtParent().AtName("mail"),
-								path.MatchRelative().AtParent().AtName("billing_budget"),
-								path.MatchRelative().AtParent().AtName("logging"),
-								path.MatchRelative().AtParent().AtName("object_storage"),
-								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("telegram_message"),
-								path.MatchRelative().AtParent().AtName("yandex_messenger"),
-								path.MatchRelative().AtParent().AtName("max_message"),
-								path.MatchRelative().AtParent().AtName("yandex_forms"),
-								path.MatchRelative().AtParent().AtName("vk_messenger"),
-							),
-						},
-					},
-
-					"iot_message": schema.SingleNestedAttribute{
-
-						Attributes: map[string]schema.Attribute{
-
-							"batch_settings": schema.SingleNestedAttribute{
-
-								Attributes: map[string]schema.Attribute{
-
-									"cutoff": schema.StringAttribute{
-										MarkdownDescription: "Maximum time to wait before flushing an incomplete batch.\n Ensures events are never held indefinitely regardless of batch size.",
-										Description: "Maximum time to wait before flushing an incomplete batch.\n Ensures events are never held indefinitely regardless of batch size." +
-											// proto paths: +
-											// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.cutoff
-											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.cutoff
-											// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.cutoff
-											"package: yandex.cloud.serverless.triggers.v2\n" +
-											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-										Required: true,
-
-										PlanModifiers: []planmodifier.String{
-											stringplanmodifier.UseStateForUnknown(),
-											planmodifiers.DurationPlanModifier(),
-										},
-									},
-
-									"max_bytes": schema.Int64Attribute{
-										MarkdownDescription: "Maximum size of events in a batch.",
-										Description: "Maximum size of events in a batch." +
-											// proto paths: +
-											// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_bytes
-											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_bytes
-											// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_bytes
-											"package: yandex.cloud.serverless.triggers.v2\n" +
-											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-										Optional: true,
-										Computed: true,
-
-										PlanModifiers: []planmodifier.Int64{
-											int64planmodifier.UseStateForUnknown(),
-										},
-										Validators: []validator.Int64{
-											int64validator.Between(0, 65536),
-										},
-									},
-
-									"max_count": schema.Int64Attribute{
-										MarkdownDescription: "Maximum number of events in a batch.\n At least one of max_count, max_bytes must be greater than 0.",
-										Description: "Maximum number of events in a batch.\n At least one of max_count, max_bytes must be greater than 0." +
-											// proto paths: +
-											// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_count
-											// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_count
-											// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings -> yandex.cloud.serverless.triggers.v2.BatchSettings.max_count
-											"package: yandex.cloud.serverless.triggers.v2\n" +
-											"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-										Optional: true,
-										Computed: true,
-
-										PlanModifiers: []planmodifier.Int64{
-											int64planmodifier.UseStateForUnknown(),
-										},
-										Validators: []validator.Int64{
-											int64validator.Between(0, 1000),
-										},
-									},
-								},
-								MarkdownDescription: "Batch settings for processing events.",
-								Description: "Batch settings for processing events." +
-									// proto paths: +
-									// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings
-									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings
-									// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings
-									"package: yandex.cloud.serverless.triggers.v2\n" +
-									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-								Optional: true,
-								Computed: true,
-
-								PlanModifiers: []planmodifier.Object{
-									objectplanmodifier.UseStateForUnknown(),
-								},
-							},
-
-							"device_id": schema.StringAttribute{
-								MarkdownDescription: "ID of the IoT Core device in the registry.",
-								Description: "ID of the IoT Core device in the registry." +
-									// proto paths: +
-									// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.device_id
-									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.device_id
-									// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.device_id
-									"package: yandex.cloud.serverless.triggers.v2\n" +
-									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-								Optional: true,
-								Computed: true,
-
-								PlanModifiers: []planmodifier.String{
-									stringplanmodifier.UseStateForUnknown(),
-								},
-							},
-
-							"mqtt_topic": schema.StringAttribute{
-								MarkdownDescription: "MQTT topic whose messages activate the trigger.",
-								Description: "MQTT topic whose messages activate the trigger." +
-									// proto paths: +
-									// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.mqtt_topic
-									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.mqtt_topic
-									// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.mqtt_topic
-									"package: yandex.cloud.serverless.triggers.v2\n" +
-									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-								Optional: true,
-								Computed: true,
-
-								PlanModifiers: []planmodifier.String{
-									stringplanmodifier.UseStateForUnknown(),
-								},
-							},
-
-							"registry_id": schema.StringAttribute{
-								MarkdownDescription: "ID of the IoT Core registry.",
-								Description: "ID of the IoT Core registry." +
-									// proto paths: +
-									// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.registry_id
-									// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.registry_id
-									// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message -> yandex.cloud.serverless.triggers.v2.IoTMessage.registry_id
-									"package: yandex.cloud.serverless.triggers.v2\n" +
-									"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-								Required: true,
-
-								PlanModifiers: []planmodifier.String{
-									stringplanmodifier.UseStateForUnknown(),
-								},
-							},
-						},
-						MarkdownDescription: "IoT Core source: fires on matching IoT Core messages.",
-						Description: "IoT Core source: fires on matching IoT Core messages." +
-							// proto paths: +
-							// -> yandex.cloud.serverless.triggers.v2.CreateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message
-							// -> yandex.cloud.serverless.triggers.v2.Trigger.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message
-							// -> yandex.cloud.serverless.triggers.v2.UpdateTriggerRequest.source -> yandex.cloud.serverless.triggers.v2.Source.iot_message
-							"package: yandex.cloud.serverless.triggers.v2\n" +
-							"filename: yandex/cloud/serverless/triggers/v2/trigger.proto\n",
-						Optional: true,
-						Computed: true,
-
-						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
-						},
-						Validators: []validator.Object{
-							objectvalidator.ConflictsWith(
-								path.MatchRelative().AtParent().AtName("timer"),
-								path.MatchRelative().AtParent().AtName("ymq"),
-								path.MatchRelative().AtParent().AtName("yds"),
-								path.MatchRelative().AtParent().AtName("mail"),
-								path.MatchRelative().AtParent().AtName("billing_budget"),
-								path.MatchRelative().AtParent().AtName("logging"),
-								path.MatchRelative().AtParent().AtName("object_storage"),
-								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("max_message"),
@@ -1477,7 +1160,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -1488,8 +1171,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("billing_budget"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("max_message"),
@@ -1670,7 +1351,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "logging": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -1681,8 +1362,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("max_message"),
@@ -1765,7 +1444,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "logging": "attribute", "mail": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -1777,8 +1456,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("yandex_forms"),
@@ -1957,7 +1634,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -1968,8 +1645,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("billing_budget"),
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("max_message"),
@@ -2052,7 +1727,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -2064,8 +1739,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("max_message"),
 								path.MatchRelative().AtParent().AtName("yandex_forms"),
@@ -2129,7 +1802,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -2140,8 +1813,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("max_message"),
@@ -2207,7 +1878,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -2219,8 +1890,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("max_message"),
@@ -2326,7 +1995,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_messenger": "attribute", "yds": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -2338,8 +2007,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("max_message"),
@@ -2450,7 +2117,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yds": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yds": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -2462,8 +2129,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("max_message"),
 								path.MatchRelative().AtParent().AtName("yandex_forms"),
@@ -2633,7 +2298,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "ymq": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "ymq": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -2644,8 +2309,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("max_message"),
@@ -2802,7 +2465,7 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 						Computed: true,
 
 						PlanModifiers: []planmodifier.Object{
-							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "iot_broker_message": "attribute", "iot_message": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute"}},
+							oneofPlanModifier{reuseState: true, update: map[string]string{"billing_budget": "attribute", "container_registry": "attribute", "logging": "attribute", "mail": "attribute", "max_message": "attribute", "object_storage": "attribute", "telegram_message": "attribute", "timer": "attribute", "vk_messenger": "attribute", "yandex_forms": "attribute", "yandex_messenger": "attribute", "yds": "attribute"}},
 						},
 						Validators: []validator.Object{
 							objectvalidator.ConflictsWith(
@@ -2813,8 +2476,6 @@ func YandexServerlessTriggersResourceSchema(ctx context.Context) schema.Schema {
 								path.MatchRelative().AtParent().AtName("logging"),
 								path.MatchRelative().AtParent().AtName("object_storage"),
 								path.MatchRelative().AtParent().AtName("container_registry"),
-								path.MatchRelative().AtParent().AtName("iot_message"),
-								path.MatchRelative().AtParent().AtName("iot_broker_message"),
 								path.MatchRelative().AtParent().AtName("telegram_message"),
 								path.MatchRelative().AtParent().AtName("yandex_messenger"),
 								path.MatchRelative().AtParent().AtName("max_message"),

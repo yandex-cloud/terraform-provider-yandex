@@ -375,6 +375,8 @@ func (x *CreateClusterConfigSpec) GetSubclustersSpec() []*CreateSubclusterConfig
 	return nil
 }
 
+// Configuration changes for an existing subcluster.
+// (-- api-linter: yc::1704::file-separation=disabled --)
 type UpdateSubclusterConfigSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// ID of the subcluster to update.
@@ -540,7 +542,9 @@ type CreateClusterRequest struct {
 	SecurityGroupIds []string `protobuf:"bytes,11,rep,name=security_group_ids,json=securityGroupIds,proto3" json:"security_group_ids,omitempty"`
 	// Deletion Protection inhibits deletion of the cluster
 	DeletionProtection bool `protobuf:"varint,13,opt,name=deletion_protection,json=deletionProtection,proto3" json:"deletion_protection,omitempty"`
-	// ID of the cloud logging log group to write logs. If not set, logs will not be sent to logging service
+	// Deprecated. Accepted for compatibility with existing clients and ignored.
+	//
+	// Deprecated: Marked as deprecated in yandex/cloud/dataproc/v1/cluster_service.proto.
 	LogGroupId string `protobuf:"bytes,14,opt,name=log_group_id,json=logGroupId,proto3" json:"log_group_id,omitempty"`
 	// Environment of the cluster
 	Environment Cluster_Environment `protobuf:"varint,15,opt,name=environment,proto3,enum=yandex.cloud.dataproc.v1.Cluster_Environment" json:"environment,omitempty"`
@@ -664,6 +668,7 @@ func (x *CreateClusterRequest) GetDeletionProtection() bool {
 	return false
 }
 
+// Deprecated: Marked as deprecated in yandex/cloud/dataproc/v1/cluster_service.proto.
 func (x *CreateClusterRequest) GetLogGroupId() string {
 	if x != nil {
 		return x.LogGroupId
@@ -757,7 +762,9 @@ type UpdateClusterRequest struct {
 	SecurityGroupIds []string `protobuf:"bytes,11,rep,name=security_group_ids,json=securityGroupIds,proto3" json:"security_group_ids,omitempty"`
 	// Deletion Protection inhibits deletion of the cluster
 	DeletionProtection bool `protobuf:"varint,12,opt,name=deletion_protection,json=deletionProtection,proto3" json:"deletion_protection,omitempty"`
-	// ID of the cloud logging log group to write logs. If not set, logs will not be sent to logging service
+	// Deprecated. Accepted for compatibility with existing clients and ignored.
+	//
+	// Deprecated: Marked as deprecated in yandex/cloud/dataproc/v1/cluster_service.proto.
 	LogGroupId string `protobuf:"bytes,13,opt,name=log_group_id,json=logGroupId,proto3" json:"log_group_id,omitempty"`
 	// ID of the new service account to be used by the Instance Groups service.
 	AutoscalingServiceAccountId string `protobuf:"bytes,14,opt,name=autoscaling_service_account_id,json=autoscalingServiceAccountId,proto3" json:"autoscaling_service_account_id,omitempty"`
@@ -879,6 +886,7 @@ func (x *UpdateClusterRequest) GetDeletionProtection() bool {
 	return false
 }
 
+// Deprecated: Marked as deprecated in yandex/cloud/dataproc/v1/cluster_service.proto.
 func (x *UpdateClusterRequest) GetLogGroupId() string {
 	if x != nil {
 		return x.LogGroupId
@@ -1538,9 +1546,11 @@ func (x *ListUILinksRequest) GetClusterId() string {
 }
 
 type UILink struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Name of the web interface.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// URL of the web interface.
+	Url           string `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1676,7 +1686,7 @@ const file_yandex_cloud_dataproc_v1_cluster_service_proto_rawDesc = "" +
 	"\x12autoscaling_config\x18\x05 \x01(\v2+.yandex.cloud.dataproc.v1.AutoscalingConfigR\x11autoscalingConfig\"\xba\x01\n" +
 	"\x17UpdateClusterConfigSpec\x12>\n" +
 	"\x06hadoop\x18\x02 \x01(\v2&.yandex.cloud.dataproc.v1.HadoopConfigR\x06hadoop\x12_\n" +
-	"\x10subclusters_spec\x18\x01 \x03(\v24.yandex.cloud.dataproc.v1.UpdateSubclusterConfigSpecR\x0fsubclustersSpec\"\xa1\a\n" +
+	"\x10subclusters_spec\x18\x01 \x03(\v24.yandex.cloud.dataproc.v1.UpdateSubclusterConfigSpecR\x0fsubclustersSpec\"\xa5\a\n" +
 	"\x14CreateClusterRequest\x12)\n" +
 	"\tfolder_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\bfolderId\x129\n" +
 	"\x04name\x18\x02 \x01(\tB%\xe8\xc71\x01\xf2\xc71\x1d|[a-z][-a-z0-9]{1,61}[a-z0-9]R\x04name\x12+\n" +
@@ -1691,8 +1701,8 @@ const file_yandex_cloud_dataproc_v1_cluster_service_proto_rawDesc = "" +
 	" \x01(\bR\auiProxy\x12$\n" +
 	"\x0ehost_group_ids\x18\f \x03(\tR\fhostGroupIds\x12,\n" +
 	"\x12security_group_ids\x18\v \x03(\tR\x10securityGroupIds\x12/\n" +
-	"\x13deletion_protection\x18\r \x01(\bR\x12deletionProtection\x12 \n" +
-	"\flog_group_id\x18\x0e \x01(\tR\n" +
+	"\x13deletion_protection\x18\r \x01(\bR\x12deletionProtection\x12$\n" +
+	"\flog_group_id\x18\x0e \x01(\tB\x02\x18\x01R\n" +
 	"logGroupId\x12O\n" +
 	"\venvironment\x18\x0f \x01(\x0e2-.yandex.cloud.dataproc.v1.Cluster.EnvironmentR\venvironment\x12C\n" +
 	"\x1eautoscaling_service_account_id\x18\x10 \x01(\tR\x1bautoscalingServiceAccountId\x1a9\n" +
@@ -1701,7 +1711,7 @@ const file_yandex_cloud_dataproc_v1_cluster_service_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\x05\x10\x06\"D\n" +
 	"\x15CreateClusterMetadata\x12+\n" +
 	"\n" +
-	"cluster_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\tclusterId\"\xec\x06\n" +
+	"cluster_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\tclusterId\"\xf0\x06\n" +
 	"\x14UpdateClusterRequest\x12+\n" +
 	"\n" +
 	"cluster_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\tclusterId\x12;\n" +
@@ -1718,8 +1728,8 @@ const file_yandex_cloud_dataproc_v1_cluster_service_proto_rawDesc = "" +
 	"\bui_proxy\x18\n" +
 	" \x01(\bR\auiProxy\x12,\n" +
 	"\x12security_group_ids\x18\v \x03(\tR\x10securityGroupIds\x12/\n" +
-	"\x13deletion_protection\x18\f \x01(\bR\x12deletionProtection\x12 \n" +
-	"\flog_group_id\x18\r \x01(\tR\n" +
+	"\x13deletion_protection\x18\f \x01(\bR\x12deletionProtection\x12$\n" +
+	"\flog_group_id\x18\r \x01(\tB\x02\x18\x01R\n" +
 	"logGroupId\x12C\n" +
 	"\x1eautoscaling_service_account_id\x18\x0e \x01(\tR\x1bautoscalingServiceAccountId\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +

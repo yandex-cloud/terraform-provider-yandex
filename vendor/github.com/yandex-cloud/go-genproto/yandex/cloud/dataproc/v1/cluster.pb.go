@@ -95,8 +95,10 @@ type Cluster_Environment int32
 
 const (
 	Cluster_ENVIRONMENT_UNSPECIFIED Cluster_Environment = 0
-	Cluster_PRODUCTION              Cluster_Environment = 1
-	Cluster_PRESTABLE               Cluster_Environment = 2
+	// Production environment.
+	Cluster_PRODUCTION Cluster_Environment = 1
+	// Prestable environment.
+	Cluster_PRESTABLE Cluster_Environment = 2
 )
 
 // Enum value maps for Cluster_Environment.
@@ -144,19 +146,32 @@ type HadoopConfig_Service int32
 
 const (
 	HadoopConfig_SERVICE_UNSPECIFIED HadoopConfig_Service = 0
-	HadoopConfig_HDFS                HadoopConfig_Service = 1
-	HadoopConfig_YARN                HadoopConfig_Service = 2
-	HadoopConfig_MAPREDUCE           HadoopConfig_Service = 3
-	HadoopConfig_HIVE                HadoopConfig_Service = 4
-	HadoopConfig_TEZ                 HadoopConfig_Service = 5
-	HadoopConfig_ZOOKEEPER           HadoopConfig_Service = 6
-	HadoopConfig_HBASE               HadoopConfig_Service = 7
-	HadoopConfig_SQOOP               HadoopConfig_Service = 8
-	HadoopConfig_FLUME               HadoopConfig_Service = 9
-	HadoopConfig_SPARK               HadoopConfig_Service = 10
-	HadoopConfig_ZEPPELIN            HadoopConfig_Service = 11
-	HadoopConfig_OOZIE               HadoopConfig_Service = 12
-	HadoopConfig_LIVY                HadoopConfig_Service = 13
+	// Apache Hadoop Distributed File System.
+	HadoopConfig_HDFS HadoopConfig_Service = 1
+	// Apache Hadoop YARN resource manager.
+	HadoopConfig_YARN HadoopConfig_Service = 2
+	// Apache Hadoop MapReduce processing framework.
+	HadoopConfig_MAPREDUCE HadoopConfig_Service = 3
+	// Apache Hive data warehouse.
+	HadoopConfig_HIVE HadoopConfig_Service = 4
+	// Apache Tez execution engine.
+	HadoopConfig_TEZ HadoopConfig_Service = 5
+	// Apache ZooKeeper coordination service.
+	HadoopConfig_ZOOKEEPER HadoopConfig_Service = 6
+	// Apache HBase distributed database.
+	HadoopConfig_HBASE HadoopConfig_Service = 7
+	// Apache Sqoop data transfer tool.
+	HadoopConfig_SQOOP HadoopConfig_Service = 8
+	// Apache Flume log collection service.
+	HadoopConfig_FLUME HadoopConfig_Service = 9
+	// Apache Spark data processing engine.
+	HadoopConfig_SPARK HadoopConfig_Service = 10
+	// Apache Zeppelin web notebook.
+	HadoopConfig_ZEPPELIN HadoopConfig_Service = 11
+	// Apache Oozie workflow scheduler.
+	HadoopConfig_OOZIE HadoopConfig_Service = 12
+	// Apache Livy REST service for Apache Spark.
+	HadoopConfig_LIVY HadoopConfig_Service = 13
 )
 
 // Enum value maps for HadoopConfig_Service.
@@ -259,8 +274,9 @@ type Cluster struct {
 	HostGroupIds []string `protobuf:"bytes,16,rep,name=host_group_ids,json=hostGroupIds,proto3" json:"host_group_ids,omitempty"`
 	// Deletion Protection inhibits deletion of the cluster
 	DeletionProtection bool `protobuf:"varint,17,opt,name=deletion_protection,json=deletionProtection,proto3" json:"deletion_protection,omitempty"`
-	// ID of the cloud logging log group to write logs. If not set, default log group for the folder will be used.
-	// To prevent logs from being sent to the cloud set cluster property dataproc:disable_cloud_logging = true
+	// Deprecated. Always empty.
+	//
+	// Deprecated: Marked as deprecated in yandex/cloud/dataproc/v1/cluster.proto.
 	LogGroupId string `protobuf:"bytes,18,opt,name=log_group_id,json=logGroupId,proto3" json:"log_group_id,omitempty"`
 	// Environment of the cluster
 	Environment Cluster_Environment `protobuf:"varint,19,opt,name=environment,proto3,enum=yandex.cloud.dataproc.v1.Cluster_Environment" json:"environment,omitempty"`
@@ -419,6 +435,7 @@ func (x *Cluster) GetDeletionProtection() bool {
 	return false
 }
 
+// Deprecated: Marked as deprecated in yandex/cloud/dataproc/v1/cluster.proto.
 func (x *Cluster) GetLogGroupId() string {
 	if x != nil {
 		return x.LogGroupId
@@ -514,6 +531,11 @@ type HadoopConfig struct {
 	// the service and the property.
 	// For example, use the key 'hdfs:dfs.replication' to set the `dfs.replication` property
 	// in the file `/etc/hadoop/conf/hdfs-site.xml`.
+	//
+	// Logs are delivered to Monium in the cluster folder.
+	// Set `dataproc:disable_logging` to `true` to disable delivery.
+	// Set `dataproc:logging_min_level` to `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, or `FATAL`
+	// to choose the minimum severity to deliver. The default is `TRACE`.
 	Properties map[string]string `protobuf:"bytes,2,rep,name=properties,proto3" json:"properties,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// List of public SSH keys to access to cluster hosts.
 	SshPublicKeys []string `protobuf:"bytes,3,rep,name=ssh_public_keys,json=sshPublicKeys,proto3" json:"ssh_public_keys,omitempty"`
@@ -712,7 +734,7 @@ var File_yandex_cloud_dataproc_v1_cluster_proto protoreflect.FileDescriptor
 
 const file_yandex_cloud_dataproc_v1_cluster_proto_rawDesc = "" +
 	"\n" +
-	"&yandex/cloud/dataproc/v1/cluster.proto\x12\x18yandex.cloud.dataproc.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a%yandex/cloud/dataproc/v1/common.proto\x1a\x1dyandex/cloud/validation.proto\"\xc8\t\n" +
+	"&yandex/cloud/dataproc/v1/cluster.proto\x12\x18yandex.cloud.dataproc.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a%yandex/cloud/dataproc/v1/common.proto\x1a\x1dyandex/cloud/validation.proto\"\xcc\t\n" +
 	"\aCluster\x12\x1c\n" +
 	"\x02id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x02id\x12\x1b\n" +
 	"\tfolder_id\x18\x02 \x01(\tR\bfolderId\x129\n" +
@@ -734,8 +756,8 @@ const file_yandex_cloud_dataproc_v1_cluster_proto_rawDesc = "" +
 	"\bui_proxy\x18\x0e \x01(\bR\auiProxy\x12,\n" +
 	"\x12security_group_ids\x18\x0f \x03(\tR\x10securityGroupIds\x12$\n" +
 	"\x0ehost_group_ids\x18\x10 \x03(\tR\fhostGroupIds\x12/\n" +
-	"\x13deletion_protection\x18\x11 \x01(\bR\x12deletionProtection\x12 \n" +
-	"\flog_group_id\x18\x12 \x01(\tR\n" +
+	"\x13deletion_protection\x18\x11 \x01(\bR\x12deletionProtection\x12$\n" +
+	"\flog_group_id\x18\x12 \x01(\tB\x02\x18\x01R\n" +
 	"logGroupId\x12O\n" +
 	"\venvironment\x18\x13 \x01(\x0e2-.yandex.cloud.dataproc.v1.Cluster.EnvironmentR\venvironment\x12C\n" +
 	"\x1eautoscaling_service_account_id\x18\x14 \x01(\tR\x1bautoscalingServiceAccountId\x1a9\n" +
