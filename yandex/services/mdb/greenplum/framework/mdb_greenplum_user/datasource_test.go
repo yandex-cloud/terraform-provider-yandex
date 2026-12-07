@@ -22,9 +22,17 @@ func TestAccDataSourceMDBGreenplumUser_basic(t *testing.T) {
 		ProtoV6ProviderFactories: test.AccProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccDataSourceMDBGreenplumUserConfig(clusterName, description),
-				Check: testAccDataSourceMDBMGUserCheck(
-					"data.yandex_mdb_greenplum_user.bar", "yandex_mdb_greenplum_user.foo",
+				Config: testAccDataSourceMDBGreenplumUserConfig(clusterName, description, true),
+				Check: resource.ComposeTestCheckFunc(
+					testAccDataSourceMDBMGUserCheck("data.yandex_mdb_greenplum_user.bar", "yandex_mdb_greenplum_user.foo"),
+					resource.TestCheckResourceAttr("data.yandex_mdb_greenplum_user.bar", "settings.pool_discard", "true"),
+				),
+			},
+			{
+				Config: testAccDataSourceMDBGreenplumUserConfig(clusterName, description, false),
+				Check: resource.ComposeTestCheckFunc(
+					testAccDataSourceMDBMGUserCheck("data.yandex_mdb_greenplum_user.bar", "yandex_mdb_greenplum_user.foo"),
+					resource.TestCheckResourceAttr("data.yandex_mdb_greenplum_user.bar", "settings.pool_discard", "false"),
 				),
 			},
 		},
@@ -65,6 +73,14 @@ func testAccDataSourceMDBMGUserAttributesCheck(datasourceName string, resourceNa
 			{
 				"resource_group",
 				"resource_group",
+			},
+			{"settings.pool_mode", "settings.pool_mode"},
+			{"settings.pool_size", "settings.pool_size"},
+			{"settings.pool_client_idle_timeout", "settings.pool_client_idle_timeout"},
+			{"settings.pool_idle_in_transaction_timeout", "settings.pool_idle_in_transaction_timeout"},
+			{
+				"settings.pool_discard",
+				"settings.pool_discard",
 			},
 		}
 
@@ -118,7 +134,7 @@ func testAccDataSourceMDBMgUserCheckResourceIDField(resourceName string) resourc
 	}
 }
 
-func testAccDataSourceMDBGreenplumUserConfig(name string, description string) string {
+func testAccDataSourceMDBGreenplumUserConfig(name string, description string, poolDiscard bool) string {
 	return fmt.Sprintf(VPCDependencies+`
 resource "yandex_mdb_greenplum_cluster_v2" "foo" {
     depends_on = [yandex_vpc_subnet.foo]
@@ -181,11 +197,18 @@ resource "yandex_mdb_greenplum_user" "foo" {
 	name           = "bob"
 	password       = "mysecureP@ssw0rd"
 	resource_group = yandex_mdb_greenplum_resource_group.some_group1.name
+	settings = {
+		pool_mode                        = "SESSION"
+		pool_size                        = 0
+		pool_client_idle_timeout         = 60
+		pool_idle_in_transaction_timeout = 120
+		pool_discard                     = %t
+	}
 }
 
 data "yandex_mdb_greenplum_user" "bar" {
 	cluster_id = yandex_mdb_greenplum_cluster_v2.foo.id
 	name       = yandex_mdb_greenplum_user.foo.name
 }
-`, name, description, test.GetExampleFolderID())
+`, name, description, test.GetExampleFolderID(), poolDiscard)
 }

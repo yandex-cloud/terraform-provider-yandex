@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	resourceschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/resourceid"
@@ -66,6 +67,32 @@ func (d *bindingDataSource) Schema(ctx context.Context, _ datasource.SchemaReque
 				MarkdownDescription: getSchema(ctx).Attributes["password"].GetMarkdownDescription(),
 				Sensitive:           true,
 				Computed:            true,
+			},
+			"settings": schema.SingleNestedAttribute{
+				MarkdownDescription: getSchema(ctx).Attributes["settings"].GetMarkdownDescription(),
+				Computed:            true,
+				Attributes: map[string]schema.Attribute{
+					"pool_mode": schema.StringAttribute{
+						MarkdownDescription: getSchema(ctx).Attributes["settings"].(resourceschema.SingleNestedAttribute).Attributes["pool_mode"].GetMarkdownDescription(),
+						Computed:            true,
+					},
+					"pool_size": schema.Int64Attribute{
+						MarkdownDescription: getSchema(ctx).Attributes["settings"].(resourceschema.SingleNestedAttribute).Attributes["pool_size"].GetMarkdownDescription(),
+						Computed:            true,
+					},
+					"pool_client_idle_timeout": schema.Int64Attribute{
+						MarkdownDescription: getSchema(ctx).Attributes["settings"].(resourceschema.SingleNestedAttribute).Attributes["pool_client_idle_timeout"].GetMarkdownDescription(),
+						Computed:            true,
+					},
+					"pool_idle_in_transaction_timeout": schema.Int64Attribute{
+						MarkdownDescription: getSchema(ctx).Attributes["settings"].(resourceschema.SingleNestedAttribute).Attributes["pool_idle_in_transaction_timeout"].GetMarkdownDescription(),
+						Computed:            true,
+					},
+					"pool_discard": schema.BoolAttribute{
+						MarkdownDescription: getSchema(ctx).Attributes["settings"].(resourceschema.SingleNestedAttribute).Attributes["pool_discard"].GetMarkdownDescription(),
+						Computed:            true,
+					},
+				},
 			},
 			"resource_group": schema.StringAttribute{
 				MarkdownDescription: getSchema(ctx).Attributes["resource_group"].GetMarkdownDescription(),

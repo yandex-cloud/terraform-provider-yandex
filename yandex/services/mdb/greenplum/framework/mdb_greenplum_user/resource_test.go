@@ -43,6 +43,11 @@ func TestAccMDBGreenplumUser_full(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "name", "alice"),
 					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "resource_group", "some_group2"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_discard", "true"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_mode", "SESSION"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_size", "10"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_client_idle_timeout", "60"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_idle_in_transaction_timeout", "120"),
 				),
 			},
 			mdbGreenplumUserImportStep(mgUserResourceNameAlice),
@@ -51,7 +56,58 @@ func TestAccMDBGreenplumUser_full(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(mgUserResourceNameBob, "name", "bob"),
 					resource.TestCheckResourceAttr(mgUserResourceNameBob, "resource_group", "some_group2"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_discard", "false"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_mode", "TRANSACTION"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_size", "0"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_client_idle_timeout", "0"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_idle_in_transaction_timeout", "0"),
 				),
+			},
+			mdbGreenplumUserImportStep(mgUserResourceNameAlice),
+			mdbGreenplumUserImportStep(mgUserResourceNameBob),
+			{
+				Config:   testAccMDBGreenplumUserSettingsConfig(clusterName, "", "", "mysecureP@ssw0rd"),
+				PlanOnly: true,
+			},
+			{
+				Config: testAccMDBGreenplumUserSettingsConfig(clusterName, "", "", "rotatedP@ssw0rd"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_discard", "true"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_mode", "SESSION"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_size", "10"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_client_idle_timeout", "60"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_idle_in_transaction_timeout", "120"),
+
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_discard", "false"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_mode", "TRANSACTION"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_size", "0"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_client_idle_timeout", "0"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_idle_in_transaction_timeout", "0"),
+				),
+			},
+			{
+				Config:   testAccMDBGreenplumUserSettingsConfig(clusterName, "settings = {}", "settings = {}", "rotatedP@ssw0rd"),
+				PlanOnly: true,
+			},
+			{
+				Config: testAccMDBGreenplumUserSettingsConfig(clusterName, "settings = {}", "settings = {}", "emptySettingsP@ssw0rd"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_discard", "true"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_mode", "SESSION"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_size", "10"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_client_idle_timeout", "60"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_idle_in_transaction_timeout", "120"),
+
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_discard", "false"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_mode", "TRANSACTION"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_size", "0"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_client_idle_timeout", "0"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "settings.pool_idle_in_transaction_timeout", "0"),
+				),
+			},
+			{
+				Config:   testAccMDBGreenplumUserSettingsConfig(clusterName, "settings = {}", "settings = {}", "emptySettingsP@ssw0rd"),
+				PlanOnly: true,
 			},
 			mdbGreenplumUserImportStep(mgUserResourceNameAlice),
 			mdbGreenplumUserImportStep(mgUserResourceNameBob),
@@ -60,9 +116,51 @@ func TestAccMDBGreenplumUser_full(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "name", "alice"),
 					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "resource_group", "some_group1"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_discard", "false"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_mode", "TRANSACTION"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_size", "0"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_client_idle_timeout", "0"),
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "settings.pool_idle_in_transaction_timeout", "0"),
 				),
 			},
 			mdbGreenplumUserImportStep(mgUserResourceNameAlice),
+		},
+	})
+}
+
+func TestAccMDBGreenplumUser_settingsDefaults(t *testing.T) {
+	t.Parallel()
+	clusterName := acctest.RandomWithPrefix("tf-greenplum-user")
+	config := testAccMDBGreenplumUserSettingsConfig(clusterName, "", "settings = {}", "mysecureP@ssw0rd")
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { test.AccPreCheck(t) },
+		ProtoV6ProviderFactories: test.AccProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(mgUserResourceNameAlice, "name", "alice"),
+					resource.TestCheckResourceAttr(mgUserResourceNameBob, "name", "bob"),
+					// No user override: the service inherits the cluster setting.
+					resource.TestCheckNoResourceAttr(mgUserResourceNameAlice, "settings.pool_discard"),
+					resource.TestCheckNoResourceAttr(mgUserResourceNameAlice, "settings.pool_mode"),
+					resource.TestCheckNoResourceAttr(mgUserResourceNameAlice, "settings.pool_size"),
+					resource.TestCheckNoResourceAttr(mgUserResourceNameAlice, "settings.pool_client_idle_timeout"),
+					resource.TestCheckNoResourceAttr(mgUserResourceNameAlice, "settings.pool_idle_in_transaction_timeout"),
+
+					resource.TestCheckNoResourceAttr(mgUserResourceNameBob, "settings.pool_discard"),
+					resource.TestCheckNoResourceAttr(mgUserResourceNameBob, "settings.pool_mode"),
+					resource.TestCheckNoResourceAttr(mgUserResourceNameBob, "settings.pool_size"),
+					resource.TestCheckNoResourceAttr(mgUserResourceNameBob, "settings.pool_client_idle_timeout"),
+					resource.TestCheckNoResourceAttr(mgUserResourceNameBob, "settings.pool_idle_in_transaction_timeout"),
+				),
+			},
+			{
+				Config:   config,
+				PlanOnly: true,
+			},
+			mdbGreenplumUserImportStep(mgUserResourceNameAlice),
+			mdbGreenplumUserImportStep(mgUserResourceNameBob),
 		},
 	})
 }
@@ -153,20 +251,40 @@ resource "yandex_mdb_greenplum_user" "alice" {
 	name           = "alice"
 	password       = "mysecureP@ssw0rd"
 	resource_group = yandex_mdb_greenplum_resource_group.some_group2.name
+	settings = {
+		pool_mode                        = "SESSION"
+		pool_size                        = 10
+		pool_client_idle_timeout         = 60
+		pool_idle_in_transaction_timeout = 120
+		pool_discard                     = true
+	}
 	depends_on = [yandex_mdb_greenplum_resource_group.some_group2]
 }`
 }
 
 // Create another user and give resource_group
 func testAccMDBGreenplumUserConfigStep2(name string) string {
-	return testAccMDBGreenplumUserConfigStep1(name) + `
+	return testAccMDBGreenplumUserSettingsConfig(name, `settings = { pool_discard = true, pool_mode = "SESSION", pool_size = 10, pool_client_idle_timeout = 60, pool_idle_in_transaction_timeout = 120 }`, `settings = { pool_discard = false, pool_mode = "TRANSACTION", pool_size = 0, pool_client_idle_timeout = 0, pool_idle_in_transaction_timeout = 0 }`, "mysecureP@ssw0rd")
+}
+
+func testAccMDBGreenplumUserSettingsConfig(name, aliceSettings, bobSettings, password string) string {
+	return testAccMDBGreenplumUserConfigStep0(name) + fmt.Sprintf(`
+resource "yandex_mdb_greenplum_user" "alice" {
+	cluster_id = yandex_mdb_greenplum_cluster_v2.foo.id
+	name       = "alice"
+	password   = %q
+	resource_group = yandex_mdb_greenplum_resource_group.some_group2.name
+	%s
+	depends_on = [yandex_mdb_greenplum_resource_group.some_group2]
+}
 resource "yandex_mdb_greenplum_user" "bob" {
 	cluster_id = yandex_mdb_greenplum_cluster_v2.foo.id
 	name       = "bob"
-	password   = "mysecureP@ssw0rd"
+	password   = %q
 	resource_group = yandex_mdb_greenplum_resource_group.some_group2.name
+	%s
 	depends_on = [yandex_mdb_greenplum_resource_group.some_group2]
-}`
+}`, password, aliceSettings, password, bobSettings)
 }
 
 // Change Alice's resource_group
@@ -177,6 +295,13 @@ resource "yandex_mdb_greenplum_user" "alice" {
 	name       = "alice"
 	password   = "mysecureP@ssw0rd"
 	resource_group = yandex_mdb_greenplum_resource_group.some_group1.name
+	settings = {
+		pool_mode                        = "TRANSACTION"
+		pool_size                        = 0
+		pool_client_idle_timeout         = 0
+		pool_idle_in_transaction_timeout = 0
+		pool_discard                     = false
+	}
 	depends_on = [yandex_mdb_greenplum_resource_group.some_group1]
 }`
 }

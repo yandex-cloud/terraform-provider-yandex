@@ -10,6 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 func TestGreenplumUserPasswordWoSchema(t *testing.T) {
@@ -116,5 +118,35 @@ func TestGreenplumUserPasswordUpdatePathAndState(t *testing.T) {
 	userToState(&greenplum.User{Name: "alice", ResourceGroup: "analytics"}, &state)
 	if !state.PasswordWo.IsNull() || state.PasswordWoVersion.ValueInt64() != 2 || state.Password == nil || *state.Password != legacy {
 		t.Fatalf("password state was not preserved safely: %#v", state)
+	}
+}
+
+func TestGreenplumUserSettingsRoundTrip(t *testing.T) {
+	for _, mode := range []greenplum.UserSettingsConfig_PoolMode{greenplum.UserSettingsConfig_SESSION, greenplum.UserSettingsConfig_TRANSACTION, greenplum.UserSettingsConfig_POOL_MODE_UNSPECIFIED} {
+		for _, enabled := range []bool{true, false} {
+			remote := &greenplum.UserSettingsConfig{PoolMode: mode, PoolSize: wrapperspb.Int64(0), PoolClientIdleTimeout: wrapperspb.Int64(60), PoolIdleInTransactionTimeout: wrapperspb.Int64(120), PoolDiscard: wrapperspb.Bool(enabled)}
+			previous := &userSettings{PoolMode: types.StringValue(mode.String())}
+			if got := settingsFromState(settingsToState(remote, previous)); !proto.Equal(got, remote) {
+				t.Fatalf("round trip = %v, want %v", got, remote)
+			}
+			paths := getUpdatePaths(&greenplum.User{Settings: remote}, &greenplum.User{}, false)
+			want := []string{"user.settings.pool_size", "user.settings.pool_client_idle_timeout", "user.settings.pool_idle_in_transaction_timeout", "user.settings.pool_discard"}
+			if mode != greenplum.UserSettingsConfig_POOL_MODE_UNSPECIFIED {
+				want = append([]string{"user.settings.pool_mode"}, want...)
+			}
+			if !slices.Equal(paths, want) {
+				t.Fatalf("update paths = %v, want %v", paths, want)
+			}
+			if got := getUpdatePaths(&greenplum.User{Settings: remote}, &greenplum.User{Settings: remote}, false); len(got) != 0 {
+				t.Fatalf("unchanged settings paths = %v", got)
+			}
+		}
+	}
+	if settingsFromState(nil) != nil || settingsFromState(&userSettings{}) != nil || settingsToState(nil, nil) != nil {
+		t.Fatal("omitted/empty settings must not create overrides")
+	}
+	unknown := &userSettings{PoolMode: types.StringUnknown(), PoolSize: types.Int64Unknown(), PoolClientIdleTimeout: types.Int64Unknown(), PoolIdleInTransactionTimeout: types.Int64Unknown(), PoolDiscard: types.BoolUnknown()}
+	if settingsFromState(unknown) != nil {
+		t.Fatal("unknown settings must not create overrides")
 	}
 }
