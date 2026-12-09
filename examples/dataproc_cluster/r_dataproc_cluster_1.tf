@@ -20,6 +20,7 @@ resource "yandex_dataproc_cluster" "foo" {
     hadoop {
       services = ["HDFS", "YARN", "SPARK", "TEZ", "MAPREDUCE", "HIVE"]
       properties = {
+        "dataproc:logging_min_level"                = "WARN"
         "yarn:yarn.resourcemanager.am.max-attempts" = 5
       }
       ssh_public_keys = [

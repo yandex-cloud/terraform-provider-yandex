@@ -236,7 +236,7 @@ func ResourceYandexDataprocCluster() *schema.Resource {
 
 									"properties": {
 										Type:        schema.TypeMap,
-										Description: "A set of key/value pairs that are used to configure cluster services.",
+										Description: "A set of key/value pairs that configure cluster services. On supported images, Data Proc sends logs to Monium in the cluster folder by default. Set `dataproc:disable_logging` to `true` to disable delivery, or set `dataproc:logging_min_level` to `TRACE` (default), `DEBUG`, `INFO`, `WARN`, `ERROR`, or `FATAL` to filter by severity.",
 										Optional:    true,
 										Elem:        &schema.Schema{Type: schema.TypeString},
 									},
@@ -380,7 +380,8 @@ func ResourceYandexDataprocCluster() *schema.Resource {
 
 			"log_group_id": {
 				Type:        schema.TypeString,
-				Description: "ID of the cloud logging group for cluster logs.",
+				Description: "Deprecated. This field has no effect on log delivery. The data source returns `null`.",
+				Deprecated:  "Data Proc no longer uses Cloud Logging groups. Configure log delivery in cluster_config.hadoop.properties.",
 				Optional:    true,
 			},
 
@@ -497,10 +498,6 @@ func populateDataprocClusterResourceData(d *schema.ResourceData, config *provide
 		return err
 	}
 
-	if err := d.Set("log_group_id", cluster.LogGroupId); err != nil {
-		return err
-	}
-
 	if err := d.Set("environment", cluster.Environment.String()); err != nil {
 		return err
 	}
@@ -611,7 +608,6 @@ func PrepareDataprocCreateClusterRequest(d *schema.ResourceData, meta *providerc
 		SecurityGroupIds:            sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids")),
 		HostGroupIds:                sdkcommon.ExpandHostGroupIds(d.Get("host_group_ids")),
 		DeletionProtection:          d.Get("deletion_protection").(bool),
-		LogGroupId:                  d.Get("log_group_id").(string),
 		Environment:                 env,
 		AutoscalingServiceAccountId: d.Get("autoscaling_service_account_id").(string),
 	}
@@ -734,13 +730,12 @@ func getDataprocClusterUpdateRequest(d *schema.ResourceData) (*dataproc.UpdateCl
 		Bucket:                      d.Get("bucket").(string),
 		UiProxy:                     d.Get("ui_proxy").(bool),
 		SecurityGroupIds:            sdkcommon.ExpandSecurityGroupIds(d.Get("security_group_ids")),
-		LogGroupId:                  d.Get("log_group_id").(string),
 		DeletionProtection:          d.Get("deletion_protection").(bool),
 		AutoscalingServiceAccountId: d.Get("autoscaling_service_account_id").(string),
 	}
 
 	var updatePaths []string
-	fieldNames := []string{"description", "labels", "name", "service_account_id", "bucket", "ui_proxy", "security_group_ids", "deletion_protection", "log_group_id", "autoscaling_service_account_id"}
+	fieldNames := []string{"description", "labels", "name", "service_account_id", "bucket", "ui_proxy", "security_group_ids", "deletion_protection", "autoscaling_service_account_id"}
 	for _, fieldName := range fieldNames {
 		if d.HasChange(fieldName) {
 			updatePaths = append(updatePaths, fieldName)
