@@ -337,8 +337,6 @@ type Source struct {
 	//	*Source_Logging
 	//	*Source_ObjectStorage
 	//	*Source_ContainerRegistry
-	//	*Source_IotMessage
-	//	*Source_IotBrokerMessage
 	//	*Source_TelegramMessage
 	//	*Source_YandexMessenger
 	//	*Source_MaxMessage
@@ -458,24 +456,6 @@ func (x *Source) GetContainerRegistry() *ContainerRegistry {
 	return nil
 }
 
-func (x *Source) GetIotMessage() *IoTMessage {
-	if x != nil {
-		if x, ok := x.Source.(*Source_IotMessage); ok {
-			return x.IotMessage
-		}
-	}
-	return nil
-}
-
-func (x *Source) GetIotBrokerMessage() *IoTBrokerMessage {
-	if x != nil {
-		if x, ok := x.Source.(*Source_IotBrokerMessage); ok {
-			return x.IotBrokerMessage
-		}
-	}
-	return nil
-}
-
 func (x *Source) GetTelegramMessage() *TelegramMessage {
 	if x != nil {
 		if x, ok := x.Source.(*Source_TelegramMessage); ok {
@@ -565,16 +545,6 @@ type Source_ContainerRegistry struct {
 	ContainerRegistry *ContainerRegistry `protobuf:"bytes,9,opt,name=container_registry,json=containerRegistry,proto3,oneof"`
 }
 
-type Source_IotMessage struct {
-	// IoT Core source: fires on matching IoT Core messages.
-	IotMessage *IoTMessage `protobuf:"bytes,11,opt,name=iot_message,json=iotMessage,proto3,oneof"`
-}
-
-type Source_IotBrokerMessage struct {
-	// IoT Core Broker source: fires on matching IoT Core Broker messages.
-	IotBrokerMessage *IoTBrokerMessage `protobuf:"bytes,12,opt,name=iot_broker_message,json=iotBrokerMessage,proto3,oneof"`
-}
-
 type Source_TelegramMessage struct {
 	// Telegram source: fires on Telegram bot updates.
 	TelegramMessage *TelegramMessage `protobuf:"bytes,13,opt,name=telegram_message,json=telegramMessage,proto3,oneof"`
@@ -615,10 +585,6 @@ func (*Source_Logging) isSource_Source() {}
 func (*Source_ObjectStorage) isSource_Source() {}
 
 func (*Source_ContainerRegistry) isSource_Source() {}
-
-func (*Source_IotMessage) isSource_Source() {}
-
-func (*Source_IotBrokerMessage) isSource_Source() {}
 
 func (*Source_TelegramMessage) isSource_Source() {}
 
@@ -1219,143 +1185,6 @@ func (x *Logging) GetBatchSettings() *BatchSettings {
 	return nil
 }
 
-// Triggers on IoT Core events matching the specified filters.
-type IoTMessage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// ID of the IoT Core registry.
-	RegistryId string `protobuf:"bytes,1,opt,name=registry_id,json=registryId,proto3" json:"registry_id,omitempty"`
-	// ID of the IoT Core device in the registry.
-	DeviceId string `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
-	// MQTT topic whose messages activate the trigger.
-	MqttTopic string `protobuf:"bytes,3,opt,name=mqtt_topic,json=mqttTopic,proto3" json:"mqtt_topic,omitempty"`
-	// Batch settings for processing events.
-	BatchSettings *BatchSettings `protobuf:"bytes,4,opt,name=batch_settings,json=batchSettings,proto3" json:"batch_settings,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *IoTMessage) Reset() {
-	*x = IoTMessage{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[10]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *IoTMessage) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*IoTMessage) ProtoMessage() {}
-
-func (x *IoTMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[10]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use IoTMessage.ProtoReflect.Descriptor instead.
-func (*IoTMessage) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{10}
-}
-
-func (x *IoTMessage) GetRegistryId() string {
-	if x != nil {
-		return x.RegistryId
-	}
-	return ""
-}
-
-func (x *IoTMessage) GetDeviceId() string {
-	if x != nil {
-		return x.DeviceId
-	}
-	return ""
-}
-
-func (x *IoTMessage) GetMqttTopic() string {
-	if x != nil {
-		return x.MqttTopic
-	}
-	return ""
-}
-
-func (x *IoTMessage) GetBatchSettings() *BatchSettings {
-	if x != nil {
-		return x.BatchSettings
-	}
-	return nil
-}
-
-// Triggers on IoT Core Broker events matching the specified filters.
-type IoTBrokerMessage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// ID of the IoT Core broker.
-	BrokerId string `protobuf:"bytes,1,opt,name=broker_id,json=brokerId,proto3" json:"broker_id,omitempty"`
-	// MQTT topic whose messages activate the trigger.
-	MqttTopic string `protobuf:"bytes,2,opt,name=mqtt_topic,json=mqttTopic,proto3" json:"mqtt_topic,omitempty"` // MQTT wildcards with '#' and '+'
-	// Batch settings for processing events.
-	BatchSettings *BatchSettings `protobuf:"bytes,3,opt,name=batch_settings,json=batchSettings,proto3" json:"batch_settings,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *IoTBrokerMessage) Reset() {
-	*x = IoTBrokerMessage{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[11]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *IoTBrokerMessage) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*IoTBrokerMessage) ProtoMessage() {}
-
-func (x *IoTBrokerMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[11]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use IoTBrokerMessage.ProtoReflect.Descriptor instead.
-func (*IoTBrokerMessage) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{11}
-}
-
-func (x *IoTBrokerMessage) GetBrokerId() string {
-	if x != nil {
-		return x.BrokerId
-	}
-	return ""
-}
-
-func (x *IoTBrokerMessage) GetMqttTopic() string {
-	if x != nil {
-		return x.MqttTopic
-	}
-	return ""
-}
-
-func (x *IoTBrokerMessage) GetBatchSettings() *BatchSettings {
-	if x != nil {
-		return x.BatchSettings
-	}
-	return nil
-}
-
 type TelegramMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// input only, always empty in output.
@@ -1373,7 +1202,7 @@ type TelegramMessage struct {
 
 func (x *TelegramMessage) Reset() {
 	*x = TelegramMessage{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[12]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1385,7 +1214,7 @@ func (x *TelegramMessage) String() string {
 func (*TelegramMessage) ProtoMessage() {}
 
 func (x *TelegramMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[12]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1398,7 +1227,7 @@ func (x *TelegramMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TelegramMessage.ProtoReflect.Descriptor instead.
 func (*TelegramMessage) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{12}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *TelegramMessage) GetBotToken() string {
@@ -1438,7 +1267,7 @@ type MaxMessage struct {
 
 func (x *MaxMessage) Reset() {
 	*x = MaxMessage{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[13]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1450,7 +1279,7 @@ func (x *MaxMessage) String() string {
 func (*MaxMessage) ProtoMessage() {}
 
 func (x *MaxMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[13]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1463,7 +1292,7 @@ func (x *MaxMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MaxMessage.ProtoReflect.Descriptor instead.
 func (*MaxMessage) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{13}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *MaxMessage) GetBotToken() string {
@@ -1509,7 +1338,7 @@ type YandexMessenger struct {
 
 func (x *YandexMessenger) Reset() {
 	*x = YandexMessenger{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[14]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1521,7 +1350,7 @@ func (x *YandexMessenger) String() string {
 func (*YandexMessenger) ProtoMessage() {}
 
 func (x *YandexMessenger) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[14]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1534,7 +1363,7 @@ func (x *YandexMessenger) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use YandexMessenger.ProtoReflect.Descriptor instead.
 func (*YandexMessenger) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{14}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *YandexMessenger) GetOauthToken() string {
@@ -1595,7 +1424,7 @@ type YandexForms struct {
 
 func (x *YandexForms) Reset() {
 	*x = YandexForms{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[15]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1607,7 +1436,7 @@ func (x *YandexForms) String() string {
 func (*YandexForms) ProtoMessage() {}
 
 func (x *YandexForms) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[15]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1620,7 +1449,7 @@ func (x *YandexForms) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use YandexForms.ProtoReflect.Descriptor instead.
 func (*YandexForms) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{15}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *YandexForms) GetSurveyId() string {
@@ -1697,7 +1526,7 @@ type VkMessenger struct {
 
 func (x *VkMessenger) Reset() {
 	*x = VkMessenger{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[16]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1709,7 +1538,7 @@ func (x *VkMessenger) String() string {
 func (*VkMessenger) ProtoMessage() {}
 
 func (x *VkMessenger) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[16]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1722,7 +1551,7 @@ func (x *VkMessenger) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VkMessenger.ProtoReflect.Descriptor instead.
 func (*VkMessenger) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{16}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *VkMessenger) GetBotToken() string {
@@ -1769,7 +1598,7 @@ type Action struct {
 
 func (x *Action) Reset() {
 	*x = Action{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[17]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1781,7 +1610,7 @@ func (x *Action) String() string {
 func (*Action) ProtoMessage() {}
 
 func (x *Action) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[17]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1794,7 +1623,7 @@ func (x *Action) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Action.ProtoReflect.Descriptor instead.
 func (*Action) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{17}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Action) GetAction() isAction_Action {
@@ -1929,7 +1758,7 @@ type Filter struct {
 
 func (x *Filter) Reset() {
 	*x = Filter{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[18]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1941,7 +1770,7 @@ func (x *Filter) String() string {
 func (*Filter) ProtoMessage() {}
 
 func (x *Filter) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[18]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1954,7 +1783,7 @@ func (x *Filter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Filter.ProtoReflect.Descriptor instead.
 func (*Filter) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{18}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Filter) GetCondition() isFilter_Condition {
@@ -1998,7 +1827,7 @@ type Transformer struct {
 
 func (x *Transformer) Reset() {
 	*x = Transformer{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[19]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2010,7 +1839,7 @@ func (x *Transformer) String() string {
 func (*Transformer) ProtoMessage() {}
 
 func (x *Transformer) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[19]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2023,7 +1852,7 @@ func (x *Transformer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Transformer.ProtoReflect.Descriptor instead.
 func (*Transformer) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{19}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *Transformer) GetTransformer() isTransformer_Transformer {
@@ -2070,7 +1899,7 @@ type InvokeFunction struct {
 
 func (x *InvokeFunction) Reset() {
 	*x = InvokeFunction{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[20]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2082,7 +1911,7 @@ func (x *InvokeFunction) String() string {
 func (*InvokeFunction) ProtoMessage() {}
 
 func (x *InvokeFunction) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[20]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2095,7 +1924,7 @@ func (x *InvokeFunction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvokeFunction.ProtoReflect.Descriptor instead.
 func (*InvokeFunction) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{20}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *InvokeFunction) GetFunctionId() string {
@@ -2135,7 +1964,7 @@ type InvokeContainer struct {
 
 func (x *InvokeContainer) Reset() {
 	*x = InvokeContainer{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[21]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2147,7 +1976,7 @@ func (x *InvokeContainer) String() string {
 func (*InvokeContainer) ProtoMessage() {}
 
 func (x *InvokeContainer) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[21]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2160,7 +1989,7 @@ func (x *InvokeContainer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvokeContainer.ProtoReflect.Descriptor instead.
 func (*InvokeContainer) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{21}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *InvokeContainer) GetContainerId() string {
@@ -2198,7 +2027,7 @@ type StartWorkflow struct {
 
 func (x *StartWorkflow) Reset() {
 	*x = StartWorkflow{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[22]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2210,7 +2039,7 @@ func (x *StartWorkflow) String() string {
 func (*StartWorkflow) ProtoMessage() {}
 
 func (x *StartWorkflow) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[22]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2223,7 +2052,7 @@ func (x *StartWorkflow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartWorkflow.ProtoReflect.Descriptor instead.
 func (*StartWorkflow) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{22}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *StartWorkflow) GetWorkflowId() string {
@@ -2256,7 +2085,7 @@ type GatewayWebsocketBroadcast struct {
 
 func (x *GatewayWebsocketBroadcast) Reset() {
 	*x = GatewayWebsocketBroadcast{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[23]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2268,7 +2097,7 @@ func (x *GatewayWebsocketBroadcast) String() string {
 func (*GatewayWebsocketBroadcast) ProtoMessage() {}
 
 func (x *GatewayWebsocketBroadcast) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[23]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2281,7 +2110,7 @@ func (x *GatewayWebsocketBroadcast) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GatewayWebsocketBroadcast.ProtoReflect.Descriptor instead.
 func (*GatewayWebsocketBroadcast) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{23}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GatewayWebsocketBroadcast) GetGatewayId() string {
@@ -2315,7 +2144,7 @@ type AgentRuntimeCall struct {
 
 func (x *AgentRuntimeCall) Reset() {
 	*x = AgentRuntimeCall{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[24]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2327,7 +2156,7 @@ func (x *AgentRuntimeCall) String() string {
 func (*AgentRuntimeCall) ProtoMessage() {}
 
 func (x *AgentRuntimeCall) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[24]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2340,7 +2169,7 @@ func (x *AgentRuntimeCall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentRuntimeCall.ProtoReflect.Descriptor instead.
 func (*AgentRuntimeCall) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{24}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *AgentRuntimeCall) GetChannelId() string {
@@ -2363,7 +2192,7 @@ type RetryPolicy struct {
 
 func (x *RetryPolicy) Reset() {
 	*x = RetryPolicy{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[25]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2375,7 +2204,7 @@ func (x *RetryPolicy) String() string {
 func (*RetryPolicy) ProtoMessage() {}
 
 func (x *RetryPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[25]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2388,7 +2217,7 @@ func (x *RetryPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryPolicy.ProtoReflect.Descriptor instead.
 func (*RetryPolicy) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{25}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *RetryPolicy) GetRetryAttempts() int64 {
@@ -2418,7 +2247,7 @@ type DeadLetter struct {
 
 func (x *DeadLetter) Reset() {
 	*x = DeadLetter{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[26]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2430,7 +2259,7 @@ func (x *DeadLetter) String() string {
 func (*DeadLetter) ProtoMessage() {}
 
 func (x *DeadLetter) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[26]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2443,7 +2272,7 @@ func (x *DeadLetter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeadLetter.ProtoReflect.Descriptor instead.
 func (*DeadLetter) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{26}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *DeadLetter) GetDeadLetter() isDeadLetter_DeadLetter {
@@ -2491,7 +2320,7 @@ type BatchSettings struct {
 
 func (x *BatchSettings) Reset() {
 	*x = BatchSettings{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[27]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2503,7 +2332,7 @@ func (x *BatchSettings) String() string {
 func (*BatchSettings) ProtoMessage() {}
 
 func (x *BatchSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[27]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2516,7 +2345,7 @@ func (x *BatchSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchSettings.ProtoReflect.Descriptor instead.
 func (*BatchSettings) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{27}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *BatchSettings) GetMaxCount() int64 {
@@ -2556,7 +2385,7 @@ type PutQueueMessage struct {
 
 func (x *PutQueueMessage) Reset() {
 	*x = PutQueueMessage{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[28]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2568,7 +2397,7 @@ func (x *PutQueueMessage) String() string {
 func (*PutQueueMessage) ProtoMessage() {}
 
 func (x *PutQueueMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[28]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2581,7 +2410,7 @@ func (x *PutQueueMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutQueueMessage.ProtoReflect.Descriptor instead.
 func (*PutQueueMessage) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{28}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *PutQueueMessage) GetQueueArn() string {
@@ -2618,7 +2447,7 @@ type ObjectStorageBucketSettings struct {
 
 func (x *ObjectStorageBucketSettings) Reset() {
 	*x = ObjectStorageBucketSettings{}
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[29]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2630,7 +2459,7 @@ func (x *ObjectStorageBucketSettings) String() string {
 func (*ObjectStorageBucketSettings) ProtoMessage() {}
 
 func (x *ObjectStorageBucketSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[29]
+	mi := &file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2643,7 +2472,7 @@ func (x *ObjectStorageBucketSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObjectStorageBucketSettings.ProtoReflect.Descriptor instead.
 func (*ObjectStorageBucketSettings) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{29}
+	return file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ObjectStorageBucketSettings) GetBucketId() string {
@@ -2689,8 +2518,7 @@ const file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDesc = "" +
 	"\bCREATING\x10\x03\x12\f\n" +
 	"\bDELETING\x10\x04\x12\f\n" +
 	"\bUPDATING\x10\x05\x12\t\n" +
-	"\x05ERROR\x10\x06J\x04\b\a\x10\b\"\x95\n" +
-	"\n" +
+	"\x05ERROR\x10\x06J\x04\b\a\x10\b\"\xfb\b\n" +
 	"\x06Source\x12B\n" +
 	"\x05timer\x18\x01 \x01(\v2*.yandex.cloud.serverless.triggers.v2.TimerH\x00R\x05timer\x12<\n" +
 	"\x03ymq\x18\x02 \x01(\v2(.yandex.cloud.serverless.triggers.v2.YMQH\x00R\x03ymq\x12<\n" +
@@ -2699,10 +2527,7 @@ const file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDesc = "" +
 	"\x0ebilling_budget\x18\x05 \x01(\v22.yandex.cloud.serverless.triggers.v2.BillingBudgetH\x00R\rbillingBudget\x12H\n" +
 	"\alogging\x18\a \x01(\v2,.yandex.cloud.serverless.triggers.v2.LoggingH\x00R\alogging\x12[\n" +
 	"\x0eobject_storage\x18\b \x01(\v22.yandex.cloud.serverless.triggers.v2.ObjectStorageH\x00R\robjectStorage\x12g\n" +
-	"\x12container_registry\x18\t \x01(\v26.yandex.cloud.serverless.triggers.v2.ContainerRegistryH\x00R\x11containerRegistry\x12R\n" +
-	"\viot_message\x18\v \x01(\v2/.yandex.cloud.serverless.triggers.v2.IoTMessageH\x00R\n" +
-	"iotMessage\x12e\n" +
-	"\x12iot_broker_message\x18\f \x01(\v25.yandex.cloud.serverless.triggers.v2.IoTBrokerMessageH\x00R\x10iotBrokerMessage\x12a\n" +
+	"\x12container_registry\x18\t \x01(\v26.yandex.cloud.serverless.triggers.v2.ContainerRegistryH\x00R\x11containerRegistry\x12a\n" +
 	"\x10telegram_message\x18\r \x01(\v24.yandex.cloud.serverless.triggers.v2.TelegramMessageH\x00R\x0ftelegramMessage\x12a\n" +
 	"\x10yandex_messenger\x18\x0e \x01(\v24.yandex.cloud.serverless.triggers.v2.YandexMessengerH\x00R\x0fyandexMessenger\x12R\n" +
 	"\vmax_message\x18\x0f \x01(\v2/.yandex.cloud.serverless.triggers.v2.MaxMessageH\x00R\n" +
@@ -2710,7 +2535,7 @@ const file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDesc = "" +
 	"\fyandex_forms\x18\x10 \x01(\v20.yandex.cloud.serverless.triggers.v2.YandexFormsH\x00R\vyandexForms\x12U\n" +
 	"\fvk_messenger\x18\x11 \x01(\v20.yandex.cloud.serverless.triggers.v2.VkMessengerH\x00R\vvkMessengerB\x0e\n" +
 	"\x06source\x12\x04\xc0\xc11\x01J\x04\b\x06\x10\aJ\x04\b\n" +
-	"\x10\v\"e\n" +
+	"\x10\rR\viot_messageR\x12iot_broker_message\"e\n" +
 	"\x05Timer\x126\n" +
 	"\x0fcron_expression\x18\x01 \x01(\tB\r\xe8\xc71\x01\x8a\xc81\x05<=100R\x0ecronExpression\x12$\n" +
 	"\apayload\x18\x02 \x01(\tB\n" +
@@ -2758,20 +2583,7 @@ const file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDesc = "" +
 	"\vstream_name\x18\x04 \x03(\tB*\xf2\xc71\x1d|[a-z][-a-z0-9]{1,61}[a-z0-9]\x82\xc81\x05<=100R\n" +
 	"streamName\x12I\n" +
 	"\x06levels\x18\x05 \x03(\x0e2'.yandex.cloud.logging.v1.LogLevel.LevelB\b\x82\xc81\x04<=10R\x06levels\x12Y\n" +
-	"\x0ebatch_settings\x18\x06 \x01(\v22.yandex.cloud.serverless.triggers.v2.BatchSettingsR\rbatchSettings\"\xca\x01\n" +
-	"\n" +
-	"IoTMessage\x12%\n" +
-	"\vregistry_id\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\n" +
-	"registryId\x12\x1b\n" +
-	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\x1d\n" +
-	"\n" +
-	"mqtt_topic\x18\x03 \x01(\tR\tmqttTopic\x12Y\n" +
-	"\x0ebatch_settings\x18\x04 \x01(\v22.yandex.cloud.serverless.triggers.v2.BatchSettingsR\rbatchSettings\"\xaf\x01\n" +
-	"\x10IoTBrokerMessage\x12!\n" +
-	"\tbroker_id\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\bbrokerId\x12\x1d\n" +
-	"\n" +
-	"mqtt_topic\x18\x02 \x01(\tR\tmqttTopic\x12Y\n" +
-	"\x0ebatch_settings\x18\x03 \x01(\v22.yandex.cloud.serverless.triggers.v2.BatchSettingsR\rbatchSettings\"m\n" +
+	"\x0ebatch_settings\x18\x06 \x01(\v22.yandex.cloud.serverless.triggers.v2.BatchSettingsR\rbatchSettings\"m\n" +
 	"\x0fTelegramMessage\x12\x1b\n" +
 	"\tbot_token\x18\x01 \x01(\tR\bbotToken\x12'\n" +
 	"\x0fallowed_updates\x18\x02 \x03(\tR\x0eallowedUpdates\x12\x14\n" +
@@ -2888,7 +2700,7 @@ func file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDescGZIP() []byte
 }
 
 var file_yandex_cloud_serverless_triggers_v2_trigger_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_yandex_cloud_serverless_triggers_v2_trigger_proto_goTypes = []any{
 	(ObjectStorageEventType)(0),         // 0: yandex.cloud.serverless.triggers.v2.ObjectStorageEventType
 	(ContainerRegistryEventType)(0),     // 1: yandex.cloud.serverless.triggers.v2.ContainerRegistryEventType
@@ -2903,37 +2715,35 @@ var file_yandex_cloud_serverless_triggers_v2_trigger_proto_goTypes = []any{
 	(*ObjectStorage)(nil),               // 10: yandex.cloud.serverless.triggers.v2.ObjectStorage
 	(*ContainerRegistry)(nil),           // 11: yandex.cloud.serverless.triggers.v2.ContainerRegistry
 	(*Logging)(nil),                     // 12: yandex.cloud.serverless.triggers.v2.Logging
-	(*IoTMessage)(nil),                  // 13: yandex.cloud.serverless.triggers.v2.IoTMessage
-	(*IoTBrokerMessage)(nil),            // 14: yandex.cloud.serverless.triggers.v2.IoTBrokerMessage
-	(*TelegramMessage)(nil),             // 15: yandex.cloud.serverless.triggers.v2.TelegramMessage
-	(*MaxMessage)(nil),                  // 16: yandex.cloud.serverless.triggers.v2.MaxMessage
-	(*YandexMessenger)(nil),             // 17: yandex.cloud.serverless.triggers.v2.YandexMessenger
-	(*YandexForms)(nil),                 // 18: yandex.cloud.serverless.triggers.v2.YandexForms
-	(*VkMessenger)(nil),                 // 19: yandex.cloud.serverless.triggers.v2.VkMessenger
-	(*Action)(nil),                      // 20: yandex.cloud.serverless.triggers.v2.Action
-	(*Filter)(nil),                      // 21: yandex.cloud.serverless.triggers.v2.Filter
-	(*Transformer)(nil),                 // 22: yandex.cloud.serverless.triggers.v2.Transformer
-	(*InvokeFunction)(nil),              // 23: yandex.cloud.serverless.triggers.v2.InvokeFunction
-	(*InvokeContainer)(nil),             // 24: yandex.cloud.serverless.triggers.v2.InvokeContainer
-	(*StartWorkflow)(nil),               // 25: yandex.cloud.serverless.triggers.v2.StartWorkflow
-	(*GatewayWebsocketBroadcast)(nil),   // 26: yandex.cloud.serverless.triggers.v2.GatewayWebsocketBroadcast
-	(*AgentRuntimeCall)(nil),            // 27: yandex.cloud.serverless.triggers.v2.AgentRuntimeCall
-	(*RetryPolicy)(nil),                 // 28: yandex.cloud.serverless.triggers.v2.RetryPolicy
-	(*DeadLetter)(nil),                  // 29: yandex.cloud.serverless.triggers.v2.DeadLetter
-	(*BatchSettings)(nil),               // 30: yandex.cloud.serverless.triggers.v2.BatchSettings
-	(*PutQueueMessage)(nil),             // 31: yandex.cloud.serverless.triggers.v2.PutQueueMessage
-	(*ObjectStorageBucketSettings)(nil), // 32: yandex.cloud.serverless.triggers.v2.ObjectStorageBucketSettings
-	nil,                                 // 33: yandex.cloud.serverless.triggers.v2.Trigger.LabelsEntry
-	nil,                                 // 34: yandex.cloud.serverless.triggers.v2.PutQueueMessage.MessageAttributesEntry
-	(*timestamppb.Timestamp)(nil),       // 35: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),         // 36: google.protobuf.Duration
-	(v1.LogLevel_Level)(0),              // 37: yandex.cloud.logging.v1.LogLevel.Level
+	(*TelegramMessage)(nil),             // 13: yandex.cloud.serverless.triggers.v2.TelegramMessage
+	(*MaxMessage)(nil),                  // 14: yandex.cloud.serverless.triggers.v2.MaxMessage
+	(*YandexMessenger)(nil),             // 15: yandex.cloud.serverless.triggers.v2.YandexMessenger
+	(*YandexForms)(nil),                 // 16: yandex.cloud.serverless.triggers.v2.YandexForms
+	(*VkMessenger)(nil),                 // 17: yandex.cloud.serverless.triggers.v2.VkMessenger
+	(*Action)(nil),                      // 18: yandex.cloud.serverless.triggers.v2.Action
+	(*Filter)(nil),                      // 19: yandex.cloud.serverless.triggers.v2.Filter
+	(*Transformer)(nil),                 // 20: yandex.cloud.serverless.triggers.v2.Transformer
+	(*InvokeFunction)(nil),              // 21: yandex.cloud.serverless.triggers.v2.InvokeFunction
+	(*InvokeContainer)(nil),             // 22: yandex.cloud.serverless.triggers.v2.InvokeContainer
+	(*StartWorkflow)(nil),               // 23: yandex.cloud.serverless.triggers.v2.StartWorkflow
+	(*GatewayWebsocketBroadcast)(nil),   // 24: yandex.cloud.serverless.triggers.v2.GatewayWebsocketBroadcast
+	(*AgentRuntimeCall)(nil),            // 25: yandex.cloud.serverless.triggers.v2.AgentRuntimeCall
+	(*RetryPolicy)(nil),                 // 26: yandex.cloud.serverless.triggers.v2.RetryPolicy
+	(*DeadLetter)(nil),                  // 27: yandex.cloud.serverless.triggers.v2.DeadLetter
+	(*BatchSettings)(nil),               // 28: yandex.cloud.serverless.triggers.v2.BatchSettings
+	(*PutQueueMessage)(nil),             // 29: yandex.cloud.serverless.triggers.v2.PutQueueMessage
+	(*ObjectStorageBucketSettings)(nil), // 30: yandex.cloud.serverless.triggers.v2.ObjectStorageBucketSettings
+	nil,                                 // 31: yandex.cloud.serverless.triggers.v2.Trigger.LabelsEntry
+	nil,                                 // 32: yandex.cloud.serverless.triggers.v2.PutQueueMessage.MessageAttributesEntry
+	(*timestamppb.Timestamp)(nil),       // 33: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),         // 34: google.protobuf.Duration
+	(v1.LogLevel_Level)(0),              // 35: yandex.cloud.logging.v1.LogLevel.Level
 }
 var file_yandex_cloud_serverless_triggers_v2_trigger_proto_depIdxs = []int32{
-	35, // 0: yandex.cloud.serverless.triggers.v2.Trigger.created_at:type_name -> google.protobuf.Timestamp
-	33, // 1: yandex.cloud.serverless.triggers.v2.Trigger.labels:type_name -> yandex.cloud.serverless.triggers.v2.Trigger.LabelsEntry
+	33, // 0: yandex.cloud.serverless.triggers.v2.Trigger.created_at:type_name -> google.protobuf.Timestamp
+	31, // 1: yandex.cloud.serverless.triggers.v2.Trigger.labels:type_name -> yandex.cloud.serverless.triggers.v2.Trigger.LabelsEntry
 	4,  // 2: yandex.cloud.serverless.triggers.v2.Trigger.source:type_name -> yandex.cloud.serverless.triggers.v2.Source
-	20, // 3: yandex.cloud.serverless.triggers.v2.Trigger.action:type_name -> yandex.cloud.serverless.triggers.v2.Action
+	18, // 3: yandex.cloud.serverless.triggers.v2.Trigger.action:type_name -> yandex.cloud.serverless.triggers.v2.Action
 	2,  // 4: yandex.cloud.serverless.triggers.v2.Trigger.status:type_name -> yandex.cloud.serverless.triggers.v2.Trigger.Status
 	5,  // 5: yandex.cloud.serverless.triggers.v2.Source.timer:type_name -> yandex.cloud.serverless.triggers.v2.Timer
 	6,  // 6: yandex.cloud.serverless.triggers.v2.Source.ymq:type_name -> yandex.cloud.serverless.triggers.v2.YMQ
@@ -2943,44 +2753,40 @@ var file_yandex_cloud_serverless_triggers_v2_trigger_proto_depIdxs = []int32{
 	12, // 10: yandex.cloud.serverless.triggers.v2.Source.logging:type_name -> yandex.cloud.serverless.triggers.v2.Logging
 	10, // 11: yandex.cloud.serverless.triggers.v2.Source.object_storage:type_name -> yandex.cloud.serverless.triggers.v2.ObjectStorage
 	11, // 12: yandex.cloud.serverless.triggers.v2.Source.container_registry:type_name -> yandex.cloud.serverless.triggers.v2.ContainerRegistry
-	13, // 13: yandex.cloud.serverless.triggers.v2.Source.iot_message:type_name -> yandex.cloud.serverless.triggers.v2.IoTMessage
-	14, // 14: yandex.cloud.serverless.triggers.v2.Source.iot_broker_message:type_name -> yandex.cloud.serverless.triggers.v2.IoTBrokerMessage
-	15, // 15: yandex.cloud.serverless.triggers.v2.Source.telegram_message:type_name -> yandex.cloud.serverless.triggers.v2.TelegramMessage
-	17, // 16: yandex.cloud.serverless.triggers.v2.Source.yandex_messenger:type_name -> yandex.cloud.serverless.triggers.v2.YandexMessenger
-	16, // 17: yandex.cloud.serverless.triggers.v2.Source.max_message:type_name -> yandex.cloud.serverless.triggers.v2.MaxMessage
-	18, // 18: yandex.cloud.serverless.triggers.v2.Source.yandex_forms:type_name -> yandex.cloud.serverless.triggers.v2.YandexForms
-	19, // 19: yandex.cloud.serverless.triggers.v2.Source.vk_messenger:type_name -> yandex.cloud.serverless.triggers.v2.VkMessenger
-	30, // 20: yandex.cloud.serverless.triggers.v2.YMQ.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
-	36, // 21: yandex.cloud.serverless.triggers.v2.YMQ.visibility_timeout:type_name -> google.protobuf.Duration
-	30, // 22: yandex.cloud.serverless.triggers.v2.YDS.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
-	32, // 23: yandex.cloud.serverless.triggers.v2.Mail.attachments_bucket:type_name -> yandex.cloud.serverless.triggers.v2.ObjectStorageBucketSettings
-	30, // 24: yandex.cloud.serverless.triggers.v2.Mail.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
-	0,  // 25: yandex.cloud.serverless.triggers.v2.ObjectStorage.event_type:type_name -> yandex.cloud.serverless.triggers.v2.ObjectStorageEventType
-	30, // 26: yandex.cloud.serverless.triggers.v2.ObjectStorage.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
-	1,  // 27: yandex.cloud.serverless.triggers.v2.ContainerRegistry.event_type:type_name -> yandex.cloud.serverless.triggers.v2.ContainerRegistryEventType
-	30, // 28: yandex.cloud.serverless.triggers.v2.ContainerRegistry.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
-	37, // 29: yandex.cloud.serverless.triggers.v2.Logging.levels:type_name -> yandex.cloud.logging.v1.LogLevel.Level
-	30, // 30: yandex.cloud.serverless.triggers.v2.Logging.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
-	30, // 31: yandex.cloud.serverless.triggers.v2.IoTMessage.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
-	30, // 32: yandex.cloud.serverless.triggers.v2.IoTBrokerMessage.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
-	24, // 33: yandex.cloud.serverless.triggers.v2.Action.invoke_container:type_name -> yandex.cloud.serverless.triggers.v2.InvokeContainer
-	23, // 34: yandex.cloud.serverless.triggers.v2.Action.invoke_function:type_name -> yandex.cloud.serverless.triggers.v2.InvokeFunction
-	26, // 35: yandex.cloud.serverless.triggers.v2.Action.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v2.GatewayWebsocketBroadcast
-	25, // 36: yandex.cloud.serverless.triggers.v2.Action.start_workflow:type_name -> yandex.cloud.serverless.triggers.v2.StartWorkflow
-	27, // 37: yandex.cloud.serverless.triggers.v2.Action.agent_runtime_call:type_name -> yandex.cloud.serverless.triggers.v2.AgentRuntimeCall
-	21, // 38: yandex.cloud.serverless.triggers.v2.Action.filter:type_name -> yandex.cloud.serverless.triggers.v2.Filter
-	22, // 39: yandex.cloud.serverless.triggers.v2.Action.transformer:type_name -> yandex.cloud.serverless.triggers.v2.Transformer
-	28, // 40: yandex.cloud.serverless.triggers.v2.Action.retry_policy:type_name -> yandex.cloud.serverless.triggers.v2.RetryPolicy
-	29, // 41: yandex.cloud.serverless.triggers.v2.Action.dead_letter:type_name -> yandex.cloud.serverless.triggers.v2.DeadLetter
-	36, // 42: yandex.cloud.serverless.triggers.v2.RetryPolicy.interval:type_name -> google.protobuf.Duration
-	31, // 43: yandex.cloud.serverless.triggers.v2.DeadLetter.dead_letter_queue:type_name -> yandex.cloud.serverless.triggers.v2.PutQueueMessage
-	36, // 44: yandex.cloud.serverless.triggers.v2.BatchSettings.cutoff:type_name -> google.protobuf.Duration
-	34, // 45: yandex.cloud.serverless.triggers.v2.PutQueueMessage.message_attributes:type_name -> yandex.cloud.serverless.triggers.v2.PutQueueMessage.MessageAttributesEntry
-	46, // [46:46] is the sub-list for method output_type
-	46, // [46:46] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	13, // 13: yandex.cloud.serverless.triggers.v2.Source.telegram_message:type_name -> yandex.cloud.serverless.triggers.v2.TelegramMessage
+	15, // 14: yandex.cloud.serverless.triggers.v2.Source.yandex_messenger:type_name -> yandex.cloud.serverless.triggers.v2.YandexMessenger
+	14, // 15: yandex.cloud.serverless.triggers.v2.Source.max_message:type_name -> yandex.cloud.serverless.triggers.v2.MaxMessage
+	16, // 16: yandex.cloud.serverless.triggers.v2.Source.yandex_forms:type_name -> yandex.cloud.serverless.triggers.v2.YandexForms
+	17, // 17: yandex.cloud.serverless.triggers.v2.Source.vk_messenger:type_name -> yandex.cloud.serverless.triggers.v2.VkMessenger
+	28, // 18: yandex.cloud.serverless.triggers.v2.YMQ.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
+	34, // 19: yandex.cloud.serverless.triggers.v2.YMQ.visibility_timeout:type_name -> google.protobuf.Duration
+	28, // 20: yandex.cloud.serverless.triggers.v2.YDS.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
+	30, // 21: yandex.cloud.serverless.triggers.v2.Mail.attachments_bucket:type_name -> yandex.cloud.serverless.triggers.v2.ObjectStorageBucketSettings
+	28, // 22: yandex.cloud.serverless.triggers.v2.Mail.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
+	0,  // 23: yandex.cloud.serverless.triggers.v2.ObjectStorage.event_type:type_name -> yandex.cloud.serverless.triggers.v2.ObjectStorageEventType
+	28, // 24: yandex.cloud.serverless.triggers.v2.ObjectStorage.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
+	1,  // 25: yandex.cloud.serverless.triggers.v2.ContainerRegistry.event_type:type_name -> yandex.cloud.serverless.triggers.v2.ContainerRegistryEventType
+	28, // 26: yandex.cloud.serverless.triggers.v2.ContainerRegistry.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
+	35, // 27: yandex.cloud.serverless.triggers.v2.Logging.levels:type_name -> yandex.cloud.logging.v1.LogLevel.Level
+	28, // 28: yandex.cloud.serverless.triggers.v2.Logging.batch_settings:type_name -> yandex.cloud.serverless.triggers.v2.BatchSettings
+	22, // 29: yandex.cloud.serverless.triggers.v2.Action.invoke_container:type_name -> yandex.cloud.serverless.triggers.v2.InvokeContainer
+	21, // 30: yandex.cloud.serverless.triggers.v2.Action.invoke_function:type_name -> yandex.cloud.serverless.triggers.v2.InvokeFunction
+	24, // 31: yandex.cloud.serverless.triggers.v2.Action.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v2.GatewayWebsocketBroadcast
+	23, // 32: yandex.cloud.serverless.triggers.v2.Action.start_workflow:type_name -> yandex.cloud.serverless.triggers.v2.StartWorkflow
+	25, // 33: yandex.cloud.serverless.triggers.v2.Action.agent_runtime_call:type_name -> yandex.cloud.serverless.triggers.v2.AgentRuntimeCall
+	19, // 34: yandex.cloud.serverless.triggers.v2.Action.filter:type_name -> yandex.cloud.serverless.triggers.v2.Filter
+	20, // 35: yandex.cloud.serverless.triggers.v2.Action.transformer:type_name -> yandex.cloud.serverless.triggers.v2.Transformer
+	26, // 36: yandex.cloud.serverless.triggers.v2.Action.retry_policy:type_name -> yandex.cloud.serverless.triggers.v2.RetryPolicy
+	27, // 37: yandex.cloud.serverless.triggers.v2.Action.dead_letter:type_name -> yandex.cloud.serverless.triggers.v2.DeadLetter
+	34, // 38: yandex.cloud.serverless.triggers.v2.RetryPolicy.interval:type_name -> google.protobuf.Duration
+	29, // 39: yandex.cloud.serverless.triggers.v2.DeadLetter.dead_letter_queue:type_name -> yandex.cloud.serverless.triggers.v2.PutQueueMessage
+	34, // 40: yandex.cloud.serverless.triggers.v2.BatchSettings.cutoff:type_name -> google.protobuf.Duration
+	32, // 41: yandex.cloud.serverless.triggers.v2.PutQueueMessage.message_attributes:type_name -> yandex.cloud.serverless.triggers.v2.PutQueueMessage.MessageAttributesEntry
+	42, // [42:42] is the sub-list for method output_type
+	42, // [42:42] is the sub-list for method input_type
+	42, // [42:42] is the sub-list for extension type_name
+	42, // [42:42] is the sub-list for extension extendee
+	0,  // [0:42] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_serverless_triggers_v2_trigger_proto_init() }
@@ -2997,32 +2803,30 @@ func file_yandex_cloud_serverless_triggers_v2_trigger_proto_init() {
 		(*Source_Logging)(nil),
 		(*Source_ObjectStorage)(nil),
 		(*Source_ContainerRegistry)(nil),
-		(*Source_IotMessage)(nil),
-		(*Source_IotBrokerMessage)(nil),
 		(*Source_TelegramMessage)(nil),
 		(*Source_YandexMessenger)(nil),
 		(*Source_MaxMessage)(nil),
 		(*Source_YandexForms)(nil),
 		(*Source_VkMessenger)(nil),
 	}
-	file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[15].OneofWrappers = []any{
+	file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[13].OneofWrappers = []any{
 		(*YandexForms_OrganizationId)(nil),
 		(*YandexForms_CloudOrganizationId)(nil),
 	}
-	file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[17].OneofWrappers = []any{
+	file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[15].OneofWrappers = []any{
 		(*Action_InvokeContainer)(nil),
 		(*Action_InvokeFunction)(nil),
 		(*Action_GatewayWebsocketBroadcast)(nil),
 		(*Action_StartWorkflow)(nil),
 		(*Action_AgentRuntimeCall)(nil),
 	}
-	file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[18].OneofWrappers = []any{
+	file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[16].OneofWrappers = []any{
 		(*Filter_Jq)(nil),
 	}
-	file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[19].OneofWrappers = []any{
+	file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[17].OneofWrappers = []any{
 		(*Transformer_Jq)(nil),
 	}
-	file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[26].OneofWrappers = []any{
+	file_yandex_cloud_serverless_triggers_v2_trigger_proto_msgTypes[24].OneofWrappers = []any{
 		(*DeadLetter_DeadLetterQueue)(nil),
 	}
 	type x struct{}
@@ -3031,7 +2835,7 @@ func file_yandex_cloud_serverless_triggers_v2_trigger_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDesc), len(file_yandex_cloud_serverless_triggers_v2_trigger_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   32,
+			NumMessages:   30,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

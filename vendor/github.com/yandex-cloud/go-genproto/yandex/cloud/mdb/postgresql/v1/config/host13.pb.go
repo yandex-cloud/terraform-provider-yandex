@@ -32,11 +32,11 @@ const (
 	//
 	// Deprecated: Marked as deprecated in yandex/cloud/mdb/postgresql/v1/config/host13.proto.
 	PostgresqlHostConfig13_BACKSLASH_QUOTE PostgresqlHostConfig13_BackslashQuote = 1
-	// Quotation mark can be represented as \'.
+	// Quotation mark can be represented as `\'`.
 	PostgresqlHostConfig13_BACKSLASH_QUOTE_ON PostgresqlHostConfig13_BackslashQuote = 2
-	// Quotation mark can only be represented using the standard SQL syntax ”.
+	// Rejects a single quote escaped with a backslash (`\'`).
 	PostgresqlHostConfig13_BACKSLASH_QUOTE_OFF PostgresqlHostConfig13_BackslashQuote = 3
-	// Representing a quotation mark as \' is only permitted for client encodings where \ is not used for multibyte characters.
+	// Representing a quotation mark as `\'` is only permitted for client encodings where `\` is not used for multibyte characters.
 	PostgresqlHostConfig13_BACKSLASH_QUOTE_SAFE_ENCODING PostgresqlHostConfig13_BackslashQuote = 4
 )
 
@@ -90,7 +90,7 @@ type PostgresqlHostConfig13_ByteaOutput int32
 const (
 	// Not specified.
 	PostgresqlHostConfig13_BYTEA_OUTPUT_UNSPECIFIED PostgresqlHostConfig13_ByteaOutput = 0
-	// Each byte is represented by two hexadecimal characters, e.g., 'SELECT '\xDEADBEEF';'.
+	// Outputs each byte as two hexadecimal digits, prefixed with \x, for example \xdeadbeef.
 	PostgresqlHostConfig13_BYTEA_OUTPUT_HEX PostgresqlHostConfig13_ByteaOutput = 1
 	// Standard PostgreSQL format with ASCII characters only.
 	PostgresqlHostConfig13_BYTEA_OUTPUT_ESCAPED PostgresqlHostConfig13_ByteaOutput = 2
@@ -399,7 +399,8 @@ type PostgresqlHostConfig13_LogStatement int32
 const (
 	// Not specified.
 	PostgresqlHostConfig13_LOG_STATEMENT_UNSPECIFIED PostgresqlHostConfig13_LogStatement = 0
-	// The filter is disabled, no SQL statements are logged.
+	// Disables statement logging through log_statement.
+	// Other logging settings may still log SQL statements.
 	PostgresqlHostConfig13_LOG_STATEMENT_NONE PostgresqlHostConfig13_LogStatement = 1
 	// System logs DDL statements, e.g., CREATE, ALTER, DROP etc.
 	PostgresqlHostConfig13_LOG_STATEMENT_DDL PostgresqlHostConfig13_LogStatement = 2
@@ -461,13 +462,17 @@ const (
 	PostgresqlHostConfig13_TRANSACTION_ISOLATION_UNSPECIFIED PostgresqlHostConfig13_TransactionIsolation = 0
 	// This level behaves like `TRANSACTION_ISOLATION_READ_COMMITTED` in PostgreSQL.
 	PostgresqlHostConfig13_TRANSACTION_ISOLATION_READ_UNCOMMITTED PostgresqlHostConfig13_TransactionIsolation = 1
-	// On this level query sees only data committed before the query began.
+	// An ordinary SELECT sees changes committed by other transactions before the query began
+	// and changes made earlier in its own transaction.
 	PostgresqlHostConfig13_TRANSACTION_ISOLATION_READ_COMMITTED PostgresqlHostConfig13_TransactionIsolation = 2
-	// On this level all subsequent queries in a transaction will see the same rows, that were read by the first `SELECT` or `INSERT` query in this transaction, unchanged (these rows are locked during the first query).
+	// Uses a snapshot taken at the start of the first non-transaction-control statement.
+	// Subsequent queries see the same snapshot and changes made earlier in their own transaction.
+	// Ordinary SELECT queries do not lock the rows they read.
 	PostgresqlHostConfig13_TRANSACTION_ISOLATION_REPEATABLE_READ PostgresqlHostConfig13_TransactionIsolation = 3
-	// This level provides the strictest transaction isolation.
-	// All queries in the current transaction see only the rows that were fixed prior to execution of the first `SELECT` or `INSERT` query in this transaction.
-	// If read and write operations in a concurrent set of serializable transactions overlap and this may cause an inconsistency that is not possible during the serial transaction execution, then one of the transaction will be rolled back, triggering a serialization failure.
+	// Uses a snapshot taken at the start of the first non-transaction-control statement
+	// and sees changes made earlier in its own transaction.
+	// Successful concurrent transactions have the same effect as if they ran one at a time.
+	// Applications must be prepared to retry transactions after serialization failures.
 	PostgresqlHostConfig13_TRANSACTION_ISOLATION_SERIALIZABLE PostgresqlHostConfig13_TransactionIsolation = 4
 )
 

@@ -1288,7 +1288,8 @@ func (x *Metastore) GetClusterId() string {
 // Logging Config.
 type LoggingConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Unsupported. Ignored. Configure monium to enable delivery.
+	// Deprecated. Use monium instead.
+	// On create, true enables Monium delivery to the cluster folder.
 	// To disable delivery on update, clear logging with the logging update mask.
 	//
 	// Deprecated: Marked as deprecated in yandex/cloud/spark/v1/cluster.proto.
@@ -1384,23 +1385,21 @@ type isLoggingConfig_Destination interface {
 }
 
 type LoggingConfig_FolderId struct {
-	// Logs should be written to default log group for specified folder.
-	// Unsupported. Requests specifying this destination are rejected. Use monium instead.
+	// Legacy Cloud Logging folder ID. Ignored on create.
 	//
 	// Deprecated: Marked as deprecated in yandex/cloud/spark/v1/cluster.proto.
 	FolderId string `protobuf:"bytes,2,opt,name=folder_id,json=folderId,proto3,oneof"`
 }
 
 type LoggingConfig_LogGroupId struct {
-	// Logging Group ID.
-	// Unsupported. Requests specifying this destination are rejected. Use monium instead.
+	// Deprecated. Use monium to enable log delivery. This Cloud Logging group ID is ignored on create.
 	//
 	// Deprecated: Marked as deprecated in yandex/cloud/spark/v1/cluster.proto.
 	LogGroupId string `protobuf:"bytes,3,opt,name=log_group_id,json=logGroupId,proto3,oneof"`
 }
 
 type LoggingConfig_Monium struct {
-	// Required to enable log delivery. An empty Monium configuration uses the default cluster.
+	// Enables log delivery to Monium. An empty configuration uses the default cluster.
 	Monium *LoggingConfig_MoniumLoggingConfig `protobuf:"bytes,4,opt,name=monium,proto3,oneof"`
 }
 

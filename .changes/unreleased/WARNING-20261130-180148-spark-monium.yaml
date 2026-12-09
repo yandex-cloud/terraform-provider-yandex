@@ -1,3 +1,0 @@
-kind: WARNING
-body: 'spark: `yandex_spark_cluster` uses Monium logging. Set `logging = { monium = {} }` to enable delivery, or omit `logging` to disable it.'
-time: 2026-11-30T18:01:48.860385+03:00

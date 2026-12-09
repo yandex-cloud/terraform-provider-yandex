@@ -32,11 +32,11 @@ const (
 	//
 	// Deprecated: Marked as deprecated in yandex/cloud/mdb/postgresql/v1/config/host16.proto.
 	PostgresqlHostConfig16_BACKSLASH_QUOTE PostgresqlHostConfig16_BackslashQuote = 1
-	// Quotation mark can be represented as \'.
+	// Quotation mark can be represented as `\'`.
 	PostgresqlHostConfig16_BACKSLASH_QUOTE_ON PostgresqlHostConfig16_BackslashQuote = 2
-	// Quotation mark can only be represented using the standard SQL syntax ”.
+	// Rejects a single quote escaped with a backslash (`\'`).
 	PostgresqlHostConfig16_BACKSLASH_QUOTE_OFF PostgresqlHostConfig16_BackslashQuote = 3
-	// Representing a quotation mark as \' is only permitted for client encodings where \ is not used for multibyte characters.
+	// Representing a quotation mark as `\'` is only permitted for client encodings where `\` is not used for multibyte characters.
 	PostgresqlHostConfig16_BACKSLASH_QUOTE_SAFE_ENCODING PostgresqlHostConfig16_BackslashQuote = 4
 )
 
@@ -90,7 +90,7 @@ type PostgresqlHostConfig16_ByteaOutput int32
 const (
 	// Not specified.
 	PostgresqlHostConfig16_BYTEA_OUTPUT_UNSPECIFIED PostgresqlHostConfig16_ByteaOutput = 0
-	// Each byte is represented by two hexadecimal characters, e.g., 'SELECT '\xDEADBEEF';'.
+	// Outputs each byte as two hexadecimal digits, prefixed with \x, for example \xdeadbeef.
 	PostgresqlHostConfig16_BYTEA_OUTPUT_HEX PostgresqlHostConfig16_ByteaOutput = 1
 	// Standard PostgreSQL format with ASCII characters only.
 	PostgresqlHostConfig16_BYTEA_OUTPUT_ESCAPED PostgresqlHostConfig16_ByteaOutput = 2
@@ -460,7 +460,8 @@ type PostgresqlHostConfig16_LogStatement int32
 const (
 	// Not specified.
 	PostgresqlHostConfig16_LOG_STATEMENT_UNSPECIFIED PostgresqlHostConfig16_LogStatement = 0
-	// The filter is disabled, no SQL statements are logged.
+	// Disables statement logging through log_statement.
+	// Other logging settings may still log SQL statements.
 	PostgresqlHostConfig16_LOG_STATEMENT_NONE PostgresqlHostConfig16_LogStatement = 1
 	// System logs DDL statements, e.g., CREATE, ALTER, DROP etc.
 	PostgresqlHostConfig16_LOG_STATEMENT_DDL PostgresqlHostConfig16_LogStatement = 2
@@ -522,13 +523,17 @@ const (
 	PostgresqlHostConfig16_TRANSACTION_ISOLATION_UNSPECIFIED PostgresqlHostConfig16_TransactionIsolation = 0
 	// This level behaves like `TRANSACTION_ISOLATION_READ_COMMITTED` in PostgreSQL.
 	PostgresqlHostConfig16_TRANSACTION_ISOLATION_READ_UNCOMMITTED PostgresqlHostConfig16_TransactionIsolation = 1
-	// On this level query sees only data committed before the query began.
+	// An ordinary SELECT sees changes committed by other transactions before the query began
+	// and changes made earlier in its own transaction.
 	PostgresqlHostConfig16_TRANSACTION_ISOLATION_READ_COMMITTED PostgresqlHostConfig16_TransactionIsolation = 2
-	// On this level all subsequent queries in a transaction will see the same rows, that were read by the first `SELECT` or `INSERT` query in this transaction, unchanged (these rows are locked during the first query).
+	// Uses a snapshot taken at the start of the first non-transaction-control statement.
+	// Subsequent queries see the same snapshot and changes made earlier in their own transaction.
+	// Ordinary SELECT queries do not lock the rows they read.
 	PostgresqlHostConfig16_TRANSACTION_ISOLATION_REPEATABLE_READ PostgresqlHostConfig16_TransactionIsolation = 3
-	// This level provides the strictest transaction isolation.
-	// All queries in the current transaction see only the rows that were fixed prior to execution of the first `SELECT` or `INSERT` query in this transaction.
-	// If read and write operations in a concurrent set of serializable transactions overlap and this may cause an inconsistency that is not possible during the serial transaction execution, then one of the transaction will be rolled back, triggering a serialization failure.
+	// Uses a snapshot taken at the start of the first non-transaction-control statement
+	// and sees changes made earlier in its own transaction.
+	// Successful concurrent transactions have the same effect as if they ran one at a time.
+	// Applications must be prepared to retry transactions after serialization failures.
 	PostgresqlHostConfig16_TRANSACTION_ISOLATION_SERIALIZABLE PostgresqlHostConfig16_TransactionIsolation = 4
 )
 

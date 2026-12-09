@@ -50,6 +50,10 @@ func (m *ChartWidget) SetThresholds(v *Thresholds) {
 	m.Thresholds = v
 }
 
+func (m *ChartWidget) SetTitleVisibility(v TitleVisibility) {
+	m.TitleVisibility = v
+}
+
 func (m *ChartWidget_Queries) SetTargets(v []*ChartWidget_Queries_Target) {
 	m.Targets = v
 }
@@ -266,6 +270,10 @@ func (m *ChartWidget_VisualizationSettings_TilesSettings) SetShowValue(v bool) {
 
 func (m *ChartWidget_VisualizationSettings_TilesSettings) SetShowSparkline(v bool) {
 	m.ShowSparkline = v
+}
+
+func (m *ChartWidget_VisualizationSettings_TilesSettings) SetTextAlignment(v *TextAlignment) {
+	m.TextAlignment = v
 }
 
 type ChartWidget_SeriesOverrides_Type = isChartWidget_SeriesOverrides_Type

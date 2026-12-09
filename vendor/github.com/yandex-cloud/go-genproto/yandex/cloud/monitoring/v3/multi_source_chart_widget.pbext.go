@@ -54,6 +54,10 @@ func (m *MultiSourceChartWidget) SetThresholds(v *Thresholds) {
 	m.Thresholds = v
 }
 
+func (m *MultiSourceChartWidget) SetTitleVisibility(v TitleVisibility) {
+	m.TitleVisibility = v
+}
+
 type MultiSourceChartWidget_Target_Target = isMultiSourceChartWidget_Target_Target
 
 func (m *MultiSourceChartWidget_Target) SetTarget(v MultiSourceChartWidget_Target_Target) {
@@ -346,6 +350,10 @@ func (m *MultiSourceChartWidget_VisualizationSettings_TilesSettings) SetShowValu
 
 func (m *MultiSourceChartWidget_VisualizationSettings_TilesSettings) SetShowSparkline(v bool) {
 	m.ShowSparkline = v
+}
+
+func (m *MultiSourceChartWidget_VisualizationSettings_TilesSettings) SetTextAlignment(v *TextAlignment) {
+	m.TextAlignment = v
 }
 
 type MultiSourceChartWidget_SeriesOverrides_Type = isMultiSourceChartWidget_SeriesOverrides_Type

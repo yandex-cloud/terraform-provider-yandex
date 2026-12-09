@@ -34,10 +34,6 @@ const (
 	// The trigger is activated by messages from a message queue.
 	// Only Message Queue is currently supported.
 	TriggerType_MESSAGE_QUEUE TriggerType = 3
-	// The trigger is activated by messages from IoT Core.
-	TriggerType_IOT_MESSAGE TriggerType = 4
-	// The trigger is activated by messages from IoT Core broker.
-	TriggerType_IOT_BROKER_MESSAGE TriggerType = 12
 	// The trigger is activated by Object Storage events.
 	TriggerType_OBJECT_STORAGE TriggerType = 5
 	// The trigger is activated by Container Registry events.
@@ -60,8 +56,6 @@ var (
 		0:  "TRIGGER_TYPE_UNSPECIFIED",
 		2:  "TIMER",
 		3:  "MESSAGE_QUEUE",
-		4:  "IOT_MESSAGE",
-		12: "IOT_BROKER_MESSAGE",
 		5:  "OBJECT_STORAGE",
 		6:  "CONTAINER_REGISTRY",
 		7:  "CLOUD_LOGS",
@@ -74,8 +68,6 @@ var (
 		"TRIGGER_TYPE_UNSPECIFIED": 0,
 		"TIMER":                    2,
 		"MESSAGE_QUEUE":            3,
-		"IOT_MESSAGE":              4,
-		"IOT_BROKER_MESSAGE":       12,
 		"OBJECT_STORAGE":           5,
 		"CONTAINER_REGISTRY":       6,
 		"CLOUD_LOGS":               7,
@@ -1710,8 +1702,6 @@ type Trigger_Rule struct {
 	//
 	//	*Trigger_Rule_Timer
 	//	*Trigger_Rule_MessageQueue
-	//	*Trigger_Rule_IotMessage
-	//	*Trigger_Rule_IotBrokerMessage
 	//	*Trigger_Rule_ObjectStorage
 	//	*Trigger_Rule_ContainerRegistry
 	//	*Trigger_Rule_CloudLogs
@@ -1774,24 +1764,6 @@ func (x *Trigger_Rule) GetMessageQueue() *Trigger_MessageQueue {
 	if x != nil {
 		if x, ok := x.Rule.(*Trigger_Rule_MessageQueue); ok {
 			return x.MessageQueue
-		}
-	}
-	return nil
-}
-
-func (x *Trigger_Rule) GetIotMessage() *Trigger_IoTMessage {
-	if x != nil {
-		if x, ok := x.Rule.(*Trigger_Rule_IotMessage); ok {
-			return x.IotMessage
-		}
-	}
-	return nil
-}
-
-func (x *Trigger_Rule) GetIotBrokerMessage() *Trigger_IoTBrokerMessage {
-	if x != nil {
-		if x, ok := x.Rule.(*Trigger_Rule_IotBrokerMessage); ok {
-			return x.IotBrokerMessage
 		}
 	}
 	return nil
@@ -1874,16 +1846,6 @@ type Trigger_Rule_MessageQueue struct {
 	MessageQueue *Trigger_MessageQueue `protobuf:"bytes,3,opt,name=message_queue,json=messageQueue,proto3,oneof"`
 }
 
-type Trigger_Rule_IotMessage struct {
-	// Rule for a IoT Core trigger.
-	IotMessage *Trigger_IoTMessage `protobuf:"bytes,4,opt,name=iot_message,json=iotMessage,proto3,oneof"`
-}
-
-type Trigger_Rule_IotBrokerMessage struct {
-	// Rule for a IoT Core Broker trigger.
-	IotBrokerMessage *Trigger_IoTBrokerMessage `protobuf:"bytes,14,opt,name=iot_broker_message,json=iotBrokerMessage,proto3,oneof"`
-}
-
 type Trigger_Rule_ObjectStorage struct {
 	// Rule for an Object Storage trigger.
 	ObjectStorage *Trigger_ObjectStorage `protobuf:"bytes,5,opt,name=object_storage,json=objectStorage,proto3,oneof"`
@@ -1922,10 +1884,6 @@ type Trigger_Rule_Mail struct {
 func (*Trigger_Rule_Timer) isTrigger_Rule_Rule() {}
 
 func (*Trigger_Rule_MessageQueue) isTrigger_Rule_Rule() {}
-
-func (*Trigger_Rule_IotMessage) isTrigger_Rule_Rule() {}
-
-func (*Trigger_Rule_IotBrokerMessage) isTrigger_Rule_Rule() {}
 
 func (*Trigger_Rule_ObjectStorage) isTrigger_Rule_Rule() {}
 
@@ -2858,282 +2816,11 @@ func (*Trigger_MessageQueue_GatewayWebsocketBroadcast) isTrigger_MessageQueue_Ac
 
 func (*Trigger_MessageQueue_StartWorkflow) isTrigger_MessageQueue_Action() {}
 
-// Rule for activating a IoT Core trigger.
-type Trigger_IoTMessage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// ID of the IoT Core registry.
-	RegistryId string `protobuf:"bytes,1,opt,name=registry_id,json=registryId,proto3" json:"registry_id,omitempty"`
-	// ID of the IoT Core device in the registry.
-	DeviceId string `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
-	// MQTT topic whose messages activate the trigger.
-	MqttTopic string `protobuf:"bytes,3,opt,name=mqtt_topic,json=mqttTopic,proto3" json:"mqtt_topic,omitempty"`
-	// Batch settings for processing events.
-	BatchSettings *BatchSettings `protobuf:"bytes,4,opt,name=batch_settings,json=batchSettings,proto3" json:"batch_settings,omitempty"`
-	// Action to be executed when the there's a new message in the MQTT topic.
-	//
-	// Types that are valid to be assigned to Action:
-	//
-	//	*Trigger_IoTMessage_InvokeFunction
-	//	*Trigger_IoTMessage_InvokeContainer
-	//	*Trigger_IoTMessage_GatewayWebsocketBroadcast
-	Action        isTrigger_IoTMessage_Action `protobuf_oneof:"action"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Trigger_IoTMessage) Reset() {
-	*x = Trigger_IoTMessage{}
-	mi := &file_yandex_cloud_serverless_triggers_v1_trigger_proto_msgTypes[26]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Trigger_IoTMessage) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Trigger_IoTMessage) ProtoMessage() {}
-
-func (x *Trigger_IoTMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v1_trigger_proto_msgTypes[26]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Trigger_IoTMessage.ProtoReflect.Descriptor instead.
-func (*Trigger_IoTMessage) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v1_trigger_proto_rawDescGZIP(), []int{0, 8}
-}
-
-func (x *Trigger_IoTMessage) GetRegistryId() string {
-	if x != nil {
-		return x.RegistryId
-	}
-	return ""
-}
-
-func (x *Trigger_IoTMessage) GetDeviceId() string {
-	if x != nil {
-		return x.DeviceId
-	}
-	return ""
-}
-
-func (x *Trigger_IoTMessage) GetMqttTopic() string {
-	if x != nil {
-		return x.MqttTopic
-	}
-	return ""
-}
-
-func (x *Trigger_IoTMessage) GetBatchSettings() *BatchSettings {
-	if x != nil {
-		return x.BatchSettings
-	}
-	return nil
-}
-
-func (x *Trigger_IoTMessage) GetAction() isTrigger_IoTMessage_Action {
-	if x != nil {
-		return x.Action
-	}
-	return nil
-}
-
-func (x *Trigger_IoTMessage) GetInvokeFunction() *InvokeFunctionWithRetry {
-	if x != nil {
-		if x, ok := x.Action.(*Trigger_IoTMessage_InvokeFunction); ok {
-			return x.InvokeFunction
-		}
-	}
-	return nil
-}
-
-func (x *Trigger_IoTMessage) GetInvokeContainer() *InvokeContainerWithRetry {
-	if x != nil {
-		if x, ok := x.Action.(*Trigger_IoTMessage_InvokeContainer); ok {
-			return x.InvokeContainer
-		}
-	}
-	return nil
-}
-
-func (x *Trigger_IoTMessage) GetGatewayWebsocketBroadcast() *GatewayWebsocketBroadcast {
-	if x != nil {
-		if x, ok := x.Action.(*Trigger_IoTMessage_GatewayWebsocketBroadcast); ok {
-			return x.GatewayWebsocketBroadcast
-		}
-	}
-	return nil
-}
-
-type isTrigger_IoTMessage_Action interface {
-	isTrigger_IoTMessage_Action()
-}
-
-type Trigger_IoTMessage_InvokeFunction struct {
-	// Instructions for invoking a function with retries as needed.
-	InvokeFunction *InvokeFunctionWithRetry `protobuf:"bytes,101,opt,name=invoke_function,json=invokeFunction,proto3,oneof"`
-}
-
-type Trigger_IoTMessage_InvokeContainer struct {
-	// Instructions for invoking a container with retries as needed.
-	InvokeContainer *InvokeContainerWithRetry `protobuf:"bytes,102,opt,name=invoke_container,json=invokeContainer,proto3,oneof"`
-}
-
-type Trigger_IoTMessage_GatewayWebsocketBroadcast struct {
-	// Instructions for broadcasting to API gateway websocket once.
-	GatewayWebsocketBroadcast *GatewayWebsocketBroadcast `protobuf:"bytes,103,opt,name=gateway_websocket_broadcast,json=gatewayWebsocketBroadcast,proto3,oneof"`
-}
-
-func (*Trigger_IoTMessage_InvokeFunction) isTrigger_IoTMessage_Action() {}
-
-func (*Trigger_IoTMessage_InvokeContainer) isTrigger_IoTMessage_Action() {}
-
-func (*Trigger_IoTMessage_GatewayWebsocketBroadcast) isTrigger_IoTMessage_Action() {}
-
-// Rule for activating a IoT Core Broker trigger.
-type Trigger_IoTBrokerMessage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// ID of the IoT Core broker.
-	BrokerId string `protobuf:"bytes,1,opt,name=broker_id,json=brokerId,proto3" json:"broker_id,omitempty"`
-	// MQTT topic whose messages activate the trigger.
-	MqttTopic string `protobuf:"bytes,2,opt,name=mqtt_topic,json=mqttTopic,proto3" json:"mqtt_topic,omitempty"`
-	// Batch settings for processing events.
-	BatchSettings *BatchSettings `protobuf:"bytes,3,opt,name=batch_settings,json=batchSettings,proto3" json:"batch_settings,omitempty"`
-	// Action to be executed when the there's a new message in the MQTT topic.
-	//
-	// Types that are valid to be assigned to Action:
-	//
-	//	*Trigger_IoTBrokerMessage_InvokeFunction
-	//	*Trigger_IoTBrokerMessage_InvokeContainer
-	//	*Trigger_IoTBrokerMessage_GatewayWebsocketBroadcast
-	Action        isTrigger_IoTBrokerMessage_Action `protobuf_oneof:"action"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Trigger_IoTBrokerMessage) Reset() {
-	*x = Trigger_IoTBrokerMessage{}
-	mi := &file_yandex_cloud_serverless_triggers_v1_trigger_proto_msgTypes[27]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Trigger_IoTBrokerMessage) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Trigger_IoTBrokerMessage) ProtoMessage() {}
-
-func (x *Trigger_IoTBrokerMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_serverless_triggers_v1_trigger_proto_msgTypes[27]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Trigger_IoTBrokerMessage.ProtoReflect.Descriptor instead.
-func (*Trigger_IoTBrokerMessage) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_serverless_triggers_v1_trigger_proto_rawDescGZIP(), []int{0, 9}
-}
-
-func (x *Trigger_IoTBrokerMessage) GetBrokerId() string {
-	if x != nil {
-		return x.BrokerId
-	}
-	return ""
-}
-
-func (x *Trigger_IoTBrokerMessage) GetMqttTopic() string {
-	if x != nil {
-		return x.MqttTopic
-	}
-	return ""
-}
-
-func (x *Trigger_IoTBrokerMessage) GetBatchSettings() *BatchSettings {
-	if x != nil {
-		return x.BatchSettings
-	}
-	return nil
-}
-
-func (x *Trigger_IoTBrokerMessage) GetAction() isTrigger_IoTBrokerMessage_Action {
-	if x != nil {
-		return x.Action
-	}
-	return nil
-}
-
-func (x *Trigger_IoTBrokerMessage) GetInvokeFunction() *InvokeFunctionWithRetry {
-	if x != nil {
-		if x, ok := x.Action.(*Trigger_IoTBrokerMessage_InvokeFunction); ok {
-			return x.InvokeFunction
-		}
-	}
-	return nil
-}
-
-func (x *Trigger_IoTBrokerMessage) GetInvokeContainer() *InvokeContainerWithRetry {
-	if x != nil {
-		if x, ok := x.Action.(*Trigger_IoTBrokerMessage_InvokeContainer); ok {
-			return x.InvokeContainer
-		}
-	}
-	return nil
-}
-
-func (x *Trigger_IoTBrokerMessage) GetGatewayWebsocketBroadcast() *GatewayWebsocketBroadcast {
-	if x != nil {
-		if x, ok := x.Action.(*Trigger_IoTBrokerMessage_GatewayWebsocketBroadcast); ok {
-			return x.GatewayWebsocketBroadcast
-		}
-	}
-	return nil
-}
-
-type isTrigger_IoTBrokerMessage_Action interface {
-	isTrigger_IoTBrokerMessage_Action()
-}
-
-type Trigger_IoTBrokerMessage_InvokeFunction struct {
-	// Instructions for invoking a function with retries as needed.
-	InvokeFunction *InvokeFunctionWithRetry `protobuf:"bytes,101,opt,name=invoke_function,json=invokeFunction,proto3,oneof"`
-}
-
-type Trigger_IoTBrokerMessage_InvokeContainer struct {
-	// Instructions for invoking a container with retries as needed.
-	InvokeContainer *InvokeContainerWithRetry `protobuf:"bytes,102,opt,name=invoke_container,json=invokeContainer,proto3,oneof"`
-}
-
-type Trigger_IoTBrokerMessage_GatewayWebsocketBroadcast struct {
-	// Instructions for broadcasting to API gateway websocket once.
-	GatewayWebsocketBroadcast *GatewayWebsocketBroadcast `protobuf:"bytes,103,opt,name=gateway_websocket_broadcast,json=gatewayWebsocketBroadcast,proto3,oneof"`
-}
-
-func (*Trigger_IoTBrokerMessage_InvokeFunction) isTrigger_IoTBrokerMessage_Action() {}
-
-func (*Trigger_IoTBrokerMessage_InvokeContainer) isTrigger_IoTBrokerMessage_Action() {}
-
-func (*Trigger_IoTBrokerMessage_GatewayWebsocketBroadcast) isTrigger_IoTBrokerMessage_Action() {}
-
 var File_yandex_cloud_serverless_triggers_v1_trigger_proto protoreflect.FileDescriptor
 
 const file_yandex_cloud_serverless_triggers_v1_trigger_proto_rawDesc = "" +
 	"\n" +
-	"1yandex/cloud/serverless/triggers/v1/trigger.proto\x12#yandex.cloud.serverless.triggers.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'yandex/cloud/logging/v1/log_entry.proto\x1a\x1dyandex/cloud/validation.proto\"\x91;\n" +
+	"1yandex/cloud/serverless/triggers/v1/trigger.proto\x12#yandex.cloud.serverless.triggers.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'yandex/cloud/logging/v1/log_entry.proto\x1a\x1dyandex/cloud/validation.proto\"\x921\n" +
 	"\aTrigger\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12)\n" +
 	"\tfolder_id\x18\x02 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\bfolderId\x129\n" +
@@ -3146,13 +2833,10 @@ const file_yandex_cloud_serverless_triggers_v1_trigger_proto_rawDesc = "" +
 	"\x06status\x18\t \x01(\x0e23.yandex.cloud.serverless.triggers.v1.Trigger.StatusR\x06status\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a\x8c\b\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a\xe8\x06\n" +
 	"\x04Rule\x12J\n" +
 	"\x05timer\x18\x02 \x01(\v22.yandex.cloud.serverless.triggers.v1.Trigger.TimerH\x00R\x05timer\x12`\n" +
-	"\rmessage_queue\x18\x03 \x01(\v29.yandex.cloud.serverless.triggers.v1.Trigger.MessageQueueH\x00R\fmessageQueue\x12Z\n" +
-	"\viot_message\x18\x04 \x01(\v27.yandex.cloud.serverless.triggers.v1.Trigger.IoTMessageH\x00R\n" +
-	"iotMessage\x12m\n" +
-	"\x12iot_broker_message\x18\x0e \x01(\v2=.yandex.cloud.serverless.triggers.v1.Trigger.IoTBrokerMessageH\x00R\x10iotBrokerMessage\x12c\n" +
+	"\rmessage_queue\x18\x03 \x01(\v29.yandex.cloud.serverless.triggers.v1.Trigger.MessageQueueH\x00R\fmessageQueue\x12c\n" +
 	"\x0eobject_storage\x18\x05 \x01(\v2:.yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorageH\x00R\robjectStorage\x12o\n" +
 	"\x12container_registry\x18\x06 \x01(\v2>.yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistryH\x00R\x11containerRegistry\x12W\n" +
 	"\n" +
@@ -3163,7 +2847,7 @@ const file_yandex_cloud_serverless_triggers_v1_trigger_proto_rawDesc = "" +
 	"\vdata_stream\x18\f \x01(\v2/.yandex.cloud.serverless.triggers.v1.DataStreamH\x00R\n" +
 	"dataStream\x12?\n" +
 	"\x04mail\x18\r \x01(\v2).yandex.cloud.serverless.triggers.v1.MailH\x00R\x04mailB\f\n" +
-	"\x04rule\x12\x04\xc0\xc11\x01J\x04\b\x01\x10\x02J\x04\b\a\x10\t\x1a\x83\x06\n" +
+	"\x04rule\x12\x04\xc0\xc11\x01J\x04\b\x01\x10\x02J\x04\b\x04\x10\x05J\x04\b\a\x10\tR\viot_messageR\x12iot_broker_message\x1a\x83\x06\n" +
 	"\rObjectStorage\x12j\n" +
 	"\n" +
 	"event_type\x18\x03 \x03(\x0e2C.yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorageEventTypeB\x06\x82\xc81\x02>0R\teventType\x12\x1b\n" +
@@ -3231,28 +2915,7 @@ const file_yandex_cloud_serverless_triggers_v1_trigger_proto_rawDesc = "" +
 	"\x10invoke_container\x18f \x01(\v28.yandex.cloud.serverless.triggers.v1.InvokeContainerOnceH\x00R\x0finvokeContainer\x12\x80\x01\n" +
 	"\x1bgateway_websocket_broadcast\x18g \x01(\v2>.yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcastH\x00R\x19gatewayWebsocketBroadcast\x12_\n" +
 	"\x0estart_workflow\x18h \x01(\v26.yandex.cloud.serverless.triggers.v1.StartWorkflowOnceH\x00R\rstartWorkflowB\x0e\n" +
-	"\x06action\x12\x04\xc0\xc11\x01J\x04\b\x01\x10\x03J\x04\b\x06\x10\vJ\x04\b\f\x10e\x1a\xb8\x04\n" +
-	"\n" +
-	"IoTMessage\x12%\n" +
-	"\vregistry_id\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\n" +
-	"registryId\x12\x1b\n" +
-	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\x1d\n" +
-	"\n" +
-	"mqtt_topic\x18\x03 \x01(\tR\tmqttTopic\x12Y\n" +
-	"\x0ebatch_settings\x18\x04 \x01(\v22.yandex.cloud.serverless.triggers.v1.BatchSettingsR\rbatchSettings\x12g\n" +
-	"\x0finvoke_function\x18e \x01(\v2<.yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetryH\x00R\x0einvokeFunction\x12j\n" +
-	"\x10invoke_container\x18f \x01(\v2=.yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetryH\x00R\x0finvokeContainer\x12\x80\x01\n" +
-	"\x1bgateway_websocket_broadcast\x18g \x01(\v2>.yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcastH\x00R\x19gatewayWebsocketBroadcastB\x0e\n" +
-	"\x06action\x12\x04\xc0\xc11\x01J\x04\b\x05\x10e\x1a\x9d\x04\n" +
-	"\x10IoTBrokerMessage\x12!\n" +
-	"\tbroker_id\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\bbrokerId\x12\x1d\n" +
-	"\n" +
-	"mqtt_topic\x18\x02 \x01(\tR\tmqttTopic\x12Y\n" +
-	"\x0ebatch_settings\x18\x03 \x01(\v22.yandex.cloud.serverless.triggers.v1.BatchSettingsR\rbatchSettings\x12g\n" +
-	"\x0finvoke_function\x18e \x01(\v2<.yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetryH\x00R\x0einvokeFunction\x12j\n" +
-	"\x10invoke_container\x18f \x01(\v2=.yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetryH\x00R\x0finvokeContainer\x12\x80\x01\n" +
-	"\x1bgateway_websocket_broadcast\x18g \x01(\v2>.yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcastH\x00R\x19gatewayWebsocketBroadcastB\x0e\n" +
-	"\x06action\x12\x04\xc0\xc11\x01J\x04\b\x04\x10e\"\xca\x01\n" +
+	"\x06action\x12\x04\xc0\xc11\x01J\x04\b\x01\x10\x03J\x04\b\x06\x10\vJ\x04\b\f\x10e\"\xca\x01\n" +
 	"\x16ObjectStorageEventType\x12)\n" +
 	"%OBJECT_STORAGE_EVENT_TYPE_UNSPECIFIED\x10\x00\x12+\n" +
 	"'OBJECT_STORAGE_EVENT_TYPE_CREATE_OBJECT\x10\x01\x12+\n" +
@@ -3358,13 +3021,11 @@ const file_yandex_cloud_serverless_triggers_v1_trigger_proto_rawDesc = "" +
 	"\x10invoke_container\x18g \x01(\v2=.yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetryH\x00R\x0finvokeContainer\x12\x80\x01\n" +
 	"\x1bgateway_websocket_broadcast\x18h \x01(\v2>.yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcastH\x00R\x19gatewayWebsocketBroadcast\x12d\n" +
 	"\x0estart_workflow\x18i \x01(\v2;.yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetryH\x00R\rstartWorkflowB\x0e\n" +
-	"\x06action\x12\x04\xc0\xc11\x01J\x04\b\x01\x10\x02J\x04\b\x05\x10eJ\x04\bf\x10g*\xe2\x01\n" +
+	"\x06action\x12\x04\xc0\xc11\x01J\x04\b\x01\x10\x02J\x04\b\x05\x10eJ\x04\bf\x10g*\xe6\x01\n" +
 	"\vTriggerType\x12\x1c\n" +
 	"\x18TRIGGER_TYPE_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05TIMER\x10\x02\x12\x11\n" +
-	"\rMESSAGE_QUEUE\x10\x03\x12\x0f\n" +
-	"\vIOT_MESSAGE\x10\x04\x12\x16\n" +
-	"\x12IOT_BROKER_MESSAGE\x10\f\x12\x12\n" +
+	"\rMESSAGE_QUEUE\x10\x03\x12\x12\n" +
 	"\x0eOBJECT_STORAGE\x10\x05\x12\x16\n" +
 	"\x12CONTAINER_REGISTRY\x10\x06\x12\x0e\n" +
 	"\n" +
@@ -3373,7 +3034,7 @@ const file_yandex_cloud_serverless_triggers_v1_trigger_proto_rawDesc = "" +
 	"\x0eBILLING_BUDGET\x10\t\x12\a\n" +
 	"\x03YDS\x10\n" +
 	"\x12\b\n" +
-	"\x04MAIL\x10\vB{\n" +
+	"\x04MAIL\x10\v\"\x04\b\x04\x10\x04\"\x04\b\f\x10\f*\vIOT_MESSAGE*\x12IOT_BROKER_MESSAGEB{\n" +
 	"'yandex.cloud.api.serverless.triggers.v1ZPgithub.com/yandex-cloud/go-genproto/yandex/cloud/serverless/triggers/v1;triggersb\x06proto3"
 
 var (
@@ -3389,7 +3050,7 @@ func file_yandex_cloud_serverless_triggers_v1_trigger_proto_rawDescGZIP() []byte
 }
 
 var file_yandex_cloud_serverless_triggers_v1_trigger_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_yandex_cloud_serverless_triggers_v1_trigger_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_yandex_cloud_serverless_triggers_v1_trigger_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_yandex_cloud_serverless_triggers_v1_trigger_proto_goTypes = []any{
 	(TriggerType)(0),                        // 0: yandex.cloud.serverless.triggers.v1.TriggerType
 	(Trigger_ObjectStorageEventType)(0),     // 1: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorageEventType
@@ -3421,14 +3082,12 @@ var file_yandex_cloud_serverless_triggers_v1_trigger_proto_goTypes = []any{
 	(*Trigger_Logging)(nil),                 // 27: yandex.cloud.serverless.triggers.v1.Trigger.Logging
 	(*Trigger_Timer)(nil),                   // 28: yandex.cloud.serverless.triggers.v1.Trigger.Timer
 	(*Trigger_MessageQueue)(nil),            // 29: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue
-	(*Trigger_IoTMessage)(nil),              // 30: yandex.cloud.serverless.triggers.v1.Trigger.IoTMessage
-	(*Trigger_IoTBrokerMessage)(nil),        // 31: yandex.cloud.serverless.triggers.v1.Trigger.IoTBrokerMessage
-	(*timestamppb.Timestamp)(nil),           // 32: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),             // 33: google.protobuf.Duration
-	(v1.LogLevel_Level)(0),                  // 34: yandex.cloud.logging.v1.LogLevel.Level
+	(*timestamppb.Timestamp)(nil),           // 30: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),             // 31: google.protobuf.Duration
+	(v1.LogLevel_Level)(0),                  // 32: yandex.cloud.logging.v1.LogLevel.Level
 }
 var file_yandex_cloud_serverless_triggers_v1_trigger_proto_depIdxs = []int32{
-	32, // 0: yandex.cloud.serverless.triggers.v1.Trigger.created_at:type_name -> google.protobuf.Timestamp
+	30, // 0: yandex.cloud.serverless.triggers.v1.Trigger.created_at:type_name -> google.protobuf.Timestamp
 	22, // 1: yandex.cloud.serverless.triggers.v1.Trigger.labels:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.LabelsEntry
 	23, // 2: yandex.cloud.serverless.triggers.v1.Trigger.rule:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.Rule
 	3,  // 3: yandex.cloud.serverless.triggers.v1.Trigger.status:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.Status
@@ -3438,15 +3097,15 @@ var file_yandex_cloud_serverless_triggers_v1_trigger_proto_depIdxs = []int32{
 	12, // 7: yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry.dead_letter_queue:type_name -> yandex.cloud.serverless.triggers.v1.PutQueueMessage
 	16, // 8: yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry.retry_settings:type_name -> yandex.cloud.serverless.triggers.v1.RetrySettings
 	12, // 9: yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry.dead_letter_queue:type_name -> yandex.cloud.serverless.triggers.v1.PutQueueMessage
-	33, // 10: yandex.cloud.serverless.triggers.v1.BatchSettings.cutoff:type_name -> google.protobuf.Duration
-	33, // 11: yandex.cloud.serverless.triggers.v1.CloudLogsBatchSettings.cutoff:type_name -> google.protobuf.Duration
-	33, // 12: yandex.cloud.serverless.triggers.v1.LoggingBatchSettings.cutoff:type_name -> google.protobuf.Duration
-	33, // 13: yandex.cloud.serverless.triggers.v1.RetrySettings.interval:type_name -> google.protobuf.Duration
+	31, // 10: yandex.cloud.serverless.triggers.v1.BatchSettings.cutoff:type_name -> google.protobuf.Duration
+	31, // 11: yandex.cloud.serverless.triggers.v1.CloudLogsBatchSettings.cutoff:type_name -> google.protobuf.Duration
+	31, // 12: yandex.cloud.serverless.triggers.v1.LoggingBatchSettings.cutoff:type_name -> google.protobuf.Duration
+	31, // 13: yandex.cloud.serverless.triggers.v1.RetrySettings.interval:type_name -> google.protobuf.Duration
 	6,  // 14: yandex.cloud.serverless.triggers.v1.BillingBudget.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
 	8,  // 15: yandex.cloud.serverless.triggers.v1.BillingBudget.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
 	11, // 16: yandex.cloud.serverless.triggers.v1.BillingBudget.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
 	10, // 17: yandex.cloud.serverless.triggers.v1.BillingBudget.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry
-	33, // 18: yandex.cloud.serverless.triggers.v1.DataStreamBatchSettings.cutoff:type_name -> google.protobuf.Duration
+	31, // 18: yandex.cloud.serverless.triggers.v1.DataStreamBatchSettings.cutoff:type_name -> google.protobuf.Duration
 	18, // 19: yandex.cloud.serverless.triggers.v1.DataStream.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.DataStreamBatchSettings
 	6,  // 20: yandex.cloud.serverless.triggers.v1.DataStream.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
 	8,  // 21: yandex.cloud.serverless.triggers.v1.DataStream.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
@@ -3460,60 +3119,50 @@ var file_yandex_cloud_serverless_triggers_v1_trigger_proto_depIdxs = []int32{
 	10, // 29: yandex.cloud.serverless.triggers.v1.Mail.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry
 	28, // 30: yandex.cloud.serverless.triggers.v1.Trigger.Rule.timer:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.Timer
 	29, // 31: yandex.cloud.serverless.triggers.v1.Trigger.Rule.message_queue:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue
-	30, // 32: yandex.cloud.serverless.triggers.v1.Trigger.Rule.iot_message:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.IoTMessage
-	31, // 33: yandex.cloud.serverless.triggers.v1.Trigger.Rule.iot_broker_message:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.IoTBrokerMessage
-	24, // 34: yandex.cloud.serverless.triggers.v1.Trigger.Rule.object_storage:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage
-	25, // 35: yandex.cloud.serverless.triggers.v1.Trigger.Rule.container_registry:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry
-	26, // 36: yandex.cloud.serverless.triggers.v1.Trigger.Rule.cloud_logs:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.CloudLogs
-	27, // 37: yandex.cloud.serverless.triggers.v1.Trigger.Rule.logging:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.Logging
-	17, // 38: yandex.cloud.serverless.triggers.v1.Trigger.Rule.billing_budget:type_name -> yandex.cloud.serverless.triggers.v1.BillingBudget
-	19, // 39: yandex.cloud.serverless.triggers.v1.Trigger.Rule.data_stream:type_name -> yandex.cloud.serverless.triggers.v1.DataStream
-	21, // 40: yandex.cloud.serverless.triggers.v1.Trigger.Rule.mail:type_name -> yandex.cloud.serverless.triggers.v1.Mail
-	1,  // 41: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.event_type:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorageEventType
-	13, // 42: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.BatchSettings
-	6,  // 43: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
-	8,  // 44: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
-	11, // 45: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
-	10, // 46: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry
-	2,  // 47: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.event_type:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistryEventType
-	13, // 48: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.BatchSettings
-	6,  // 49: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
-	8,  // 50: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
-	11, // 51: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
-	10, // 52: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry
-	14, // 53: yandex.cloud.serverless.triggers.v1.Trigger.CloudLogs.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.CloudLogsBatchSettings
-	6,  // 54: yandex.cloud.serverless.triggers.v1.Trigger.CloudLogs.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
-	8,  // 55: yandex.cloud.serverless.triggers.v1.Trigger.CloudLogs.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
-	34, // 56: yandex.cloud.serverless.triggers.v1.Trigger.Logging.levels:type_name -> yandex.cloud.logging.v1.LogLevel.Level
-	15, // 57: yandex.cloud.serverless.triggers.v1.Trigger.Logging.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.LoggingBatchSettings
-	6,  // 58: yandex.cloud.serverless.triggers.v1.Trigger.Logging.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
-	8,  // 59: yandex.cloud.serverless.triggers.v1.Trigger.Logging.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
-	11, // 60: yandex.cloud.serverless.triggers.v1.Trigger.Logging.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
-	10, // 61: yandex.cloud.serverless.triggers.v1.Trigger.Logging.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry
-	5,  // 62: yandex.cloud.serverless.triggers.v1.Trigger.Timer.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionOnce
-	6,  // 63: yandex.cloud.serverless.triggers.v1.Trigger.Timer.invoke_function_with_retry:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
-	8,  // 64: yandex.cloud.serverless.triggers.v1.Trigger.Timer.invoke_container_with_retry:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
-	11, // 65: yandex.cloud.serverless.triggers.v1.Trigger.Timer.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
-	10, // 66: yandex.cloud.serverless.triggers.v1.Trigger.Timer.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry
-	13, // 67: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.BatchSettings
-	33, // 68: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.visibility_timeout:type_name -> google.protobuf.Duration
-	5,  // 69: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionOnce
-	7,  // 70: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerOnce
-	11, // 71: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
-	9,  // 72: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowOnce
-	13, // 73: yandex.cloud.serverless.triggers.v1.Trigger.IoTMessage.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.BatchSettings
-	6,  // 74: yandex.cloud.serverless.triggers.v1.Trigger.IoTMessage.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
-	8,  // 75: yandex.cloud.serverless.triggers.v1.Trigger.IoTMessage.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
-	11, // 76: yandex.cloud.serverless.triggers.v1.Trigger.IoTMessage.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
-	13, // 77: yandex.cloud.serverless.triggers.v1.Trigger.IoTBrokerMessage.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.BatchSettings
-	6,  // 78: yandex.cloud.serverless.triggers.v1.Trigger.IoTBrokerMessage.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
-	8,  // 79: yandex.cloud.serverless.triggers.v1.Trigger.IoTBrokerMessage.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
-	11, // 80: yandex.cloud.serverless.triggers.v1.Trigger.IoTBrokerMessage.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
-	81, // [81:81] is the sub-list for method output_type
-	81, // [81:81] is the sub-list for method input_type
-	81, // [81:81] is the sub-list for extension type_name
-	81, // [81:81] is the sub-list for extension extendee
-	0,  // [0:81] is the sub-list for field type_name
+	24, // 32: yandex.cloud.serverless.triggers.v1.Trigger.Rule.object_storage:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage
+	25, // 33: yandex.cloud.serverless.triggers.v1.Trigger.Rule.container_registry:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry
+	26, // 34: yandex.cloud.serverless.triggers.v1.Trigger.Rule.cloud_logs:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.CloudLogs
+	27, // 35: yandex.cloud.serverless.triggers.v1.Trigger.Rule.logging:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.Logging
+	17, // 36: yandex.cloud.serverless.triggers.v1.Trigger.Rule.billing_budget:type_name -> yandex.cloud.serverless.triggers.v1.BillingBudget
+	19, // 37: yandex.cloud.serverless.triggers.v1.Trigger.Rule.data_stream:type_name -> yandex.cloud.serverless.triggers.v1.DataStream
+	21, // 38: yandex.cloud.serverless.triggers.v1.Trigger.Rule.mail:type_name -> yandex.cloud.serverless.triggers.v1.Mail
+	1,  // 39: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.event_type:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorageEventType
+	13, // 40: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.BatchSettings
+	6,  // 41: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
+	8,  // 42: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
+	11, // 43: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
+	10, // 44: yandex.cloud.serverless.triggers.v1.Trigger.ObjectStorage.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry
+	2,  // 45: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.event_type:type_name -> yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistryEventType
+	13, // 46: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.BatchSettings
+	6,  // 47: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
+	8,  // 48: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
+	11, // 49: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
+	10, // 50: yandex.cloud.serverless.triggers.v1.Trigger.ContainerRegistry.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry
+	14, // 51: yandex.cloud.serverless.triggers.v1.Trigger.CloudLogs.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.CloudLogsBatchSettings
+	6,  // 52: yandex.cloud.serverless.triggers.v1.Trigger.CloudLogs.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
+	8,  // 53: yandex.cloud.serverless.triggers.v1.Trigger.CloudLogs.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
+	32, // 54: yandex.cloud.serverless.triggers.v1.Trigger.Logging.levels:type_name -> yandex.cloud.logging.v1.LogLevel.Level
+	15, // 55: yandex.cloud.serverless.triggers.v1.Trigger.Logging.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.LoggingBatchSettings
+	6,  // 56: yandex.cloud.serverless.triggers.v1.Trigger.Logging.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
+	8,  // 57: yandex.cloud.serverless.triggers.v1.Trigger.Logging.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
+	11, // 58: yandex.cloud.serverless.triggers.v1.Trigger.Logging.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
+	10, // 59: yandex.cloud.serverless.triggers.v1.Trigger.Logging.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry
+	5,  // 60: yandex.cloud.serverless.triggers.v1.Trigger.Timer.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionOnce
+	6,  // 61: yandex.cloud.serverless.triggers.v1.Trigger.Timer.invoke_function_with_retry:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionWithRetry
+	8,  // 62: yandex.cloud.serverless.triggers.v1.Trigger.Timer.invoke_container_with_retry:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerWithRetry
+	11, // 63: yandex.cloud.serverless.triggers.v1.Trigger.Timer.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
+	10, // 64: yandex.cloud.serverless.triggers.v1.Trigger.Timer.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowWithRetry
+	13, // 65: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.batch_settings:type_name -> yandex.cloud.serverless.triggers.v1.BatchSettings
+	31, // 66: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.visibility_timeout:type_name -> google.protobuf.Duration
+	5,  // 67: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.invoke_function:type_name -> yandex.cloud.serverless.triggers.v1.InvokeFunctionOnce
+	7,  // 68: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.invoke_container:type_name -> yandex.cloud.serverless.triggers.v1.InvokeContainerOnce
+	11, // 69: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.gateway_websocket_broadcast:type_name -> yandex.cloud.serverless.triggers.v1.GatewayWebsocketBroadcast
+	9,  // 70: yandex.cloud.serverless.triggers.v1.Trigger.MessageQueue.start_workflow:type_name -> yandex.cloud.serverless.triggers.v1.StartWorkflowOnce
+	71, // [71:71] is the sub-list for method output_type
+	71, // [71:71] is the sub-list for method input_type
+	71, // [71:71] is the sub-list for extension type_name
+	71, // [71:71] is the sub-list for extension extendee
+	0,  // [0:71] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_serverless_triggers_v1_trigger_proto_init() }
@@ -3542,8 +3191,6 @@ func file_yandex_cloud_serverless_triggers_v1_trigger_proto_init() {
 	file_yandex_cloud_serverless_triggers_v1_trigger_proto_msgTypes[19].OneofWrappers = []any{
 		(*Trigger_Rule_Timer)(nil),
 		(*Trigger_Rule_MessageQueue)(nil),
-		(*Trigger_Rule_IotMessage)(nil),
-		(*Trigger_Rule_IotBrokerMessage)(nil),
 		(*Trigger_Rule_ObjectStorage)(nil),
 		(*Trigger_Rule_ContainerRegistry)(nil),
 		(*Trigger_Rule_CloudLogs)(nil),
@@ -3587,23 +3234,13 @@ func file_yandex_cloud_serverless_triggers_v1_trigger_proto_init() {
 		(*Trigger_MessageQueue_GatewayWebsocketBroadcast)(nil),
 		(*Trigger_MessageQueue_StartWorkflow)(nil),
 	}
-	file_yandex_cloud_serverless_triggers_v1_trigger_proto_msgTypes[26].OneofWrappers = []any{
-		(*Trigger_IoTMessage_InvokeFunction)(nil),
-		(*Trigger_IoTMessage_InvokeContainer)(nil),
-		(*Trigger_IoTMessage_GatewayWebsocketBroadcast)(nil),
-	}
-	file_yandex_cloud_serverless_triggers_v1_trigger_proto_msgTypes[27].OneofWrappers = []any{
-		(*Trigger_IoTBrokerMessage_InvokeFunction)(nil),
-		(*Trigger_IoTBrokerMessage_InvokeContainer)(nil),
-		(*Trigger_IoTBrokerMessage_GatewayWebsocketBroadcast)(nil),
-	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_serverless_triggers_v1_trigger_proto_rawDesc), len(file_yandex_cloud_serverless_triggers_v1_trigger_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   28,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -1,5 +1,16 @@
 # Release notes
 
+## 0.262.0 (December 9, 2026)
+
+##### ENHANCEMENTS:
+* mdb_greenplum_user: support all optional user pool settings with cluster inheritance and read/import support; expose the settings in the data source
+
+##### WARNING:
+* spark: `yandex_spark_cluster` uses Monium logging. Set `logging = { monium = {} }` to enable delivery, or omit `logging` to disable it.
+* iot_core: resources and data sources `yandex_iot_core_broker`, `yandex_iot_core_device` and `yandex_iot_core_registry` are removed because Yandex IoT Core is being decommissioned.
+
+
+
 ## 0.261.0 (December 7, 2026)
 
 ##### WARNING:

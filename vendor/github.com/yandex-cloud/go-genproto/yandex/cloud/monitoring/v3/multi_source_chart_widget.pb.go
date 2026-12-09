@@ -810,9 +810,11 @@ type MultiSourceChartWidget struct {
 	// Setting for repeat panel / repeat row
 	Repeat *MultiSourceChartWidget_RepeatSettings `protobuf:"bytes,11,opt,name=repeat,proto3" json:"repeat,omitempty"`
 	// Threshold settings
-	Thresholds    *Thresholds `protobuf:"bytes,12,opt,name=thresholds,proto3" json:"thresholds,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Thresholds *Thresholds `protobuf:"bytes,12,opt,name=thresholds,proto3" json:"thresholds,omitempty"`
+	// Controls visibility of the widget title for all visualization types.
+	TitleVisibility TitleVisibility `protobuf:"varint,16,opt,name=title_visibility,json=titleVisibility,proto3,enum=yandex.cloud.monitoring.v3.TitleVisibility" json:"title_visibility,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *MultiSourceChartWidget) Reset() {
@@ -927,6 +929,13 @@ func (x *MultiSourceChartWidget) GetThresholds() *Thresholds {
 		return x.Thresholds
 	}
 	return nil
+}
+
+func (x *MultiSourceChartWidget) GetTitleVisibility() TitleVisibility {
+	if x != nil {
+		return x.TitleVisibility
+	}
+	return TitleVisibility_TITLE_VISIBILITY_UNSPECIFIED
 }
 
 // Target settings.
@@ -2542,6 +2551,8 @@ type MultiSourceChartWidget_VisualizationSettings_TilesSettings struct {
 	ShowValue bool `protobuf:"varint,4,opt,name=show_value,json=showValue,proto3" json:"show_value,omitempty"`
 	// Show sparkline
 	ShowSparkline bool `protobuf:"varint,5,opt,name=show_sparkline,json=showSparkline,proto3" json:"show_sparkline,omitempty"`
+	// Text alignment within stat tiles.
+	TextAlignment *TextAlignment `protobuf:"bytes,6,opt,name=text_alignment,json=textAlignment,proto3" json:"text_alignment,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2609,6 +2620,13 @@ func (x *MultiSourceChartWidget_VisualizationSettings_TilesSettings) GetShowSpar
 		return x.ShowSparkline
 	}
 	return false
+}
+
+func (x *MultiSourceChartWidget_VisualizationSettings_TilesSettings) GetTextAlignment() *TextAlignment {
+	if x != nil {
+		return x.TextAlignment
+	}
+	return nil
 }
 
 type MultiSourceChartWidget_VisualizationSettings_ColorSchemeSettings_AutomaticColorScheme struct {
@@ -3138,7 +3156,7 @@ var File_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto protoreflect
 
 const file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_rawDesc = "" +
 	"\n" +
-	":yandex/cloud/monitoring/v3/multi_source_chart_widget.proto\x12\x1ayandex.cloud.monitoring.v3\x1a\x1egoogle/protobuf/wrappers.proto\x1a3yandex/cloud/monitoring/v3/bar_chart_settings.proto\x1a-yandex/cloud/monitoring/v3/downsampling.proto\x1a%yandex/cloud/monitoring/v3/fill.proto\x1a+yandex/cloud/monitoring/v3/sort_order.proto\x1a/yandex/cloud/monitoring/v3/table_settings.proto\x1a+yandex/cloud/monitoring/v3/thresholds.proto\x1a,yandex/cloud/monitoring/v3/unit_format.proto\x1a\x1dyandex/cloud/validation.proto\"\xdbU\n" +
+	":yandex/cloud/monitoring/v3/multi_source_chart_widget.proto\x12\x1ayandex.cloud.monitoring.v3\x1a\x1egoogle/protobuf/wrappers.proto\x1a3yandex/cloud/monitoring/v3/bar_chart_settings.proto\x1a-yandex/cloud/monitoring/v3/downsampling.proto\x1a%yandex/cloud/monitoring/v3/fill.proto\x1a+yandex/cloud/monitoring/v3/sort_order.proto\x1a/yandex/cloud/monitoring/v3/table_settings.proto\x1a/yandex/cloud/monitoring/v3/text_alignment.proto\x1a+yandex/cloud/monitoring/v3/thresholds.proto\x1a1yandex/cloud/monitoring/v3/title_visibility.proto\x1a,yandex/cloud/monitoring/v3/unit_format.proto\x1a\x1dyandex/cloud/validation.proto\"\x8bW\n" +
 	"\x16MultiSourceChartWidget\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12S\n" +
 	"\atargets\x18\x02 \x03(\v29.yandex.cloud.monitoring.v3.MultiSourceChartWidget.TargetR\atargets\x12`\n" +
@@ -3154,7 +3172,8 @@ const file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_rawDesc = 
 	"\x06repeat\x18\v \x01(\v2A.yandex.cloud.monitoring.v3.MultiSourceChartWidget.RepeatSettingsR\x06repeat\x12F\n" +
 	"\n" +
 	"thresholds\x18\f \x01(\v2&.yandex.cloud.monitoring.v3.ThresholdsR\n" +
-	"thresholds\x1a\xf3\x04\n" +
+	"thresholds\x12V\n" +
+	"\x10title_visibility\x18\x10 \x01(\x0e2+.yandex.cloud.monitoring.v3.TitleVisibilityR\x0ftitleVisibility\x1a\xf3\x04\n" +
 	"\x06Target\x12y\n" +
 	"\x11monitoring_target\x18\x01 \x01(\v2J.yandex.cloud.monitoring.v3.MultiSourceChartWidget.Target.MonitoringTargetH\x00R\x10monitoringTarget\x12y\n" +
 	"\x11prometheus_target\x18\x02 \x01(\v2J.yandex.cloud.monitoring.v3.MultiSourceChartWidget.Target.PrometheusTargetH\x00R\x10prometheusTarget\x1a\x97\x01\n" +
@@ -3183,7 +3202,7 @@ const file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_rawDesc = 
 	"\x14PrometheusDataSource\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04step\x18\x02 \x01(\x03R\x04stepB\r\n" +
-	"\vdata_source\x1a\xbe$\n" +
+	"\vdata_source\x1a\x90%\n" +
 	"\x15VisualizationSettings\x12n\n" +
 	"\x04type\x18\x01 \x01(\x0e2Z.yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.VisualizationTypeR\x04type\x12\x1c\n" +
 	"\tnormalize\x18\x02 \x01(\bR\tnormalize\x12v\n" +
@@ -3248,7 +3267,7 @@ const file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_rawDesc = 
 	"\tprecision\x18\x06 \x01(\v2\x1b.google.protobuf.Int64ValueR\tprecision\x1a\xd9\x01\n" +
 	"\rYaxisSettings\x12b\n" +
 	"\x04left\x18\x01 \x01(\v2N.yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.YaxisR\x04left\x12d\n" +
-	"\x05right\x18\x02 \x01(\v2N.yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.YaxisR\x05right\x1a\xfa\x02\n" +
+	"\x05right\x18\x02 \x01(\v2N.yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.YaxisR\x05right\x1a\xcc\x03\n" +
 	"\rTilesSettings\x12D\n" +
 	"\n" +
 	"sort_order\x18\x01 \x01(\x0e2%.yandex.cloud.monitoring.v3.SortOrderR\tsortOrder\x12\x7f\n" +
@@ -3258,7 +3277,8 @@ const file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_rawDesc = 
 	"show_title\x18\x03 \x01(\bR\tshowTitle\x12\x1d\n" +
 	"\n" +
 	"show_value\x18\x04 \x01(\bR\tshowValue\x12%\n" +
-	"\x0eshow_sparkline\x18\x05 \x01(\bR\rshowSparkline\"=\n" +
+	"\x0eshow_sparkline\x18\x05 \x01(\bR\rshowSparkline\x12P\n" +
+	"\x0etext_alignment\x18\x06 \x01(\v2).yandex.cloud.monitoring.v3.TextAlignmentR\rtextAlignment\"=\n" +
 	"\tSortField\x12\x1a\n" +
 	"\x16SORT_FIELD_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05VALUE\x10\x01\x12\t\n" +
@@ -3386,7 +3406,7 @@ const file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_rawDesc = 
 	"\x14FREEZE_DURATION_HOUR\x10\x01\x12\x17\n" +
 	"\x13FREEZE_DURATION_DAY\x10\x02\x12\x18\n" +
 	"\x14FREEZE_DURATION_WEEK\x10\x03\x12\x19\n" +
-	"\x15FREEZE_DURATION_MONTH\x10\x04Bk\n" +
+	"\x15FREEZE_DURATION_MONTH\x10\x04J\x04\b\r\x10\x10Bk\n" +
 	"\x1eyandex.cloud.api.monitoring.v3ZIgithub.com/yandex-cloud/go-genproto/yandex/cloud/monitoring/v3;monitoringb\x06proto3"
 
 var (
@@ -3447,15 +3467,17 @@ var file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_goTypes = []
 	(*MultiSourceChartWidget_VisualizationSettings_ColorSchemeSettings_ThresholdsColorScheme)(nil),          // 40: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.ThresholdsColorScheme
 	(*MultiSourceChartWidget_SeriesOverrides_SeriesOverrideSettings)(nil),                                   // 41: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings
 	(*Thresholds)(nil),                 // 42: yandex.cloud.monitoring.v3.Thresholds
-	(*BarChartSettings)(nil),           // 43: yandex.cloud.monitoring.v3.BarChartSettings
-	(Fill)(0),                          // 44: yandex.cloud.monitoring.v3.Fill
-	(*wrapperspb.Int64Value)(nil),      // 45: google.protobuf.Int64Value
-	(*TableSettings)(nil),              // 46: yandex.cloud.monitoring.v3.TableSettings
-	(*TableSettings_ColumnRef)(nil),    // 47: yandex.cloud.monitoring.v3.TableSettings.ColumnRef
-	(*Downsampling)(nil),               // 48: yandex.cloud.monitoring.v3.Downsampling
-	(UnitFormat)(0),                    // 49: yandex.cloud.monitoring.v3.UnitFormat
-	(SortOrder)(0),                     // 50: yandex.cloud.monitoring.v3.SortOrder
-	(TableSettings_CellDisplayMode)(0), // 51: yandex.cloud.monitoring.v3.TableSettings.CellDisplayMode
+	(TitleVisibility)(0),               // 43: yandex.cloud.monitoring.v3.TitleVisibility
+	(*BarChartSettings)(nil),           // 44: yandex.cloud.monitoring.v3.BarChartSettings
+	(Fill)(0),                          // 45: yandex.cloud.monitoring.v3.Fill
+	(*wrapperspb.Int64Value)(nil),      // 46: google.protobuf.Int64Value
+	(*TableSettings)(nil),              // 47: yandex.cloud.monitoring.v3.TableSettings
+	(*TableSettings_ColumnRef)(nil),    // 48: yandex.cloud.monitoring.v3.TableSettings.ColumnRef
+	(*Downsampling)(nil),               // 49: yandex.cloud.monitoring.v3.Downsampling
+	(UnitFormat)(0),                    // 50: yandex.cloud.monitoring.v3.UnitFormat
+	(SortOrder)(0),                     // 51: yandex.cloud.monitoring.v3.SortOrder
+	(*TextAlignment)(nil),              // 52: yandex.cloud.monitoring.v3.TextAlignment
+	(TableSettings_CellDisplayMode)(0), // 53: yandex.cloud.monitoring.v3.TableSettings.CellDisplayMode
 }
 var file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_depIdxs = []int32{
 	14, // 0: yandex.cloud.monitoring.v3.MultiSourceChartWidget.targets:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.Target
@@ -3466,63 +3488,65 @@ var file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_depIdxs = []
 	1,  // 5: yandex.cloud.monitoring.v3.MultiSourceChartWidget.freeze:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.FreezeDuration
 	25, // 6: yandex.cloud.monitoring.v3.MultiSourceChartWidget.repeat:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.RepeatSettings
 	42, // 7: yandex.cloud.monitoring.v3.MultiSourceChartWidget.thresholds:type_name -> yandex.cloud.monitoring.v3.Thresholds
-	26, // 8: yandex.cloud.monitoring.v3.MultiSourceChartWidget.Target.monitoring_target:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.Target.MonitoringTarget
-	27, // 9: yandex.cloud.monitoring.v3.MultiSourceChartWidget.Target.prometheus_target:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.Target.PrometheusTarget
-	28, // 10: yandex.cloud.monitoring.v3.MultiSourceChartWidget.DataSource.monitoring_data_source:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.DataSource.MonitoringDataSource
-	29, // 11: yandex.cloud.monitoring.v3.MultiSourceChartWidget.DataSource.prometheus_data_source:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.DataSource.PrometheusDataSource
-	2,  // 12: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.type:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.VisualizationType
-	3,  // 13: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.interpolate:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Interpolate
-	5,  // 14: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.aggregation:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.SeriesAggregation
-	30, // 15: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.color_scheme_settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings
-	31, // 16: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.heatmap_settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.HeatmapSettings
-	33, // 17: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.yaxis_settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.YaxisSettings
-	34, // 18: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.tiles_settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.TilesSettings
-	43, // 19: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.bar_chart_settings:type_name -> yandex.cloud.monitoring.v3.BarChartSettings
-	44, // 20: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.fill:type_name -> yandex.cloud.monitoring.v3.Fill
-	45, // 21: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.fill_opacity:type_name -> google.protobuf.Int64Value
-	46, // 22: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.table_settings:type_name -> yandex.cloud.monitoring.v3.TableSettings
-	41, // 23: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings
-	18, // 24: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.matcher:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher
-	19, // 25: yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher.query:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.QueryMatcher
-	20, // 26: yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher.line:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.LineMatcher
-	21, // 27: yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher.regexp:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.RegExpMatcher
-	22, // 28: yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher.values:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.ValueMatcher
-	23, // 29: yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher.column:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.ColumnMatcher
-	0,  // 30: yandex.cloud.monitoring.v3.MultiSourceChartWidget.ValueMatcher.value_type:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.ValuesType
-	47, // 31: yandex.cloud.monitoring.v3.MultiSourceChartWidget.ColumnMatcher.columns:type_name -> yandex.cloud.monitoring.v3.TableSettings.ColumnRef
-	48, // 32: yandex.cloud.monitoring.v3.MultiSourceChartWidget.DataSource.MonitoringDataSource.downsampling:type_name -> yandex.cloud.monitoring.v3.Downsampling
-	35, // 33: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.automatic:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.AutomaticColorScheme
-	36, // 34: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.standard:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.StandardColorScheme
-	37, // 35: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.gradient:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.GradientColorScheme
-	38, // 36: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.hash:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.HashColorScheme
-	40, // 37: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.thresholds:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.ThresholdsColorScheme
-	39, // 38: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.constant:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.ConstantColorScheme
-	4,  // 39: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Yaxis.type:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.YaxisType
-	49, // 40: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Yaxis.unit_format:type_name -> yandex.cloud.monitoring.v3.UnitFormat
-	45, // 41: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Yaxis.precision:type_name -> google.protobuf.Int64Value
-	32, // 42: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.YaxisSettings.left:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Yaxis
-	32, // 43: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.YaxisSettings.right:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Yaxis
-	50, // 44: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.TilesSettings.sort_order:type_name -> yandex.cloud.monitoring.v3.SortOrder
-	7,  // 45: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.TilesSettings.sort_field:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.TilesSettings.SortField
-	6,  // 46: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.ThresholdsColorScheme.aggregation:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.ThresholdsColorScheme.Aggregation
-	9,  // 47: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.type:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesVisualizationType
-	8,  // 48: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.yaxis_position:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.YaxisPosition
-	10, // 49: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.line_style:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.LineStyle
-	11, // 50: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.line_hiding_type:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.LineHidingType
-	12, // 51: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.line_visibility_in_legend:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.LineOverrideVisibilitySettings
-	12, // 52: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.line_visibility_in_tooltip:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.LineOverrideVisibilitySettings
-	12, // 53: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.line_visibility_in_chart:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.LineOverrideVisibilitySettings
-	44, // 54: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.fill:type_name -> yandex.cloud.monitoring.v3.Fill
-	45, // 55: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.fill_opacity:type_name -> google.protobuf.Int64Value
-	49, // 56: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.unit_format:type_name -> yandex.cloud.monitoring.v3.UnitFormat
-	30, // 57: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.color_scheme_settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings
-	42, // 58: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.thresholds:type_name -> yandex.cloud.monitoring.v3.Thresholds
-	51, // 59: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.cell_display_mode:type_name -> yandex.cloud.monitoring.v3.TableSettings.CellDisplayMode
-	60, // [60:60] is the sub-list for method output_type
-	60, // [60:60] is the sub-list for method input_type
-	60, // [60:60] is the sub-list for extension type_name
-	60, // [60:60] is the sub-list for extension extendee
-	0,  // [0:60] is the sub-list for field type_name
+	43, // 8: yandex.cloud.monitoring.v3.MultiSourceChartWidget.title_visibility:type_name -> yandex.cloud.monitoring.v3.TitleVisibility
+	26, // 9: yandex.cloud.monitoring.v3.MultiSourceChartWidget.Target.monitoring_target:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.Target.MonitoringTarget
+	27, // 10: yandex.cloud.monitoring.v3.MultiSourceChartWidget.Target.prometheus_target:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.Target.PrometheusTarget
+	28, // 11: yandex.cloud.monitoring.v3.MultiSourceChartWidget.DataSource.monitoring_data_source:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.DataSource.MonitoringDataSource
+	29, // 12: yandex.cloud.monitoring.v3.MultiSourceChartWidget.DataSource.prometheus_data_source:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.DataSource.PrometheusDataSource
+	2,  // 13: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.type:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.VisualizationType
+	3,  // 14: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.interpolate:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Interpolate
+	5,  // 15: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.aggregation:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.SeriesAggregation
+	30, // 16: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.color_scheme_settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings
+	31, // 17: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.heatmap_settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.HeatmapSettings
+	33, // 18: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.yaxis_settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.YaxisSettings
+	34, // 19: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.tiles_settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.TilesSettings
+	44, // 20: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.bar_chart_settings:type_name -> yandex.cloud.monitoring.v3.BarChartSettings
+	45, // 21: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.fill:type_name -> yandex.cloud.monitoring.v3.Fill
+	46, // 22: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.fill_opacity:type_name -> google.protobuf.Int64Value
+	47, // 23: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.table_settings:type_name -> yandex.cloud.monitoring.v3.TableSettings
+	41, // 24: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings
+	18, // 25: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.matcher:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher
+	19, // 26: yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher.query:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.QueryMatcher
+	20, // 27: yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher.line:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.LineMatcher
+	21, // 28: yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher.regexp:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.RegExpMatcher
+	22, // 29: yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher.values:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.ValueMatcher
+	23, // 30: yandex.cloud.monitoring.v3.MultiSourceChartWidget.OverrideMatcher.column:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.ColumnMatcher
+	0,  // 31: yandex.cloud.monitoring.v3.MultiSourceChartWidget.ValueMatcher.value_type:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.ValuesType
+	48, // 32: yandex.cloud.monitoring.v3.MultiSourceChartWidget.ColumnMatcher.columns:type_name -> yandex.cloud.monitoring.v3.TableSettings.ColumnRef
+	49, // 33: yandex.cloud.monitoring.v3.MultiSourceChartWidget.DataSource.MonitoringDataSource.downsampling:type_name -> yandex.cloud.monitoring.v3.Downsampling
+	35, // 34: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.automatic:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.AutomaticColorScheme
+	36, // 35: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.standard:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.StandardColorScheme
+	37, // 36: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.gradient:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.GradientColorScheme
+	38, // 37: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.hash:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.HashColorScheme
+	40, // 38: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.thresholds:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.ThresholdsColorScheme
+	39, // 39: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.constant:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.ConstantColorScheme
+	4,  // 40: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Yaxis.type:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.YaxisType
+	50, // 41: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Yaxis.unit_format:type_name -> yandex.cloud.monitoring.v3.UnitFormat
+	46, // 42: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Yaxis.precision:type_name -> google.protobuf.Int64Value
+	32, // 43: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.YaxisSettings.left:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Yaxis
+	32, // 44: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.YaxisSettings.right:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.Yaxis
+	51, // 45: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.TilesSettings.sort_order:type_name -> yandex.cloud.monitoring.v3.SortOrder
+	7,  // 46: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.TilesSettings.sort_field:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.TilesSettings.SortField
+	52, // 47: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.TilesSettings.text_alignment:type_name -> yandex.cloud.monitoring.v3.TextAlignment
+	6,  // 48: yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.ThresholdsColorScheme.aggregation:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings.ThresholdsColorScheme.Aggregation
+	9,  // 49: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.type:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesVisualizationType
+	8,  // 50: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.yaxis_position:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.YaxisPosition
+	10, // 51: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.line_style:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.LineStyle
+	11, // 52: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.line_hiding_type:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.LineHidingType
+	12, // 53: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.line_visibility_in_legend:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.LineOverrideVisibilitySettings
+	12, // 54: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.line_visibility_in_tooltip:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.LineOverrideVisibilitySettings
+	12, // 55: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.line_visibility_in_chart:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.LineOverrideVisibilitySettings
+	45, // 56: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.fill:type_name -> yandex.cloud.monitoring.v3.Fill
+	46, // 57: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.fill_opacity:type_name -> google.protobuf.Int64Value
+	50, // 58: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.unit_format:type_name -> yandex.cloud.monitoring.v3.UnitFormat
+	30, // 59: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.color_scheme_settings:type_name -> yandex.cloud.monitoring.v3.MultiSourceChartWidget.VisualizationSettings.ColorSchemeSettings
+	42, // 60: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.thresholds:type_name -> yandex.cloud.monitoring.v3.Thresholds
+	53, // 61: yandex.cloud.monitoring.v3.MultiSourceChartWidget.SeriesOverrides.SeriesOverrideSettings.cell_display_mode:type_name -> yandex.cloud.monitoring.v3.TableSettings.CellDisplayMode
+	62, // [62:62] is the sub-list for method output_type
+	62, // [62:62] is the sub-list for method input_type
+	62, // [62:62] is the sub-list for extension type_name
+	62, // [62:62] is the sub-list for extension extendee
+	0,  // [0:62] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_init() }
@@ -3535,7 +3559,9 @@ func file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_init() {
 	file_yandex_cloud_monitoring_v3_fill_proto_init()
 	file_yandex_cloud_monitoring_v3_sort_order_proto_init()
 	file_yandex_cloud_monitoring_v3_table_settings_proto_init()
+	file_yandex_cloud_monitoring_v3_text_alignment_proto_init()
 	file_yandex_cloud_monitoring_v3_thresholds_proto_init()
+	file_yandex_cloud_monitoring_v3_title_visibility_proto_init()
 	file_yandex_cloud_monitoring_v3_unit_format_proto_init()
 	file_yandex_cloud_monitoring_v3_multi_source_chart_widget_proto_msgTypes[1].OneofWrappers = []any{
 		(*MultiSourceChartWidget_Target_MonitoringTarget_)(nil),

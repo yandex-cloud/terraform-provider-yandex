@@ -782,7 +782,8 @@ type LoggingConfig struct {
 	//	*LoggingConfig_LogGroupId
 	//	*LoggingConfig_Monium
 	Destination isLoggingConfig_Destination `protobuf_oneof:"destination"`
-	// Unsupported. Ignored. Configure monium to enable delivery.
+	// Deprecated. Use monium instead.
+	// On create, true enables log delivery to Monium in the cluster folder.
 	// To disable delivery on update, clear logging with the logging update mask.
 	//
 	// Deprecated: Marked as deprecated in yandex/cloud/trino/v1/cluster.proto.
@@ -880,23 +881,21 @@ type isLoggingConfig_Destination interface {
 }
 
 type LoggingConfig_FolderId struct {
-	// Logs should be written to default log group for specified folder.
-	// Unsupported. Requests specifying this destination are rejected. Use monium instead.
+	// Deprecated. Use monium instead. The service ignores this folder ID.
 	//
 	// Deprecated: Marked as deprecated in yandex/cloud/trino/v1/cluster.proto.
 	FolderId string `protobuf:"bytes,2,opt,name=folder_id,json=folderId,proto3,oneof"`
 }
 
 type LoggingConfig_LogGroupId struct {
-	// Logs should be written to log group resolved by ID.
-	// Unsupported. Requests specifying this destination are rejected. Use monium instead.
+	// Deprecated. Use monium instead. The service ignores this log group ID.
 	//
 	// Deprecated: Marked as deprecated in yandex/cloud/trino/v1/cluster.proto.
 	LogGroupId string `protobuf:"bytes,3,opt,name=log_group_id,json=logGroupId,proto3,oneof"`
 }
 
 type LoggingConfig_Monium struct {
-	// Required to enable log delivery. An empty Monium configuration uses the default cluster.
+	// Enables log delivery to Monium in the cluster folder.
 	Monium *LoggingConfig_MoniumLoggingConfig `protobuf:"bytes,5,opt,name=monium,proto3,oneof"`
 }
 

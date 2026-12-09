@@ -98,18 +98,6 @@ func (m *Source) SetContainerRegistry(v *ContainerRegistry) {
 	}
 }
 
-func (m *Source) SetIotMessage(v *IoTMessage) {
-	m.Source = &Source_IotMessage{
-		IotMessage: v,
-	}
-}
-
-func (m *Source) SetIotBrokerMessage(v *IoTBrokerMessage) {
-	m.Source = &Source_IotBrokerMessage{
-		IotBrokerMessage: v,
-	}
-}
-
 func (m *Source) SetTelegramMessage(v *TelegramMessage) {
 	m.Source = &Source_TelegramMessage{
 		TelegramMessage: v,
@@ -265,34 +253,6 @@ func (m *Logging) SetLevels(v []v1.LogLevel_Level) {
 }
 
 func (m *Logging) SetBatchSettings(v *BatchSettings) {
-	m.BatchSettings = v
-}
-
-func (m *IoTMessage) SetRegistryId(v string) {
-	m.RegistryId = v
-}
-
-func (m *IoTMessage) SetDeviceId(v string) {
-	m.DeviceId = v
-}
-
-func (m *IoTMessage) SetMqttTopic(v string) {
-	m.MqttTopic = v
-}
-
-func (m *IoTMessage) SetBatchSettings(v *BatchSettings) {
-	m.BatchSettings = v
-}
-
-func (m *IoTBrokerMessage) SetBrokerId(v string) {
-	m.BrokerId = v
-}
-
-func (m *IoTBrokerMessage) SetMqttTopic(v string) {
-	m.MqttTopic = v
-}
-
-func (m *IoTBrokerMessage) SetBatchSettings(v *BatchSettings) {
 	m.BatchSettings = v
 }
 

@@ -1,3 +1,0 @@
-kind: WARNING
-body: 'iot_core: resources and data sources `yandex_iot_core_broker`, `yandex_iot_core_device` and `yandex_iot_core_registry` are removed because Yandex IoT Core is being decommissioned.'
-time: 2026-12-07T12:00:00.000000+03:00

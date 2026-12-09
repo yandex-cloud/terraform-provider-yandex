@@ -92,11 +92,11 @@ const (
 	//
 	// Deprecated: Marked as deprecated in yandex/cloud/mdb/postgresql/v1/config/postgresql14.proto.
 	PostgresqlConfig14_BACKSLASH_QUOTE PostgresqlConfig14_BackslashQuote = 1
-	// Quotation mark can be represented as \'.
+	// Quotation mark can be represented as `\'`.
 	PostgresqlConfig14_BACKSLASH_QUOTE_ON PostgresqlConfig14_BackslashQuote = 2
-	// Quotation mark can only be represented using the standard SQL syntax ”.
+	// Rejects a single quote escaped with a backslash (`\'`).
 	PostgresqlConfig14_BACKSLASH_QUOTE_OFF PostgresqlConfig14_BackslashQuote = 3
-	// Representing a quotation mark as \' is only permitted for client encodings where \ is not used for multibyte characters.
+	// Representing a quotation mark as `\'` is only permitted for client encodings where `\` is not used for multibyte characters.
 	PostgresqlConfig14_BACKSLASH_QUOTE_SAFE_ENCODING PostgresqlConfig14_BackslashQuote = 4
 )
 
@@ -150,7 +150,7 @@ type PostgresqlConfig14_ByteaOutput int32
 const (
 	// Not specified.
 	PostgresqlConfig14_BYTEA_OUTPUT_UNSPECIFIED PostgresqlConfig14_ByteaOutput = 0
-	// Each byte is represented by two hexadecimal characters, e.g., 'SELECT '\xDEADBEEF';'.
+	// Outputs each byte as two hexadecimal digits, prefixed with \x, for example \xdeadbeef.
 	PostgresqlConfig14_BYTEA_OUTPUT_HEX PostgresqlConfig14_ByteaOutput = 1
 	// Standard PostgreSQL format with ASCII characters only.
 	PostgresqlConfig14_BYTEA_OUTPUT_ESCAPED PostgresqlConfig14_ByteaOutput = 2
@@ -459,7 +459,8 @@ type PostgresqlConfig14_LogStatement int32
 const (
 	// Not specified.
 	PostgresqlConfig14_LOG_STATEMENT_UNSPECIFIED PostgresqlConfig14_LogStatement = 0
-	// The filter is disabled, no SQL statements are logged.
+	// Disables statement logging through log_statement.
+	// Other logging settings may still log SQL statements.
 	PostgresqlConfig14_LOG_STATEMENT_NONE PostgresqlConfig14_LogStatement = 1
 	// System logs DDL statements, e.g., CREATE, ALTER, DROP etc.
 	PostgresqlConfig14_LOG_STATEMENT_DDL PostgresqlConfig14_LogStatement = 2
@@ -519,10 +520,11 @@ type PostgresqlConfig14_PasswordEncryption int32
 const (
 	// Not specified.
 	PostgresqlConfig14_PASSWORD_ENCRYPTION_UNSPECIFIED PostgresqlConfig14_PasswordEncryption = 0
-	// The method md5 uses a custom less secure challenge-response mechanism. It prevents password sniffing and avoids storing passwords on the server in plain text but provides no protection if an attacker manages to steal the password hash from the server. Also, the MD5 hash algorithm is nowadays no longer considered secure against determined attacks.
+	// Stores password verifiers using the legacy MD5 format.
+	// Changing this setting does not alter existing password verifiers.
 	PostgresqlConfig14_PASSWORD_ENCRYPTION_MD5 PostgresqlConfig14_PasswordEncryption = 1
-	// The method scram-sha-256 performs SCRAM-SHA-256 authentication, as described in RFC 7677. It is a challenge-response scheme that prevents password sniffing on untrusted connections and supports storing passwords on the server in a cryptographically hashed form that is thought to be secure.
-	// This is the most secure of the currently provided methods, but it is not supported by older client libraries.
+	// Stores password verifiers using SCRAM-SHA-256.
+	// Changing this setting does not alter existing password verifiers.
 	PostgresqlConfig14_PASSWORD_ENCRYPTION_SCRAM_SHA_256 PostgresqlConfig14_PasswordEncryption = 2
 )
 
@@ -705,22 +707,22 @@ const (
 	// Required for the [pgaudit](https://www.pgaudit.org/) extension.
 	PostgresqlConfig14_SHARED_PRELOAD_LIBRARIES_PGAUDIT PostgresqlConfig14_SharedPreloadLibraries = 8
 	// Required for the [spqrguard](https://github.com/pg-sharding/spqrguard) extension.
-	PostgresqlConfig14_SHARED_PRELOAD_LIBRARIES_SPQRGUARD PostgresqlConfig14_SharedPreloadLibraries = 9
+	PostgresqlConfig14_SHARED_PRELOAD_LIBRARIES_SPQRGUARD PostgresqlConfig14_SharedPreloadLibraries = 11
 )
 
 // Enum value maps for PostgresqlConfig14_SharedPreloadLibraries.
 var (
 	PostgresqlConfig14_SharedPreloadLibraries_name = map[int32]string{
-		0: "SHARED_PRELOAD_LIBRARIES_UNSPECIFIED",
-		1: "SHARED_PRELOAD_LIBRARIES_AUTO_EXPLAIN",
-		2: "SHARED_PRELOAD_LIBRARIES_PG_HINT_PLAN",
-		3: "SHARED_PRELOAD_LIBRARIES_TIMESCALEDB",
-		4: "SHARED_PRELOAD_LIBRARIES_PG_QUALSTATS",
-		5: "SHARED_PRELOAD_LIBRARIES_PG_CRON",
-		6: "SHARED_PRELOAD_LIBRARIES_PGLOGICAL",
-		7: "SHARED_PRELOAD_LIBRARIES_PG_PREWARM",
-		8: "SHARED_PRELOAD_LIBRARIES_PGAUDIT",
-		9: "SHARED_PRELOAD_LIBRARIES_SPQRGUARD",
+		0:  "SHARED_PRELOAD_LIBRARIES_UNSPECIFIED",
+		1:  "SHARED_PRELOAD_LIBRARIES_AUTO_EXPLAIN",
+		2:  "SHARED_PRELOAD_LIBRARIES_PG_HINT_PLAN",
+		3:  "SHARED_PRELOAD_LIBRARIES_TIMESCALEDB",
+		4:  "SHARED_PRELOAD_LIBRARIES_PG_QUALSTATS",
+		5:  "SHARED_PRELOAD_LIBRARIES_PG_CRON",
+		6:  "SHARED_PRELOAD_LIBRARIES_PGLOGICAL",
+		7:  "SHARED_PRELOAD_LIBRARIES_PG_PREWARM",
+		8:  "SHARED_PRELOAD_LIBRARIES_PGAUDIT",
+		11: "SHARED_PRELOAD_LIBRARIES_SPQRGUARD",
 	}
 	PostgresqlConfig14_SharedPreloadLibraries_value = map[string]int32{
 		"SHARED_PRELOAD_LIBRARIES_UNSPECIFIED":  0,
@@ -732,7 +734,7 @@ var (
 		"SHARED_PRELOAD_LIBRARIES_PGLOGICAL":    6,
 		"SHARED_PRELOAD_LIBRARIES_PG_PREWARM":   7,
 		"SHARED_PRELOAD_LIBRARIES_PGAUDIT":      8,
-		"SHARED_PRELOAD_LIBRARIES_SPQRGUARD":    9,
+		"SHARED_PRELOAD_LIBRARIES_SPQRGUARD":    11,
 	}
 )
 
@@ -768,19 +770,23 @@ type PostgresqlConfig14_SynchronousCommit int32
 const (
 	// Not specified.
 	PostgresqlConfig14_SYNCHRONOUS_COMMIT_UNSPECIFIED PostgresqlConfig14_SynchronousCommit = 0
-	// Success is reported to the client if the data is in WAL (Write-Ahead Log), and WAL is written to the storage of both the master and its synchronous standby server. Default value.
+	// Waits for WAL to be flushed to durable storage locally.
+	// If synchronous_standby_names is non-empty, also waits for the current synchronous standbys
+	// to flush WAL to durable storage. Default value.
 	PostgresqlConfig14_SYNCHRONOUS_COMMIT_ON PostgresqlConfig14_SynchronousCommit = 1
-	// Success is reported to the client even if the data is not in WAL.
-	// There is no synchronous write operation, data may be loss in case of storage subsystem failure.
+	// Reports success without waiting for WAL to be flushed to durable storage.
+	// Recent acknowledged transactions may be lost if PostgreSQL or the operating system crashes.
 	PostgresqlConfig14_SYNCHRONOUS_COMMIT_OFF PostgresqlConfig14_SynchronousCommit = 2
 	// Success is reported to the client if the data is in WAL, and WAL is written to the storage of the master server.
 	// The transaction may be lost due to storage subsystem failure on the master server.
 	PostgresqlConfig14_SYNCHRONOUS_COMMIT_LOCAL PostgresqlConfig14_SynchronousCommit = 3
-	// Success is reported to the client if the data is in WAL, WAL is written to the storage of the master server, and the server's synchronous standby indicates that it has received WAL and written it out to its operating system.
-	// The transaction may be lost due to simultaneous storage subsystem failure on the master and operating system's failure on the synchronous standby.
+	// Waits for WAL to be flushed to durable storage locally.
+	// If synchronous_standby_names is non-empty, also waits for the current synchronous standbys
+	// to write WAL to their file systems.
 	PostgresqlConfig14_SYNCHRONOUS_COMMIT_REMOTE_WRITE PostgresqlConfig14_SynchronousCommit = 4
-	// Success is reported to the client if the data is in WAL (Write-Ahead Log), WAL is written to the storage of the master server, and its synchronous standby indicates that it has received WAL and applied it.
-	// The transaction may be lost due to irrecoverably failure of both the master and its synchronous standby.
+	// Waits for WAL to be flushed to durable storage locally.
+	// If synchronous_standby_names is non-empty, also waits for the current synchronous standbys
+	// to flush WAL to durable storage and apply it.
 	PostgresqlConfig14_SYNCHRONOUS_COMMIT_REMOTE_APPLY PostgresqlConfig14_SynchronousCommit = 5
 )
 
@@ -838,13 +844,17 @@ const (
 	PostgresqlConfig14_TRANSACTION_ISOLATION_UNSPECIFIED PostgresqlConfig14_TransactionIsolation = 0
 	// This level behaves like `TRANSACTION_ISOLATION_READ_COMMITTED` in PostgreSQL.
 	PostgresqlConfig14_TRANSACTION_ISOLATION_READ_UNCOMMITTED PostgresqlConfig14_TransactionIsolation = 1
-	// On this level query sees only data committed before the query began.
+	// An ordinary SELECT sees changes committed by other transactions before the query began
+	// and changes made earlier in its own transaction.
 	PostgresqlConfig14_TRANSACTION_ISOLATION_READ_COMMITTED PostgresqlConfig14_TransactionIsolation = 2
-	// On this level all subsequent queries in a transaction will see the same rows, that were read by the first `SELECT` or `INSERT` query in this transaction, unchanged (these rows are locked during the first query).
+	// Uses a snapshot taken at the start of the first non-transaction-control statement.
+	// Subsequent queries see the same snapshot and changes made earlier in their own transaction.
+	// Ordinary SELECT queries do not lock the rows they read.
 	PostgresqlConfig14_TRANSACTION_ISOLATION_REPEATABLE_READ PostgresqlConfig14_TransactionIsolation = 3
-	// This level provides the strictest transaction isolation.
-	// All queries in the current transaction see only the rows that were fixed prior to execution of the first `SELECT` or `INSERT` query in this transaction.
-	// If read and write operations in a concurrent set of serializable transactions overlap and this may cause an inconsistency that is not possible during the serial transaction execution, then one of the transaction will be rolled back, triggering a serialization failure.
+	// Uses a snapshot taken at the start of the first non-transaction-control statement
+	// and sees changes made earlier in its own transaction.
+	// Successful concurrent transactions have the same effect as if they ran one at a time.
+	// Applications must be prepared to retry transactions after serialization failures.
 	PostgresqlConfig14_TRANSACTION_ISOLATION_SERIALIZABLE PostgresqlConfig14_TransactionIsolation = 4
 )
 
@@ -2680,7 +2690,7 @@ var File_yandex_cloud_mdb_postgresql_v1_config_postgresql14_proto protoreflect.F
 
 const file_yandex_cloud_mdb_postgresql_v1_config_postgresql14_proto_rawDesc = "" +
 	"\n" +
-	"8yandex/cloud/mdb/postgresql/v1/config/postgresql14.proto\x12%yandex.cloud.mdb.postgresql.v1.config\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"\xa6\x8c\x01\n" +
+	"8yandex/cloud/mdb/postgresql/v1/config/postgresql14.proto\x12%yandex.cloud.mdb.postgresql.v1.config\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"\xb8\x8c\x01\n" +
 	"\x12PostgresqlConfig14\x12N\n" +
 	"\x0fmax_connections\x18\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\b\xfa\xc71\x04>=16R\x0emaxConnections\x12B\n" +
 	"\x0eshared_buffers\x18\x02 \x01(\v2\x1b.google.protobuf.Int64ValueR\rsharedBuffers\x12>\n" +
@@ -2926,7 +2936,7 @@ const file_yandex_cloud_mdb_postgresql_v1_config_postgresql14_proto_rawDesc = ""
 	"\x1bPLAN_CACHE_MODE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14PLAN_CACHE_MODE_AUTO\x10\x01\x12%\n" +
 	"!PLAN_CACHE_MODE_FORCE_CUSTOM_PLAN\x10\x02\x12&\n" +
-	"\"PLAN_CACHE_MODE_FORCE_GENERIC_PLAN\x10\x03\"\xb2\x03\n" +
+	"\"PLAN_CACHE_MODE_FORCE_GENERIC_PLAN\x10\x03\"\xc4\x03\n" +
 	"\x16SharedPreloadLibraries\x12(\n" +
 	"$SHARED_PRELOAD_LIBRARIES_UNSPECIFIED\x10\x00\x12)\n" +
 	"%SHARED_PRELOAD_LIBRARIES_AUTO_EXPLAIN\x10\x01\x12)\n" +
@@ -2937,7 +2947,9 @@ const file_yandex_cloud_mdb_postgresql_v1_config_postgresql14_proto_rawDesc = ""
 	"\"SHARED_PRELOAD_LIBRARIES_PGLOGICAL\x10\x06\x12'\n" +
 	"#SHARED_PRELOAD_LIBRARIES_PG_PREWARM\x10\a\x12$\n" +
 	" SHARED_PRELOAD_LIBRARIES_PGAUDIT\x10\b\x12&\n" +
-	"\"SHARED_PRELOAD_LIBRARIES_SPQRGUARD\x10\t\"\xd6\x01\n" +
+	"\"SHARED_PRELOAD_LIBRARIES_SPQRGUARD\x10\v\"\x04\b\t\x10\t\"\x04\b\n" +
+	"\x10\n" +
+	"\"\x04\b\f\x10\f\"\xd6\x01\n" +
 	"\x11SynchronousCommit\x12\"\n" +
 	"\x1eSYNCHRONOUS_COMMIT_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15SYNCHRONOUS_COMMIT_ON\x10\x01\x12\x1a\n" +
