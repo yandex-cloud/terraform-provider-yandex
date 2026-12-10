@@ -1,0 +1,3 @@
+kind: BUG FIXES
+body: 'mdb_clickhouse_cluster_v2: Preserve unset external dictionary layout options to avoid recreating unchanged dictionaries.'
+time: 2026-12-04T23:59:57.054484+03:00

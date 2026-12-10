@@ -2243,6 +2243,7 @@ func ExternalDictionarySchema() schema.MapNestedAttribute {
 							Computed:    true,
 							PlanModifiers: []planmodifier.Bool{
 								boolplanmodifier.UseStateForUnknown(),
+								planmodifiers.NullWriteOnlyBool(),
 							},
 						},
 						"max_update_queue_size": schema.Int64Attribute{
@@ -2299,6 +2300,7 @@ func ExternalDictionarySchema() schema.MapNestedAttribute {
 							Computed:    true,
 							PlanModifiers: []planmodifier.Bool{
 								boolplanmodifier.UseStateForUnknown(),
+								planmodifiers.NullWriteOnlyBool(),
 							},
 						},
 						"block_size": schema.Int64Attribute{

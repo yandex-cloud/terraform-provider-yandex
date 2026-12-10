@@ -242,6 +242,11 @@ func TestYandexProvider_MDBClickHouseClusterPrepareExternalDictionaryUpdateOps(t
 			},
 		},
 	}
+	var httpDiags diag.Diagnostics
+	httpPlan := models.FlattenExternalDictionaries(ctx, []*clickhouseConfig.ClickhouseConfig_ExternalDictionary{httpDict}, httpDictTF, &httpDiags)
+	if httpDiags.HasError() {
+		t.Fatalf("Unexpected dictionary refresh diagnostics: %v", httpDiags.Errors())
+	}
 
 	chDict := &clickhouseConfig.ClickhouseConfig_ExternalDictionary{
 		Name:      "ch_dict",
@@ -315,7 +320,7 @@ func TestYandexProvider_MDBClickHouseClusterPrepareExternalDictionaryUpdateOps(t
 			name:            "no_change",
 			current:         []*clickhouseConfig.ClickhouseConfig_ExternalDictionary{httpDict},
 			state:           httpDictTF,
-			plan:            httpDictTF,
+			plan:            httpPlan,
 			expectedDelete:  nil,
 			expectedCreates: nil,
 		},
