@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.263.0 (December 10, 2026)
+
+##### WARNING:
+* dataproc: The `log_group_id` argument in `yandex_dataproc_cluster` is deprecated and no longer affects log delivery. Existing configurations can still use it. On supported images, Data Proc sends logs to Monium in the cluster folder by default. Use `dataproc:logging_min_level` or `dataproc:disable_logging` in the Hadoop properties to change delivery.
+
+
+
 ## 0.262.0 (December 9, 2026)
 
 ##### ENHANCEMENTS:
