@@ -244,6 +244,10 @@ func (m *ClusterConfig) SetConnectionManager(v *v1.ClusterConnectionManager) {
 	m.ConnectionManager = v
 }
 
+func (m *ClusterConfig) SetBalancerConfig(v *BalancerConfig) {
+	m.BalancerConfig = v
+}
+
 func (m *ClusterConfig) SetManagedRepack(v *ManagedRepack) {
 	m.ManagedRepack = v
 }
