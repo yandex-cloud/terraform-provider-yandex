@@ -955,8 +955,8 @@ func YandexSwsDomainResourceSchema(ctx context.Context) schema.Schema {
 					},
 
 					"enable_http1": schema.BoolAttribute{
-						MarkdownDescription: "Enables HTTP/1.0 and HTTP/1.1 support and disables HTTP/2.",
-						Description: "Enables HTTP/1.0 and HTTP/1.1 support and disables HTTP/2." +
+						MarkdownDescription: "If true, accept client connections using HTTP/1.0 and HTTP/1.1 (HTTP/2 disabled). If false accept client connections using HTTP/1.1 and HTTP/2 (HTTP/1.0 disabled).",
+						Description: "If true, accept client connections using HTTP/1.0 and HTTP/1.1 (HTTP/2 disabled). If false accept client connections using HTTP/1.1 and HTTP/2 (HTTP/1.0 disabled)." +
 							// proto paths: +
 							// -> yandex.cloud.smartwebsecurity.v1.load_balancer.CreateDomainRequest.tls_listener -> yandex.cloud.smartwebsecurity.v1.load_balancer.TlsListener.enable_http1
 							// -> yandex.cloud.smartwebsecurity.v1.load_balancer.Domain.tls_listener -> yandex.cloud.smartwebsecurity.v1.load_balancer.TlsListener.enable_http1

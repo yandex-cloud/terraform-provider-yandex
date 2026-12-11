@@ -19,7 +19,7 @@ const yandexSWSSecurityProfileARLAttachmentDefaultTimeout = 5 * time.Minute
 
 func ResourceYandexSWSSecurityProfileAdvancedRateLimiterProfileAttachment() *schema.Resource {
 	return &schema.Resource{
-		Description: "Attaches an Advanced Rate Limiter profile to a Smart Web Security profile. Do not manage `advanced_rate_limiter_profile_id` in `yandex_sws_security_profile` when using this resource.",
+		Description: "Deprecated, do not use.",
 		Create:      resourceYandexSWSSecurityProfileARLAttachmentCreate,
 		Read:        resourceYandexSWSSecurityProfileARLAttachmentRead,
 		Delete:      resourceYandexSWSSecurityProfileARLAttachmentDelete,

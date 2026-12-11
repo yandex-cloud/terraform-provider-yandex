@@ -19,7 +19,7 @@ const yandexSWSSecurityProfileWAFAttachmentDefaultTimeout = 5 * time.Minute
 
 func ResourceYandexSWSSecurityProfileWAFProfileAttachment() *schema.Resource {
 	return &schema.Resource{
-		Description: "Tracks a WAF rule attachment in a Smart Web Security profile and removes the rule before the WAF profile is deleted. The WAF rule itself must be configured in `yandex_sws_security_profile`.",
+		Description: "Deprecated, do not use.",
 		Create:      resourceYandexSWSSecurityProfileWAFAttachmentCreate,
 		Read:        resourceYandexSWSSecurityProfileWAFAttachmentRead,
 		Delete:      resourceYandexSWSSecurityProfileWAFAttachmentDelete,
