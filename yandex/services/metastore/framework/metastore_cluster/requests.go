@@ -98,7 +98,7 @@ func BuildUpdateClusterRequest(ctx context.Context, state *ClusterModel, plan *C
 		updateMaskPaths = append(updateMaskPaths, "service_account_id")
 	}
 
-	if !loggingValuesAreEqual(plan.Logging, state.Logging) {
+	if !plan.Logging.Equal(state.Logging) {
 		updateClusterRequest.SetLogging(expandLogging(plan.Logging, diags))
 		updateMaskPaths = append(updateMaskPaths, "logging")
 	}
@@ -181,22 +181,6 @@ func stringsAreEqual(str1, str2 types.String) bool {
 	return false
 }
 
-func (v LoggingValue) IsExplicitlyDisabled() bool {
-	return !v.IsNull() && !v.Enabled.ValueBool()
-}
-
-func loggingValuesAreEqual(val1, val2 LoggingValue) bool {
-	if val1.Equal(val2) {
-		return true
-	}
-	// if one of values is null and the other is empty then we assume that they are equal
-	if (val1.IsExplicitlyDisabled() && val2.IsNull()) || (val1.IsNull() && val2.IsExplicitlyDisabled()) {
-		return true
-	}
-
-	return false
-}
-
 type TfCollection interface {
 	attr.Value
 	ElementsAs(ctx context.Context, target interface{}, allowUnhandled bool) diag.Diagnostics
@@ -213,40 +197,21 @@ func expandCollection[Src TfCollection, Dst map[string]string | []string](ctx co
 	return res
 }
 
-func expandLogging(logging LoggingValue, diags *diag.Diagnostics) *metastore.LoggingConfig {
-	if logging.IsNull() || !logging.Enabled.ValueBool() {
+func expandLogging(value LoggingValue, diags *diag.Diagnostics) *metastore.LoggingConfig {
+	if value.IsNull() {
 		return nil
 	}
 
-	minLevel, d := logLevelToAPI(logging.MinLevel)
+	minLevel, d := logLevelToAPI(value.MinLevel)
 	diags.Append(d)
 	if diags.HasError() {
 		return nil
 	}
 
-	loggingConfig := &metastore.LoggingConfig{
-		Enabled:  logging.Enabled.ValueBool(),
-		MinLevel: minLevel,
+	return &metastore.LoggingConfig{
+		Destination: &metastore.LoggingConfig_Monium{Monium: &metastore.LoggingConfig_MoniumLoggingConfig{}},
+		MinLevel:    minLevel,
 	}
-
-	// both folder_id and log_group_id are specified or both are not specified
-	if (logging.FolderId.IsNull() || logging.FolderId.IsUnknown()) == (logging.LogGroupId.IsNull() || logging.LogGroupId.IsUnknown()) {
-		diags.AddError("Invalid Metastore cluster logging configuration",
-			"Exactly one of the attributes `folder_id` and `log_group_id` must be specified")
-		return nil
-	}
-
-	if !logging.FolderId.IsNull() {
-		loggingConfig.Destination = &metastore.LoggingConfig_FolderId{
-			FolderId: logging.FolderId.ValueString(),
-		}
-	} else {
-		loggingConfig.Destination = &metastore.LoggingConfig_LogGroupId{
-			LogGroupId: logging.LogGroupId.ValueString(),
-		}
-	}
-
-	return loggingConfig
 }
 
 func expandWarehouseConfig(wc basetypes.ObjectValue) *metastore.WarehouseConfig {

@@ -261,10 +261,7 @@ func refreshState(ctx context.Context, sdk *ycsdk.SDK, state *ClusterModel, diag
 		state.Labels = labels
 	}
 
-	logging := flattenLoggingConfig(cluster.GetLogging(), diags)
-	if !loggingValuesAreEqual(state.Logging, logging) {
-		state.Logging = logging
-	}
+	state.Logging = flattenLoggingConfig(cluster.GetLogging())
 
 	if windows := cluster.GetMaintenanceWindows(); windows != nil {
 		state.MaintenanceWindows, state.MaintenanceWindow = maintenance.FlattenTyped(ctx, state.MaintenanceWindows, state.MaintenanceWindow, windows, datasource, diags)

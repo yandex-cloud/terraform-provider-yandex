@@ -30,36 +30,21 @@ func flattenStringMap(ctx context.Context, m map[string]string, diags *diag.Diag
 	return res
 }
 
-func flattenLoggingConfig(cfg *metastore.LoggingConfig, diags *diag.Diagnostics) LoggingValue {
-	if cfg == nil {
+func flattenLoggingConfig(cfg *metastore.LoggingConfig) LoggingValue {
+	if cfg.GetMonium() == nil {
 		return NewLoggingValueNull()
 	}
 
-	minLevel := types.StringValue(cfg.GetMinLevel().String())
-	if cfg.GetMinLevel() == 0 {
-		minLevel = types.StringNull()
+	minLevel := types.StringNull()
+	if cfg.GetMinLevel() != 0 {
+		minLevel = types.StringValue(cfg.GetMinLevel().String())
 	}
 
-	loggingValue := LoggingValue{
-		Enabled:    types.BoolValue(cfg.GetEnabled()),
-		FolderId:   types.StringNull(),
-		LogGroupId: types.StringNull(),
-		MinLevel:   minLevel,
-		state:      attr.ValueStateKnown,
+	return LoggingValue{
+		Monium:   types.ObjectValueMust(nil, nil),
+		MinLevel: minLevel,
+		state:    attr.ValueStateKnown,
 	}
-
-	switch t := cfg.GetDestination().(type) {
-	case *metastore.LoggingConfig_FolderId:
-		loggingValue.FolderId = types.StringValue(t.FolderId)
-	case *metastore.LoggingConfig_LogGroupId:
-		loggingValue.LogGroupId = types.StringValue(t.LogGroupId)
-	default:
-		diags.AddError("Failed to parse Metastore cluster value received from Cloud API",
-			"Logging destination has unexpected type. Please update provider.")
-		return NewLoggingValueNull()
-	}
-
-	return loggingValue
 }
 
 func flattenWarehouseConfig(ctx context.Context, wc *metastore.WarehouseConfig) basetypes.ObjectValue {

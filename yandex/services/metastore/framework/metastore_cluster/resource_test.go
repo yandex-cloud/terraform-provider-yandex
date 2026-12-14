@@ -10,7 +10,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/stretchr/testify/require"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/metastore/v1"
 	metastoresdk "github.com/yandex-cloud/go-sdk/services/metastore/v1"
@@ -108,6 +111,7 @@ resource "yandex_storage_bucket" "metastore-wh-{{ .RandSuffix }}" {
 }
 
 type metastoreClusterConfigParams struct {
+	MoniumLogging      bool
 	RandSuffix         string
 	FolderID           string
 	FolderIDSpecified  bool
@@ -150,6 +154,13 @@ func metastoreClusterConfig(t *testing.T, params metastoreClusterConfigParams) s
 resource "yandex_metastore_cluster" "metastore_cluster" {
   name = "metastore-{{ .RandSuffix }}"
   service_account_id = yandex_iam_service_account.metastore-sa-{{ .RandSuffix }}.id
+
+  {{ if .MoniumLogging }}
+  logging = {
+    monium    = {}
+    min_level = "WARN"
+  }
+  {{ end }}
   subnet_ids = [{{ .SubnetIDVar }}]
 
   cluster_config = {
@@ -296,22 +307,43 @@ func TestAccMDBMetastoreCluster_basic(t *testing.T) {
 	folderID := os.Getenv("YC_FOLDER_ID")
 	var cluster metastore.Cluster
 
+	const resourceName = "yandex_metastore_cluster.metastore_cluster"
+	moniumWriter := fmt.Sprintf(`
+resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
+  folder_id = %q
+  role      = "monium.logs.writer"
+  member    = "serviceAccount:${yandex_iam_service_account.metastore-sa-%s.id}"
+}
+`, folderID, randSuffix)
+
+	disabledLogging := statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("logging"), knownvalue.Null())
+	enabledLogging := statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("logging"), knownvalue.ObjectExact(map[string]knownvalue.Check{
+		"monium":    knownvalue.ObjectExact(nil),
+		"min_level": knownvalue.StringExact("WARN"),
+	}))
+
+	params := metastoreClusterConfigParams{
+		RandSuffix:     randSuffix,
+		FolderID:       folderID,
+		SubnetIDVar:    "yandex_vpc_subnet.metastore-d.id",
+		ResourcePreset: "c2-m4",
+		Version:        newOptional("3.1"),
+		WarehouseConfig: &WarehouseConfigTestParams{
+			Bucket: fmt.Sprintf("metastore-wh-%s", randSuffix),
+		},
+	}
+	withoutLogging := metastoreClusterConfig(t, params) + moniumWriter
+	params.MoniumLogging = true
+	withLogging := metastoreClusterConfig(t, params) + moniumWriter
+
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
 		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
 		CheckDestroy:             testAccCheckMetastoreClusterDestroy,
 		Steps: []resource.TestStep{
 			{
-				Config: metastoreClusterConfig(t, metastoreClusterConfigParams{
-					RandSuffix:     randSuffix,
-					FolderID:       folderID,
-					SubnetIDVar:    "yandex_vpc_subnet.metastore-d.id",
-					ResourcePreset: "c2-m4",
-					Version:        newOptional("3.1"),
-					WarehouseConfig: &WarehouseConfigTestParams{
-						Bucket: fmt.Sprintf("metastore-wh-%s", randSuffix),
-					},
-				}),
+				Config:            withoutLogging,
+				ConfigStateChecks: []statecheck.StateCheck{disabledLogging},
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckMetastoreExists("yandex_metastore_cluster.metastore_cluster", &cluster),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "name", fmt.Sprintf("metastore-%s", randSuffix)),
@@ -329,6 +361,11 @@ func TestAccMDBMetastoreCluster_basic(t *testing.T) {
 				),
 			},
 			metastoreClusterImportStep("yandex_metastore_cluster.metastore_cluster"),
+			{
+				Config:            withLogging,
+				ConfigStateChecks: []statecheck.StateCheck{enabledLogging},
+			},
+			metastoreClusterImportStep(resourceName),
 			{
 				Config: metastoreClusterConfig(t, metastoreClusterConfigParams{
 					RandSuffix:        anotherRandSuffix,
@@ -352,6 +389,7 @@ func TestAccMDBMetastoreCluster_basic(t *testing.T) {
 						Bucket: fmt.Sprintf("metastore-wh-%s", anotherRandSuffix),
 					},
 				}),
+				ConfigStateChecks: []statecheck.StateCheck{disabledLogging},
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckMetastoreExists("yandex_metastore_cluster.metastore_cluster", &cluster),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "name", fmt.Sprintf("metastore-%s", anotherRandSuffix)),
