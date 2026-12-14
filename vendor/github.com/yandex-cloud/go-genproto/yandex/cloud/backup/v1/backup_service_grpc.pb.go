@@ -24,6 +24,7 @@ const (
 	BackupService_List_FullMethodName               = "/yandex.cloud.backup.v1.BackupService/List"
 	BackupService_ListFiles_FullMethodName          = "/yandex.cloud.backup.v1.BackupService/ListFiles"
 	BackupService_Get_FullMethodName                = "/yandex.cloud.backup.v1.BackupService/Get"
+	BackupService_CreateExport_FullMethodName       = "/yandex.cloud.backup.v1.BackupService/CreateExport"
 	BackupService_StartRecovery_FullMethodName      = "/yandex.cloud.backup.v1.BackupService/StartRecovery"
 	BackupService_StartFilesRecovery_FullMethodName = "/yandex.cloud.backup.v1.BackupService/StartFilesRecovery"
 	BackupService_Delete_FullMethodName             = "/yandex.cloud.backup.v1.BackupService/Delete"
@@ -45,6 +46,9 @@ type BackupServiceClient interface {
 	ListFiles(ctx context.Context, in *ListFilesRequest, opts ...grpc.CallOption) (*ListFilesResponse, error)
 	// Get backup by its id.
 	Get(ctx context.Context, in *GetBackupRequest, opts ...grpc.CallOption) (*Backup, error)
+	// Creates export tasks for all disks in the backup.
+	// The returned operation completes when the disk export operations have been created.
+	CreateExport(ctx context.Context, in *CreateExportRequest, opts ...grpc.CallOption) (*operation.Operation, error)
 	// Start recovery process of specified backup to specific Compute Cloud instance.
 	// For details, see [Restoring a VM from a backup](/docs/backup/operations/backup-vm/recover).
 	StartRecovery(ctx context.Context, in *StartRecoveryRequest, opts ...grpc.CallOption) (*operation.Operation, error)
@@ -98,6 +102,16 @@ func (c *backupServiceClient) Get(ctx context.Context, in *GetBackupRequest, opt
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Backup)
 	err := c.cc.Invoke(ctx, BackupService_Get_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *backupServiceClient) CreateExport(ctx context.Context, in *CreateExportRequest, opts ...grpc.CallOption) (*operation.Operation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operation.Operation)
+	err := c.cc.Invoke(ctx, BackupService_CreateExport_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -159,6 +173,9 @@ type BackupServiceServer interface {
 	ListFiles(context.Context, *ListFilesRequest) (*ListFilesResponse, error)
 	// Get backup by its id.
 	Get(context.Context, *GetBackupRequest) (*Backup, error)
+	// Creates export tasks for all disks in the backup.
+	// The returned operation completes when the disk export operations have been created.
+	CreateExport(context.Context, *CreateExportRequest) (*operation.Operation, error)
 	// Start recovery process of specified backup to specific Compute Cloud instance.
 	// For details, see [Restoring a VM from a backup](/docs/backup/operations/backup-vm/recover).
 	StartRecovery(context.Context, *StartRecoveryRequest) (*operation.Operation, error)
@@ -188,6 +205,9 @@ func (UnimplementedBackupServiceServer) ListFiles(context.Context, *ListFilesReq
 }
 func (UnimplementedBackupServiceServer) Get(context.Context, *GetBackupRequest) (*Backup, error) {
 	return nil, status.Error(codes.Unimplemented, "method Get not implemented")
+}
+func (UnimplementedBackupServiceServer) CreateExport(context.Context, *CreateExportRequest) (*operation.Operation, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateExport not implemented")
 }
 func (UnimplementedBackupServiceServer) StartRecovery(context.Context, *StartRecoveryRequest) (*operation.Operation, error) {
 	return nil, status.Error(codes.Unimplemented, "method StartRecovery not implemented")
@@ -293,6 +313,24 @@ func _BackupService_Get_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
+func _BackupService_CreateExport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateExportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BackupServiceServer).CreateExport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BackupService_CreateExport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BackupServiceServer).CreateExport(ctx, req.(*CreateExportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _BackupService_StartRecovery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(StartRecoveryRequest)
 	if err := dec(in); err != nil {
@@ -387,6 +425,10 @@ var BackupService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Get",
 			Handler:    _BackupService_Get_Handler,
+		},
+		{
+			MethodName: "CreateExport",
+			Handler:    _BackupService_CreateExport_Handler,
 		},
 		{
 			MethodName: "StartRecovery",

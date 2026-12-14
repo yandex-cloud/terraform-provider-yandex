@@ -46,6 +46,18 @@ func (m *Application) SetUpdatedAt(v *timestamppb.Timestamp) {
 	m.UpdatedAt = v
 }
 
+func (m *Application) SetVisibleInMyApps(v bool) {
+	m.VisibleInMyApps = v
+}
+
+func (m *Application) SetTargetLinkUri(v string) {
+	m.TargetLinkUri = v
+}
+
+func (m *Application) SetDisplayName(v string) {
+	m.DisplayName = v
+}
+
 func (m *GroupClaimsSettings) SetGroupDistributionType(v GroupDistributionType) {
 	m.GroupDistributionType = v
 }

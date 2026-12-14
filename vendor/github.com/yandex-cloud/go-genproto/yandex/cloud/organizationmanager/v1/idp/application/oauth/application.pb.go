@@ -221,7 +221,14 @@ type Application struct {
 	// Creation timestamp.
 	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// Modification timestamp.
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Whether the application is visible to assigned users in the My Applications portal.
+	// Default value: false.
+	VisibleInMyApps bool `protobuf:"varint,11,opt,name=visible_in_my_apps,json=visibleInMyApps,proto3" json:"visible_in_my_apps,omitempty"`
+	// Optional URL used by SP to redirect the user to after successful authentication.
+	TargetLinkUri string `protobuf:"bytes,12,opt,name=target_link_uri,json=targetLinkUri,proto3" json:"target_link_uri,omitempty"`
+	// Convenient name of the application.
+	DisplayName   string `protobuf:"bytes,13,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -324,6 +331,27 @@ func (x *Application) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *Application) GetVisibleInMyApps() bool {
+	if x != nil {
+		return x.VisibleInMyApps
+	}
+	return false
+}
+
+func (x *Application) GetTargetLinkUri() string {
+	if x != nil {
+		return x.TargetLinkUri
+	}
+	return ""
+}
+
+func (x *Application) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
 }
 
 // Settings of the group claims
@@ -440,7 +468,7 @@ var File_yandex_cloud_organizationmanager_v1_idp_application_oauth_application_p
 
 const file_yandex_cloud_organizationmanager_v1_idp_application_oauth_application_proto_rawDesc = "" +
 	"\n" +
-	"Kyandex/cloud/organizationmanager/v1/idp/application/oauth/application.proto\x129yandex.cloud.organizationmanager.v1.idp.application.oauth\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dyandex/cloud/validation.proto\"\xe4\x05\n" +
+	"Kyandex/cloud/organizationmanager/v1/idp/application/oauth/application.proto\x129yandex.cloud.organizationmanager.v1.idp.application.oauth\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dyandex/cloud/validation.proto\"\xdc\x06\n" +
 	"\vApplication\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12'\n" +
@@ -454,7 +482,10 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_oauth_application
 	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x1a9\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12+\n" +
+	"\x12visible_in_my_apps\x18\v \x01(\bR\x0fvisibleInMyApps\x12&\n" +
+	"\x0ftarget_link_uri\x18\f \x01(\tR\rtargetLinkUri\x12!\n" +
+	"\fdisplay_name\x18\r \x01(\tR\vdisplayName\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x98\x02\n" +

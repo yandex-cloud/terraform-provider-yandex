@@ -42,6 +42,10 @@ func (m *OAuthClient) SetPkceRequired(v bool) {
 	m.PkceRequired = v
 }
 
+func (m *OAuthClient) SetInitiateLoginUri(v string) {
+	m.InitiateLoginUri = v
+}
+
 func (m *Profile) SetId(v string) {
 	m.Id = v
 }

@@ -154,6 +154,7 @@ func (r *yandexIamOauthClientResource) Create(ctx context.Context, req resource.
 	createReq.SetPostLogoutRedirectUris(expandYandexIamOauthClientPostLogoutRedirectUris(ctx, plan.PostLogoutRedirectUris, &diags))
 	createReq.SetProfileId(plan.ProfileId.ValueString())
 	createReq.SetPkceRequired(plan.PkceRequired.ValueBool())
+	createReq.SetInitiateLoginUri(plan.InitiateLoginUri.ValueString())
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -315,6 +316,9 @@ func (r *yandexIamOauthClientResource) Update(ctx context.Context, req resource.
 	if !plan.AuthenticationMethods.IsUnknown() && !plan.AuthenticationMethods.Equal(state.AuthenticationMethods) {
 		updatePaths = append(updatePaths, "authentication_methods")
 	}
+	if !plan.InitiateLoginUri.IsUnknown() && !plan.InitiateLoginUri.Equal(state.InitiateLoginUri) {
+		updatePaths = append(updatePaths, "initiate_login_uri")
+	}
 	if !plan.Name.IsUnknown() && !plan.Name.Equal(state.Name) {
 		updatePaths = append(updatePaths, "name")
 	}
@@ -361,6 +365,7 @@ func (r *yandexIamOauthClientResource) Update(ctx context.Context, req resource.
 		updateReq.SetAuthenticationMethods(expandYandexIamOauthClientAuthenticationMethods(ctx, plan.AuthenticationMethods, &diags))
 		updateReq.SetPostLogoutRedirectUris(expandYandexIamOauthClientPostLogoutRedirectUris(ctx, plan.PostLogoutRedirectUris, &diags))
 		updateReq.SetPkceRequired(plan.PkceRequired.ValueBool())
+		updateReq.SetInitiateLoginUri(plan.InitiateLoginUri.ValueString())
 		updateReq.SetUpdateMask(&field_mask.FieldMask{Paths: updatePaths})
 
 		resp.Diagnostics.Append(diags...)

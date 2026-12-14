@@ -157,6 +157,9 @@ func (r *yandexOrganizationmanagerIdpApplicationOauthApplicationResource) Create
 	createReq.SetGroupClaimsSettings(expandYandexOrganizationmanagerIdpApplicationOauthApplicationGroupClaimsSettings(ctx, plan.GroupClaimsSettings, &diags))
 	createReq.SetClientGrant(expandYandexOrganizationmanagerIdpApplicationOauthApplicationClientGrant(ctx, plan.ClientGrant, &diags))
 	createReq.SetLabels(expandYandexOrganizationmanagerIdpApplicationOauthApplicationLabels(ctx, plan.Labels, &diags))
+	createReq.SetVisibleInMyApps(plan.VisibleInMyApps.ValueBool())
+	createReq.SetTargetLinkUri(plan.TargetLinkUri.ValueString())
+	createReq.SetDisplayName(plan.DisplayName.ValueString())
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -345,6 +348,9 @@ func (r *yandexOrganizationmanagerIdpApplicationOauthApplicationResource) Update
 	if !plan.Description.IsUnknown() && !plan.Description.Equal(state.Description) {
 		updatePaths = append(updatePaths, "description")
 	}
+	if !plan.DisplayName.IsUnknown() && !plan.DisplayName.Equal(state.DisplayName) {
+		updatePaths = append(updatePaths, "display_name")
+	}
 
 	if (plan.GroupClaimsSettings.IsNull() || state.GroupClaimsSettings.IsNull()) &&
 		!(plan.GroupClaimsSettings.IsNull() && state.GroupClaimsSettings.IsNull()) &&
@@ -377,6 +383,12 @@ func (r *yandexOrganizationmanagerIdpApplicationOauthApplicationResource) Update
 	if !plan.Name.IsUnknown() && !plan.Name.Equal(state.Name) {
 		updatePaths = append(updatePaths, "name")
 	}
+	if !plan.TargetLinkUri.IsUnknown() && !plan.TargetLinkUri.Equal(state.TargetLinkUri) {
+		updatePaths = append(updatePaths, "target_link_uri")
+	}
+	if !plan.VisibleInMyApps.IsUnknown() && !plan.VisibleInMyApps.Equal(state.VisibleInMyApps) {
+		updatePaths = append(updatePaths, "visible_in_my_apps")
+	}
 	if len(updatePaths) != 0 {
 
 		updateReq := &oauth.UpdateApplicationRequest{}
@@ -390,6 +402,9 @@ func (r *yandexOrganizationmanagerIdpApplicationOauthApplicationResource) Update
 		updateReq.SetGroupClaimsSettings(expandYandexOrganizationmanagerIdpApplicationOauthApplicationGroupClaimsSettings(ctx, plan.GroupClaimsSettings, &diags))
 		updateReq.SetClientGrant(expandYandexOrganizationmanagerIdpApplicationOauthApplicationClientGrant(ctx, plan.ClientGrant, &diags))
 		updateReq.SetLabels(expandYandexOrganizationmanagerIdpApplicationOauthApplicationLabels(ctx, plan.Labels, &diags))
+		updateReq.SetVisibleInMyApps(plan.VisibleInMyApps.ValueBool())
+		updateReq.SetTargetLinkUri(plan.TargetLinkUri.ValueString())
+		updateReq.SetDisplayName(plan.DisplayName.ValueString())
 		updateReq.SetUpdateMask(&field_mask.FieldMask{Paths: updatePaths})
 
 		resp.Diagnostics.Append(diags...)

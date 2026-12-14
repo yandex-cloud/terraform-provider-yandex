@@ -490,9 +490,11 @@ type CreateOAuthClientRequest struct {
 	// ID of the profile that defines the set of allowed settings for the oauth client.
 	ProfileId string `protobuf:"bytes,5,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
 	// Whether PKCE (Proof Key for Code Exchange) is required for the oauth client during the authorization code flow.
-	PkceRequired  bool `protobuf:"varint,6,opt,name=pkce_required,json=pkceRequired,proto3" json:"pkce_required,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PkceRequired bool `protobuf:"varint,6,opt,name=pkce_required,json=pkceRequired,proto3" json:"pkce_required,omitempty"`
+	// URI where third-party initiated login requests are sent to the oauth client.
+	InitiateLoginUri string `protobuf:"bytes,9,opt,name=initiate_login_uri,json=initiateLoginUri,proto3" json:"initiate_login_uri,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CreateOAuthClientRequest) Reset() {
@@ -581,6 +583,13 @@ func (x *CreateOAuthClientRequest) GetPkceRequired() bool {
 	return false
 }
 
+func (x *CreateOAuthClientRequest) GetInitiateLoginUri() string {
+	if x != nil {
+		return x.InitiateLoginUri
+	}
+	return ""
+}
+
 type UpdateOAuthClientRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// ID of the OAuthClient resource to update.
@@ -600,9 +609,11 @@ type UpdateOAuthClientRequest struct {
 	// List of URIs to which users can be redirected after signing out of the oauth client.
 	PostLogoutRedirectUris []string `protobuf:"bytes,8,rep,name=post_logout_redirect_uris,json=postLogoutRedirectUris,proto3" json:"post_logout_redirect_uris,omitempty"`
 	// Whether PKCE (Proof Key for Code Exchange) is required for the oauth client during the authorization code flow.
-	PkceRequired  bool `protobuf:"varint,6,opt,name=pkce_required,json=pkceRequired,proto3" json:"pkce_required,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PkceRequired bool `protobuf:"varint,6,opt,name=pkce_required,json=pkceRequired,proto3" json:"pkce_required,omitempty"`
+	// URI where third-party initiated login requests are sent to the oauth client.
+	InitiateLoginUri string `protobuf:"bytes,9,opt,name=initiate_login_uri,json=initiateLoginUri,proto3" json:"initiate_login_uri,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *UpdateOAuthClientRequest) Reset() {
@@ -691,6 +702,13 @@ func (x *UpdateOAuthClientRequest) GetPkceRequired() bool {
 	return false
 }
 
+func (x *UpdateOAuthClientRequest) GetInitiateLoginUri() string {
+	if x != nil {
+		return x.InitiateLoginUri
+	}
+	return ""
+}
+
 type DeleteOAuthClientRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// ID of the oauth client to delete.
@@ -765,7 +783,7 @@ const file_yandex_cloud_iam_v1_oauth_client_service_proto_rawDesc = "" +
 	"\x19UpdateOAuthClientMetadata\x12&\n" +
 	"\x0foauth_client_id\x18\x01 \x01(\tR\roauthClientId\"C\n" +
 	"\x19DeleteOAuthClientMetadata\x12&\n" +
-	"\x0foauth_client_id\x18\x01 \x01(\tR\roauthClientId\"\xfe\x03\n" +
+	"\x0foauth_client_id\x18\x01 \x01(\tR\roauthClientId\"\xb8\x04\n" +
 	"\x18CreateOAuthClientRequest\x12;\n" +
 	"\x04name\x18\x01 \x01(\tB'\xe8\xc71\x01\xf2\xc71\x1f[a-z]([-a-z0-9]{0,61}[a-z0-9])?R\x04name\x129\n" +
 	"\rredirect_uris\x18\x02 \x03(\tB\x14\x82\xc81\x06<=1000\x8a\xc81\x06<=1000R\fredirectUris\x12;\n" +
@@ -775,7 +793,9 @@ const file_yandex_cloud_iam_v1_oauth_client_service_proto_rawDesc = "" +
 	"\x19post_logout_redirect_uris\x18\b \x03(\tB\x14\x82\xc81\x06<=1000\x8a\xc81\x06<=1000R\x16postLogoutRedirectUris\x12'\n" +
 	"\n" +
 	"profile_id\x18\x05 \x01(\tB\b\x8a\xc81\x04<=32R\tprofileId\x12#\n" +
-	"\rpkce_required\x18\x06 \x01(\bR\fpkceRequired\"\x84\x04\n" +
+	"\rpkce_required\x18\x06 \x01(\bR\fpkceRequired\x128\n" +
+	"\x12initiate_login_uri\x18\t \x01(\tB\n" +
+	"\x8a\xc81\x06<=1000R\x10initiateLoginUri\"\xbe\x04\n" +
 	"\x18UpdateOAuthClientRequest\x124\n" +
 	"\x0foauth_client_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\roauthClientId\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
@@ -785,7 +805,9 @@ const file_yandex_cloud_iam_v1_oauth_client_service_proto_rawDesc = "" +
 	"\x06scopes\x18\x05 \x03(\tB#\xf2\xc71\f[!#-\\[\\]-~]+\x82\xc81\x06<=1000\x8a\xc81\x05<=255R\x06scopes\x12J\n" +
 	"\x16authentication_methods\x18\a \x03(\tB\x13\x82\xc81\x06<=1000\x8a\xc81\x05<=255R\x15authenticationMethods\x12O\n" +
 	"\x19post_logout_redirect_uris\x18\b \x03(\tB\x14\x82\xc81\x06<=1000\x8a\xc81\x06<=1000R\x16postLogoutRedirectUris\x12#\n" +
-	"\rpkce_required\x18\x06 \x01(\bR\fpkceRequired\"P\n" +
+	"\rpkce_required\x18\x06 \x01(\bR\fpkceRequired\x128\n" +
+	"\x12initiate_login_uri\x18\t \x01(\tB\n" +
+	"\x8a\xc81\x06<=1000R\x10initiateLoginUri\"P\n" +
 	"\x18DeleteOAuthClientRequest\x124\n" +
 	"\x0foauth_client_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\roauthClientId2\xac\a\n" +
 	"\x12OAuthClientService\x12\x83\x01\n" +

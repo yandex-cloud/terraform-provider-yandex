@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -166,6 +167,26 @@ func YandexOrganizationmanagerIdpApplicationOauthApplicationResourceSchema(ctx c
 				},
 			},
 
+			"display_name": schema.StringAttribute{
+				MarkdownDescription: "Convenient name of the application.",
+				Description: "Convenient name of the application." +
+					// proto paths: +
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.Application.display_name
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.CreateApplicationRequest.display_name
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.UpdateApplicationRequest.display_name
+					"package: yandex.cloud.organizationmanager.v1.idp.application.oauth\n" +
+					"filename: yandex/cloud/organizationmanager/v1/idp/application/oauth/application.proto\n",
+				Optional: true,
+				Computed: true,
+
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				Validators: []validator.String{
+					stringvalidator.LengthBetween(0, 256),
+				},
+			},
+
 			"group_claims_settings": schema.SingleNestedAttribute{
 
 				Attributes: map[string]schema.Attribute{
@@ -303,6 +324,26 @@ func YandexOrganizationmanagerIdpApplicationOauthApplicationResourceSchema(ctx c
 				Computed: true,
 			},
 
+			"target_link_uri": schema.StringAttribute{
+				MarkdownDescription: "Optional URL used by SP to redirect the user to after successful authentication.",
+				Description: "Optional URL used by SP to redirect the user to after successful authentication." +
+					// proto paths: +
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.Application.target_link_uri
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.CreateApplicationRequest.target_link_uri
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.UpdateApplicationRequest.target_link_uri
+					"package: yandex.cloud.organizationmanager.v1.idp.application.oauth\n" +
+					"filename: yandex/cloud/organizationmanager/v1/idp/application/oauth/application.proto\n",
+				Optional: true,
+				Computed: true,
+
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				Validators: []validator.String{
+					stringvalidator.LengthBetween(0, 8000),
+				},
+			},
+
 			"updated_at": schema.StringAttribute{
 				MarkdownDescription: "Modification timestamp.",
 				Description: "Modification timestamp." +
@@ -311,6 +352,23 @@ func YandexOrganizationmanagerIdpApplicationOauthApplicationResourceSchema(ctx c
 					"package: yandex.cloud.organizationmanager.v1.idp.application.oauth\n" +
 					"filename: yandex/cloud/organizationmanager/v1/idp/application/oauth/application.proto\n",
 				Computed: true,
+			},
+
+			"visible_in_my_apps": schema.BoolAttribute{
+				MarkdownDescription: "Whether the application is visible to assigned users in the My Applications portal.\n Default value: false.",
+				Description: "Whether the application is visible to assigned users in the My Applications portal.\n Default value: false." +
+					// proto paths: +
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.Application.visible_in_my_apps
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.CreateApplicationRequest.visible_in_my_apps
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.UpdateApplicationRequest.visible_in_my_apps
+					"package: yandex.cloud.organizationmanager.v1.idp.application.oauth\n" +
+					"filename: yandex/cloud/organizationmanager/v1/idp/application/oauth/application.proto\n",
+				Optional: true,
+				Computed: true,
+
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"timeouts": timeouts.AttributesAll(ctx),
 		},

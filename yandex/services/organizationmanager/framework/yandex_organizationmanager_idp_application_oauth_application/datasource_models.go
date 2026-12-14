@@ -20,12 +20,15 @@ type yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel stru
 	ClientGrant         types.Object   `tfsdk:"client_grant"`
 	CreatedAt           types.String   `tfsdk:"created_at"`
 	Description         types.String   `tfsdk:"description"`
+	DisplayName         types.String   `tfsdk:"display_name"`
 	GroupClaimsSettings types.Object   `tfsdk:"group_claims_settings"`
 	Labels              types.Map      `tfsdk:"labels"`
 	Name                types.String   `tfsdk:"name"`
 	OrganizationId      types.String   `tfsdk:"organization_id"`
 	Status              types.String   `tfsdk:"status"`
+	TargetLinkUri       types.String   `tfsdk:"target_link_uri"`
 	UpdatedAt           types.String   `tfsdk:"updated_at"`
+	VisibleInMyApps     types.Bool     `tfsdk:"visible_in_my_apps"`
 	Timeouts            timeouts.Value `tfsdk:"timeouts"`
 }
 
@@ -44,6 +47,9 @@ func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel)
 func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) GetDescription() types.String {
 	return m.Description
 }
+func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) GetDisplayName() types.String {
+	return m.DisplayName
+}
 func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) GetGroupClaimsSettings() types.Object {
 	return m.GroupClaimsSettings
 }
@@ -59,8 +65,14 @@ func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel)
 func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) GetStatus() types.String {
 	return m.Status
 }
+func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) GetTargetLinkUri() types.String {
+	return m.TargetLinkUri
+}
 func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) GetUpdatedAt() types.String {
 	return m.UpdatedAt
+}
+func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) GetVisibleInMyApps() types.Bool {
+	return m.VisibleInMyApps
 }
 
 func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) SetApplicationId(target types.String) {
@@ -78,6 +90,9 @@ func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel)
 func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) SetDescription(target types.String) {
 	m.Description = target
 }
+func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) SetDisplayName(target types.String) {
+	m.DisplayName = target
+}
 func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) SetGroupClaimsSettings(target types.Object) {
 	m.GroupClaimsSettings = target
 }
@@ -93,8 +108,14 @@ func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel)
 func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) SetStatus(target types.String) {
 	m.Status = target
 }
+func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) SetTargetLinkUri(target types.String) {
+	m.TargetLinkUri = target
+}
 func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) SetUpdatedAt(target types.String) {
 	m.UpdatedAt = target
+}
+func (m *yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel) SetVisibleInMyApps(target types.Bool) {
+	m.VisibleInMyApps = target
 }
 
 func NewYandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel() yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel {
@@ -104,12 +125,15 @@ func NewYandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModel()
 		ClientGrant:         types.ObjectNull(yandexOrganizationmanagerIdpApplicationOauthApplicationClientGrantModelType.AttrTypes),
 		CreatedAt:           types.StringNull(),
 		Description:         types.StringNull(),
+		DisplayName:         types.StringNull(),
 		GroupClaimsSettings: types.ObjectNull(yandexOrganizationmanagerIdpApplicationOauthApplicationGroupClaimsSettingsModelType.AttrTypes),
 		Labels:              types.MapNull(types.StringType),
 		Name:                types.StringNull(),
 		OrganizationId:      types.StringNull(),
 		Status:              types.StringNull(),
+		TargetLinkUri:       types.StringNull(),
 		UpdatedAt:           types.StringNull(),
+		VisibleInMyApps:     types.BoolNull(),
 	}
 }
 
@@ -129,6 +153,9 @@ func yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModelFillU
 	if target.Description.IsUnknown() || target.Description.IsNull() {
 		target.Description = types.StringNull()
 	}
+	if target.DisplayName.IsUnknown() || target.DisplayName.IsNull() {
+		target.DisplayName = types.StringNull()
+	}
 	if target.GroupClaimsSettings.IsUnknown() || target.GroupClaimsSettings.IsNull() {
 		target.GroupClaimsSettings = types.ObjectNull(yandexOrganizationmanagerIdpApplicationOauthApplicationGroupClaimsSettingsModelType.AttrTypes)
 	}
@@ -144,8 +171,14 @@ func yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModelFillU
 	if target.Status.IsUnknown() || target.Status.IsNull() {
 		target.Status = types.StringNull()
 	}
+	if target.TargetLinkUri.IsUnknown() || target.TargetLinkUri.IsNull() {
+		target.TargetLinkUri = types.StringNull()
+	}
 	if target.UpdatedAt.IsUnknown() || target.UpdatedAt.IsNull() {
 		target.UpdatedAt = types.StringNull()
+	}
+	if target.VisibleInMyApps.IsUnknown() || target.VisibleInMyApps.IsNull() {
+		target.VisibleInMyApps = types.BoolNull()
 	}
 	return target
 }
@@ -157,12 +190,15 @@ var yandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceModelType =
 		"client_grant":          yandexOrganizationmanagerIdpApplicationOauthApplicationClientGrantModelType,
 		"created_at":            types.StringType,
 		"description":           types.StringType,
+		"display_name":          types.StringType,
 		"group_claims_settings": yandexOrganizationmanagerIdpApplicationOauthApplicationGroupClaimsSettingsModelType,
 		"labels":                types.MapType{ElemType: types.StringType},
 		"name":                  types.StringType,
 		"organization_id":       types.StringType,
 		"status":                types.StringType,
+		"target_link_uri":       types.StringType,
 		"updated_at":            types.StringType,
+		"visible_in_my_apps":    types.BoolType,
 		"timeouts":              timeouts.AttributesAll(context.Background()).GetType(),
 	},
 }
@@ -181,12 +217,15 @@ func flattenYandexOrganizationmanagerIdpApplicationOauthApplicationDatasource(ct
 		ClientGrant:         flattenYandexOrganizationmanagerIdpApplicationOauthApplicationClientGrant(ctx, yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetClientGrant(), converter.ExpandObject(ctx, state.ClientGrant, yandexOrganizationmanagerIdpApplicationOauthApplicationClientGrantModel{}, diags).(yandexOrganizationmanagerIdpApplicationOauthApplicationClientGrantModel), diags),
 		CreatedAt:           types.StringValue(yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetCreatedAt().AsTime().Format(time.RFC3339)),
 		Description:         types.StringValue(yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetDescription()),
+		DisplayName:         types.StringValue(yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetDisplayName()),
 		GroupClaimsSettings: flattenYandexOrganizationmanagerIdpApplicationOauthApplicationGroupClaimsSettings(ctx, yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetGroupClaimsSettings(), diags),
 		Labels:              flattenYandexOrganizationmanagerIdpApplicationOauthApplicationLabels(ctx, yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetLabels(), state.Labels, diags),
 		Name:                types.StringValue(yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetName()),
 		OrganizationId:      types.StringValue(yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetOrganizationId()),
 		Status:              types.StringValue(yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetStatus().String()),
+		TargetLinkUri:       types.StringValue(yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetTargetLinkUri()),
 		UpdatedAt:           types.StringValue(yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetUpdatedAt().AsTime().Format(time.RFC3339)),
+		VisibleInMyApps:     types.BoolValue(yandexOrganizationmanagerIdpApplicationOauthApplicationDatasource.GetVisibleInMyApps()),
 		Timeouts:            to,
 	})
 	diags.Append(diag...)

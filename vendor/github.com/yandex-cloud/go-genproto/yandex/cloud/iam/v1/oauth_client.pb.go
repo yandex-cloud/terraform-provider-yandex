@@ -98,9 +98,11 @@ type OAuthClient struct {
 	// ID of the profile that defines the set of allowed settings for the oauth client.
 	ProfileId string `protobuf:"bytes,7,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
 	// Whether PKCE (Proof Key for Code Exchange) is required for the oauth client during the authorization code flow.
-	PkceRequired  bool `protobuf:"varint,8,opt,name=pkce_required,json=pkceRequired,proto3" json:"pkce_required,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PkceRequired bool `protobuf:"varint,8,opt,name=pkce_required,json=pkceRequired,proto3" json:"pkce_required,omitempty"`
+	// URI where third-party initiated login requests are sent to the oauth client.
+	InitiateLoginUri string `protobuf:"bytes,11,opt,name=initiate_login_uri,json=initiateLoginUri,proto3" json:"initiate_login_uri,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *OAuthClient) Reset() {
@@ -203,6 +205,13 @@ func (x *OAuthClient) GetPkceRequired() bool {
 	return false
 }
 
+func (x *OAuthClient) GetInitiateLoginUri() string {
+	if x != nil {
+		return x.InitiateLoginUri
+	}
+	return ""
+}
+
 // Profile defines a set of allowed settings that can be applied to an OAuthClient
 // (see [CreateOAuthClientRequest.profile_id]).
 type Profile struct {
@@ -291,7 +300,7 @@ var File_yandex_cloud_iam_v1_oauth_client_proto protoreflect.FileDescriptor
 
 const file_yandex_cloud_iam_v1_oauth_client_proto_rawDesc = "" +
 	"\n" +
-	"&yandex/cloud/iam/v1/oauth_client.proto\x12\x13yandex.cloud.iam.v1\"\xcc\x03\n" +
+	"&yandex/cloud/iam/v1/oauth_client.proto\x12\x13yandex.cloud.iam.v1\"\xfa\x03\n" +
 	"\vOAuthClient\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
@@ -304,7 +313,8 @@ const file_yandex_cloud_iam_v1_oauth_client_proto_rawDesc = "" +
 	" \x03(\tR\x16postLogoutRedirectUris\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\a \x01(\tR\tprofileId\x12#\n" +
-	"\rpkce_required\x18\b \x01(\bR\fpkceRequired\"H\n" +
+	"\rpkce_required\x18\b \x01(\bR\fpkceRequired\x12,\n" +
+	"\x12initiate_login_uri\x18\v \x01(\tR\x10initiateLoginUri\"H\n" +
 	"\x06Status\x12\x16\n" +
 	"\x12STATUS_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bCREATING\x10\x01\x12\n" +

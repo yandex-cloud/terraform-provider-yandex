@@ -59,6 +59,18 @@ func (m *CreateApplicationRequest) SetLabels(v map[string]string) {
 	m.Labels = v
 }
 
+func (m *CreateApplicationRequest) SetVisibleInMyApps(v bool) {
+	m.VisibleInMyApps = v
+}
+
+func (m *CreateApplicationRequest) SetTargetLinkUri(v string) {
+	m.TargetLinkUri = v
+}
+
+func (m *CreateApplicationRequest) SetDisplayName(v string) {
+	m.DisplayName = v
+}
+
 func (m *CreateApplicationMetadata) SetApplicationId(v string) {
 	m.ApplicationId = v
 }
@@ -89,6 +101,18 @@ func (m *UpdateApplicationRequest) SetClientGrant(v *ClientGrant) {
 
 func (m *UpdateApplicationRequest) SetLabels(v map[string]string) {
 	m.Labels = v
+}
+
+func (m *UpdateApplicationRequest) SetVisibleInMyApps(v bool) {
+	m.VisibleInMyApps = v
+}
+
+func (m *UpdateApplicationRequest) SetTargetLinkUri(v string) {
+	m.TargetLinkUri = v
+}
+
+func (m *UpdateApplicationRequest) SetDisplayName(v string) {
+	m.DisplayName = v
 }
 
 func (m *UpdateApplicationMetadata) SetApplicationId(v string) {

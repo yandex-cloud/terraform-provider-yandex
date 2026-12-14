@@ -381,6 +381,8 @@ const (
 	PostgresqlConfig14_LOG_LEVEL_DEBUG2 PostgresqlConfig14_LogLevel = 4
 	// Provides diagnostic information for developers.
 	PostgresqlConfig14_LOG_LEVEL_DEBUG1 PostgresqlConfig14_LogLevel = 5
+	// Reports information implicitly requested by the user.
+	PostgresqlConfig14_LOG_LEVEL_INFO PostgresqlConfig14_LogLevel = 12
 	// Reports information of interest to database administrators.
 	PostgresqlConfig14_LOG_LEVEL_LOG PostgresqlConfig14_LogLevel = 6
 	// Reports information that may be helpful to users.
@@ -404,6 +406,7 @@ var (
 		3:  "LOG_LEVEL_DEBUG3",
 		4:  "LOG_LEVEL_DEBUG2",
 		5:  "LOG_LEVEL_DEBUG1",
+		12: "LOG_LEVEL_INFO",
 		6:  "LOG_LEVEL_LOG",
 		7:  "LOG_LEVEL_NOTICE",
 		8:  "LOG_LEVEL_WARNING",
@@ -418,6 +421,7 @@ var (
 		"LOG_LEVEL_DEBUG3":      3,
 		"LOG_LEVEL_DEBUG2":      4,
 		"LOG_LEVEL_DEBUG1":      5,
+		"LOG_LEVEL_INFO":        12,
 		"LOG_LEVEL_LOG":         6,
 		"LOG_LEVEL_NOTICE":      7,
 		"LOG_LEVEL_WARNING":     8,
@@ -2690,7 +2694,7 @@ var File_yandex_cloud_mdb_postgresql_v1_config_postgresql14_proto protoreflect.F
 
 const file_yandex_cloud_mdb_postgresql_v1_config_postgresql14_proto_rawDesc = "" +
 	"\n" +
-	"8yandex/cloud/mdb/postgresql/v1/config/postgresql14.proto\x12%yandex.cloud.mdb.postgresql.v1.config\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"\xb8\x8c\x01\n" +
+	"8yandex/cloud/mdb/postgresql/v1/config/postgresql14.proto\x12%yandex.cloud.mdb.postgresql.v1.config\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"ˌ\x01\n" +
 	"\x12PostgresqlConfig14\x12N\n" +
 	"\x0fmax_connections\x18\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\b\xfa\xc71\x04>=16R\x0emaxConnections\x12B\n" +
 	"\x0eshared_buffers\x18\x02 \x01(\v2\x1b.google.protobuf.Int64ValueR\rsharedBuffers\x12>\n" +
@@ -2766,8 +2770,8 @@ const file_yandex_cloud_mdb_postgresql_v1_config_postgresql14_proto_rawDesc = ""
 	"\x15transform_null_equals\x18D \x01(\v2\x1a.google.protobuf.BoolValueR\x13transformNullEquals\x12>\n" +
 	"\rexit_on_error\x18E \x01(\v2\x1a.google.protobuf.BoolValueR\vexitOnError\x12I\n" +
 	"\rseq_page_cost\x18F \x01(\v2\x1c.google.protobuf.DoubleValueB\a\xfa\xc71\x03>=0R\vseqPageCost\x12O\n" +
-	"\x10random_page_cost\x18G \x01(\v2\x1c.google.protobuf.DoubleValueB\a\xfa\xc71\x03>=0R\x0erandomPageCost\x12[\n" +
-	"\x16autovacuum_max_workers\x18H \x01(\v2\x1b.google.protobuf.Int64ValueB\b\xfa\xc71\x041-32R\x14autovacuumMaxWorkers\x12h\n" +
+	"\x10random_page_cost\x18G \x01(\v2\x1c.google.protobuf.DoubleValueB\a\xfa\xc71\x03>=0R\x0erandomPageCost\x12\\\n" +
+	"\x16autovacuum_max_workers\x18H \x01(\v2\x1b.google.protobuf.Int64ValueB\t\xfa\xc71\x051-128R\x14autovacuumMaxWorkers\x12h\n" +
 	"\x1cautovacuum_vacuum_cost_delay\x18I \x01(\v2\x1b.google.protobuf.Int64ValueB\n" +
 	"\xfa\xc71\x06-1-100R\x19autovacuumVacuumCostDelay\x12j\n" +
 	"\x1cautovacuum_vacuum_cost_limit\x18J \x01(\v2\x1b.google.protobuf.Int64ValueB\f\xfa\xc71\b-1-10000R\x19autovacuumVacuumCostLimit\x12]\n" +
@@ -2841,9 +2845,9 @@ const file_yandex_cloud_mdb_postgresql_v1_config_postgresql14_proto_rawDesc = ""
 	"\x13enable_async_append\x18\x8a\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x11enableAsyncAppend\x12J\n" +
 	"\x12enable_gathermerge\x18\x8b\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x11enableGathermerge\x12B\n" +
 	"\x0eenable_memoize\x18\x8c\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\renableMemoize\x12Z\n" +
-	"\x1blog_recovery_conflict_waits\x18\x8d\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x18logRecoveryConflictWaits\x12_\n" +
-	"\x13vacuum_failsafe_age\x18\x8e\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\x11\xfa\xc71\r-1-2147483647R\x11vacuumFailsafeAge\x12r\n" +
-	"\x1dvacuum_multixact_failsafe_age\x18\x8f\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\x11\xfa\xc71\r-1-2147483647R\x1avacuumMultixactFailsafeAge\x12M\n" +
+	"\x1blog_recovery_conflict_waits\x18\x8d\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x18logRecoveryConflictWaits\x12^\n" +
+	"\x13vacuum_failsafe_age\x18\x8e\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\x10\xfa\xc71\f0-2100000000R\x11vacuumFailsafeAge\x12q\n" +
+	"\x1dvacuum_multixact_failsafe_age\x18\x8f\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\x10\xfa\xc71\f0-2100000000R\x1avacuumMultixactFailsafeAge\x12M\n" +
 	"\x14pg_qualstats_enabled\x18\x90\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x12pgQualstatsEnabled\x12\\\n" +
 	"\x1cpg_qualstats_track_constants\x18\x91\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x19pgQualstatsTrackConstants\x12F\n" +
 	"\x10pg_qualstats_max\x18\x92\x01 \x01(\v2\x1b.google.protobuf.Int64ValueR\x0epgQualstatsMax\x12V\n" +
@@ -2901,14 +2905,15 @@ const file_yandex_cloud_mdb_postgresql_v1_config_postgresql14_proto_rawDesc = ""
 	"\x1fLOG_ERROR_VERBOSITY_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19LOG_ERROR_VERBOSITY_TERSE\x10\x01\x12\x1f\n" +
 	"\x1bLOG_ERROR_VERBOSITY_DEFAULT\x10\x02\x12\x1f\n" +
-	"\x1bLOG_ERROR_VERBOSITY_VERBOSE\x10\x03\"\x92\x02\n" +
+	"\x1bLOG_ERROR_VERBOSITY_VERBOSE\x10\x03\"\xa6\x02\n" +
 	"\bLogLevel\x12\x19\n" +
 	"\x15LOG_LEVEL_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10LOG_LEVEL_DEBUG5\x10\x01\x12\x14\n" +
 	"\x10LOG_LEVEL_DEBUG4\x10\x02\x12\x14\n" +
 	"\x10LOG_LEVEL_DEBUG3\x10\x03\x12\x14\n" +
 	"\x10LOG_LEVEL_DEBUG2\x10\x04\x12\x14\n" +
-	"\x10LOG_LEVEL_DEBUG1\x10\x05\x12\x11\n" +
+	"\x10LOG_LEVEL_DEBUG1\x10\x05\x12\x12\n" +
+	"\x0eLOG_LEVEL_INFO\x10\f\x12\x11\n" +
 	"\rLOG_LEVEL_LOG\x10\x06\x12\x14\n" +
 	"\x10LOG_LEVEL_NOTICE\x10\a\x12\x15\n" +
 	"\x11LOG_LEVEL_WARNING\x10\b\x12\x13\n" +

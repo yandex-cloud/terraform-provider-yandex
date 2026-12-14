@@ -78,7 +78,7 @@ func (x FilesRecoveryOptions_Overwrite) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FilesRecoveryOptions_Overwrite.Descriptor instead.
 func (FilesRecoveryOptions_Overwrite) EnumDescriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{15, 0}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{19, 0}
 }
 
 type ListArchivesRequest struct {
@@ -642,6 +642,214 @@ func (x *GetBackupRequest) GetFolderId() string {
 	return ""
 }
 
+type CreateExportRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Folder ID of the backup.
+	FolderId string `protobuf:"bytes,1,opt,name=folder_id,json=folderId,proto3" json:"folder_id,omitempty"`
+	// ID of the backup to export.
+	BackupId string `protobuf:"bytes,2,opt,name=backup_id,json=backupId,proto3" json:"backup_id,omitempty"`
+	// Destination settings for the exported disk images.
+	Settings      *ExportSettings `protobuf:"bytes,3,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateExportRequest) Reset() {
+	*x = CreateExportRequest{}
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateExportRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateExportRequest) ProtoMessage() {}
+
+func (x *CreateExportRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateExportRequest.ProtoReflect.Descriptor instead.
+func (*CreateExportRequest) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *CreateExportRequest) GetFolderId() string {
+	if x != nil {
+		return x.FolderId
+	}
+	return ""
+}
+
+func (x *CreateExportRequest) GetBackupId() string {
+	if x != nil {
+		return x.BackupId
+	}
+	return ""
+}
+
+func (x *CreateExportRequest) GetSettings() *ExportSettings {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+type ExportSettings struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Object Storage bucket receiving the exported RAW disk images.
+	// The bucket must belong to the same cloud as the backup.
+	Bucket string `protobuf:"bytes,1,opt,name=bucket,proto3" json:"bucket,omitempty"`
+	// Object key prefix for exported disk images.
+	Prefix        string `protobuf:"bytes,2,opt,name=prefix,proto3" json:"prefix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportSettings) Reset() {
+	*x = ExportSettings{}
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportSettings) ProtoMessage() {}
+
+func (x *ExportSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportSettings.ProtoReflect.Descriptor instead.
+func (*ExportSettings) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ExportSettings) GetBucket() string {
+	if x != nil {
+		return x.Bucket
+	}
+	return ""
+}
+
+func (x *ExportSettings) GetPrefix() string {
+	if x != nil {
+		return x.Prefix
+	}
+	return ""
+}
+
+type CreateExportMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the backup being exported.
+	BackupId      string `protobuf:"bytes,1,opt,name=backup_id,json=backupId,proto3" json:"backup_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateExportMetadata) Reset() {
+	*x = CreateExportMetadata{}
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateExportMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateExportMetadata) ProtoMessage() {}
+
+func (x *CreateExportMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateExportMetadata.ProtoReflect.Descriptor instead.
+func (*CreateExportMetadata) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *CreateExportMetadata) GetBackupId() string {
+	if x != nil {
+		return x.BackupId
+	}
+	return ""
+}
+
+type CreateExportResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Export operations for the disks in the backup.
+	Exports       []*CreateExportResponse_DiskExport `protobuf:"bytes,1,rep,name=exports,proto3" json:"exports,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateExportResponse) Reset() {
+	*x = CreateExportResponse{}
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateExportResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateExportResponse) ProtoMessage() {}
+
+func (x *CreateExportResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateExportResponse.ProtoReflect.Descriptor instead.
+func (*CreateExportResponse) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *CreateExportResponse) GetExports() []*CreateExportResponse_DiskExport {
+	if x != nil {
+		return x.Exports
+	}
+	return nil
+}
+
 type StartRecoveryRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Destination Compute Cloud instance ID to which backup should be applied.
@@ -654,7 +862,7 @@ type StartRecoveryRequest struct {
 
 func (x *StartRecoveryRequest) Reset() {
 	*x = StartRecoveryRequest{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[7]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -666,7 +874,7 @@ func (x *StartRecoveryRequest) String() string {
 func (*StartRecoveryRequest) ProtoMessage() {}
 
 func (x *StartRecoveryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[7]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -679,7 +887,7 @@ func (x *StartRecoveryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartRecoveryRequest.ProtoReflect.Descriptor instead.
 func (*StartRecoveryRequest) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{7}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *StartRecoveryRequest) GetComputeInstanceId() string {
@@ -710,7 +918,7 @@ type StartRecoveryMetadata struct {
 
 func (x *StartRecoveryMetadata) Reset() {
 	*x = StartRecoveryMetadata{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[8]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -722,7 +930,7 @@ func (x *StartRecoveryMetadata) String() string {
 func (*StartRecoveryMetadata) ProtoMessage() {}
 
 func (x *StartRecoveryMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[8]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -735,7 +943,7 @@ func (x *StartRecoveryMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartRecoveryMetadata.ProtoReflect.Descriptor instead.
 func (*StartRecoveryMetadata) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{8}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *StartRecoveryMetadata) GetProgressPercentage() float64 {
@@ -771,7 +979,7 @@ type DeleteBackupRequest struct {
 
 func (x *DeleteBackupRequest) Reset() {
 	*x = DeleteBackupRequest{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[9]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -783,7 +991,7 @@ func (x *DeleteBackupRequest) String() string {
 func (*DeleteBackupRequest) ProtoMessage() {}
 
 func (x *DeleteBackupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[9]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -796,7 +1004,7 @@ func (x *DeleteBackupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBackupRequest.ProtoReflect.Descriptor instead.
 func (*DeleteBackupRequest) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{9}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DeleteBackupRequest) GetComputeInstanceId() string {
@@ -825,7 +1033,7 @@ type DeleteBackupMetadata struct {
 
 func (x *DeleteBackupMetadata) Reset() {
 	*x = DeleteBackupMetadata{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[10]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -837,7 +1045,7 @@ func (x *DeleteBackupMetadata) String() string {
 func (*DeleteBackupMetadata) ProtoMessage() {}
 
 func (x *DeleteBackupMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[10]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -850,7 +1058,7 @@ func (x *DeleteBackupMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBackupMetadata.ProtoReflect.Descriptor instead.
 func (*DeleteBackupMetadata) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{10}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DeleteBackupMetadata) GetComputeInstanceId() string {
@@ -883,7 +1091,7 @@ type DeleteArchiveRequest struct {
 
 func (x *DeleteArchiveRequest) Reset() {
 	*x = DeleteArchiveRequest{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[11]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -895,7 +1103,7 @@ func (x *DeleteArchiveRequest) String() string {
 func (*DeleteArchiveRequest) ProtoMessage() {}
 
 func (x *DeleteArchiveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[11]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -908,7 +1116,7 @@ func (x *DeleteArchiveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteArchiveRequest.ProtoReflect.Descriptor instead.
 func (*DeleteArchiveRequest) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{11}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *DeleteArchiveRequest) GetArchiveId() string {
@@ -951,7 +1159,7 @@ type DeleteArchiveMetadata struct {
 
 func (x *DeleteArchiveMetadata) Reset() {
 	*x = DeleteArchiveMetadata{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[12]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -963,7 +1171,7 @@ func (x *DeleteArchiveMetadata) String() string {
 func (*DeleteArchiveMetadata) ProtoMessage() {}
 
 func (x *DeleteArchiveMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[12]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -976,7 +1184,7 @@ func (x *DeleteArchiveMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteArchiveMetadata.ProtoReflect.Descriptor instead.
 func (*DeleteArchiveMetadata) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{12}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *DeleteArchiveMetadata) GetArchiveId() string {
@@ -1001,7 +1209,7 @@ type TargetPathOriginal struct {
 
 func (x *TargetPathOriginal) Reset() {
 	*x = TargetPathOriginal{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[13]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1013,7 +1221,7 @@ func (x *TargetPathOriginal) String() string {
 func (*TargetPathOriginal) ProtoMessage() {}
 
 func (x *TargetPathOriginal) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[13]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1026,7 +1234,7 @@ func (x *TargetPathOriginal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TargetPathOriginal.ProtoReflect.Descriptor instead.
 func (*TargetPathOriginal) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{13}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{17}
 }
 
 type TargetPathCustom struct {
@@ -1039,7 +1247,7 @@ type TargetPathCustom struct {
 
 func (x *TargetPathCustom) Reset() {
 	*x = TargetPathCustom{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[14]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1051,7 +1259,7 @@ func (x *TargetPathCustom) String() string {
 func (*TargetPathCustom) ProtoMessage() {}
 
 func (x *TargetPathCustom) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[14]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1064,7 +1272,7 @@ func (x *TargetPathCustom) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TargetPathCustom.ProtoReflect.Descriptor instead.
 func (*TargetPathCustom) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{14}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *TargetPathCustom) GetPath() string {
@@ -1093,7 +1301,7 @@ type FilesRecoveryOptions struct {
 
 func (x *FilesRecoveryOptions) Reset() {
 	*x = FilesRecoveryOptions{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[15]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1105,7 +1313,7 @@ func (x *FilesRecoveryOptions) String() string {
 func (*FilesRecoveryOptions) ProtoMessage() {}
 
 func (x *FilesRecoveryOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[15]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1118,7 +1326,7 @@ func (x *FilesRecoveryOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FilesRecoveryOptions.ProtoReflect.Descriptor instead.
 func (*FilesRecoveryOptions) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{15}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *FilesRecoveryOptions) GetType() isFilesRecoveryOptions_Type {
@@ -1192,7 +1400,7 @@ type StartFilesRecoveryRequest struct {
 
 func (x *StartFilesRecoveryRequest) Reset() {
 	*x = StartFilesRecoveryRequest{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[16]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1204,7 +1412,7 @@ func (x *StartFilesRecoveryRequest) String() string {
 func (*StartFilesRecoveryRequest) ProtoMessage() {}
 
 func (x *StartFilesRecoveryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[16]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1217,7 +1425,7 @@ func (x *StartFilesRecoveryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartFilesRecoveryRequest.ProtoReflect.Descriptor instead.
 func (*StartFilesRecoveryRequest) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{16}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *StartFilesRecoveryRequest) GetComputeInstanceId() string {
@@ -1262,7 +1470,7 @@ type StartFilesRecoveryMetadata struct {
 
 func (x *StartFilesRecoveryMetadata) Reset() {
 	*x = StartFilesRecoveryMetadata{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[17]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1274,7 +1482,7 @@ func (x *StartFilesRecoveryMetadata) String() string {
 func (*StartFilesRecoveryMetadata) ProtoMessage() {}
 
 func (x *StartFilesRecoveryMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[17]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1287,7 +1495,7 @@ func (x *StartFilesRecoveryMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartFilesRecoveryMetadata.ProtoReflect.Descriptor instead.
 func (*StartFilesRecoveryMetadata) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{17}
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *StartFilesRecoveryMetadata) GetProgressPercentage() float64 {
@@ -1330,7 +1538,7 @@ type ListBackupsRequest_ArchiveParameters struct {
 
 func (x *ListBackupsRequest_ArchiveParameters) Reset() {
 	*x = ListBackupsRequest_ArchiveParameters{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[18]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1342,7 +1550,7 @@ func (x *ListBackupsRequest_ArchiveParameters) String() string {
 func (*ListBackupsRequest_ArchiveParameters) ProtoMessage() {}
 
 func (x *ListBackupsRequest_ArchiveParameters) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[18]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1384,7 +1592,7 @@ type ListBackupsRequest_InstancePolicy struct {
 
 func (x *ListBackupsRequest_InstancePolicy) Reset() {
 	*x = ListBackupsRequest_InstancePolicy{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[19]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1396,7 +1604,7 @@ func (x *ListBackupsRequest_InstancePolicy) String() string {
 func (*ListBackupsRequest_InstancePolicy) ProtoMessage() {}
 
 func (x *ListBackupsRequest_InstancePolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[19]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1436,7 +1644,7 @@ type ListBackupsRequest_BackupParameters struct {
 
 func (x *ListBackupsRequest_BackupParameters) Reset() {
 	*x = ListBackupsRequest_BackupParameters{}
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[20]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1448,7 +1656,7 @@ func (x *ListBackupsRequest_BackupParameters) String() string {
 func (*ListBackupsRequest_BackupParameters) ProtoMessage() {}
 
 func (x *ListBackupsRequest_BackupParameters) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[20]
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1474,6 +1682,60 @@ func (x *ListBackupsRequest_BackupParameters) GetBackupId() string {
 func (x *ListBackupsRequest_BackupParameters) GetFolderId() string {
 	if x != nil {
 		return x.FolderId
+	}
+	return ""
+}
+
+type CreateExportResponse_DiskExport struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the disk being exported.
+	DiskId string `protobuf:"bytes,1,opt,name=disk_id,json=diskId,proto3" json:"disk_id,omitempty"`
+	// ID of the operation tracking the disk export to completion.
+	OperationId   string `protobuf:"bytes,2,opt,name=operation_id,json=operationId,proto3" json:"operation_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateExportResponse_DiskExport) Reset() {
+	*x = CreateExportResponse_DiskExport{}
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateExportResponse_DiskExport) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateExportResponse_DiskExport) ProtoMessage() {}
+
+func (x *CreateExportResponse_DiskExport) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateExportResponse_DiskExport.ProtoReflect.Descriptor instead.
+func (*CreateExportResponse_DiskExport) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP(), []int{10, 0}
+}
+
+func (x *CreateExportResponse_DiskExport) GetDiskId() string {
+	if x != nil {
+		return x.DiskId
+	}
+	return ""
+}
+
+func (x *CreateExportResponse_DiskExport) GetOperationId() string {
+	if x != nil {
+		return x.OperationId
 	}
 	return ""
 }
@@ -1530,7 +1792,22 @@ const file_yandex_cloud_backup_v1_backup_service_proto_rawDesc = "" +
 	"\x05files\x18\x01 \x03(\v2\".yandex.cloud.backup.v1.BackupFileR\x05files\"X\n" +
 	"\x10GetBackupRequest\x12!\n" +
 	"\tbackup_id\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\bbackupId\x12!\n" +
-	"\tfolder_id\x18\x02 \x01(\tB\x04\xe8\xc71\x01R\bfolderId\"w\n" +
+	"\tfolder_id\x18\x02 \x01(\tB\x04\xe8\xc71\x01R\bfolderId\"\xa5\x01\n" +
+	"\x13CreateExportRequest\x12!\n" +
+	"\tfolder_id\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\bfolderId\x12!\n" +
+	"\tbackup_id\x18\x02 \x01(\tB\x04\xe8\xc71\x01R\bbackupId\x12H\n" +
+	"\bsettings\x18\x03 \x01(\v2&.yandex.cloud.backup.v1.ExportSettingsB\x04\xe8\xc71\x01R\bsettings\"Y\n" +
+	"\x0eExportSettings\x12$\n" +
+	"\x06bucket\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=63R\x06bucket\x12!\n" +
+	"\x06prefix\x18\x02 \x01(\tB\t\x8a\xc81\x05<=900R\x06prefix\"3\n" +
+	"\x14CreateExportMetadata\x12\x1b\n" +
+	"\tbackup_id\x18\x01 \x01(\tR\bbackupId\"\xb3\x01\n" +
+	"\x14CreateExportResponse\x12Q\n" +
+	"\aexports\x18\x01 \x03(\v27.yandex.cloud.backup.v1.CreateExportResponse.DiskExportR\aexports\x1aH\n" +
+	"\n" +
+	"DiskExport\x12\x17\n" +
+	"\adisk_id\x18\x01 \x01(\tR\x06diskId\x12!\n" +
+	"\foperation_id\x18\x02 \x01(\tR\voperationId\"w\n" +
 	"\x14StartRecoveryRequest\x12<\n" +
 	"\x13compute_instance_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x11computeInstanceId\x12!\n" +
 	"\tbackup_id\x18\x02 \x01(\tB\x04\xe8\xc71\x01R\bbackupId\"\xa3\x01\n" +
@@ -1580,13 +1857,14 @@ const file_yandex_cloud_backup_v1_backup_service_proto_rawDesc = "" +
 	"\x13compute_instance_id\x18\x02 \x01(\tB\x04\xe8\xc71\x01R\x11computeInstanceId\x12!\n" +
 	"\tbackup_id\x18\x03 \x01(\tB\x04\xe8\xc71\x01R\bbackupId\x12%\n" +
 	"\n" +
-	"source_ids\x18\x04 \x03(\tB\x06\x82\xc81\x02>0R\tsourceIds2\x92\n" +
-	"\n" +
+	"source_ids\x18\x04 \x03(\tB\x06\x82\xc81\x02>0R\tsourceIds2\xdb\v\n" +
 	"\rBackupService\x12\xa4\x01\n" +
 	"\fListArchives\x12+.yandex.cloud.backup.v1.ListArchivesRequest\x1a,.yandex.cloud.backup.v1.ListArchivesResponse\"9\x82\xd3\xe4\x93\x023\x121/backup/v1/backups/{compute_instance_id}/archives\x12{\n" +
 	"\x04List\x12*.yandex.cloud.backup.v1.ListBackupsRequest\x1a+.yandex.cloud.backup.v1.ListBackupsResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/backup/v1/backups\x12\x8e\x01\n" +
 	"\tListFiles\x12(.yandex.cloud.backup.v1.ListFilesRequest\x1a).yandex.cloud.backup.v1.ListFilesResponse\",\x82\xd3\xe4\x93\x02&\x12$/backup/v1/backups/{backup_id}/files\x12w\n" +
-	"\x03Get\x12(.yandex.cloud.backup.v1.GetBackupRequest\x1a\x1e.yandex.cloud.backup.v1.Backup\"&\x82\xd3\xe4\x93\x02 \x12\x1e/backup/v1/backups/{backup_id}\x12\xcb\x01\n" +
+	"\x03Get\x12(.yandex.cloud.backup.v1.GetBackupRequest\x1a\x1e.yandex.cloud.backup.v1.Backup\"&\x82\xd3\xe4\x93\x02 \x12\x1e/backup/v1/backups/{backup_id}\x12\xc6\x01\n" +
+	"\fCreateExport\x12+.yandex.cloud.backup.v1.CreateExportRequest\x1a!.yandex.cloud.operation.Operation\"f\xb2\xd2*,\n" +
+	"\x14CreateExportMetadata\x12\x14CreateExportResponse\x82\xd3\xe4\x93\x020:\x01*\"+/backup/v1/backups/{backup_id}:createExport\x12\xcb\x01\n" +
 	"\rStartRecovery\x12,.yandex.cloud.backup.v1.StartRecoveryRequest\x1a!.yandex.cloud.operation.Operation\"i\xb2\xd2*.\n" +
 	"\x15StartRecoveryMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x021:\x01*\",/backup/v1/backups/{backup_id}:startRecovery\x12\xa3\x01\n" +
 	"\x12StartFilesRecovery\x121.yandex.cloud.backup.v1.StartFilesRecoveryRequest\x1a!.yandex.cloud.operation.Operation\"7\xb2\xd2*3\n" +
@@ -1610,7 +1888,7 @@ func file_yandex_cloud_backup_v1_backup_service_proto_rawDescGZIP() []byte {
 }
 
 var file_yandex_cloud_backup_v1_backup_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_yandex_cloud_backup_v1_backup_service_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_yandex_cloud_backup_v1_backup_service_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_yandex_cloud_backup_v1_backup_service_proto_goTypes = []any{
 	(FilesRecoveryOptions_Overwrite)(0),          // 0: yandex.cloud.backup.v1.FilesRecoveryOptions.Overwrite
 	(*ListArchivesRequest)(nil),                  // 1: yandex.cloud.backup.v1.ListArchivesRequest
@@ -1620,59 +1898,68 @@ var file_yandex_cloud_backup_v1_backup_service_proto_goTypes = []any{
 	(*ListFilesRequest)(nil),                     // 5: yandex.cloud.backup.v1.ListFilesRequest
 	(*ListFilesResponse)(nil),                    // 6: yandex.cloud.backup.v1.ListFilesResponse
 	(*GetBackupRequest)(nil),                     // 7: yandex.cloud.backup.v1.GetBackupRequest
-	(*StartRecoveryRequest)(nil),                 // 8: yandex.cloud.backup.v1.StartRecoveryRequest
-	(*StartRecoveryMetadata)(nil),                // 9: yandex.cloud.backup.v1.StartRecoveryMetadata
-	(*DeleteBackupRequest)(nil),                  // 10: yandex.cloud.backup.v1.DeleteBackupRequest
-	(*DeleteBackupMetadata)(nil),                 // 11: yandex.cloud.backup.v1.DeleteBackupMetadata
-	(*DeleteArchiveRequest)(nil),                 // 12: yandex.cloud.backup.v1.DeleteArchiveRequest
-	(*DeleteArchiveMetadata)(nil),                // 13: yandex.cloud.backup.v1.DeleteArchiveMetadata
-	(*TargetPathOriginal)(nil),                   // 14: yandex.cloud.backup.v1.TargetPathOriginal
-	(*TargetPathCustom)(nil),                     // 15: yandex.cloud.backup.v1.TargetPathCustom
-	(*FilesRecoveryOptions)(nil),                 // 16: yandex.cloud.backup.v1.FilesRecoveryOptions
-	(*StartFilesRecoveryRequest)(nil),            // 17: yandex.cloud.backup.v1.StartFilesRecoveryRequest
-	(*StartFilesRecoveryMetadata)(nil),           // 18: yandex.cloud.backup.v1.StartFilesRecoveryMetadata
-	(*ListBackupsRequest_ArchiveParameters)(nil), // 19: yandex.cloud.backup.v1.ListBackupsRequest.ArchiveParameters
-	(*ListBackupsRequest_InstancePolicy)(nil),    // 20: yandex.cloud.backup.v1.ListBackupsRequest.InstancePolicy
-	(*ListBackupsRequest_BackupParameters)(nil),  // 21: yandex.cloud.backup.v1.ListBackupsRequest.BackupParameters
-	(*Archive)(nil),                              // 22: yandex.cloud.backup.v1.Archive
-	(ResourceType)(0),                            // 23: yandex.cloud.backup.v1.ResourceType
-	(*Backup)(nil),                               // 24: yandex.cloud.backup.v1.Backup
-	(*BackupFile)(nil),                           // 25: yandex.cloud.backup.v1.BackupFile
-	(*operation.Operation)(nil),                  // 26: yandex.cloud.operation.Operation
+	(*CreateExportRequest)(nil),                  // 8: yandex.cloud.backup.v1.CreateExportRequest
+	(*ExportSettings)(nil),                       // 9: yandex.cloud.backup.v1.ExportSettings
+	(*CreateExportMetadata)(nil),                 // 10: yandex.cloud.backup.v1.CreateExportMetadata
+	(*CreateExportResponse)(nil),                 // 11: yandex.cloud.backup.v1.CreateExportResponse
+	(*StartRecoveryRequest)(nil),                 // 12: yandex.cloud.backup.v1.StartRecoveryRequest
+	(*StartRecoveryMetadata)(nil),                // 13: yandex.cloud.backup.v1.StartRecoveryMetadata
+	(*DeleteBackupRequest)(nil),                  // 14: yandex.cloud.backup.v1.DeleteBackupRequest
+	(*DeleteBackupMetadata)(nil),                 // 15: yandex.cloud.backup.v1.DeleteBackupMetadata
+	(*DeleteArchiveRequest)(nil),                 // 16: yandex.cloud.backup.v1.DeleteArchiveRequest
+	(*DeleteArchiveMetadata)(nil),                // 17: yandex.cloud.backup.v1.DeleteArchiveMetadata
+	(*TargetPathOriginal)(nil),                   // 18: yandex.cloud.backup.v1.TargetPathOriginal
+	(*TargetPathCustom)(nil),                     // 19: yandex.cloud.backup.v1.TargetPathCustom
+	(*FilesRecoveryOptions)(nil),                 // 20: yandex.cloud.backup.v1.FilesRecoveryOptions
+	(*StartFilesRecoveryRequest)(nil),            // 21: yandex.cloud.backup.v1.StartFilesRecoveryRequest
+	(*StartFilesRecoveryMetadata)(nil),           // 22: yandex.cloud.backup.v1.StartFilesRecoveryMetadata
+	(*ListBackupsRequest_ArchiveParameters)(nil), // 23: yandex.cloud.backup.v1.ListBackupsRequest.ArchiveParameters
+	(*ListBackupsRequest_InstancePolicy)(nil),    // 24: yandex.cloud.backup.v1.ListBackupsRequest.InstancePolicy
+	(*ListBackupsRequest_BackupParameters)(nil),  // 25: yandex.cloud.backup.v1.ListBackupsRequest.BackupParameters
+	(*CreateExportResponse_DiskExport)(nil),      // 26: yandex.cloud.backup.v1.CreateExportResponse.DiskExport
+	(*Archive)(nil),                              // 27: yandex.cloud.backup.v1.Archive
+	(ResourceType)(0),                            // 28: yandex.cloud.backup.v1.ResourceType
+	(*Backup)(nil),                               // 29: yandex.cloud.backup.v1.Backup
+	(*BackupFile)(nil),                           // 30: yandex.cloud.backup.v1.BackupFile
+	(*operation.Operation)(nil),                  // 31: yandex.cloud.operation.Operation
 }
 var file_yandex_cloud_backup_v1_backup_service_proto_depIdxs = []int32{
-	22, // 0: yandex.cloud.backup.v1.ListArchivesResponse.archives:type_name -> yandex.cloud.backup.v1.Archive
-	19, // 1: yandex.cloud.backup.v1.ListBackupsRequest.archive:type_name -> yandex.cloud.backup.v1.ListBackupsRequest.ArchiveParameters
-	20, // 2: yandex.cloud.backup.v1.ListBackupsRequest.instance_policy:type_name -> yandex.cloud.backup.v1.ListBackupsRequest.InstancePolicy
-	21, // 3: yandex.cloud.backup.v1.ListBackupsRequest.backup:type_name -> yandex.cloud.backup.v1.ListBackupsRequest.BackupParameters
-	23, // 4: yandex.cloud.backup.v1.ListBackupsRequest.type:type_name -> yandex.cloud.backup.v1.ResourceType
-	24, // 5: yandex.cloud.backup.v1.ListBackupsResponse.backups:type_name -> yandex.cloud.backup.v1.Backup
-	25, // 6: yandex.cloud.backup.v1.ListFilesResponse.files:type_name -> yandex.cloud.backup.v1.BackupFile
-	14, // 7: yandex.cloud.backup.v1.FilesRecoveryOptions.original:type_name -> yandex.cloud.backup.v1.TargetPathOriginal
-	15, // 8: yandex.cloud.backup.v1.FilesRecoveryOptions.custom:type_name -> yandex.cloud.backup.v1.TargetPathCustom
-	0,  // 9: yandex.cloud.backup.v1.FilesRecoveryOptions.overwrite:type_name -> yandex.cloud.backup.v1.FilesRecoveryOptions.Overwrite
-	16, // 10: yandex.cloud.backup.v1.StartFilesRecoveryRequest.opts:type_name -> yandex.cloud.backup.v1.FilesRecoveryOptions
-	1,  // 11: yandex.cloud.backup.v1.BackupService.ListArchives:input_type -> yandex.cloud.backup.v1.ListArchivesRequest
-	3,  // 12: yandex.cloud.backup.v1.BackupService.List:input_type -> yandex.cloud.backup.v1.ListBackupsRequest
-	5,  // 13: yandex.cloud.backup.v1.BackupService.ListFiles:input_type -> yandex.cloud.backup.v1.ListFilesRequest
-	7,  // 14: yandex.cloud.backup.v1.BackupService.Get:input_type -> yandex.cloud.backup.v1.GetBackupRequest
-	8,  // 15: yandex.cloud.backup.v1.BackupService.StartRecovery:input_type -> yandex.cloud.backup.v1.StartRecoveryRequest
-	17, // 16: yandex.cloud.backup.v1.BackupService.StartFilesRecovery:input_type -> yandex.cloud.backup.v1.StartFilesRecoveryRequest
-	10, // 17: yandex.cloud.backup.v1.BackupService.Delete:input_type -> yandex.cloud.backup.v1.DeleteBackupRequest
-	12, // 18: yandex.cloud.backup.v1.BackupService.DeleteArchive:input_type -> yandex.cloud.backup.v1.DeleteArchiveRequest
-	2,  // 19: yandex.cloud.backup.v1.BackupService.ListArchives:output_type -> yandex.cloud.backup.v1.ListArchivesResponse
-	4,  // 20: yandex.cloud.backup.v1.BackupService.List:output_type -> yandex.cloud.backup.v1.ListBackupsResponse
-	6,  // 21: yandex.cloud.backup.v1.BackupService.ListFiles:output_type -> yandex.cloud.backup.v1.ListFilesResponse
-	24, // 22: yandex.cloud.backup.v1.BackupService.Get:output_type -> yandex.cloud.backup.v1.Backup
-	26, // 23: yandex.cloud.backup.v1.BackupService.StartRecovery:output_type -> yandex.cloud.operation.Operation
-	26, // 24: yandex.cloud.backup.v1.BackupService.StartFilesRecovery:output_type -> yandex.cloud.operation.Operation
-	26, // 25: yandex.cloud.backup.v1.BackupService.Delete:output_type -> yandex.cloud.operation.Operation
-	26, // 26: yandex.cloud.backup.v1.BackupService.DeleteArchive:output_type -> yandex.cloud.operation.Operation
-	19, // [19:27] is the sub-list for method output_type
-	11, // [11:19] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	27, // 0: yandex.cloud.backup.v1.ListArchivesResponse.archives:type_name -> yandex.cloud.backup.v1.Archive
+	23, // 1: yandex.cloud.backup.v1.ListBackupsRequest.archive:type_name -> yandex.cloud.backup.v1.ListBackupsRequest.ArchiveParameters
+	24, // 2: yandex.cloud.backup.v1.ListBackupsRequest.instance_policy:type_name -> yandex.cloud.backup.v1.ListBackupsRequest.InstancePolicy
+	25, // 3: yandex.cloud.backup.v1.ListBackupsRequest.backup:type_name -> yandex.cloud.backup.v1.ListBackupsRequest.BackupParameters
+	28, // 4: yandex.cloud.backup.v1.ListBackupsRequest.type:type_name -> yandex.cloud.backup.v1.ResourceType
+	29, // 5: yandex.cloud.backup.v1.ListBackupsResponse.backups:type_name -> yandex.cloud.backup.v1.Backup
+	30, // 6: yandex.cloud.backup.v1.ListFilesResponse.files:type_name -> yandex.cloud.backup.v1.BackupFile
+	9,  // 7: yandex.cloud.backup.v1.CreateExportRequest.settings:type_name -> yandex.cloud.backup.v1.ExportSettings
+	26, // 8: yandex.cloud.backup.v1.CreateExportResponse.exports:type_name -> yandex.cloud.backup.v1.CreateExportResponse.DiskExport
+	18, // 9: yandex.cloud.backup.v1.FilesRecoveryOptions.original:type_name -> yandex.cloud.backup.v1.TargetPathOriginal
+	19, // 10: yandex.cloud.backup.v1.FilesRecoveryOptions.custom:type_name -> yandex.cloud.backup.v1.TargetPathCustom
+	0,  // 11: yandex.cloud.backup.v1.FilesRecoveryOptions.overwrite:type_name -> yandex.cloud.backup.v1.FilesRecoveryOptions.Overwrite
+	20, // 12: yandex.cloud.backup.v1.StartFilesRecoveryRequest.opts:type_name -> yandex.cloud.backup.v1.FilesRecoveryOptions
+	1,  // 13: yandex.cloud.backup.v1.BackupService.ListArchives:input_type -> yandex.cloud.backup.v1.ListArchivesRequest
+	3,  // 14: yandex.cloud.backup.v1.BackupService.List:input_type -> yandex.cloud.backup.v1.ListBackupsRequest
+	5,  // 15: yandex.cloud.backup.v1.BackupService.ListFiles:input_type -> yandex.cloud.backup.v1.ListFilesRequest
+	7,  // 16: yandex.cloud.backup.v1.BackupService.Get:input_type -> yandex.cloud.backup.v1.GetBackupRequest
+	8,  // 17: yandex.cloud.backup.v1.BackupService.CreateExport:input_type -> yandex.cloud.backup.v1.CreateExportRequest
+	12, // 18: yandex.cloud.backup.v1.BackupService.StartRecovery:input_type -> yandex.cloud.backup.v1.StartRecoveryRequest
+	21, // 19: yandex.cloud.backup.v1.BackupService.StartFilesRecovery:input_type -> yandex.cloud.backup.v1.StartFilesRecoveryRequest
+	14, // 20: yandex.cloud.backup.v1.BackupService.Delete:input_type -> yandex.cloud.backup.v1.DeleteBackupRequest
+	16, // 21: yandex.cloud.backup.v1.BackupService.DeleteArchive:input_type -> yandex.cloud.backup.v1.DeleteArchiveRequest
+	2,  // 22: yandex.cloud.backup.v1.BackupService.ListArchives:output_type -> yandex.cloud.backup.v1.ListArchivesResponse
+	4,  // 23: yandex.cloud.backup.v1.BackupService.List:output_type -> yandex.cloud.backup.v1.ListBackupsResponse
+	6,  // 24: yandex.cloud.backup.v1.BackupService.ListFiles:output_type -> yandex.cloud.backup.v1.ListFilesResponse
+	29, // 25: yandex.cloud.backup.v1.BackupService.Get:output_type -> yandex.cloud.backup.v1.Backup
+	31, // 26: yandex.cloud.backup.v1.BackupService.CreateExport:output_type -> yandex.cloud.operation.Operation
+	31, // 27: yandex.cloud.backup.v1.BackupService.StartRecovery:output_type -> yandex.cloud.operation.Operation
+	31, // 28: yandex.cloud.backup.v1.BackupService.StartFilesRecovery:output_type -> yandex.cloud.operation.Operation
+	31, // 29: yandex.cloud.backup.v1.BackupService.Delete:output_type -> yandex.cloud.operation.Operation
+	31, // 30: yandex.cloud.backup.v1.BackupService.DeleteArchive:output_type -> yandex.cloud.operation.Operation
+	22, // [22:31] is the sub-list for method output_type
+	13, // [13:22] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_backup_v1_backup_service_proto_init() }
@@ -1695,7 +1982,7 @@ func file_yandex_cloud_backup_v1_backup_service_proto_init() {
 		(*ListBackupsRequest_PolicyId)(nil),
 		(*ListBackupsRequest_Backup)(nil),
 	}
-	file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[15].OneofWrappers = []any{
+	file_yandex_cloud_backup_v1_backup_service_proto_msgTypes[19].OneofWrappers = []any{
 		(*FilesRecoveryOptions_Original)(nil),
 		(*FilesRecoveryOptions_Custom)(nil),
 	}
@@ -1705,7 +1992,7 @@ func file_yandex_cloud_backup_v1_backup_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_backup_v1_backup_service_proto_rawDesc), len(file_yandex_cloud_backup_v1_backup_service_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   21,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

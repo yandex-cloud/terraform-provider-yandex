@@ -10,6 +10,7 @@ import (
 	_ "github.com/yandex-cloud/go-genproto/yandex/cloud"
 	_ "github.com/yandex-cloud/go-genproto/yandex/cloud/api"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
@@ -77,8 +78,9 @@ func (GroupMappingItemDelta_Action) EnumDescriptor() ([]byte, []int) {
 }
 
 type GetGroupMappingRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	FederationId  string                 `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the federation.
+	FederationId  string `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -121,8 +123,9 @@ func (x *GetGroupMappingRequest) GetFederationId() string {
 }
 
 type GetGroupMappingResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	GroupMapping  *GroupMapping          `protobuf:"bytes,1,opt,name=group_mapping,json=groupMapping,proto3" json:"group_mapping,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Group mapping for the federation.
+	GroupMapping  *GroupMapping `protobuf:"bytes,1,opt,name=group_mapping,json=groupMapping,proto3" json:"group_mapping,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -219,8 +222,9 @@ func (x *CreateGroupMappingRequest) GetEnabled() bool {
 }
 
 type CreateGroupMappingMetadata struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	FederationId  string                 `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the federation.
+	FederationId  string `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -327,8 +331,9 @@ func (x *UpdateGroupMappingRequest) GetEnabled() bool {
 }
 
 type UpdateGroupMappingMetadata struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	FederationId  string                 `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the federation.
+	FederationId  string `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -416,8 +421,9 @@ func (x *DeleteGroupMappingRequest) GetFederationId() string {
 }
 
 type DeleteGroupMappingMetadata struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	FederationId  string                 `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the federation.
+	FederationId  string `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -516,8 +522,10 @@ func (x *UpdateGroupMappingItemsRequest) GetGroupMappingItemDeltas() []*GroupMap
 
 // Message describes the user's request to change (add or remove) a single group mapping.
 type GroupMappingItemDelta struct {
-	state         protoimpl.MessageState       `protogen:"open.v1"`
-	Item          *GroupMappingItem            `protobuf:"bytes,1,opt,name=item,proto3" json:"item,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Group mapping item to add or remove.
+	Item *GroupMappingItem `protobuf:"bytes,1,opt,name=item,proto3" json:"item,omitempty"`
+	// Action to apply to the item.
 	Action        GroupMappingItemDelta_Action `protobuf:"varint,2,opt,name=action,proto3,enum=yandex.cloud.organizationmanager.v1.GroupMappingItemDelta_Action" json:"action,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -568,8 +576,9 @@ func (x *GroupMappingItemDelta) GetAction() GroupMappingItemDelta_Action {
 }
 
 type UpdateGroupMappingItemsMetadata struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	FederationId  string                 `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the federation.
+	FederationId  string `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -657,11 +666,15 @@ func (x *UpdateGroupMappingItemsResponse) GetGroupMappingItemDeltas() []*GroupMa
 }
 
 type ListGroupMappingItemsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	FederationId  string                 `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
-	PageSize      int64                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	Filter        string                 `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the federation.
+	FederationId string `protobuf:"bytes,1,opt,name=federation_id,json=federationId,proto3" json:"federation_id,omitempty"`
+	// Maximum number of items to return.
+	PageSize int64 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Page token from the previous list response.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Filter by `external_group_id` or `internal_group_id`.
+	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -725,11 +738,13 @@ func (x *ListGroupMappingItemsRequest) GetFilter() string {
 }
 
 type ListGroupMappingItemsResponse struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	GroupMappingItems []*GroupMappingItem    `protobuf:"bytes,1,rep,name=group_mapping_items,json=groupMappingItems,proto3" json:"group_mapping_items,omitempty"`
-	NextPageToken     string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Group mapping items for the federation.
+	GroupMappingItems []*GroupMappingItem `protobuf:"bytes,1,rep,name=group_mapping_items,json=groupMappingItems,proto3" json:"group_mapping_items,omitempty"`
+	// Token for the next page. Empty when there are no more results.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListGroupMappingItemsResponse) Reset() {
@@ -780,7 +795,7 @@ var File_yandex_cloud_organizationmanager_v1_group_mapping_service_proto protore
 
 const file_yandex_cloud_organizationmanager_v1_group_mapping_service_proto_rawDesc = "" +
 	"\n" +
-	"?yandex/cloud/organizationmanager/v1/group_mapping_service.proto\x12#yandex.cloud.organizationmanager.v1\x1a google/protobuf/field_mask.proto\x1a yandex/cloud/api/operation.proto\x1a&yandex/cloud/operation/operation.proto\x1a7yandex/cloud/organizationmanager/v1/group_mapping.proto\x1a\x1dyandex/cloud/validation.proto\"K\n" +
+	"?yandex/cloud/organizationmanager/v1/group_mapping_service.proto\x12#yandex.cloud.organizationmanager.v1\x1a\x1cgoogle/api/annotations.proto\x1a google/protobuf/field_mask.proto\x1a yandex/cloud/api/operation.proto\x1a&yandex/cloud/operation/operation.proto\x1a7yandex/cloud/organizationmanager/v1/group_mapping.proto\x1a\x1dyandex/cloud/validation.proto\"K\n" +
 	"\x16GetGroupMappingRequest\x121\n" +
 	"\rfederation_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\ffederationId\"q\n" +
 	"\x17GetGroupMappingResponse\x12V\n" +
@@ -828,18 +843,18 @@ const file_yandex_cloud_organizationmanager_v1_group_mapping_service_proto_rawDe
 	"\x8a\xc81\x06<=1000R\x06filter\"\xae\x01\n" +
 	"\x1dListGroupMappingItemsResponse\x12e\n" +
 	"\x13group_mapping_items\x18\x01 \x03(\v25.yandex.cloud.organizationmanager.v1.GroupMappingItemR\x11groupMappingItems\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xd0\a\n" +
-	"\x13GroupMappingService\x12\x80\x01\n" +
-	"\x03Get\x12;.yandex.cloud.organizationmanager.v1.GetGroupMappingRequest\x1a<.yandex.cloud.organizationmanager.v1.GetGroupMappingResponse\x12\x9b\x01\n" +
-	"\x06Create\x12>.yandex.cloud.organizationmanager.v1.CreateGroupMappingRequest\x1a!.yandex.cloud.operation.Operation\".\xb2\xd2**\n" +
-	"\x1aCreateGroupMappingMetadata\x12\fGroupMapping\x12\x9b\x01\n" +
-	"\x06Update\x12>.yandex.cloud.organizationmanager.v1.UpdateGroupMappingRequest\x1a!.yandex.cloud.operation.Operation\".\xb2\xd2**\n" +
-	"\x1aUpdateGroupMappingMetadata\x12\fGroupMapping\x12\xa4\x01\n" +
-	"\x06Delete\x12>.yandex.cloud.organizationmanager.v1.DeleteGroupMappingRequest\x1a!.yandex.cloud.operation.Operation\"7\xb2\xd2*3\n" +
-	"\x1aDeleteGroupMappingMetadata\x12\x15google.protobuf.Empty\x12\x92\x01\n" +
-	"\tListItems\x12A.yandex.cloud.organizationmanager.v1.ListGroupMappingItemsRequest\x1aB.yandex.cloud.organizationmanager.v1.ListGroupMappingItemsResponse\x12\xbd\x01\n" +
-	"\vUpdateItems\x12C.yandex.cloud.organizationmanager.v1.UpdateGroupMappingItemsRequest\x1a!.yandex.cloud.operation.Operation\"F\xb2\xd2*B\n" +
-	"\x1fUpdateGroupMappingItemsMetadata\x12\x1fUpdateGroupMappingItemsResponseB\x86\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xbf\v\n" +
+	"\x13GroupMappingService\x12\xd0\x01\n" +
+	"\x03Get\x12;.yandex.cloud.organizationmanager.v1.GetGroupMappingRequest\x1a<.yandex.cloud.organizationmanager.v1.GetGroupMappingResponse\"N\x82\xd3\xe4\x93\x02H\x12F/organization-manager/v1/saml/federations/{federation_id}/groupMapping\x12\xec\x01\n" +
+	"\x06Create\x12>.yandex.cloud.organizationmanager.v1.CreateGroupMappingRequest\x1a!.yandex.cloud.operation.Operation\"\x7f\xb2\xd2**\n" +
+	"\x1aCreateGroupMappingMetadata\x12\fGroupMapping\x82\xd3\xe4\x93\x02K:\x01*\"F/organization-manager/v1/saml/federations/{federation_id}/groupMapping\x12\xec\x01\n" +
+	"\x06Update\x12>.yandex.cloud.organizationmanager.v1.UpdateGroupMappingRequest\x1a!.yandex.cloud.operation.Operation\"\x7f\xb2\xd2**\n" +
+	"\x1aUpdateGroupMappingMetadata\x12\fGroupMapping\x82\xd3\xe4\x93\x02K:\x01*2F/organization-manager/v1/saml/federations/{federation_id}/groupMapping\x12\xf3\x01\n" +
+	"\x06Delete\x12>.yandex.cloud.organizationmanager.v1.DeleteGroupMappingRequest\x1a!.yandex.cloud.operation.Operation\"\x85\x01\xb2\xd2*3\n" +
+	"\x1aDeleteGroupMappingMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x02H*F/organization-manager/v1/saml/federations/{federation_id}/groupMapping\x12\xe8\x01\n" +
+	"\tListItems\x12A.yandex.cloud.organizationmanager.v1.ListGroupMappingItemsRequest\x1aB.yandex.cloud.organizationmanager.v1.ListGroupMappingItemsResponse\"T\x82\xd3\xe4\x93\x02N\x12L/organization-manager/v1/saml/federations/{federation_id}/groupMapping/items\x12\x95\x02\n" +
+	"\vUpdateItems\x12C.yandex.cloud.organizationmanager.v1.UpdateGroupMappingItemsRequest\x1a!.yandex.cloud.operation.Operation\"\x9d\x01\xb2\xd2*B\n" +
+	"\x1fUpdateGroupMappingItemsMetadata\x12\x1fUpdateGroupMappingItemsResponse\x82\xd3\xe4\x93\x02Q:\x01*2L/organization-manager/v1/saml/federations/{federation_id}/groupMapping/itemsB\x86\x01\n" +
 	"'yandex.cloud.api.organizationmanager.v1Z[github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1;organizationmanagerb\x06proto3"
 
 var (

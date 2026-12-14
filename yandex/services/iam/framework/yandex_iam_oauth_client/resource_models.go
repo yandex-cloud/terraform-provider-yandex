@@ -16,6 +16,7 @@ import (
 type yandexIamOauthClientModel struct {
 	AuthenticationMethods  types.List     `tfsdk:"authentication_methods"`
 	FolderId               types.String   `tfsdk:"folder_id"`
+	InitiateLoginUri       types.String   `tfsdk:"initiate_login_uri"`
 	Name                   types.String   `tfsdk:"name"`
 	OauthClientId          types.String   `tfsdk:"oauth_client_id"`
 	ID                     types.String   `tfsdk:"id"`
@@ -33,6 +34,9 @@ func (m *yandexIamOauthClientModel) GetAuthenticationMethods() types.List {
 }
 func (m *yandexIamOauthClientModel) GetFolderId() types.String {
 	return m.FolderId
+}
+func (m *yandexIamOauthClientModel) GetInitiateLoginUri() types.String {
+	return m.InitiateLoginUri
 }
 func (m *yandexIamOauthClientModel) GetName() types.String {
 	return m.Name
@@ -68,6 +72,9 @@ func (m *yandexIamOauthClientModel) SetAuthenticationMethods(target types.List) 
 func (m *yandexIamOauthClientModel) SetFolderId(target types.String) {
 	m.FolderId = target
 }
+func (m *yandexIamOauthClientModel) SetInitiateLoginUri(target types.String) {
+	m.InitiateLoginUri = target
+}
 func (m *yandexIamOauthClientModel) SetName(target types.String) {
 	m.Name = target
 }
@@ -100,6 +107,7 @@ func NewYandexIamOauthClientModel() yandexIamOauthClientModel {
 	return yandexIamOauthClientModel{
 		AuthenticationMethods:  types.ListNull(types.StringType),
 		FolderId:               types.StringNull(),
+		InitiateLoginUri:       types.StringNull(),
 		Name:                   types.StringNull(),
 		OauthClientId:          types.StringNull(),
 		ID:                     types.StringNull(),
@@ -118,6 +126,9 @@ func yandexIamOauthClientModelFillUnknown(target yandexIamOauthClientModel) yand
 	}
 	if target.FolderId.IsUnknown() || target.FolderId.IsNull() {
 		target.FolderId = types.StringNull()
+	}
+	if target.InitiateLoginUri.IsUnknown() || target.InitiateLoginUri.IsNull() {
+		target.InitiateLoginUri = types.StringNull()
 	}
 	if target.Name.IsUnknown() || target.Name.IsNull() {
 		target.Name = types.StringNull()
@@ -153,6 +164,7 @@ var yandexIamOauthClientModelType = types.ObjectType{
 	AttrTypes: map[string]attr.Type{
 		"authentication_methods":    types.ListType{ElemType: types.StringType},
 		"folder_id":                 types.StringType,
+		"initiate_login_uri":        types.StringType,
 		"name":                      types.StringType,
 		"oauth_client_id":           types.StringType,
 		"id":                        types.StringType,
@@ -177,6 +189,7 @@ func flattenYandexIamOauthClient(ctx context.Context,
 	value, diag := types.ObjectValueFrom(ctx, yandexIamOauthClientModelType.AttrTypes, yandexIamOauthClientModel{
 		AuthenticationMethods:  flattenYandexIamOauthClientAuthenticationMethods(ctx, yandexIamOauthClient.GetAuthenticationMethods(), state.AuthenticationMethods, diags),
 		FolderId:               types.StringValue(yandexIamOauthClient.GetFolderId()),
+		InitiateLoginUri:       types.StringValue(yandexIamOauthClient.GetInitiateLoginUri()),
 		Name:                   types.StringValue(yandexIamOauthClient.GetName()),
 		OauthClientId:          types.StringValue(yandexIamOauthClient.GetId()),
 		ID:                     types.StringValue(yandexIamOauthClient.GetId()),
@@ -208,6 +221,7 @@ func expandYandexIamOauthClientModel(ctx context.Context, yandexIamOauthClientSt
 	value := &iam.OAuthClient{}
 	value.SetAuthenticationMethods(expandYandexIamOauthClientAuthenticationMethods(ctx, yandexIamOauthClientState.AuthenticationMethods, diags))
 	value.SetFolderId(yandexIamOauthClientState.FolderId.ValueString())
+	value.SetInitiateLoginUri(yandexIamOauthClientState.InitiateLoginUri.ValueString())
 	value.SetName(yandexIamOauthClientState.Name.ValueString())
 	value.SetId(yandexIamOauthClientState.OauthClientId.ValueString())
 	value.SetPkceRequired(yandexIamOauthClientState.PkceRequired.ValueBool())

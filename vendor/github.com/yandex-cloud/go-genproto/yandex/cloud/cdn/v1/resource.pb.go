@@ -10,6 +10,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -519,7 +520,7 @@ func (x TLS_Profile) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TLS_Profile.Descriptor instead.
 func (TLS_Profile) EnumDescriptor() ([]byte, []int) {
-	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{7, 0}
+	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{8, 0}
 }
 
 // List of secondary (alternative) CNAMEs.
@@ -830,8 +831,10 @@ type ResourceOptions struct {
 	ReferrerAcl *ResourceOptions_ReferrerACLOption `protobuf:"bytes,26,opt,name=referrer_acl,json=referrerAcl,proto3" json:"referrer_acl,omitempty"`
 	// Configuration for serving a static HTTP response instead of fetching from origin.
 	StaticResponse *ResourceOptions_StaticResponseOption `protobuf:"bytes,27,opt,name=static_response,json=staticResponse,proto3" json:"static_response,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Image processing settings for the resource. Enabling image processing requires origin shielding.
+	ImageResizer  *ResourceOptions_ImageResizerOption `protobuf:"bytes,28,opt,name=image_resizer,json=imageResizer,proto3" json:"image_resizer,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ResourceOptions) Reset() {
@@ -1053,6 +1056,58 @@ func (x *ResourceOptions) GetStaticResponse() *ResourceOptions_StaticResponseOpt
 	return nil
 }
 
+func (x *ResourceOptions) GetImageResizer() *ResourceOptions_ImageResizerOption {
+	if x != nil {
+		return x.ImageResizer
+	}
+	return nil
+}
+
+type ImageResizerSecrets struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Up to four signing keys of at most 256 bytes each.
+	Values        []string `protobuf:"bytes,1,rep,name=values,proto3" json:"values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImageResizerSecrets) Reset() {
+	*x = ImageResizerSecrets{}
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImageResizerSecrets) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImageResizerSecrets) ProtoMessage() {}
+
+func (x *ImageResizerSecrets) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImageResizerSecrets.ProtoReflect.Descriptor instead.
+func (*ImageResizerSecrets) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ImageResizerSecrets) GetValues() []string {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
 // A set of the personal SSL certificate parameters.
 type SSLTargetCertificate struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1066,7 +1121,7 @@ type SSLTargetCertificate struct {
 
 func (x *SSLTargetCertificate) Reset() {
 	*x = SSLTargetCertificate{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[3]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1078,7 +1133,7 @@ func (x *SSLTargetCertificate) String() string {
 func (*SSLTargetCertificate) ProtoMessage() {}
 
 func (x *SSLTargetCertificate) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[3]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1091,7 +1146,7 @@ func (x *SSLTargetCertificate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SSLTargetCertificate.ProtoReflect.Descriptor instead.
 func (*SSLTargetCertificate) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{3}
+	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *SSLTargetCertificate) GetType() SSLCertificateType {
@@ -1123,7 +1178,7 @@ type SSLCertificate struct {
 
 func (x *SSLCertificate) Reset() {
 	*x = SSLCertificate{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[4]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1135,7 +1190,7 @@ func (x *SSLCertificate) String() string {
 func (*SSLCertificate) ProtoMessage() {}
 
 func (x *SSLCertificate) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[4]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1148,7 +1203,7 @@ func (x *SSLCertificate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SSLCertificate.ProtoReflect.Descriptor instead.
 func (*SSLCertificate) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{4}
+	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SSLCertificate) GetType() SSLCertificateType {
@@ -1185,7 +1240,7 @@ type SSLCertificateData struct {
 
 func (x *SSLCertificateData) Reset() {
 	*x = SSLCertificateData{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[5]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1197,7 +1252,7 @@ func (x *SSLCertificateData) String() string {
 func (*SSLCertificateData) ProtoMessage() {}
 
 func (x *SSLCertificateData) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[5]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1210,7 +1265,7 @@ func (x *SSLCertificateData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SSLCertificateData.ProtoReflect.Descriptor instead.
 func (*SSLCertificateData) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{5}
+	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *SSLCertificateData) GetSslCertificateDataVariant() isSSLCertificateData_SslCertificateDataVariant {
@@ -1252,7 +1307,7 @@ type SSLCertificateCMData struct {
 
 func (x *SSLCertificateCMData) Reset() {
 	*x = SSLCertificateCMData{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[6]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1264,7 +1319,7 @@ func (x *SSLCertificateCMData) String() string {
 func (*SSLCertificateCMData) ProtoMessage() {}
 
 func (x *SSLCertificateCMData) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[6]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1277,7 +1332,7 @@ func (x *SSLCertificateCMData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SSLCertificateCMData.ProtoReflect.Descriptor instead.
 func (*SSLCertificateCMData) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{6}
+	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SSLCertificateCMData) GetId() string {
@@ -1297,7 +1352,7 @@ type TLS struct {
 
 func (x *TLS) Reset() {
 	*x = TLS{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[7]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1309,7 +1364,7 @@ func (x *TLS) String() string {
 func (*TLS) ProtoMessage() {}
 
 func (x *TLS) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[7]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1322,7 +1377,7 @@ func (x *TLS) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TLS.ProtoReflect.Descriptor instead.
 func (*TLS) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{7}
+	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *TLS) GetProfile() TLS_Profile {
@@ -1346,7 +1401,7 @@ type ResourceOptions_BoolOption struct {
 
 func (x *ResourceOptions_BoolOption) Reset() {
 	*x = ResourceOptions_BoolOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[9]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1358,7 +1413,7 @@ func (x *ResourceOptions_BoolOption) String() string {
 func (*ResourceOptions_BoolOption) ProtoMessage() {}
 
 func (x *ResourceOptions_BoolOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[9]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1402,7 +1457,7 @@ type ResourceOptions_StringOption struct {
 
 func (x *ResourceOptions_StringOption) Reset() {
 	*x = ResourceOptions_StringOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[10]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1414,7 +1469,7 @@ func (x *ResourceOptions_StringOption) String() string {
 func (*ResourceOptions_StringOption) ProtoMessage() {}
 
 func (x *ResourceOptions_StringOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[10]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1458,7 +1513,7 @@ type ResourceOptions_Int64Option struct {
 
 func (x *ResourceOptions_Int64Option) Reset() {
 	*x = ResourceOptions_Int64Option{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[11]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1470,7 +1525,7 @@ func (x *ResourceOptions_Int64Option) String() string {
 func (*ResourceOptions_Int64Option) ProtoMessage() {}
 
 func (x *ResourceOptions_Int64Option) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[11]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1514,7 +1569,7 @@ type ResourceOptions_StringsListOption struct {
 
 func (x *ResourceOptions_StringsListOption) Reset() {
 	*x = ResourceOptions_StringsListOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[12]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1526,7 +1581,7 @@ func (x *ResourceOptions_StringsListOption) String() string {
 func (*ResourceOptions_StringsListOption) ProtoMessage() {}
 
 func (x *ResourceOptions_StringsListOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[12]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1570,7 +1625,7 @@ type ResourceOptions_StringsMapOption struct {
 
 func (x *ResourceOptions_StringsMapOption) Reset() {
 	*x = ResourceOptions_StringsMapOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[13]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1582,7 +1637,7 @@ func (x *ResourceOptions_StringsMapOption) String() string {
 func (*ResourceOptions_StringsMapOption) ProtoMessage() {}
 
 func (x *ResourceOptions_StringsMapOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[13]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1629,7 +1684,7 @@ type ResourceOptions_CachingTimes struct {
 
 func (x *ResourceOptions_CachingTimes) Reset() {
 	*x = ResourceOptions_CachingTimes{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[14]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1641,7 +1696,7 @@ func (x *ResourceOptions_CachingTimes) String() string {
 func (*ResourceOptions_CachingTimes) ProtoMessage() {}
 
 func (x *ResourceOptions_CachingTimes) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[14]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1688,7 +1743,7 @@ type ResourceOptions_EdgeCacheSettings struct {
 
 func (x *ResourceOptions_EdgeCacheSettings) Reset() {
 	*x = ResourceOptions_EdgeCacheSettings{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[15]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1700,7 +1755,7 @@ func (x *ResourceOptions_EdgeCacheSettings) String() string {
 func (*ResourceOptions_EdgeCacheSettings) ProtoMessage() {}
 
 func (x *ResourceOptions_EdgeCacheSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[15]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1784,7 +1839,7 @@ type ResourceOptions_StringVariableMapOption struct {
 
 func (x *ResourceOptions_StringVariableMapOption) Reset() {
 	*x = ResourceOptions_StringVariableMapOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[16]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1796,7 +1851,7 @@ func (x *ResourceOptions_StringVariableMapOption) String() string {
 func (*ResourceOptions_StringVariableMapOption) ProtoMessage() {}
 
 func (x *ResourceOptions_StringVariableMapOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[16]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1841,7 +1896,7 @@ type ResourceOptions_QueryParamsOptions struct {
 
 func (x *ResourceOptions_QueryParamsOptions) Reset() {
 	*x = ResourceOptions_QueryParamsOptions{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[17]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1853,7 +1908,7 @@ func (x *ResourceOptions_QueryParamsOptions) String() string {
 func (*ResourceOptions_QueryParamsOptions) ProtoMessage() {}
 
 func (x *ResourceOptions_QueryParamsOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[17]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1948,7 +2003,7 @@ type ResourceOptions_RedirectOptions struct {
 
 func (x *ResourceOptions_RedirectOptions) Reset() {
 	*x = ResourceOptions_RedirectOptions{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[18]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1960,7 +2015,7 @@ func (x *ResourceOptions_RedirectOptions) String() string {
 func (*ResourceOptions_RedirectOptions) ProtoMessage() {}
 
 func (x *ResourceOptions_RedirectOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[18]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2039,7 +2094,7 @@ type ResourceOptions_HostOptions struct {
 
 func (x *ResourceOptions_HostOptions) Reset() {
 	*x = ResourceOptions_HostOptions{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[19]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2051,7 +2106,7 @@ func (x *ResourceOptions_HostOptions) String() string {
 func (*ResourceOptions_HostOptions) ProtoMessage() {}
 
 func (x *ResourceOptions_HostOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[19]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2128,7 +2183,7 @@ type ResourceOptions_CompressionOptions struct {
 
 func (x *ResourceOptions_CompressionOptions) Reset() {
 	*x = ResourceOptions_CompressionOptions{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[20]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2140,7 +2195,7 @@ func (x *ResourceOptions_CompressionOptions) String() string {
 func (*ResourceOptions_CompressionOptions) ProtoMessage() {}
 
 func (x *ResourceOptions_CompressionOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[20]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2241,7 +2296,7 @@ type ResourceOptions_RewriteOption struct {
 
 func (x *ResourceOptions_RewriteOption) Reset() {
 	*x = ResourceOptions_RewriteOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[21]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2253,7 +2308,7 @@ func (x *ResourceOptions_RewriteOption) String() string {
 func (*ResourceOptions_RewriteOption) ProtoMessage() {}
 
 func (x *ResourceOptions_RewriteOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[21]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2305,7 +2360,7 @@ type ResourceOptions_SecureKeyOption struct {
 
 func (x *ResourceOptions_SecureKeyOption) Reset() {
 	*x = ResourceOptions_SecureKeyOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[22]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2317,7 +2372,7 @@ func (x *ResourceOptions_SecureKeyOption) String() string {
 func (*ResourceOptions_SecureKeyOption) ProtoMessage() {}
 
 func (x *ResourceOptions_SecureKeyOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[22]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2369,7 +2424,7 @@ type ResourceOptions_IPAddressACLOption struct {
 
 func (x *ResourceOptions_IPAddressACLOption) Reset() {
 	*x = ResourceOptions_IPAddressACLOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[23]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2381,7 +2436,7 @@ func (x *ResourceOptions_IPAddressACLOption) String() string {
 func (*ResourceOptions_IPAddressACLOption) ProtoMessage() {}
 
 func (x *ResourceOptions_IPAddressACLOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[23]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2433,7 +2488,7 @@ type ResourceOptions_FollowRedirectsOption struct {
 
 func (x *ResourceOptions_FollowRedirectsOption) Reset() {
 	*x = ResourceOptions_FollowRedirectsOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[24]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2445,7 +2500,7 @@ func (x *ResourceOptions_FollowRedirectsOption) String() string {
 func (*ResourceOptions_FollowRedirectsOption) ProtoMessage() {}
 
 func (x *ResourceOptions_FollowRedirectsOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[24]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2492,7 +2547,7 @@ type ResourceOptions_WebsocketsOption struct {
 
 func (x *ResourceOptions_WebsocketsOption) Reset() {
 	*x = ResourceOptions_WebsocketsOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[25]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2504,7 +2559,7 @@ func (x *ResourceOptions_WebsocketsOption) String() string {
 func (*ResourceOptions_WebsocketsOption) ProtoMessage() {}
 
 func (x *ResourceOptions_WebsocketsOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[25]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2539,7 +2594,7 @@ type ResourceOptions_HeaderFilterOption struct {
 
 func (x *ResourceOptions_HeaderFilterOption) Reset() {
 	*x = ResourceOptions_HeaderFilterOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[26]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2551,7 +2606,7 @@ func (x *ResourceOptions_HeaderFilterOption) String() string {
 func (*ResourceOptions_HeaderFilterOption) ProtoMessage() {}
 
 func (x *ResourceOptions_HeaderFilterOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[26]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2595,7 +2650,7 @@ type ResourceOptions_GeoACLOption struct {
 
 func (x *ResourceOptions_GeoACLOption) Reset() {
 	*x = ResourceOptions_GeoACLOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[27]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2607,7 +2662,7 @@ func (x *ResourceOptions_GeoACLOption) String() string {
 func (*ResourceOptions_GeoACLOption) ProtoMessage() {}
 
 func (x *ResourceOptions_GeoACLOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[27]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2662,7 +2717,7 @@ type ResourceOptions_ReferrerACLOption struct {
 
 func (x *ResourceOptions_ReferrerACLOption) Reset() {
 	*x = ResourceOptions_ReferrerACLOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[28]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2674,7 +2729,7 @@ func (x *ResourceOptions_ReferrerACLOption) String() string {
 func (*ResourceOptions_ReferrerACLOption) ProtoMessage() {}
 
 func (x *ResourceOptions_ReferrerACLOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[28]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2727,7 +2782,7 @@ type ResourceOptions_StaticResponseOption struct {
 
 func (x *ResourceOptions_StaticResponseOption) Reset() {
 	*x = ResourceOptions_StaticResponseOption{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[29]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2739,7 +2794,7 @@ func (x *ResourceOptions_StaticResponseOption) String() string {
 func (*ResourceOptions_StaticResponseOption) ProtoMessage() {}
 
 func (x *ResourceOptions_StaticResponseOption) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[29]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2776,6 +2831,60 @@ func (x *ResourceOptions_StaticResponseOption) GetContent() string {
 	return ""
 }
 
+type ResourceOptions_ImageResizerOption struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Enables image processing. Setting this to false keeps the signing keys.
+	Enabled *wrapperspb.BoolValue `protobuf:"bytes,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Replaces the signing keys. Omit to keep them or supply an empty list to clear them.
+	Secrets       *ImageResizerSecrets `protobuf:"bytes,2,opt,name=secrets,proto3" json:"secrets,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResourceOptions_ImageResizerOption) Reset() {
+	*x = ResourceOptions_ImageResizerOption{}
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResourceOptions_ImageResizerOption) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResourceOptions_ImageResizerOption) ProtoMessage() {}
+
+func (x *ResourceOptions_ImageResizerOption) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResourceOptions_ImageResizerOption.ProtoReflect.Descriptor instead.
+func (*ResourceOptions_ImageResizerOption) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP(), []int{2, 21}
+}
+
+func (x *ResourceOptions_ImageResizerOption) GetEnabled() *wrapperspb.BoolValue {
+	if x != nil {
+		return x.Enabled
+	}
+	return nil
+}
+
+func (x *ResourceOptions_ImageResizerOption) GetSecrets() *ImageResizerSecrets {
+	if x != nil {
+		return x.Secrets
+	}
+	return nil
+}
+
 type ResourceOptions_StringVariableMapOption_OneofString struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to StringOption:
@@ -2789,7 +2898,7 @@ type ResourceOptions_StringVariableMapOption_OneofString struct {
 
 func (x *ResourceOptions_StringVariableMapOption_OneofString) Reset() {
 	*x = ResourceOptions_StringVariableMapOption_OneofString{}
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[32]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2801,7 +2910,7 @@ func (x *ResourceOptions_StringVariableMapOption_OneofString) String() string {
 func (*ResourceOptions_StringVariableMapOption_OneofString) ProtoMessage() {}
 
 func (x *ResourceOptions_StringVariableMapOption_OneofString) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[32]
+	mi := &file_yandex_cloud_cdn_v1_resource_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2866,7 +2975,7 @@ var File_yandex_cloud_cdn_v1_resource_proto protoreflect.FileDescriptor
 
 const file_yandex_cloud_cdn_v1_resource_proto_rawDesc = "" +
 	"\n" +
-	"\"yandex/cloud/cdn/v1/resource.proto\x12\x13yandex.cloud.cdn.v1\x1a\x1fgoogle/protobuf/timestamp.proto\",\n" +
+	"\"yandex/cloud/cdn/v1/resource.proto\x12\x13yandex.cloud.cdn.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\",\n" +
 	"\x12SecondaryHostnames\x12\x16\n" +
 	"\x06values\x18\x01 \x03(\tR\x06values\"\xb2\x06\n" +
 	"\bResource\x12\x0e\n" +
@@ -2891,7 +3000,7 @@ const file_yandex_cloud_cdn_v1_resource_proto_rawDesc = "" +
 	"\x03tls\x18\x10 \x01(\v2\x18.yandex.cloud.cdn.v1.TLSR\x03tls\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9f0\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x8e2\n" +
 	"\x0fResourceOptions\x12T\n" +
 	"\rdisable_cache\x18\x01 \x01(\v2/.yandex.cloud.cdn.v1.ResourceOptions.BoolOptionR\fdisableCache\x12f\n" +
 	"\x13edge_cache_settings\x18\x02 \x01(\v26.yandex.cloud.cdn.v1.ResourceOptions.EdgeCacheSettingsR\x11edgeCacheSettings\x12f\n" +
@@ -2923,7 +3032,8 @@ const file_yandex_cloud_cdn_v1_resource_proto_rawDesc = "" +
 	"\rheader_filter\x18\x18 \x01(\v27.yandex.cloud.cdn.v1.ResourceOptions.HeaderFilterOptionR\fheaderFilter\x12J\n" +
 	"\ageo_acl\x18\x19 \x01(\v21.yandex.cloud.cdn.v1.ResourceOptions.GeoACLOptionR\x06geoAcl\x12Y\n" +
 	"\freferrer_acl\x18\x1a \x01(\v26.yandex.cloud.cdn.v1.ResourceOptions.ReferrerACLOptionR\vreferrerAcl\x12b\n" +
-	"\x0fstatic_response\x18\x1b \x01(\v29.yandex.cloud.cdn.v1.ResourceOptions.StaticResponseOptionR\x0estaticResponse\x1a<\n" +
+	"\x0fstatic_response\x18\x1b \x01(\v29.yandex.cloud.cdn.v1.ResourceOptions.StaticResponseOptionR\x0estaticResponse\x12\\\n" +
+	"\rimage_resizer\x18\x1c \x01(\v27.yandex.cloud.cdn.v1.ResourceOptions.ImageResizerOptionR\fimageResizer\x1a<\n" +
 	"\n" +
 	"BoolOption\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x14\n" +
@@ -3027,7 +3137,12 @@ const file_yandex_cloud_cdn_v1_resource_proto_rawDesc = "" +
 	"\x14StaticResponseOption\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x03R\x04code\x12\x18\n" +
-	"\acontent\x18\x03 \x01(\tR\acontent\"\x90\x01\n" +
+	"\acontent\x18\x03 \x01(\tR\acontent\x1a\x8e\x01\n" +
+	"\x12ImageResizerOption\x124\n" +
+	"\aenabled\x18\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\aenabled\x12B\n" +
+	"\asecrets\x18\x02 \x01(\v2(.yandex.cloud.cdn.v1.ImageResizerSecretsR\asecrets\"-\n" +
+	"\x13ImageResizerSecrets\x12\x16\n" +
+	"\x06values\x18\x01 \x03(\tR\x06values\"\x90\x01\n" +
 	"\x14SSLTargetCertificate\x12;\n" +
 	"\x04type\x18\x01 \x01(\x0e2'.yandex.cloud.cdn.v1.SSLCertificateTypeR\x04type\x12;\n" +
 	"\x04data\x18\x02 \x01(\v2'.yandex.cloud.cdn.v1.SSLCertificateDataR\x04data\"\xcd\x01\n" +
@@ -3092,7 +3207,7 @@ func file_yandex_cloud_cdn_v1_resource_proto_rawDescGZIP() []byte {
 }
 
 var file_yandex_cloud_cdn_v1_resource_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
-var file_yandex_cloud_cdn_v1_resource_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_yandex_cloud_cdn_v1_resource_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_yandex_cloud_cdn_v1_resource_proto_goTypes = []any{
 	(OriginProtocol)(0),                             // 0: yandex.cloud.cdn.v1.OriginProtocol
 	(RewriteFlag)(0),                                // 1: yandex.cloud.cdn.v1.RewriteFlag
@@ -3106,108 +3221,114 @@ var file_yandex_cloud_cdn_v1_resource_proto_goTypes = []any{
 	(*SecondaryHostnames)(nil),                      // 9: yandex.cloud.cdn.v1.SecondaryHostnames
 	(*Resource)(nil),                                // 10: yandex.cloud.cdn.v1.Resource
 	(*ResourceOptions)(nil),                         // 11: yandex.cloud.cdn.v1.ResourceOptions
-	(*SSLTargetCertificate)(nil),                    // 12: yandex.cloud.cdn.v1.SSLTargetCertificate
-	(*SSLCertificate)(nil),                          // 13: yandex.cloud.cdn.v1.SSLCertificate
-	(*SSLCertificateData)(nil),                      // 14: yandex.cloud.cdn.v1.SSLCertificateData
-	(*SSLCertificateCMData)(nil),                    // 15: yandex.cloud.cdn.v1.SSLCertificateCMData
-	(*TLS)(nil),                                     // 16: yandex.cloud.cdn.v1.TLS
-	nil,                                             // 17: yandex.cloud.cdn.v1.Resource.LabelsEntry
-	(*ResourceOptions_BoolOption)(nil),              // 18: yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	(*ResourceOptions_StringOption)(nil),            // 19: yandex.cloud.cdn.v1.ResourceOptions.StringOption
-	(*ResourceOptions_Int64Option)(nil),             // 20: yandex.cloud.cdn.v1.ResourceOptions.Int64Option
-	(*ResourceOptions_StringsListOption)(nil),       // 21: yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
-	(*ResourceOptions_StringsMapOption)(nil),        // 22: yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption
-	(*ResourceOptions_CachingTimes)(nil),            // 23: yandex.cloud.cdn.v1.ResourceOptions.CachingTimes
-	(*ResourceOptions_EdgeCacheSettings)(nil),       // 24: yandex.cloud.cdn.v1.ResourceOptions.EdgeCacheSettings
-	(*ResourceOptions_StringVariableMapOption)(nil), // 25: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption
-	(*ResourceOptions_QueryParamsOptions)(nil),      // 26: yandex.cloud.cdn.v1.ResourceOptions.QueryParamsOptions
-	(*ResourceOptions_RedirectOptions)(nil),         // 27: yandex.cloud.cdn.v1.ResourceOptions.RedirectOptions
-	(*ResourceOptions_HostOptions)(nil),             // 28: yandex.cloud.cdn.v1.ResourceOptions.HostOptions
-	(*ResourceOptions_CompressionOptions)(nil),      // 29: yandex.cloud.cdn.v1.ResourceOptions.CompressionOptions
-	(*ResourceOptions_RewriteOption)(nil),           // 30: yandex.cloud.cdn.v1.ResourceOptions.RewriteOption
-	(*ResourceOptions_SecureKeyOption)(nil),         // 31: yandex.cloud.cdn.v1.ResourceOptions.SecureKeyOption
-	(*ResourceOptions_IPAddressACLOption)(nil),      // 32: yandex.cloud.cdn.v1.ResourceOptions.IPAddressACLOption
-	(*ResourceOptions_FollowRedirectsOption)(nil),   // 33: yandex.cloud.cdn.v1.ResourceOptions.FollowRedirectsOption
-	(*ResourceOptions_WebsocketsOption)(nil),        // 34: yandex.cloud.cdn.v1.ResourceOptions.WebsocketsOption
-	(*ResourceOptions_HeaderFilterOption)(nil),      // 35: yandex.cloud.cdn.v1.ResourceOptions.HeaderFilterOption
-	(*ResourceOptions_GeoACLOption)(nil),            // 36: yandex.cloud.cdn.v1.ResourceOptions.GeoACLOption
-	(*ResourceOptions_ReferrerACLOption)(nil),       // 37: yandex.cloud.cdn.v1.ResourceOptions.ReferrerACLOption
-	(*ResourceOptions_StaticResponseOption)(nil),    // 38: yandex.cloud.cdn.v1.ResourceOptions.StaticResponseOption
-	nil, // 39: yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption.ValueEntry
-	nil, // 40: yandex.cloud.cdn.v1.ResourceOptions.CachingTimes.CustomValuesEntry
-	(*ResourceOptions_StringVariableMapOption_OneofString)(nil), // 41: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.OneofString
-	nil,                           // 42: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.ValueEntry
-	(*timestamppb.Timestamp)(nil), // 43: google.protobuf.Timestamp
+	(*ImageResizerSecrets)(nil),                     // 12: yandex.cloud.cdn.v1.ImageResizerSecrets
+	(*SSLTargetCertificate)(nil),                    // 13: yandex.cloud.cdn.v1.SSLTargetCertificate
+	(*SSLCertificate)(nil),                          // 14: yandex.cloud.cdn.v1.SSLCertificate
+	(*SSLCertificateData)(nil),                      // 15: yandex.cloud.cdn.v1.SSLCertificateData
+	(*SSLCertificateCMData)(nil),                    // 16: yandex.cloud.cdn.v1.SSLCertificateCMData
+	(*TLS)(nil),                                     // 17: yandex.cloud.cdn.v1.TLS
+	nil,                                             // 18: yandex.cloud.cdn.v1.Resource.LabelsEntry
+	(*ResourceOptions_BoolOption)(nil),              // 19: yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	(*ResourceOptions_StringOption)(nil),            // 20: yandex.cloud.cdn.v1.ResourceOptions.StringOption
+	(*ResourceOptions_Int64Option)(nil),             // 21: yandex.cloud.cdn.v1.ResourceOptions.Int64Option
+	(*ResourceOptions_StringsListOption)(nil),       // 22: yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
+	(*ResourceOptions_StringsMapOption)(nil),        // 23: yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption
+	(*ResourceOptions_CachingTimes)(nil),            // 24: yandex.cloud.cdn.v1.ResourceOptions.CachingTimes
+	(*ResourceOptions_EdgeCacheSettings)(nil),       // 25: yandex.cloud.cdn.v1.ResourceOptions.EdgeCacheSettings
+	(*ResourceOptions_StringVariableMapOption)(nil), // 26: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption
+	(*ResourceOptions_QueryParamsOptions)(nil),      // 27: yandex.cloud.cdn.v1.ResourceOptions.QueryParamsOptions
+	(*ResourceOptions_RedirectOptions)(nil),         // 28: yandex.cloud.cdn.v1.ResourceOptions.RedirectOptions
+	(*ResourceOptions_HostOptions)(nil),             // 29: yandex.cloud.cdn.v1.ResourceOptions.HostOptions
+	(*ResourceOptions_CompressionOptions)(nil),      // 30: yandex.cloud.cdn.v1.ResourceOptions.CompressionOptions
+	(*ResourceOptions_RewriteOption)(nil),           // 31: yandex.cloud.cdn.v1.ResourceOptions.RewriteOption
+	(*ResourceOptions_SecureKeyOption)(nil),         // 32: yandex.cloud.cdn.v1.ResourceOptions.SecureKeyOption
+	(*ResourceOptions_IPAddressACLOption)(nil),      // 33: yandex.cloud.cdn.v1.ResourceOptions.IPAddressACLOption
+	(*ResourceOptions_FollowRedirectsOption)(nil),   // 34: yandex.cloud.cdn.v1.ResourceOptions.FollowRedirectsOption
+	(*ResourceOptions_WebsocketsOption)(nil),        // 35: yandex.cloud.cdn.v1.ResourceOptions.WebsocketsOption
+	(*ResourceOptions_HeaderFilterOption)(nil),      // 36: yandex.cloud.cdn.v1.ResourceOptions.HeaderFilterOption
+	(*ResourceOptions_GeoACLOption)(nil),            // 37: yandex.cloud.cdn.v1.ResourceOptions.GeoACLOption
+	(*ResourceOptions_ReferrerACLOption)(nil),       // 38: yandex.cloud.cdn.v1.ResourceOptions.ReferrerACLOption
+	(*ResourceOptions_StaticResponseOption)(nil),    // 39: yandex.cloud.cdn.v1.ResourceOptions.StaticResponseOption
+	(*ResourceOptions_ImageResizerOption)(nil),      // 40: yandex.cloud.cdn.v1.ResourceOptions.ImageResizerOption
+	nil, // 41: yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption.ValueEntry
+	nil, // 42: yandex.cloud.cdn.v1.ResourceOptions.CachingTimes.CustomValuesEntry
+	(*ResourceOptions_StringVariableMapOption_OneofString)(nil), // 43: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.OneofString
+	nil,                           // 44: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.ValueEntry
+	(*timestamppb.Timestamp)(nil), // 45: google.protobuf.Timestamp
+	(*wrapperspb.BoolValue)(nil),  // 46: google.protobuf.BoolValue
 }
 var file_yandex_cloud_cdn_v1_resource_proto_depIdxs = []int32{
-	43, // 0: yandex.cloud.cdn.v1.Resource.created_at:type_name -> google.protobuf.Timestamp
-	43, // 1: yandex.cloud.cdn.v1.Resource.updated_at:type_name -> google.protobuf.Timestamp
+	45, // 0: yandex.cloud.cdn.v1.Resource.created_at:type_name -> google.protobuf.Timestamp
+	45, // 1: yandex.cloud.cdn.v1.Resource.updated_at:type_name -> google.protobuf.Timestamp
 	11, // 2: yandex.cloud.cdn.v1.Resource.options:type_name -> yandex.cloud.cdn.v1.ResourceOptions
 	0,  // 3: yandex.cloud.cdn.v1.Resource.origin_protocol:type_name -> yandex.cloud.cdn.v1.OriginProtocol
-	13, // 4: yandex.cloud.cdn.v1.Resource.ssl_certificate:type_name -> yandex.cloud.cdn.v1.SSLCertificate
-	17, // 5: yandex.cloud.cdn.v1.Resource.labels:type_name -> yandex.cloud.cdn.v1.Resource.LabelsEntry
-	16, // 6: yandex.cloud.cdn.v1.Resource.tls:type_name -> yandex.cloud.cdn.v1.TLS
-	18, // 7: yandex.cloud.cdn.v1.ResourceOptions.disable_cache:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	24, // 8: yandex.cloud.cdn.v1.ResourceOptions.edge_cache_settings:type_name -> yandex.cloud.cdn.v1.ResourceOptions.EdgeCacheSettings
-	20, // 9: yandex.cloud.cdn.v1.ResourceOptions.browser_cache_settings:type_name -> yandex.cloud.cdn.v1.ResourceOptions.Int64Option
-	21, // 10: yandex.cloud.cdn.v1.ResourceOptions.cache_http_headers:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
-	26, // 11: yandex.cloud.cdn.v1.ResourceOptions.query_params_options:type_name -> yandex.cloud.cdn.v1.ResourceOptions.QueryParamsOptions
-	18, // 12: yandex.cloud.cdn.v1.ResourceOptions.slice:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	29, // 13: yandex.cloud.cdn.v1.ResourceOptions.compression_options:type_name -> yandex.cloud.cdn.v1.ResourceOptions.CompressionOptions
-	27, // 14: yandex.cloud.cdn.v1.ResourceOptions.redirect_options:type_name -> yandex.cloud.cdn.v1.ResourceOptions.RedirectOptions
-	28, // 15: yandex.cloud.cdn.v1.ResourceOptions.host_options:type_name -> yandex.cloud.cdn.v1.ResourceOptions.HostOptions
-	22, // 16: yandex.cloud.cdn.v1.ResourceOptions.static_headers:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption
-	21, // 17: yandex.cloud.cdn.v1.ResourceOptions.cors:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
-	21, // 18: yandex.cloud.cdn.v1.ResourceOptions.stale:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
-	21, // 19: yandex.cloud.cdn.v1.ResourceOptions.allowed_http_methods:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
-	18, // 20: yandex.cloud.cdn.v1.ResourceOptions.proxy_cache_methods_set:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	18, // 21: yandex.cloud.cdn.v1.ResourceOptions.disable_proxy_force_ranges:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	22, // 22: yandex.cloud.cdn.v1.ResourceOptions.static_request_headers:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption
-	19, // 23: yandex.cloud.cdn.v1.ResourceOptions.custom_server_name:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringOption
-	18, // 24: yandex.cloud.cdn.v1.ResourceOptions.ignore_cookie:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	30, // 25: yandex.cloud.cdn.v1.ResourceOptions.rewrite:type_name -> yandex.cloud.cdn.v1.ResourceOptions.RewriteOption
-	31, // 26: yandex.cloud.cdn.v1.ResourceOptions.secure_key:type_name -> yandex.cloud.cdn.v1.ResourceOptions.SecureKeyOption
-	32, // 27: yandex.cloud.cdn.v1.ResourceOptions.ip_address_acl:type_name -> yandex.cloud.cdn.v1.ResourceOptions.IPAddressACLOption
-	33, // 28: yandex.cloud.cdn.v1.ResourceOptions.follow_redirects:type_name -> yandex.cloud.cdn.v1.ResourceOptions.FollowRedirectsOption
-	34, // 29: yandex.cloud.cdn.v1.ResourceOptions.websockets:type_name -> yandex.cloud.cdn.v1.ResourceOptions.WebsocketsOption
-	35, // 30: yandex.cloud.cdn.v1.ResourceOptions.header_filter:type_name -> yandex.cloud.cdn.v1.ResourceOptions.HeaderFilterOption
-	36, // 31: yandex.cloud.cdn.v1.ResourceOptions.geo_acl:type_name -> yandex.cloud.cdn.v1.ResourceOptions.GeoACLOption
-	37, // 32: yandex.cloud.cdn.v1.ResourceOptions.referrer_acl:type_name -> yandex.cloud.cdn.v1.ResourceOptions.ReferrerACLOption
-	38, // 33: yandex.cloud.cdn.v1.ResourceOptions.static_response:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StaticResponseOption
-	4,  // 34: yandex.cloud.cdn.v1.SSLTargetCertificate.type:type_name -> yandex.cloud.cdn.v1.SSLCertificateType
-	14, // 35: yandex.cloud.cdn.v1.SSLTargetCertificate.data:type_name -> yandex.cloud.cdn.v1.SSLCertificateData
-	4,  // 36: yandex.cloud.cdn.v1.SSLCertificate.type:type_name -> yandex.cloud.cdn.v1.SSLCertificateType
-	5,  // 37: yandex.cloud.cdn.v1.SSLCertificate.status:type_name -> yandex.cloud.cdn.v1.SSLCertificateStatus
-	14, // 38: yandex.cloud.cdn.v1.SSLCertificate.data:type_name -> yandex.cloud.cdn.v1.SSLCertificateData
-	15, // 39: yandex.cloud.cdn.v1.SSLCertificateData.cm:type_name -> yandex.cloud.cdn.v1.SSLCertificateCMData
-	8,  // 40: yandex.cloud.cdn.v1.TLS.profile:type_name -> yandex.cloud.cdn.v1.TLS.Profile
-	39, // 41: yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption.value:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption.ValueEntry
-	40, // 42: yandex.cloud.cdn.v1.ResourceOptions.CachingTimes.custom_values:type_name -> yandex.cloud.cdn.v1.ResourceOptions.CachingTimes.CustomValuesEntry
-	23, // 43: yandex.cloud.cdn.v1.ResourceOptions.EdgeCacheSettings.value:type_name -> yandex.cloud.cdn.v1.ResourceOptions.CachingTimes
-	42, // 44: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.value:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.ValueEntry
-	18, // 45: yandex.cloud.cdn.v1.ResourceOptions.QueryParamsOptions.ignore_query_string:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	21, // 46: yandex.cloud.cdn.v1.ResourceOptions.QueryParamsOptions.query_params_whitelist:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
-	21, // 47: yandex.cloud.cdn.v1.ResourceOptions.QueryParamsOptions.query_params_blacklist:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
-	18, // 48: yandex.cloud.cdn.v1.ResourceOptions.RedirectOptions.redirect_http_to_https:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	18, // 49: yandex.cloud.cdn.v1.ResourceOptions.RedirectOptions.redirect_https_to_http:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	19, // 50: yandex.cloud.cdn.v1.ResourceOptions.HostOptions.host:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringOption
-	18, // 51: yandex.cloud.cdn.v1.ResourceOptions.HostOptions.forward_host_header:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	18, // 52: yandex.cloud.cdn.v1.ResourceOptions.CompressionOptions.fetch_compressed:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	18, // 53: yandex.cloud.cdn.v1.ResourceOptions.CompressionOptions.gzip_on:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
-	21, // 54: yandex.cloud.cdn.v1.ResourceOptions.CompressionOptions.brotli_compression:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
-	1,  // 55: yandex.cloud.cdn.v1.ResourceOptions.RewriteOption.flag:type_name -> yandex.cloud.cdn.v1.RewriteFlag
-	2,  // 56: yandex.cloud.cdn.v1.ResourceOptions.SecureKeyOption.type:type_name -> yandex.cloud.cdn.v1.SecureKeyURLType
-	3,  // 57: yandex.cloud.cdn.v1.ResourceOptions.IPAddressACLOption.policy_type:type_name -> yandex.cloud.cdn.v1.PolicyType
-	6,  // 58: yandex.cloud.cdn.v1.ResourceOptions.GeoACLOption.mode:type_name -> yandex.cloud.cdn.v1.ResourceOptions.GeoACLOption.Mode
-	7,  // 59: yandex.cloud.cdn.v1.ResourceOptions.ReferrerACLOption.mode:type_name -> yandex.cloud.cdn.v1.ResourceOptions.ReferrerACLOption.Mode
-	19, // 60: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.OneofString.value:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringOption
-	21, // 61: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.OneofString.values:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
-	41, // 62: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.ValueEntry.value:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.OneofString
-	63, // [63:63] is the sub-list for method output_type
-	63, // [63:63] is the sub-list for method input_type
-	63, // [63:63] is the sub-list for extension type_name
-	63, // [63:63] is the sub-list for extension extendee
-	0,  // [0:63] is the sub-list for field type_name
+	14, // 4: yandex.cloud.cdn.v1.Resource.ssl_certificate:type_name -> yandex.cloud.cdn.v1.SSLCertificate
+	18, // 5: yandex.cloud.cdn.v1.Resource.labels:type_name -> yandex.cloud.cdn.v1.Resource.LabelsEntry
+	17, // 6: yandex.cloud.cdn.v1.Resource.tls:type_name -> yandex.cloud.cdn.v1.TLS
+	19, // 7: yandex.cloud.cdn.v1.ResourceOptions.disable_cache:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	25, // 8: yandex.cloud.cdn.v1.ResourceOptions.edge_cache_settings:type_name -> yandex.cloud.cdn.v1.ResourceOptions.EdgeCacheSettings
+	21, // 9: yandex.cloud.cdn.v1.ResourceOptions.browser_cache_settings:type_name -> yandex.cloud.cdn.v1.ResourceOptions.Int64Option
+	22, // 10: yandex.cloud.cdn.v1.ResourceOptions.cache_http_headers:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
+	27, // 11: yandex.cloud.cdn.v1.ResourceOptions.query_params_options:type_name -> yandex.cloud.cdn.v1.ResourceOptions.QueryParamsOptions
+	19, // 12: yandex.cloud.cdn.v1.ResourceOptions.slice:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	30, // 13: yandex.cloud.cdn.v1.ResourceOptions.compression_options:type_name -> yandex.cloud.cdn.v1.ResourceOptions.CompressionOptions
+	28, // 14: yandex.cloud.cdn.v1.ResourceOptions.redirect_options:type_name -> yandex.cloud.cdn.v1.ResourceOptions.RedirectOptions
+	29, // 15: yandex.cloud.cdn.v1.ResourceOptions.host_options:type_name -> yandex.cloud.cdn.v1.ResourceOptions.HostOptions
+	23, // 16: yandex.cloud.cdn.v1.ResourceOptions.static_headers:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption
+	22, // 17: yandex.cloud.cdn.v1.ResourceOptions.cors:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
+	22, // 18: yandex.cloud.cdn.v1.ResourceOptions.stale:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
+	22, // 19: yandex.cloud.cdn.v1.ResourceOptions.allowed_http_methods:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
+	19, // 20: yandex.cloud.cdn.v1.ResourceOptions.proxy_cache_methods_set:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	19, // 21: yandex.cloud.cdn.v1.ResourceOptions.disable_proxy_force_ranges:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	23, // 22: yandex.cloud.cdn.v1.ResourceOptions.static_request_headers:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption
+	20, // 23: yandex.cloud.cdn.v1.ResourceOptions.custom_server_name:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringOption
+	19, // 24: yandex.cloud.cdn.v1.ResourceOptions.ignore_cookie:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	31, // 25: yandex.cloud.cdn.v1.ResourceOptions.rewrite:type_name -> yandex.cloud.cdn.v1.ResourceOptions.RewriteOption
+	32, // 26: yandex.cloud.cdn.v1.ResourceOptions.secure_key:type_name -> yandex.cloud.cdn.v1.ResourceOptions.SecureKeyOption
+	33, // 27: yandex.cloud.cdn.v1.ResourceOptions.ip_address_acl:type_name -> yandex.cloud.cdn.v1.ResourceOptions.IPAddressACLOption
+	34, // 28: yandex.cloud.cdn.v1.ResourceOptions.follow_redirects:type_name -> yandex.cloud.cdn.v1.ResourceOptions.FollowRedirectsOption
+	35, // 29: yandex.cloud.cdn.v1.ResourceOptions.websockets:type_name -> yandex.cloud.cdn.v1.ResourceOptions.WebsocketsOption
+	36, // 30: yandex.cloud.cdn.v1.ResourceOptions.header_filter:type_name -> yandex.cloud.cdn.v1.ResourceOptions.HeaderFilterOption
+	37, // 31: yandex.cloud.cdn.v1.ResourceOptions.geo_acl:type_name -> yandex.cloud.cdn.v1.ResourceOptions.GeoACLOption
+	38, // 32: yandex.cloud.cdn.v1.ResourceOptions.referrer_acl:type_name -> yandex.cloud.cdn.v1.ResourceOptions.ReferrerACLOption
+	39, // 33: yandex.cloud.cdn.v1.ResourceOptions.static_response:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StaticResponseOption
+	40, // 34: yandex.cloud.cdn.v1.ResourceOptions.image_resizer:type_name -> yandex.cloud.cdn.v1.ResourceOptions.ImageResizerOption
+	4,  // 35: yandex.cloud.cdn.v1.SSLTargetCertificate.type:type_name -> yandex.cloud.cdn.v1.SSLCertificateType
+	15, // 36: yandex.cloud.cdn.v1.SSLTargetCertificate.data:type_name -> yandex.cloud.cdn.v1.SSLCertificateData
+	4,  // 37: yandex.cloud.cdn.v1.SSLCertificate.type:type_name -> yandex.cloud.cdn.v1.SSLCertificateType
+	5,  // 38: yandex.cloud.cdn.v1.SSLCertificate.status:type_name -> yandex.cloud.cdn.v1.SSLCertificateStatus
+	15, // 39: yandex.cloud.cdn.v1.SSLCertificate.data:type_name -> yandex.cloud.cdn.v1.SSLCertificateData
+	16, // 40: yandex.cloud.cdn.v1.SSLCertificateData.cm:type_name -> yandex.cloud.cdn.v1.SSLCertificateCMData
+	8,  // 41: yandex.cloud.cdn.v1.TLS.profile:type_name -> yandex.cloud.cdn.v1.TLS.Profile
+	41, // 42: yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption.value:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsMapOption.ValueEntry
+	42, // 43: yandex.cloud.cdn.v1.ResourceOptions.CachingTimes.custom_values:type_name -> yandex.cloud.cdn.v1.ResourceOptions.CachingTimes.CustomValuesEntry
+	24, // 44: yandex.cloud.cdn.v1.ResourceOptions.EdgeCacheSettings.value:type_name -> yandex.cloud.cdn.v1.ResourceOptions.CachingTimes
+	44, // 45: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.value:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.ValueEntry
+	19, // 46: yandex.cloud.cdn.v1.ResourceOptions.QueryParamsOptions.ignore_query_string:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	22, // 47: yandex.cloud.cdn.v1.ResourceOptions.QueryParamsOptions.query_params_whitelist:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
+	22, // 48: yandex.cloud.cdn.v1.ResourceOptions.QueryParamsOptions.query_params_blacklist:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
+	19, // 49: yandex.cloud.cdn.v1.ResourceOptions.RedirectOptions.redirect_http_to_https:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	19, // 50: yandex.cloud.cdn.v1.ResourceOptions.RedirectOptions.redirect_https_to_http:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	20, // 51: yandex.cloud.cdn.v1.ResourceOptions.HostOptions.host:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringOption
+	19, // 52: yandex.cloud.cdn.v1.ResourceOptions.HostOptions.forward_host_header:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	19, // 53: yandex.cloud.cdn.v1.ResourceOptions.CompressionOptions.fetch_compressed:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	19, // 54: yandex.cloud.cdn.v1.ResourceOptions.CompressionOptions.gzip_on:type_name -> yandex.cloud.cdn.v1.ResourceOptions.BoolOption
+	22, // 55: yandex.cloud.cdn.v1.ResourceOptions.CompressionOptions.brotli_compression:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
+	1,  // 56: yandex.cloud.cdn.v1.ResourceOptions.RewriteOption.flag:type_name -> yandex.cloud.cdn.v1.RewriteFlag
+	2,  // 57: yandex.cloud.cdn.v1.ResourceOptions.SecureKeyOption.type:type_name -> yandex.cloud.cdn.v1.SecureKeyURLType
+	3,  // 58: yandex.cloud.cdn.v1.ResourceOptions.IPAddressACLOption.policy_type:type_name -> yandex.cloud.cdn.v1.PolicyType
+	6,  // 59: yandex.cloud.cdn.v1.ResourceOptions.GeoACLOption.mode:type_name -> yandex.cloud.cdn.v1.ResourceOptions.GeoACLOption.Mode
+	7,  // 60: yandex.cloud.cdn.v1.ResourceOptions.ReferrerACLOption.mode:type_name -> yandex.cloud.cdn.v1.ResourceOptions.ReferrerACLOption.Mode
+	46, // 61: yandex.cloud.cdn.v1.ResourceOptions.ImageResizerOption.enabled:type_name -> google.protobuf.BoolValue
+	12, // 62: yandex.cloud.cdn.v1.ResourceOptions.ImageResizerOption.secrets:type_name -> yandex.cloud.cdn.v1.ImageResizerSecrets
+	20, // 63: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.OneofString.value:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringOption
+	22, // 64: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.OneofString.values:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringsListOption
+	43, // 65: yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.ValueEntry.value:type_name -> yandex.cloud.cdn.v1.ResourceOptions.StringVariableMapOption.OneofString
+	66, // [66:66] is the sub-list for method output_type
+	66, // [66:66] is the sub-list for method input_type
+	66, // [66:66] is the sub-list for extension type_name
+	66, // [66:66] is the sub-list for extension extendee
+	0,  // [0:66] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_cdn_v1_resource_proto_init() }
@@ -3215,32 +3336,32 @@ func file_yandex_cloud_cdn_v1_resource_proto_init() {
 	if File_yandex_cloud_cdn_v1_resource_proto != nil {
 		return
 	}
-	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[5].OneofWrappers = []any{
+	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[6].OneofWrappers = []any{
 		(*SSLCertificateData_Cm)(nil),
 	}
-	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[15].OneofWrappers = []any{
+	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[16].OneofWrappers = []any{
 		(*ResourceOptions_EdgeCacheSettings_Value)(nil),
 		(*ResourceOptions_EdgeCacheSettings_DefaultValue)(nil),
 	}
-	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[17].OneofWrappers = []any{
+	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[18].OneofWrappers = []any{
 		(*ResourceOptions_QueryParamsOptions_IgnoreQueryString)(nil),
 		(*ResourceOptions_QueryParamsOptions_QueryParamsWhitelist)(nil),
 		(*ResourceOptions_QueryParamsOptions_QueryParamsBlacklist)(nil),
 	}
-	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[18].OneofWrappers = []any{
+	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[19].OneofWrappers = []any{
 		(*ResourceOptions_RedirectOptions_RedirectHttpToHttps)(nil),
 		(*ResourceOptions_RedirectOptions_RedirectHttpsToHttp)(nil),
 	}
-	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[19].OneofWrappers = []any{
+	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[20].OneofWrappers = []any{
 		(*ResourceOptions_HostOptions_Host)(nil),
 		(*ResourceOptions_HostOptions_ForwardHostHeader)(nil),
 	}
-	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[20].OneofWrappers = []any{
+	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[21].OneofWrappers = []any{
 		(*ResourceOptions_CompressionOptions_FetchCompressed)(nil),
 		(*ResourceOptions_CompressionOptions_GzipOn)(nil),
 		(*ResourceOptions_CompressionOptions_BrotliCompression)(nil),
 	}
-	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[32].OneofWrappers = []any{
+	file_yandex_cloud_cdn_v1_resource_proto_msgTypes[34].OneofWrappers = []any{
 		(*ResourceOptions_StringVariableMapOption_OneofString_Value)(nil),
 		(*ResourceOptions_StringVariableMapOption_OneofString_Values)(nil),
 	}
@@ -3250,7 +3371,7 @@ func file_yandex_cloud_cdn_v1_resource_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_cdn_v1_resource_proto_rawDesc), len(file_yandex_cloud_cdn_v1_resource_proto_rawDesc)),
 			NumEnums:      9,
-			NumMessages:   34,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

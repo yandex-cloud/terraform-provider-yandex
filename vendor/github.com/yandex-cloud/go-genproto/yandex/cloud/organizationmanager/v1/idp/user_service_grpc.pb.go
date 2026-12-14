@@ -35,6 +35,8 @@ const (
 	UserService_ConvertToExternal_FullMethodName       = "/yandex.cloud.organizationmanager.v1.idp.UserService/ConvertToExternal"
 	UserService_SetPasswordHash_FullMethodName         = "/yandex.cloud.organizationmanager.v1.idp.UserService/SetPasswordHash"
 	UserService_ResolveExternalIds_FullMethodName      = "/yandex.cloud.organizationmanager.v1.idp.UserService/ResolveExternalIds"
+	UserService_GetUserBlock_FullMethodName            = "/yandex.cloud.organizationmanager.v1.idp.UserService/GetUserBlock"
+	UserService_RemoveUserBlock_FullMethodName         = "/yandex.cloud.organizationmanager.v1.idp.UserService/RemoveUserBlock"
 	UserService_GetPasswordChanges_FullMethodName      = "/yandex.cloud.organizationmanager.v1.idp.UserService/GetPasswordChanges"
 	UserService_CommitPassword_FullMethodName          = "/yandex.cloud.organizationmanager.v1.idp.UserService/CommitPassword"
 )
@@ -74,6 +76,11 @@ type UserServiceClient interface {
 	SetPasswordHash(ctx context.Context, in *SetPasswordHashRequest, opts ...grpc.CallOption) (*operation.Operation, error)
 	// Resolves external IDs to internal user IDs.
 	ResolveExternalIds(ctx context.Context, in *ResolveExternalIdsRequest, opts ...grpc.CallOption) (*ResolveExternalIdsResponse, error)
+	// Returns the current sign-in block caused by failed password attempts for the specified user.
+	GetUserBlock(ctx context.Context, in *GetUserBlockRequest, opts ...grpc.CallOption) (*GetUserBlockResponse, error)
+	// Removes all sign-in blocks caused by failed password attempts for the specified user
+	// and clears the user's failed attempt count.
+	RemoveUserBlock(ctx context.Context, in *RemoveUserBlockRequest, opts ...grpc.CallOption) (*operation.Operation, error)
 	// Streams password changes for a IdentityHub sync agent to process.
 	GetPasswordChanges(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[GetPasswordChangesRequest, GetPasswordChangesResponse], error)
 	// Commits the result of a password writeback operation.
@@ -228,6 +235,26 @@ func (c *userServiceClient) ResolveExternalIds(ctx context.Context, in *ResolveE
 	return out, nil
 }
 
+func (c *userServiceClient) GetUserBlock(ctx context.Context, in *GetUserBlockRequest, opts ...grpc.CallOption) (*GetUserBlockResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUserBlockResponse)
+	err := c.cc.Invoke(ctx, UserService_GetUserBlock_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) RemoveUserBlock(ctx context.Context, in *RemoveUserBlockRequest, opts ...grpc.CallOption) (*operation.Operation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operation.Operation)
+	err := c.cc.Invoke(ctx, UserService_RemoveUserBlock_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *userServiceClient) GetPasswordChanges(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[GetPasswordChangesRequest, GetPasswordChangesResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	stream, err := c.cc.NewStream(ctx, &UserService_ServiceDesc.Streams[0], UserService_GetPasswordChanges_FullMethodName, cOpts...)
@@ -286,6 +313,11 @@ type UserServiceServer interface {
 	SetPasswordHash(context.Context, *SetPasswordHashRequest) (*operation.Operation, error)
 	// Resolves external IDs to internal user IDs.
 	ResolveExternalIds(context.Context, *ResolveExternalIdsRequest) (*ResolveExternalIdsResponse, error)
+	// Returns the current sign-in block caused by failed password attempts for the specified user.
+	GetUserBlock(context.Context, *GetUserBlockRequest) (*GetUserBlockResponse, error)
+	// Removes all sign-in blocks caused by failed password attempts for the specified user
+	// and clears the user's failed attempt count.
+	RemoveUserBlock(context.Context, *RemoveUserBlockRequest) (*operation.Operation, error)
 	// Streams password changes for a IdentityHub sync agent to process.
 	GetPasswordChanges(grpc.BidiStreamingServer[GetPasswordChangesRequest, GetPasswordChangesResponse]) error
 	// Commits the result of a password writeback operation.
@@ -340,6 +372,12 @@ func (UnimplementedUserServiceServer) SetPasswordHash(context.Context, *SetPassw
 }
 func (UnimplementedUserServiceServer) ResolveExternalIds(context.Context, *ResolveExternalIdsRequest) (*ResolveExternalIdsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ResolveExternalIds not implemented")
+}
+func (UnimplementedUserServiceServer) GetUserBlock(context.Context, *GetUserBlockRequest) (*GetUserBlockResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUserBlock not implemented")
+}
+func (UnimplementedUserServiceServer) RemoveUserBlock(context.Context, *RemoveUserBlockRequest) (*operation.Operation, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemoveUserBlock not implemented")
 }
 func (UnimplementedUserServiceServer) GetPasswordChanges(grpc.BidiStreamingServer[GetPasswordChangesRequest, GetPasswordChangesResponse]) error {
 	return status.Error(codes.Unimplemented, "method GetPasswordChanges not implemented")
@@ -619,6 +657,42 @@ func _UserService_ResolveExternalIds_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_GetUserBlock_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserBlockRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetUserBlock(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetUserBlock_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetUserBlock(ctx, req.(*GetUserBlockRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_RemoveUserBlock_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveUserBlockRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).RemoveUserBlock(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_RemoveUserBlock_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).RemoveUserBlock(ctx, req.(*RemoveUserBlockRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _UserService_GetPasswordChanges_Handler(srv interface{}, stream grpc.ServerStream) error {
 	return srv.(UserServiceServer).GetPasswordChanges(&grpc.GenericServerStream[GetPasswordChangesRequest, GetPasswordChangesResponse]{ServerStream: stream})
 }
@@ -706,6 +780,14 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ResolveExternalIds",
 			Handler:    _UserService_ResolveExternalIds_Handler,
+		},
+		{
+			MethodName: "GetUserBlock",
+			Handler:    _UserService_GetUserBlock_Handler,
+		},
+		{
+			MethodName: "RemoveUserBlock",
+			Handler:    _UserService_RemoveUserBlock_Handler,
 		},
 		{
 			MethodName: "CommitPassword",

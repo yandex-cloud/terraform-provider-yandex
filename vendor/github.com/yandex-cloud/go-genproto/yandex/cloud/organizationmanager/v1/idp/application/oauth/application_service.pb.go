@@ -279,7 +279,14 @@ type CreateApplicationRequest struct {
 	// Connection to the OAuth client with specified scopes
 	ClientGrant *ClientGrant `protobuf:"bytes,5,opt,name=client_grant,json=clientGrant,proto3" json:"client_grant,omitempty"`
 	// Resource labels as key:value pairs.
-	Labels        map[string]string `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Labels map[string]string `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Whether the application is visible to assigned users in the My Applications portal.
+	// Default value: false.
+	VisibleInMyApps bool `protobuf:"varint,7,opt,name=visible_in_my_apps,json=visibleInMyApps,proto3" json:"visible_in_my_apps,omitempty"`
+	// Optional URL used by SP to redirect the user to after successful authentication.
+	TargetLinkUri string `protobuf:"bytes,8,opt,name=target_link_uri,json=targetLinkUri,proto3" json:"target_link_uri,omitempty"`
+	// Convenient name of the application.
+	DisplayName   string `protobuf:"bytes,9,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -356,6 +363,27 @@ func (x *CreateApplicationRequest) GetLabels() map[string]string {
 	return nil
 }
 
+func (x *CreateApplicationRequest) GetVisibleInMyApps() bool {
+	if x != nil {
+		return x.VisibleInMyApps
+	}
+	return false
+}
+
+func (x *CreateApplicationRequest) GetTargetLinkUri() string {
+	if x != nil {
+		return x.TargetLinkUri
+	}
+	return ""
+}
+
+func (x *CreateApplicationRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
 // Metadata for the [ApplicationService.Create] operation.
 type CreateApplicationMetadata struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -420,7 +448,14 @@ type UpdateApplicationRequest struct {
 	// Connection to the OAuth client with specified scopes
 	ClientGrant *ClientGrant `protobuf:"bytes,6,opt,name=client_grant,json=clientGrant,proto3" json:"client_grant,omitempty"`
 	// Resource labels as key:value pairs.
-	Labels        map[string]string `protobuf:"bytes,7,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Labels map[string]string `protobuf:"bytes,7,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Whether the application is visible to assigned users in the My Applications portal.
+	// Default value: false.
+	VisibleInMyApps bool `protobuf:"varint,8,opt,name=visible_in_my_apps,json=visibleInMyApps,proto3" json:"visible_in_my_apps,omitempty"`
+	// Optional URL used by SP to redirect the user to after successful authentication.
+	TargetLinkUri string `protobuf:"bytes,9,opt,name=target_link_uri,json=targetLinkUri,proto3" json:"target_link_uri,omitempty"`
+	// Convenient name of the application.
+	DisplayName   string `protobuf:"bytes,10,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -502,6 +537,27 @@ func (x *UpdateApplicationRequest) GetLabels() map[string]string {
 		return x.Labels
 	}
 	return nil
+}
+
+func (x *UpdateApplicationRequest) GetVisibleInMyApps() bool {
+	if x != nil {
+		return x.VisibleInMyApps
+	}
+	return false
+}
+
+func (x *UpdateApplicationRequest) GetTargetLinkUri() string {
+	if x != nil {
+		return x.TargetLinkUri
+	}
+	return ""
+}
+
+func (x *UpdateApplicationRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
 }
 
 // Metadata for the [ApplicationService.Update] operation.
@@ -1346,19 +1402,23 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_oauth_application
 	"\x8a\xc81\x06<=1000R\x06filter\"\xae\x01\n" +
 	"\x18ListApplicationsResponse\x12j\n" +
 	"\fapplications\x18\x01 \x03(\v2F.yandex.cloud.organizationmanager.v1.idp.application.oauth.ApplicationR\fapplications\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa6\x05\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb5\x06\n" +
 	"\x18CreateApplicationRequest\x12D\n" +
 	"\x04name\x18\x01 \x01(\tB0\xe8\xc71\x01\xf2\xc71\x1f[a-z]([-a-z0-9]{0,61}[a-z0-9])?\x8a\xc81\x05<=100R\x04name\x125\n" +
 	"\x0forganization_id\x18\x02 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x0eorganizationId\x12+\n" +
 	"\vdescription\x18\x03 \x01(\tB\t\x8a\xc81\x05<=256R\vdescription\x12\x82\x01\n" +
 	"\x15group_claims_settings\x18\x04 \x01(\v2N.yandex.cloud.organizationmanager.v1.idp.application.oauth.GroupClaimsSettingsR\x13groupClaimsSettings\x12i\n" +
 	"\fclient_grant\x18\x05 \x01(\v2F.yandex.cloud.organizationmanager.v1.idp.application.oauth.ClientGrantR\vclientGrant\x12\xb4\x01\n" +
-	"\x06labels\x18\x06 \x03(\v2_.yandex.cloud.organizationmanager.v1.idp.application.oauth.CreateApplicationRequest.LabelsEntryB;\xf2\xc71\v[-_0-9a-z]*\x82\xc81\x04<=64\x8a\xc81\x04<=63\xb2\xc81\x18\x12\x10[a-z][-_0-9a-z]*\x1a\x041-63R\x06labels\x1a9\n" +
+	"\x06labels\x18\x06 \x03(\v2_.yandex.cloud.organizationmanager.v1.idp.application.oauth.CreateApplicationRequest.LabelsEntryB;\xf2\xc71\v[-_0-9a-z]*\x82\xc81\x04<=64\x8a\xc81\x04<=63\xb2\xc81\x18\x12\x10[a-z][-_0-9a-z]*\x1a\x041-63R\x06labels\x12+\n" +
+	"\x12visible_in_my_apps\x18\a \x01(\bR\x0fvisibleInMyApps\x122\n" +
+	"\x0ftarget_link_uri\x18\b \x01(\tB\n" +
+	"\x8a\xc81\x06<=8000R\rtargetLinkUri\x12,\n" +
+	"\fdisplay_name\x18\t \x01(\tB\t\x8a\xc81\x05<=256R\vdisplayName\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"B\n" +
 	"\x19CreateApplicationMetadata\x12%\n" +
-	"\x0eapplication_id\x18\x01 \x01(\tR\rapplicationId\"\xd5\x05\n" +
+	"\x0eapplication_id\x18\x01 \x01(\tR\rapplicationId\"\xe4\x06\n" +
 	"\x18UpdateApplicationRequest\x123\n" +
 	"\x0eapplication_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\rapplicationId\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
@@ -1367,7 +1427,12 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_oauth_application
 	"\vdescription\x18\x04 \x01(\tB\t\x8a\xc81\x05<=256R\vdescription\x12\x82\x01\n" +
 	"\x15group_claims_settings\x18\x05 \x01(\v2N.yandex.cloud.organizationmanager.v1.idp.application.oauth.GroupClaimsSettingsR\x13groupClaimsSettings\x12i\n" +
 	"\fclient_grant\x18\x06 \x01(\v2F.yandex.cloud.organizationmanager.v1.idp.application.oauth.ClientGrantR\vclientGrant\x12\xb4\x01\n" +
-	"\x06labels\x18\a \x03(\v2_.yandex.cloud.organizationmanager.v1.idp.application.oauth.UpdateApplicationRequest.LabelsEntryB;\xf2\xc71\v[-_0-9a-z]*\x82\xc81\x04<=64\x8a\xc81\x04<=63\xb2\xc81\x18\x12\x10[a-z][-_0-9a-z]*\x1a\x041-63R\x06labels\x1a9\n" +
+	"\x06labels\x18\a \x03(\v2_.yandex.cloud.organizationmanager.v1.idp.application.oauth.UpdateApplicationRequest.LabelsEntryB;\xf2\xc71\v[-_0-9a-z]*\x82\xc81\x04<=64\x8a\xc81\x04<=63\xb2\xc81\x18\x12\x10[a-z][-_0-9a-z]*\x1a\x041-63R\x06labels\x12+\n" +
+	"\x12visible_in_my_apps\x18\b \x01(\bR\x0fvisibleInMyApps\x122\n" +
+	"\x0ftarget_link_uri\x18\t \x01(\tB\n" +
+	"\x8a\xc81\x06<=8000R\rtargetLinkUri\x12,\n" +
+	"\fdisplay_name\x18\n" +
+	" \x01(\tB\t\x8a\xc81\x05<=256R\vdisplayName\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"B\n" +

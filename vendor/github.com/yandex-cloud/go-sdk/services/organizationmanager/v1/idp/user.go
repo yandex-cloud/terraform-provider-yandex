@@ -31,6 +31,8 @@ type UserClient interface {
 	ConvertToExternal(context.Context, *idp.ConvertToExternalUserRequest, ...grpc.CallOption) (*UserConvertToExternalOperation, error)
 	SetPasswordHash(context.Context, *idp.SetPasswordHashRequest, ...grpc.CallOption) (*UserSetPasswordHashOperation, error)
 	ResolveExternalIds(context.Context, *idp.ResolveExternalIdsRequest, ...grpc.CallOption) (*idp.ResolveExternalIdsResponse, error)
+	GetUserBlock(context.Context, *idp.GetUserBlockRequest, ...grpc.CallOption) (*idp.GetUserBlockResponse, error)
+	RemoveUserBlock(context.Context, *idp.RemoveUserBlockRequest, ...grpc.CallOption) (*UserRemoveUserBlockOperation, error)
 	GetPasswordChanges(context.Context, ...grpc.CallOption) (idp.UserService_GetPasswordChangesClient, error)
 	CommitPassword(context.Context, *idp.CommitPasswordRequest, ...grpc.CallOption) (*UserCommitPasswordOperation, error)
 }
@@ -577,6 +579,69 @@ func (c userClient) ResolveExternalIds(ctx context.Context, in *idp.ResolveExter
 	return idp.NewUserServiceClient(connection).ResolveExternalIds(ctx, in, opts...)
 }
 
+// GetUserBlock is an operation of Yandex.Cloud Idp User service.
+func (c userClient) GetUserBlock(ctx context.Context, in *idp.GetUserBlockRequest, opts ...grpc.CallOption) (*idp.GetUserBlockResponse, error) {
+	connection, err := c.connector.GetConnection(ctx, UserGetUserBlock, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return idp.NewUserServiceClient(connection).GetUserBlock(ctx, in, opts...)
+}
+
+// UserRemoveUserBlockOperation is used to monitor the state of RemoveUserBlock operations.
+type UserRemoveUserBlockOperation struct {
+	sdkop.Operation
+}
+
+// Metadata retrieves the operation metadata.
+func (o *UserRemoveUserBlockOperation) Metadata() *idp.RemoveUserBlockMetadata {
+	return o.Operation.Metadata().(*idp.RemoveUserBlockMetadata)
+}
+
+// Response retrieves the operation response.
+func (o *UserRemoveUserBlockOperation) Response() *emptypb.Empty {
+	return o.Operation.Response().(*emptypb.Empty)
+}
+
+// Wait polls the operation until it's done.
+func (o *UserRemoveUserBlockOperation) Wait(ctx context.Context, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	abstract, err := o.Operation.Wait(ctx, opts...)
+	response, _ := abstract.(*emptypb.Empty)
+	return response, err
+}
+
+// WaitInterval polls the operation until it's done with custom interval.
+func (o *UserRemoveUserBlockOperation) WaitInterval(ctx context.Context, pollInterval sdkop.PollIntervalFunc, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	abstract, err := o.Operation.WaitInterval(ctx, pollInterval, opts...)
+	response, _ := abstract.(*emptypb.Empty)
+	return response, err
+}
+
+// RemoveUserBlock is an operation of Yandex.Cloud Idp User service.
+// It returns an object which should be used to monitor the operation state.
+func (c userClient) RemoveUserBlock(ctx context.Context, in *idp.RemoveUserBlockRequest, opts ...grpc.CallOption) (*UserRemoveUserBlockOperation, error) {
+	connection, err := c.connector.GetConnection(ctx, UserRemoveUserBlock, opts...)
+	if err != nil {
+		return nil, err
+	}
+	pb, err := idp.NewUserServiceClient(connection).RemoveUserBlock(ctx, in, opts...)
+	if err != nil {
+		return nil, err
+	}
+	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			return metadata.(*idp.RemoveUserBlockMetadata).GetUserId()
+		},
+		MetadataType: (*idp.RemoveUserBlockMetadata)(nil),
+		ResponseType: (*emptypb.Empty)(nil),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &UserRemoveUserBlockOperation{*op}, nil
+}
+
 // GetPasswordChanges is an operation of Yandex.Cloud Idp User service.
 func (c userClient) GetPasswordChanges(ctx context.Context, opts ...grpc.CallOption) (idp.UserService_GetPasswordChangesClient, error) {
 	connection, err := c.connector.GetConnection(ctx, UserGetPasswordChanges, opts...)
@@ -661,6 +726,8 @@ var (
 	UserConvertToExternal       = protoreflect.FullName("yandex.cloud.organizationmanager.v1.idp.UserService.ConvertToExternal")
 	UserSetPasswordHash         = protoreflect.FullName("yandex.cloud.organizationmanager.v1.idp.UserService.SetPasswordHash")
 	UserResolveExternalIds      = protoreflect.FullName("yandex.cloud.organizationmanager.v1.idp.UserService.ResolveExternalIds")
+	UserGetUserBlock            = protoreflect.FullName("yandex.cloud.organizationmanager.v1.idp.UserService.GetUserBlock")
+	UserRemoveUserBlock         = protoreflect.FullName("yandex.cloud.organizationmanager.v1.idp.UserService.RemoveUserBlock")
 	UserGetPasswordChanges      = protoreflect.FullName("yandex.cloud.organizationmanager.v1.idp.UserService.GetPasswordChanges")
 	UserCommitPassword          = protoreflect.FullName("yandex.cloud.organizationmanager.v1.idp.UserService.CommitPassword")
 	UserOperationPoller         = protoreflect.FullName("yandex.cloud.operation.OperationService.Get")

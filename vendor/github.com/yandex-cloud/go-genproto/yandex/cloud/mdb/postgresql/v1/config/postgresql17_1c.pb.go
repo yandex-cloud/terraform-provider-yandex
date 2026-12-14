@@ -2768,7 +2768,7 @@ var File_yandex_cloud_mdb_postgresql_v1_config_postgresql17_1c_proto protoreflec
 
 const file_yandex_cloud_mdb_postgresql_v1_config_postgresql17_1c_proto_rawDesc = "" +
 	"\n" +
-	";yandex/cloud/mdb/postgresql/v1/config/postgresql17_1c.proto\x12%yandex.cloud.mdb.postgresql.v1.config\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"\x9b\x92\x01\n" +
+	";yandex/cloud/mdb/postgresql/v1/config/postgresql17_1c.proto\x12%yandex.cloud.mdb.postgresql.v1.config\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"\x9a\x92\x01\n" +
 	"\x15PostgresqlConfig17_1C\x12N\n" +
 	"\x0fmax_connections\x18\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\b\xfa\xc71\x04>=16R\x0emaxConnections\x12B\n" +
 	"\x0eshared_buffers\x18\x02 \x01(\v2\x1b.google.protobuf.Int64ValueR\rsharedBuffers\x12>\n" +
@@ -2843,8 +2843,8 @@ const file_yandex_cloud_mdb_postgresql_v1_config_postgresql17_1c_proto_rawDesc =
 	"\x15transform_null_equals\x18D \x01(\v2\x1a.google.protobuf.BoolValueR\x13transformNullEquals\x12>\n" +
 	"\rexit_on_error\x18E \x01(\v2\x1a.google.protobuf.BoolValueR\vexitOnError\x12I\n" +
 	"\rseq_page_cost\x18F \x01(\v2\x1c.google.protobuf.DoubleValueB\a\xfa\xc71\x03>=0R\vseqPageCost\x12O\n" +
-	"\x10random_page_cost\x18G \x01(\v2\x1c.google.protobuf.DoubleValueB\a\xfa\xc71\x03>=0R\x0erandomPageCost\x12[\n" +
-	"\x16autovacuum_max_workers\x18H \x01(\v2\x1b.google.protobuf.Int64ValueB\b\xfa\xc71\x041-32R\x14autovacuumMaxWorkers\x12h\n" +
+	"\x10random_page_cost\x18G \x01(\v2\x1c.google.protobuf.DoubleValueB\a\xfa\xc71\x03>=0R\x0erandomPageCost\x12\\\n" +
+	"\x16autovacuum_max_workers\x18H \x01(\v2\x1b.google.protobuf.Int64ValueB\t\xfa\xc71\x051-128R\x14autovacuumMaxWorkers\x12h\n" +
 	"\x1cautovacuum_vacuum_cost_delay\x18I \x01(\v2\x1b.google.protobuf.Int64ValueB\n" +
 	"\xfa\xc71\x06-1-100R\x19autovacuumVacuumCostDelay\x12j\n" +
 	"\x1cautovacuum_vacuum_cost_limit\x18J \x01(\v2\x1b.google.protobuf.Int64ValueB\f\xfa\xc71\b-1-10000R\x19autovacuumVacuumCostLimit\x12]\n" +
@@ -2919,9 +2919,9 @@ const file_yandex_cloud_mdb_postgresql_v1_config_postgresql17_1c_proto_rawDesc =
 	"\x13enable_async_append\x18\x8a\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x11enableAsyncAppend\x12J\n" +
 	"\x12enable_gathermerge\x18\x8b\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x11enableGathermerge\x12B\n" +
 	"\x0eenable_memoize\x18\x8c\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\renableMemoize\x12Z\n" +
-	"\x1blog_recovery_conflict_waits\x18\x8d\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x18logRecoveryConflictWaits\x12_\n" +
-	"\x13vacuum_failsafe_age\x18\x8e\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\x11\xfa\xc71\r-1-2147483647R\x11vacuumFailsafeAge\x12r\n" +
-	"\x1dvacuum_multixact_failsafe_age\x18\x8f\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\x11\xfa\xc71\r-1-2147483647R\x1avacuumMultixactFailsafeAge\x12M\n" +
+	"\x1blog_recovery_conflict_waits\x18\x8d\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x18logRecoveryConflictWaits\x12^\n" +
+	"\x13vacuum_failsafe_age\x18\x8e\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\x10\xfa\xc71\f0-2100000000R\x11vacuumFailsafeAge\x12q\n" +
+	"\x1dvacuum_multixact_failsafe_age\x18\x8f\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\x10\xfa\xc71\f0-2100000000R\x1avacuumMultixactFailsafeAge\x12M\n" +
 	"\x14pg_qualstats_enabled\x18\x90\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x12pgQualstatsEnabled\x12\\\n" +
 	"\x1cpg_qualstats_track_constants\x18\x91\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x19pgQualstatsTrackConstants\x12F\n" +
 	"\x10pg_qualstats_max\x18\x92\x01 \x01(\v2\x1b.google.protobuf.Int64ValueR\x0epgQualstatsMax\x12V\n" +

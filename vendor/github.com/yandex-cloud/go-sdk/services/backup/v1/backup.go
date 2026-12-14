@@ -21,6 +21,7 @@ type BackupClient interface {
 	List(context.Context, *backup.ListBackupsRequest, ...grpc.CallOption) (*backup.ListBackupsResponse, error)
 	ListFiles(context.Context, *backup.ListFilesRequest, ...grpc.CallOption) (*backup.ListFilesResponse, error)
 	Get(context.Context, *backup.GetBackupRequest, ...grpc.CallOption) (*backup.Backup, error)
+	CreateExport(context.Context, *backup.CreateExportRequest, ...grpc.CallOption) (*BackupCreateExportOperation, error)
 	StartRecovery(context.Context, *backup.StartRecoveryRequest, ...grpc.CallOption) (*BackupStartRecoveryOperation, error)
 	StartFilesRecovery(context.Context, *backup.StartFilesRecoveryRequest, ...grpc.CallOption) (*BackupStartFilesRecoveryOperation, error)
 	Delete(context.Context, *backup.DeleteBackupRequest, ...grpc.CallOption) (*BackupDeleteOperation, error)
@@ -72,6 +73,60 @@ func (c backupClient) Get(ctx context.Context, in *backup.GetBackupRequest, opts
 		return nil, err
 	}
 	return backup.NewBackupServiceClient(connection).Get(ctx, in, opts...)
+}
+
+// BackupCreateExportOperation is used to monitor the state of CreateExport operations.
+type BackupCreateExportOperation struct {
+	sdkop.Operation
+}
+
+// Metadata retrieves the operation metadata.
+func (o *BackupCreateExportOperation) Metadata() *backup.CreateExportMetadata {
+	return o.Operation.Metadata().(*backup.CreateExportMetadata)
+}
+
+// Response retrieves the operation response.
+func (o *BackupCreateExportOperation) Response() *backup.CreateExportResponse {
+	return o.Operation.Response().(*backup.CreateExportResponse)
+}
+
+// Wait polls the operation until it's done.
+func (o *BackupCreateExportOperation) Wait(ctx context.Context, opts ...grpc.CallOption) (*backup.CreateExportResponse, error) {
+	abstract, err := o.Operation.Wait(ctx, opts...)
+	response, _ := abstract.(*backup.CreateExportResponse)
+	return response, err
+}
+
+// WaitInterval polls the operation until it's done with custom interval.
+func (o *BackupCreateExportOperation) WaitInterval(ctx context.Context, pollInterval sdkop.PollIntervalFunc, opts ...grpc.CallOption) (*backup.CreateExportResponse, error) {
+	abstract, err := o.Operation.WaitInterval(ctx, pollInterval, opts...)
+	response, _ := abstract.(*backup.CreateExportResponse)
+	return response, err
+}
+
+// CreateExport is an operation of Yandex.Cloud Backup Backup service.
+// It returns an object which should be used to monitor the operation state.
+func (c backupClient) CreateExport(ctx context.Context, in *backup.CreateExportRequest, opts ...grpc.CallOption) (*BackupCreateExportOperation, error) {
+	connection, err := c.connector.GetConnection(ctx, BackupCreateExport, opts...)
+	if err != nil {
+		return nil, err
+	}
+	pb, err := backup.NewBackupServiceClient(connection).CreateExport(ctx, in, opts...)
+	if err != nil {
+		return nil, err
+	}
+	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			return metadata.(*backup.CreateExportMetadata).GetBackupId()
+		},
+		MetadataType: (*backup.CreateExportMetadata)(nil),
+		ResponseType: (*backup.CreateExportResponse)(nil),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &BackupCreateExportOperation{*op}, nil
 }
 
 // BackupStartRecoveryOperation is used to monitor the state of StartRecovery operations.
@@ -298,6 +353,7 @@ var (
 	BackupList               = protoreflect.FullName("yandex.cloud.backup.v1.BackupService.List")
 	BackupListFiles          = protoreflect.FullName("yandex.cloud.backup.v1.BackupService.ListFiles")
 	BackupGet                = protoreflect.FullName("yandex.cloud.backup.v1.BackupService.Get")
+	BackupCreateExport       = protoreflect.FullName("yandex.cloud.backup.v1.BackupService.CreateExport")
 	BackupStartRecovery      = protoreflect.FullName("yandex.cloud.backup.v1.BackupService.StartRecovery")
 	BackupStartFilesRecovery = protoreflect.FullName("yandex.cloud.backup.v1.BackupService.StartFilesRecovery")
 	BackupDelete             = protoreflect.FullName("yandex.cloud.backup.v1.BackupService.Delete")

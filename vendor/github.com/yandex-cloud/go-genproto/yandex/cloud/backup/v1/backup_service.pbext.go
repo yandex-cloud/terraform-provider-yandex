@@ -148,6 +148,42 @@ func (m *GetBackupRequest) SetFolderId(v string) {
 	m.FolderId = v
 }
 
+func (m *CreateExportRequest) SetFolderId(v string) {
+	m.FolderId = v
+}
+
+func (m *CreateExportRequest) SetBackupId(v string) {
+	m.BackupId = v
+}
+
+func (m *CreateExportRequest) SetSettings(v *ExportSettings) {
+	m.Settings = v
+}
+
+func (m *ExportSettings) SetBucket(v string) {
+	m.Bucket = v
+}
+
+func (m *ExportSettings) SetPrefix(v string) {
+	m.Prefix = v
+}
+
+func (m *CreateExportMetadata) SetBackupId(v string) {
+	m.BackupId = v
+}
+
+func (m *CreateExportResponse) SetExports(v []*CreateExportResponse_DiskExport) {
+	m.Exports = v
+}
+
+func (m *CreateExportResponse_DiskExport) SetDiskId(v string) {
+	m.DiskId = v
+}
+
+func (m *CreateExportResponse_DiskExport) SetOperationId(v string) {
+	m.OperationId = v
+}
+
 func (m *StartRecoveryRequest) SetComputeInstanceId(v string) {
 	m.ComputeInstanceId = v
 }

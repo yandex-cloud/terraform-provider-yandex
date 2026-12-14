@@ -321,6 +321,8 @@ const (
 	PostgresqlHostConfig15_1C_LOG_LEVEL_DEBUG2 PostgresqlHostConfig15_1C_LogLevel = 4
 	// Provides diagnostic information for developers.
 	PostgresqlHostConfig15_1C_LOG_LEVEL_DEBUG1 PostgresqlHostConfig15_1C_LogLevel = 5
+	// Reports information implicitly requested by the user.
+	PostgresqlHostConfig15_1C_LOG_LEVEL_INFO PostgresqlHostConfig15_1C_LogLevel = 12
 	// Reports information of interest to database administrators.
 	PostgresqlHostConfig15_1C_LOG_LEVEL_LOG PostgresqlHostConfig15_1C_LogLevel = 6
 	// Reports information that may be helpful to users.
@@ -344,6 +346,7 @@ var (
 		3:  "LOG_LEVEL_DEBUG3",
 		4:  "LOG_LEVEL_DEBUG2",
 		5:  "LOG_LEVEL_DEBUG1",
+		12: "LOG_LEVEL_INFO",
 		6:  "LOG_LEVEL_LOG",
 		7:  "LOG_LEVEL_NOTICE",
 		8:  "LOG_LEVEL_WARNING",
@@ -358,6 +361,7 @@ var (
 		"LOG_LEVEL_DEBUG3":      3,
 		"LOG_LEVEL_DEBUG2":      4,
 		"LOG_LEVEL_DEBUG1":      5,
+		"LOG_LEVEL_INFO":        12,
 		"LOG_LEVEL_LOG":         6,
 		"LOG_LEVEL_NOTICE":      7,
 		"LOG_LEVEL_WARNING":     8,
@@ -1280,7 +1284,7 @@ var File_yandex_cloud_mdb_postgresql_v1_config_host15_1c_proto protoreflect.File
 
 const file_yandex_cloud_mdb_postgresql_v1_config_host15_1c_proto_rawDesc = "" +
 	"\n" +
-	"5yandex/cloud/mdb/postgresql/v1/config/host15_1c.proto\x12%yandex.cloud.mdb.postgresql.v1.config\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"\xa29\n" +
+	"5yandex/cloud/mdb/postgresql/v1/config/host15_1c.proto\x12%yandex.cloud.mdb.postgresql.v1.config\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"\xb69\n" +
 	"\x19PostgresqlHostConfig15_1C\x12T\n" +
 	"\x18recovery_min_apply_delay\x18\x01 \x01(\v2\x1b.google.protobuf.Int64ValueR\x15recoveryMinApplyDelay\x12B\n" +
 	"\x0eshared_buffers\x18\x02 \x01(\v2\x1b.google.protobuf.Int64ValueR\rsharedBuffers\x12>\n" +
@@ -1380,14 +1384,15 @@ const file_yandex_cloud_mdb_postgresql_v1_config_host15_1c_proto_rawDesc = "" +
 	"\x1fLOG_ERROR_VERBOSITY_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19LOG_ERROR_VERBOSITY_TERSE\x10\x01\x12\x1f\n" +
 	"\x1bLOG_ERROR_VERBOSITY_DEFAULT\x10\x02\x12\x1f\n" +
-	"\x1bLOG_ERROR_VERBOSITY_VERBOSE\x10\x03\"\x92\x02\n" +
+	"\x1bLOG_ERROR_VERBOSITY_VERBOSE\x10\x03\"\xa6\x02\n" +
 	"\bLogLevel\x12\x19\n" +
 	"\x15LOG_LEVEL_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10LOG_LEVEL_DEBUG5\x10\x01\x12\x14\n" +
 	"\x10LOG_LEVEL_DEBUG4\x10\x02\x12\x14\n" +
 	"\x10LOG_LEVEL_DEBUG3\x10\x03\x12\x14\n" +
 	"\x10LOG_LEVEL_DEBUG2\x10\x04\x12\x14\n" +
-	"\x10LOG_LEVEL_DEBUG1\x10\x05\x12\x11\n" +
+	"\x10LOG_LEVEL_DEBUG1\x10\x05\x12\x12\n" +
+	"\x0eLOG_LEVEL_INFO\x10\f\x12\x11\n" +
 	"\rLOG_LEVEL_LOG\x10\x06\x12\x14\n" +
 	"\x10LOG_LEVEL_NOTICE\x10\a\x12\x15\n" +
 	"\x11LOG_LEVEL_WARNING\x10\b\x12\x13\n" +

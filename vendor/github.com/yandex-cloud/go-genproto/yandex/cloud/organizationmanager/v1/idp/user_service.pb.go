@@ -206,7 +206,7 @@ func (x PasswordWritebackErrorDetails_PasswordWritebackErrorCode) Number() proto
 
 // Deprecated: Use PasswordWritebackErrorDetails_PasswordWritebackErrorCode.Descriptor instead.
 func (PasswordWritebackErrorDetails_PasswordWritebackErrorCode) EnumDescriptor() ([]byte, []int) {
-	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{31, 0}
+	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{36, 0}
 }
 
 // Request to get a user by ID.
@@ -2106,6 +2106,236 @@ func (x *ResolveExternalIdsResponse) GetResolvedUsers() []*ResolvedUser {
 	return nil
 }
 
+// Request to get the sign-in block for a user.
+type GetUserBlockRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the user to check.
+	UserId        string `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserBlockRequest) Reset() {
+	*x = GetUserBlockRequest{}
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserBlockRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserBlockRequest) ProtoMessage() {}
+
+func (x *GetUserBlockRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserBlockRequest.ProtoReflect.Descriptor instead.
+func (*GetUserBlockRequest) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *GetUserBlockRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+// Response for the [UserService.GetUserBlock] operation.
+type GetUserBlockResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Active sign-in block with the latest expiration time. Omitted if the user has no active blocks.
+	UserBlock     *UserBlock `protobuf:"bytes,1,opt,name=user_block,json=userBlock,proto3" json:"user_block,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserBlockResponse) Reset() {
+	*x = GetUserBlockResponse{}
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserBlockResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserBlockResponse) ProtoMessage() {}
+
+func (x *GetUserBlockResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserBlockResponse.ProtoReflect.Descriptor instead.
+func (*GetUserBlockResponse) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *GetUserBlockResponse) GetUserBlock() *UserBlock {
+	if x != nil {
+		return x.UserBlock
+	}
+	return nil
+}
+
+// A temporary sign-in block caused by failed password attempts.
+type UserBlock struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Time when the block expires.
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserBlock) Reset() {
+	*x = UserBlock{}
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserBlock) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserBlock) ProtoMessage() {}
+
+func (x *UserBlock) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserBlock.ProtoReflect.Descriptor instead.
+func (*UserBlock) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *UserBlock) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+// Request to remove a user's sign-in blocks.
+type RemoveUserBlockRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the user to unblock.
+	UserId        string `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveUserBlockRequest) Reset() {
+	*x = RemoveUserBlockRequest{}
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveUserBlockRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveUserBlockRequest) ProtoMessage() {}
+
+func (x *RemoveUserBlockRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveUserBlockRequest.ProtoReflect.Descriptor instead.
+func (*RemoveUserBlockRequest) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *RemoveUserBlockRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+// Metadata for the [UserService.RemoveUserBlock] operation.
+type RemoveUserBlockMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the user whose sign-in blocks are being removed.
+	UserId        string `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveUserBlockMetadata) Reset() {
+	*x = RemoveUserBlockMetadata{}
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveUserBlockMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveUserBlockMetadata) ProtoMessage() {}
+
+func (x *RemoveUserBlockMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveUserBlockMetadata.ProtoReflect.Descriptor instead.
+func (*RemoveUserBlockMetadata) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *RemoveUserBlockMetadata) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
 // Error details from LDAP password writeback.
 type PasswordWritebackErrorDetails struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2119,7 +2349,7 @@ type PasswordWritebackErrorDetails struct {
 
 func (x *PasswordWritebackErrorDetails) Reset() {
 	*x = PasswordWritebackErrorDetails{}
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[31]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2131,7 +2361,7 @@ func (x *PasswordWritebackErrorDetails) String() string {
 func (*PasswordWritebackErrorDetails) ProtoMessage() {}
 
 func (x *PasswordWritebackErrorDetails) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[31]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2144,7 +2374,7 @@ func (x *PasswordWritebackErrorDetails) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PasswordWritebackErrorDetails.ProtoReflect.Descriptor instead.
 func (*PasswordWritebackErrorDetails) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{31}
+	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *PasswordWritebackErrorDetails) GetErrorCode() PasswordWritebackErrorDetails_PasswordWritebackErrorCode {
@@ -2176,7 +2406,7 @@ type GetPasswordChangesRequest struct {
 
 func (x *GetPasswordChangesRequest) Reset() {
 	*x = GetPasswordChangesRequest{}
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[32]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2188,7 +2418,7 @@ func (x *GetPasswordChangesRequest) String() string {
 func (*GetPasswordChangesRequest) ProtoMessage() {}
 
 func (x *GetPasswordChangesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[32]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2201,7 +2431,7 @@ func (x *GetPasswordChangesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPasswordChangesRequest.ProtoReflect.Descriptor instead.
 func (*GetPasswordChangesRequest) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{32}
+	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *GetPasswordChangesRequest) GetUserpoolId() string {
@@ -2256,7 +2486,7 @@ type GetPasswordChangesResponse struct {
 
 func (x *GetPasswordChangesResponse) Reset() {
 	*x = GetPasswordChangesResponse{}
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[33]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2268,7 +2498,7 @@ func (x *GetPasswordChangesResponse) String() string {
 func (*GetPasswordChangesResponse) ProtoMessage() {}
 
 func (x *GetPasswordChangesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[33]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2281,7 +2511,7 @@ func (x *GetPasswordChangesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPasswordChangesResponse.ProtoReflect.Descriptor instead.
 func (*GetPasswordChangesResponse) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{33}
+	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *GetPasswordChangesResponse) GetExternalUserId() string {
@@ -2372,7 +2602,7 @@ type CommitPasswordRequest struct {
 
 func (x *CommitPasswordRequest) Reset() {
 	*x = CommitPasswordRequest{}
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[34]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2384,7 +2614,7 @@ func (x *CommitPasswordRequest) String() string {
 func (*CommitPasswordRequest) ProtoMessage() {}
 
 func (x *CommitPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[34]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2397,7 +2627,7 @@ func (x *CommitPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitPasswordRequest.ProtoReflect.Descriptor instead.
 func (*CommitPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{34}
+	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *CommitPasswordRequest) GetExternalUserId() string {
@@ -2471,7 +2701,7 @@ type CommitPasswordMetadata struct {
 
 func (x *CommitPasswordMetadata) Reset() {
 	*x = CommitPasswordMetadata{}
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[35]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2483,7 +2713,7 @@ func (x *CommitPasswordMetadata) String() string {
 func (*CommitPasswordMetadata) ProtoMessage() {}
 
 func (x *CommitPasswordMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[35]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2496,7 +2726,7 @@ func (x *CommitPasswordMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitPasswordMetadata.ProtoReflect.Descriptor instead.
 func (*CommitPasswordMetadata) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{35}
+	return file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *CommitPasswordMetadata) GetExternalUserId() string {
@@ -2533,7 +2763,7 @@ type PasswordMetadata_PasswordUsage struct {
 
 func (x *PasswordMetadata_PasswordUsage) Reset() {
 	*x = PasswordMetadata_PasswordUsage{}
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[36]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2545,7 +2775,7 @@ func (x *PasswordMetadata_PasswordUsage) String() string {
 func (*PasswordMetadata_PasswordUsage) ProtoMessage() {}
 
 func (x *PasswordMetadata_PasswordUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[36]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2739,7 +2969,19 @@ const file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDesc = 
 	"userpoolId\x12J\n" +
 	"\x13password_created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x11passwordCreatedAt\"z\n" +
 	"\x1aResolveExternalIdsResponse\x12\\\n" +
-	"\x0eresolved_users\x18\x01 \x03(\v25.yandex.cloud.organizationmanager.v1.idp.ResolvedUserR\rresolvedUsers\"\xf5\x02\n" +
+	"\x0eresolved_users\x18\x01 \x03(\v25.yandex.cloud.organizationmanager.v1.idp.ResolvedUserR\rresolvedUsers\"<\n" +
+	"\x13GetUserBlockRequest\x12%\n" +
+	"\auser_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x06userId\"i\n" +
+	"\x14GetUserBlockResponse\x12Q\n" +
+	"\n" +
+	"user_block\x18\x01 \x01(\v22.yandex.cloud.organizationmanager.v1.idp.UserBlockR\tuserBlock\"F\n" +
+	"\tUserBlock\x129\n" +
+	"\n" +
+	"expires_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"?\n" +
+	"\x16RemoveUserBlockRequest\x12%\n" +
+	"\auser_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x06userId\"2\n" +
+	"\x17RemoveUserBlockMetadata\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xf5\x02\n" +
 	"\x1dPasswordWritebackErrorDetails\x12\x80\x01\n" +
 	"\n" +
 	"error_code\x18\x01 \x01(\x0e2a.yandex.cloud.organizationmanager.v1.idp.PasswordWritebackErrorDetails.PasswordWritebackErrorCodeR\terrorCode\x12#\n" +
@@ -2783,7 +3025,7 @@ const file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDesc = 
 	"\x10external_user_id\x18\x01 \x01(\tR\x0eexternalUserId\x124\n" +
 	"\x16modifying_operation_id\x18\x02 \x01(\tR\x14modifyingOperationId\x12\x1f\n" +
 	"\vuserpool_id\x18\x03 \x01(\tR\n" +
-	"userpoolId2\xb9\x1a\n" +
+	"userpoolId2\xff\x1d\n" +
 	"\vUserService\x12\xa3\x01\n" +
 	"\x03Get\x127.yandex.cloud.organizationmanager.v1.idp.GetUserRequest\x1a-.yandex.cloud.organizationmanager.v1.idp.User\"4\x82\xd3\xe4\x93\x02.\x12,/organization-manager/v1/idp/users/{user_id}\x12\xa9\x01\n" +
 	"\x04List\x129.yandex.cloud.organizationmanager.v1.idp.ListUsersRequest\x1a:.yandex.cloud.organizationmanager.v1.idp.ListUsersResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/organization-manager/v1/idp/users\x12\xb4\x01\n" +
@@ -2808,7 +3050,10 @@ const file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDesc = 
 	"\x1dConvertToExternalUserMetadata\x12\x04User\x82\xd3\xe4\x93\x02C:\x01*\">/organization-manager/v1/idp/users/{user_id}:convertToExternal\x12\xf2\x01\n" +
 	"\x0fSetPasswordHash\x12?.yandex.cloud.organizationmanager.v1.idp.SetPasswordHashRequest\x1a!.yandex.cloud.operation.Operation\"{\xb2\xd2*0\n" +
 	"\x17SetPasswordHashMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x02A:\x01*\"</organization-manager/v1/idp/users/{user_id}:setPasswordHash\x12\xdf\x01\n" +
-	"\x12ResolveExternalIds\x12B.yandex.cloud.organizationmanager.v1.idp.ResolveExternalIdsRequest\x1aC.yandex.cloud.organizationmanager.v1.idp.ResolveExternalIdsResponse\"@\x82\xd3\xe4\x93\x02::\x01*\"5/organization-manager/v1/idp/users:resolveExternalIds\x12\xa1\x01\n" +
+	"\x12ResolveExternalIds\x12B.yandex.cloud.organizationmanager.v1.idp.ResolveExternalIdsRequest\x1aC.yandex.cloud.organizationmanager.v1.idp.ResolveExternalIdsResponse\"@\x82\xd3\xe4\x93\x02::\x01*\"5/organization-manager/v1/idp/users:resolveExternalIds\x12\xce\x01\n" +
+	"\fGetUserBlock\x12<.yandex.cloud.organizationmanager.v1.idp.GetUserBlockRequest\x1a=.yandex.cloud.organizationmanager.v1.idp.GetUserBlockResponse\"A\x82\xd3\xe4\x93\x02;\x129/organization-manager/v1/idp/users/{user_id}:getUserBlock\x12\xf2\x01\n" +
+	"\x0fRemoveUserBlock\x12?.yandex.cloud.organizationmanager.v1.idp.RemoveUserBlockRequest\x1a!.yandex.cloud.operation.Operation\"{\xb2\xd2*0\n" +
+	"\x17RemoveUserBlockMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x02A:\x01*\"</organization-manager/v1/idp/users/{user_id}:removeUserBlock\x12\xa1\x01\n" +
 	"\x12GetPasswordChanges\x12B.yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesRequest\x1aC.yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesResponse(\x010\x01\x12\xe4\x01\n" +
 	"\x0eCommitPassword\x12>.yandex.cloud.organizationmanager.v1.idp.CommitPasswordRequest\x1a!.yandex.cloud.operation.Operation\"o\xb2\xd2*/\n" +
 	"\x16CommitPasswordMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x026:\x01*\"1/organization-manager/v1/idp/users:commitPasswordB~\n" +
@@ -2827,7 +3072,7 @@ func file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDescGZIP
 }
 
 var file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
+var file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_goTypes = []any{
 	(PasswordMetadata_PasswordType)(0),                            // 0: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.PasswordType
 	(PasswordHash_PasswordHashType)(0),                            // 1: yandex.cloud.organizationmanager.v1.idp.PasswordHash.PasswordHashType
@@ -2863,83 +3108,94 @@ var file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_goTypes = []
 	(*ResolveExternalIdsRequest)(nil),                             // 31: yandex.cloud.organizationmanager.v1.idp.ResolveExternalIdsRequest
 	(*ResolvedUser)(nil),                                          // 32: yandex.cloud.organizationmanager.v1.idp.ResolvedUser
 	(*ResolveExternalIdsResponse)(nil),                            // 33: yandex.cloud.organizationmanager.v1.idp.ResolveExternalIdsResponse
-	(*PasswordWritebackErrorDetails)(nil),                         // 34: yandex.cloud.organizationmanager.v1.idp.PasswordWritebackErrorDetails
-	(*GetPasswordChangesRequest)(nil),                             // 35: yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesRequest
-	(*GetPasswordChangesResponse)(nil),                            // 36: yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesResponse
-	(*CommitPasswordRequest)(nil),                                 // 37: yandex.cloud.organizationmanager.v1.idp.CommitPasswordRequest
-	(*CommitPasswordMetadata)(nil),                                // 38: yandex.cloud.organizationmanager.v1.idp.CommitPasswordMetadata
-	(*PasswordMetadata_PasswordUsage)(nil),                        // 39: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.PasswordUsage
-	(*User)(nil),                                                  // 40: yandex.cloud.organizationmanager.v1.idp.User
-	(*wrapperspb.BoolValue)(nil),                                  // 41: google.protobuf.BoolValue
-	(*timestamppb.Timestamp)(nil),                                 // 42: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),                                 // 43: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                                         // 44: google.protobuf.Empty
-	(*operation.Operation)(nil),                                   // 45: yandex.cloud.operation.Operation
+	(*GetUserBlockRequest)(nil),                                   // 34: yandex.cloud.organizationmanager.v1.idp.GetUserBlockRequest
+	(*GetUserBlockResponse)(nil),                                  // 35: yandex.cloud.organizationmanager.v1.idp.GetUserBlockResponse
+	(*UserBlock)(nil),                                             // 36: yandex.cloud.organizationmanager.v1.idp.UserBlock
+	(*RemoveUserBlockRequest)(nil),                                // 37: yandex.cloud.organizationmanager.v1.idp.RemoveUserBlockRequest
+	(*RemoveUserBlockMetadata)(nil),                               // 38: yandex.cloud.organizationmanager.v1.idp.RemoveUserBlockMetadata
+	(*PasswordWritebackErrorDetails)(nil),                         // 39: yandex.cloud.organizationmanager.v1.idp.PasswordWritebackErrorDetails
+	(*GetPasswordChangesRequest)(nil),                             // 40: yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesRequest
+	(*GetPasswordChangesResponse)(nil),                            // 41: yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesResponse
+	(*CommitPasswordRequest)(nil),                                 // 42: yandex.cloud.organizationmanager.v1.idp.CommitPasswordRequest
+	(*CommitPasswordMetadata)(nil),                                // 43: yandex.cloud.organizationmanager.v1.idp.CommitPasswordMetadata
+	(*PasswordMetadata_PasswordUsage)(nil),                        // 44: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.PasswordUsage
+	(*User)(nil),                                                  // 45: yandex.cloud.organizationmanager.v1.idp.User
+	(*wrapperspb.BoolValue)(nil),                                  // 46: google.protobuf.BoolValue
+	(*timestamppb.Timestamp)(nil),                                 // 47: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),                                 // 48: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),                                         // 49: google.protobuf.Empty
+	(*operation.Operation)(nil),                                   // 50: yandex.cloud.operation.Operation
 }
 var file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_depIdxs = []int32{
-	40, // 0: yandex.cloud.organizationmanager.v1.idp.ListUsersResponse.users:type_name -> yandex.cloud.organizationmanager.v1.idp.User
+	45, // 0: yandex.cloud.organizationmanager.v1.idp.ListUsersResponse.users:type_name -> yandex.cloud.organizationmanager.v1.idp.User
 	24, // 1: yandex.cloud.organizationmanager.v1.idp.CreateUserRequest.password_spec:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordSpec
 	30, // 2: yandex.cloud.organizationmanager.v1.idp.CreateUserRequest.password_hash:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordHash
-	41, // 3: yandex.cloud.organizationmanager.v1.idp.CreateUserRequest.is_active:type_name -> google.protobuf.BoolValue
-	42, // 4: yandex.cloud.organizationmanager.v1.idp.CreateUserRequest.expires_at:type_name -> google.protobuf.Timestamp
-	43, // 5: yandex.cloud.organizationmanager.v1.idp.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
-	42, // 6: yandex.cloud.organizationmanager.v1.idp.UpdateUserRequest.expires_at:type_name -> google.protobuf.Timestamp
-	42, // 7: yandex.cloud.organizationmanager.v1.idp.SuspendUserRequest.expires_at:type_name -> google.protobuf.Timestamp
+	46, // 3: yandex.cloud.organizationmanager.v1.idp.CreateUserRequest.is_active:type_name -> google.protobuf.BoolValue
+	47, // 4: yandex.cloud.organizationmanager.v1.idp.CreateUserRequest.expires_at:type_name -> google.protobuf.Timestamp
+	48, // 5: yandex.cloud.organizationmanager.v1.idp.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
+	47, // 6: yandex.cloud.organizationmanager.v1.idp.UpdateUserRequest.expires_at:type_name -> google.protobuf.Timestamp
+	47, // 7: yandex.cloud.organizationmanager.v1.idp.SuspendUserRequest.expires_at:type_name -> google.protobuf.Timestamp
 	24, // 8: yandex.cloud.organizationmanager.v1.idp.SetOwnPasswordRequest.password_spec:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordSpec
 	24, // 9: yandex.cloud.organizationmanager.v1.idp.SetOthersPasswordRequest.password_spec:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordSpec
 	24, // 10: yandex.cloud.organizationmanager.v1.idp.GeneratePasswordResponse.password_spec:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordSpec
 	0,  // 11: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.type:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.PasswordType
-	42, // 12: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.created_at:type_name -> google.protobuf.Timestamp
-	42, // 13: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.expires_at:type_name -> google.protobuf.Timestamp
-	39, // 14: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.last_usage:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.PasswordUsage
+	47, // 12: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.created_at:type_name -> google.protobuf.Timestamp
+	47, // 13: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.expires_at:type_name -> google.protobuf.Timestamp
+	44, // 14: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.last_usage:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.PasswordUsage
 	30, // 15: yandex.cloud.organizationmanager.v1.idp.SetPasswordHashRequest.hash:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordHash
 	1,  // 16: yandex.cloud.organizationmanager.v1.idp.PasswordHash.password_hash_type:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordHash.PasswordHashType
-	42, // 17: yandex.cloud.organizationmanager.v1.idp.PasswordHash.created_at:type_name -> google.protobuf.Timestamp
-	42, // 18: yandex.cloud.organizationmanager.v1.idp.ResolvedUser.password_created_at:type_name -> google.protobuf.Timestamp
+	47, // 17: yandex.cloud.organizationmanager.v1.idp.PasswordHash.created_at:type_name -> google.protobuf.Timestamp
+	47, // 18: yandex.cloud.organizationmanager.v1.idp.ResolvedUser.password_created_at:type_name -> google.protobuf.Timestamp
 	32, // 19: yandex.cloud.organizationmanager.v1.idp.ResolveExternalIdsResponse.resolved_users:type_name -> yandex.cloud.organizationmanager.v1.idp.ResolvedUser
-	2,  // 20: yandex.cloud.organizationmanager.v1.idp.PasswordWritebackErrorDetails.error_code:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordWritebackErrorDetails.PasswordWritebackErrorCode
-	42, // 21: yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesResponse.expires_at:type_name -> google.protobuf.Timestamp
-	42, // 22: yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesResponse.operation_expires_at:type_name -> google.protobuf.Timestamp
-	34, // 23: yandex.cloud.organizationmanager.v1.idp.CommitPasswordRequest.error_details:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordWritebackErrorDetails
-	42, // 24: yandex.cloud.organizationmanager.v1.idp.CommitPasswordRequest.expires_at:type_name -> google.protobuf.Timestamp
-	42, // 25: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.PasswordUsage.used_at:type_name -> google.protobuf.Timestamp
-	3,  // 26: yandex.cloud.organizationmanager.v1.idp.UserService.Get:input_type -> yandex.cloud.organizationmanager.v1.idp.GetUserRequest
-	4,  // 27: yandex.cloud.organizationmanager.v1.idp.UserService.List:input_type -> yandex.cloud.organizationmanager.v1.idp.ListUsersRequest
-	6,  // 28: yandex.cloud.organizationmanager.v1.idp.UserService.Create:input_type -> yandex.cloud.organizationmanager.v1.idp.CreateUserRequest
-	8,  // 29: yandex.cloud.organizationmanager.v1.idp.UserService.Update:input_type -> yandex.cloud.organizationmanager.v1.idp.UpdateUserRequest
-	10, // 30: yandex.cloud.organizationmanager.v1.idp.UserService.Delete:input_type -> yandex.cloud.organizationmanager.v1.idp.DeleteUserRequest
-	16, // 31: yandex.cloud.organizationmanager.v1.idp.UserService.SetOwnPassword:input_type -> yandex.cloud.organizationmanager.v1.idp.SetOwnPasswordRequest
-	19, // 32: yandex.cloud.organizationmanager.v1.idp.UserService.SetOthersPassword:input_type -> yandex.cloud.organizationmanager.v1.idp.SetOthersPasswordRequest
-	12, // 33: yandex.cloud.organizationmanager.v1.idp.UserService.Suspend:input_type -> yandex.cloud.organizationmanager.v1.idp.SuspendUserRequest
-	14, // 34: yandex.cloud.organizationmanager.v1.idp.UserService.Reactivate:input_type -> yandex.cloud.organizationmanager.v1.idp.ReactivateUserRequest
-	22, // 35: yandex.cloud.organizationmanager.v1.idp.UserService.GeneratePassword:input_type -> yandex.cloud.organizationmanager.v1.idp.GeneratePasswordRequest
-	44, // 36: yandex.cloud.organizationmanager.v1.idp.UserService.GetSelfPasswordMetadata:input_type -> google.protobuf.Empty
-	26, // 37: yandex.cloud.organizationmanager.v1.idp.UserService.ConvertToExternal:input_type -> yandex.cloud.organizationmanager.v1.idp.ConvertToExternalUserRequest
-	28, // 38: yandex.cloud.organizationmanager.v1.idp.UserService.SetPasswordHash:input_type -> yandex.cloud.organizationmanager.v1.idp.SetPasswordHashRequest
-	31, // 39: yandex.cloud.organizationmanager.v1.idp.UserService.ResolveExternalIds:input_type -> yandex.cloud.organizationmanager.v1.idp.ResolveExternalIdsRequest
-	35, // 40: yandex.cloud.organizationmanager.v1.idp.UserService.GetPasswordChanges:input_type -> yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesRequest
-	37, // 41: yandex.cloud.organizationmanager.v1.idp.UserService.CommitPassword:input_type -> yandex.cloud.organizationmanager.v1.idp.CommitPasswordRequest
-	40, // 42: yandex.cloud.organizationmanager.v1.idp.UserService.Get:output_type -> yandex.cloud.organizationmanager.v1.idp.User
-	5,  // 43: yandex.cloud.organizationmanager.v1.idp.UserService.List:output_type -> yandex.cloud.organizationmanager.v1.idp.ListUsersResponse
-	45, // 44: yandex.cloud.organizationmanager.v1.idp.UserService.Create:output_type -> yandex.cloud.operation.Operation
-	45, // 45: yandex.cloud.organizationmanager.v1.idp.UserService.Update:output_type -> yandex.cloud.operation.Operation
-	45, // 46: yandex.cloud.organizationmanager.v1.idp.UserService.Delete:output_type -> yandex.cloud.operation.Operation
-	45, // 47: yandex.cloud.organizationmanager.v1.idp.UserService.SetOwnPassword:output_type -> yandex.cloud.operation.Operation
-	45, // 48: yandex.cloud.organizationmanager.v1.idp.UserService.SetOthersPassword:output_type -> yandex.cloud.operation.Operation
-	45, // 49: yandex.cloud.organizationmanager.v1.idp.UserService.Suspend:output_type -> yandex.cloud.operation.Operation
-	45, // 50: yandex.cloud.organizationmanager.v1.idp.UserService.Reactivate:output_type -> yandex.cloud.operation.Operation
-	23, // 51: yandex.cloud.organizationmanager.v1.idp.UserService.GeneratePassword:output_type -> yandex.cloud.organizationmanager.v1.idp.GeneratePasswordResponse
-	25, // 52: yandex.cloud.organizationmanager.v1.idp.UserService.GetSelfPasswordMetadata:output_type -> yandex.cloud.organizationmanager.v1.idp.PasswordMetadata
-	45, // 53: yandex.cloud.organizationmanager.v1.idp.UserService.ConvertToExternal:output_type -> yandex.cloud.operation.Operation
-	45, // 54: yandex.cloud.organizationmanager.v1.idp.UserService.SetPasswordHash:output_type -> yandex.cloud.operation.Operation
-	33, // 55: yandex.cloud.organizationmanager.v1.idp.UserService.ResolveExternalIds:output_type -> yandex.cloud.organizationmanager.v1.idp.ResolveExternalIdsResponse
-	36, // 56: yandex.cloud.organizationmanager.v1.idp.UserService.GetPasswordChanges:output_type -> yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesResponse
-	45, // 57: yandex.cloud.organizationmanager.v1.idp.UserService.CommitPassword:output_type -> yandex.cloud.operation.Operation
-	42, // [42:58] is the sub-list for method output_type
-	26, // [26:42] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	36, // 20: yandex.cloud.organizationmanager.v1.idp.GetUserBlockResponse.user_block:type_name -> yandex.cloud.organizationmanager.v1.idp.UserBlock
+	47, // 21: yandex.cloud.organizationmanager.v1.idp.UserBlock.expires_at:type_name -> google.protobuf.Timestamp
+	2,  // 22: yandex.cloud.organizationmanager.v1.idp.PasswordWritebackErrorDetails.error_code:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordWritebackErrorDetails.PasswordWritebackErrorCode
+	47, // 23: yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesResponse.expires_at:type_name -> google.protobuf.Timestamp
+	47, // 24: yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesResponse.operation_expires_at:type_name -> google.protobuf.Timestamp
+	39, // 25: yandex.cloud.organizationmanager.v1.idp.CommitPasswordRequest.error_details:type_name -> yandex.cloud.organizationmanager.v1.idp.PasswordWritebackErrorDetails
+	47, // 26: yandex.cloud.organizationmanager.v1.idp.CommitPasswordRequest.expires_at:type_name -> google.protobuf.Timestamp
+	47, // 27: yandex.cloud.organizationmanager.v1.idp.PasswordMetadata.PasswordUsage.used_at:type_name -> google.protobuf.Timestamp
+	3,  // 28: yandex.cloud.organizationmanager.v1.idp.UserService.Get:input_type -> yandex.cloud.organizationmanager.v1.idp.GetUserRequest
+	4,  // 29: yandex.cloud.organizationmanager.v1.idp.UserService.List:input_type -> yandex.cloud.organizationmanager.v1.idp.ListUsersRequest
+	6,  // 30: yandex.cloud.organizationmanager.v1.idp.UserService.Create:input_type -> yandex.cloud.organizationmanager.v1.idp.CreateUserRequest
+	8,  // 31: yandex.cloud.organizationmanager.v1.idp.UserService.Update:input_type -> yandex.cloud.organizationmanager.v1.idp.UpdateUserRequest
+	10, // 32: yandex.cloud.organizationmanager.v1.idp.UserService.Delete:input_type -> yandex.cloud.organizationmanager.v1.idp.DeleteUserRequest
+	16, // 33: yandex.cloud.organizationmanager.v1.idp.UserService.SetOwnPassword:input_type -> yandex.cloud.organizationmanager.v1.idp.SetOwnPasswordRequest
+	19, // 34: yandex.cloud.organizationmanager.v1.idp.UserService.SetOthersPassword:input_type -> yandex.cloud.organizationmanager.v1.idp.SetOthersPasswordRequest
+	12, // 35: yandex.cloud.organizationmanager.v1.idp.UserService.Suspend:input_type -> yandex.cloud.organizationmanager.v1.idp.SuspendUserRequest
+	14, // 36: yandex.cloud.organizationmanager.v1.idp.UserService.Reactivate:input_type -> yandex.cloud.organizationmanager.v1.idp.ReactivateUserRequest
+	22, // 37: yandex.cloud.organizationmanager.v1.idp.UserService.GeneratePassword:input_type -> yandex.cloud.organizationmanager.v1.idp.GeneratePasswordRequest
+	49, // 38: yandex.cloud.organizationmanager.v1.idp.UserService.GetSelfPasswordMetadata:input_type -> google.protobuf.Empty
+	26, // 39: yandex.cloud.organizationmanager.v1.idp.UserService.ConvertToExternal:input_type -> yandex.cloud.organizationmanager.v1.idp.ConvertToExternalUserRequest
+	28, // 40: yandex.cloud.organizationmanager.v1.idp.UserService.SetPasswordHash:input_type -> yandex.cloud.organizationmanager.v1.idp.SetPasswordHashRequest
+	31, // 41: yandex.cloud.organizationmanager.v1.idp.UserService.ResolveExternalIds:input_type -> yandex.cloud.organizationmanager.v1.idp.ResolveExternalIdsRequest
+	34, // 42: yandex.cloud.organizationmanager.v1.idp.UserService.GetUserBlock:input_type -> yandex.cloud.organizationmanager.v1.idp.GetUserBlockRequest
+	37, // 43: yandex.cloud.organizationmanager.v1.idp.UserService.RemoveUserBlock:input_type -> yandex.cloud.organizationmanager.v1.idp.RemoveUserBlockRequest
+	40, // 44: yandex.cloud.organizationmanager.v1.idp.UserService.GetPasswordChanges:input_type -> yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesRequest
+	42, // 45: yandex.cloud.organizationmanager.v1.idp.UserService.CommitPassword:input_type -> yandex.cloud.organizationmanager.v1.idp.CommitPasswordRequest
+	45, // 46: yandex.cloud.organizationmanager.v1.idp.UserService.Get:output_type -> yandex.cloud.organizationmanager.v1.idp.User
+	5,  // 47: yandex.cloud.organizationmanager.v1.idp.UserService.List:output_type -> yandex.cloud.organizationmanager.v1.idp.ListUsersResponse
+	50, // 48: yandex.cloud.organizationmanager.v1.idp.UserService.Create:output_type -> yandex.cloud.operation.Operation
+	50, // 49: yandex.cloud.organizationmanager.v1.idp.UserService.Update:output_type -> yandex.cloud.operation.Operation
+	50, // 50: yandex.cloud.organizationmanager.v1.idp.UserService.Delete:output_type -> yandex.cloud.operation.Operation
+	50, // 51: yandex.cloud.organizationmanager.v1.idp.UserService.SetOwnPassword:output_type -> yandex.cloud.operation.Operation
+	50, // 52: yandex.cloud.organizationmanager.v1.idp.UserService.SetOthersPassword:output_type -> yandex.cloud.operation.Operation
+	50, // 53: yandex.cloud.organizationmanager.v1.idp.UserService.Suspend:output_type -> yandex.cloud.operation.Operation
+	50, // 54: yandex.cloud.organizationmanager.v1.idp.UserService.Reactivate:output_type -> yandex.cloud.operation.Operation
+	23, // 55: yandex.cloud.organizationmanager.v1.idp.UserService.GeneratePassword:output_type -> yandex.cloud.organizationmanager.v1.idp.GeneratePasswordResponse
+	25, // 56: yandex.cloud.organizationmanager.v1.idp.UserService.GetSelfPasswordMetadata:output_type -> yandex.cloud.organizationmanager.v1.idp.PasswordMetadata
+	50, // 57: yandex.cloud.organizationmanager.v1.idp.UserService.ConvertToExternal:output_type -> yandex.cloud.operation.Operation
+	50, // 58: yandex.cloud.organizationmanager.v1.idp.UserService.SetPasswordHash:output_type -> yandex.cloud.operation.Operation
+	33, // 59: yandex.cloud.organizationmanager.v1.idp.UserService.ResolveExternalIds:output_type -> yandex.cloud.organizationmanager.v1.idp.ResolveExternalIdsResponse
+	35, // 60: yandex.cloud.organizationmanager.v1.idp.UserService.GetUserBlock:output_type -> yandex.cloud.organizationmanager.v1.idp.GetUserBlockResponse
+	50, // 61: yandex.cloud.organizationmanager.v1.idp.UserService.RemoveUserBlock:output_type -> yandex.cloud.operation.Operation
+	41, // 62: yandex.cloud.organizationmanager.v1.idp.UserService.GetPasswordChanges:output_type -> yandex.cloud.organizationmanager.v1.idp.GetPasswordChangesResponse
+	50, // 63: yandex.cloud.organizationmanager.v1.idp.UserService.CommitPassword:output_type -> yandex.cloud.operation.Operation
+	46, // [46:64] is the sub-list for method output_type
+	28, // [28:46] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_init() }
@@ -2958,7 +3214,7 @@ func file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDesc), len(file_yandex_cloud_organizationmanager_v1_idp_user_service_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   37,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -104,6 +104,16 @@ func YandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceSchema(ctx
 				Computed: true,
 			},
 
+			"display_name": schema.StringAttribute{
+				MarkdownDescription: "Convenient name of the application.",
+				Description: "Convenient name of the application." +
+					// proto paths: +
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.Application.display_name
+					"package: yandex.cloud.organizationmanager.v1.idp.application.oauth\n" +
+					"filename: yandex/cloud/organizationmanager/v1/idp/application/oauth/application.proto\n",
+				Computed: true,
+			},
+
 			"group_claims_settings": schema.SingleNestedAttribute{
 
 				Attributes: map[string]schema.Attribute{
@@ -178,11 +188,31 @@ func YandexOrganizationmanagerIdpApplicationOauthApplicationDatasourceSchema(ctx
 				Computed: true,
 			},
 
+			"target_link_uri": schema.StringAttribute{
+				MarkdownDescription: "Optional URL used by SP to redirect the user to after successful authentication.",
+				Description: "Optional URL used by SP to redirect the user to after successful authentication." +
+					// proto paths: +
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.Application.target_link_uri
+					"package: yandex.cloud.organizationmanager.v1.idp.application.oauth\n" +
+					"filename: yandex/cloud/organizationmanager/v1/idp/application/oauth/application.proto\n",
+				Computed: true,
+			},
+
 			"updated_at": schema.StringAttribute{
 				MarkdownDescription: "Modification timestamp.",
 				Description: "Modification timestamp." +
 					// proto paths: +
 					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.Application.updated_at
+					"package: yandex.cloud.organizationmanager.v1.idp.application.oauth\n" +
+					"filename: yandex/cloud/organizationmanager/v1/idp/application/oauth/application.proto\n",
+				Computed: true,
+			},
+
+			"visible_in_my_apps": schema.BoolAttribute{
+				MarkdownDescription: "Whether the application is visible to assigned users in the My Applications portal.\n Default value: false.",
+				Description: "Whether the application is visible to assigned users in the My Applications portal.\n Default value: false." +
+					// proto paths: +
+					// -> yandex.cloud.organizationmanager.v1.idp.application.oauth.Application.visible_in_my_apps
 					"package: yandex.cloud.organizationmanager.v1.idp.application.oauth\n" +
 					"filename: yandex/cloud/organizationmanager/v1/idp/application/oauth/application.proto\n",
 				Computed: true,

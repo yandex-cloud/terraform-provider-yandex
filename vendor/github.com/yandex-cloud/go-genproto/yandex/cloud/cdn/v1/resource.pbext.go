@@ -4,6 +4,7 @@ package cdn
 
 import (
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 func (m *SecondaryHostnames) SetValues(v []string) {
@@ -180,6 +181,10 @@ func (m *ResourceOptions) SetReferrerAcl(v *ResourceOptions_ReferrerACLOption) {
 
 func (m *ResourceOptions) SetStaticResponse(v *ResourceOptions_StaticResponseOption) {
 	m.StaticResponse = v
+}
+
+func (m *ResourceOptions) SetImageResizer(v *ResourceOptions_ImageResizerOption) {
+	m.ImageResizer = v
 }
 
 func (m *ResourceOptions_BoolOption) SetEnabled(v bool) {
@@ -456,6 +461,18 @@ func (m *ResourceOptions_StaticResponseOption) SetCode(v int64) {
 
 func (m *ResourceOptions_StaticResponseOption) SetContent(v string) {
 	m.Content = v
+}
+
+func (m *ResourceOptions_ImageResizerOption) SetEnabled(v *wrapperspb.BoolValue) {
+	m.Enabled = v
+}
+
+func (m *ResourceOptions_ImageResizerOption) SetSecrets(v *ImageResizerSecrets) {
+	m.Secrets = v
+}
+
+func (m *ImageResizerSecrets) SetValues(v []string) {
+	m.Values = v
 }
 
 func (m *SSLTargetCertificate) SetType(v SSLCertificateType) {

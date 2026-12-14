@@ -40,6 +40,16 @@ func YandexIamOauthClientDatasourceSchema(ctx context.Context) schema.Schema {
 				Computed: true,
 			},
 
+			"initiate_login_uri": schema.StringAttribute{
+				MarkdownDescription: "URI where third-party initiated login requests are sent to the oauth client.",
+				Description: "URI where third-party initiated login requests are sent to the oauth client." +
+					// proto paths: +
+					// -> yandex.cloud.iam.v1.OAuthClient.initiate_login_uri
+					"package: yandex.cloud.iam.v1\n" +
+					"filename: yandex/cloud/iam/v1/oauth_client.proto\n",
+				Computed: true,
+			},
+
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Name for the oauth client.",
 				Description: "Name for the oauth client." +

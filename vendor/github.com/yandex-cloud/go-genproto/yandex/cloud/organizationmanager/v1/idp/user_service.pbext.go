@@ -342,6 +342,26 @@ func (m *ResolveExternalIdsResponse) SetResolvedUsers(v []*ResolvedUser) {
 	m.ResolvedUsers = v
 }
 
+func (m *GetUserBlockRequest) SetUserId(v string) {
+	m.UserId = v
+}
+
+func (m *GetUserBlockResponse) SetUserBlock(v *UserBlock) {
+	m.UserBlock = v
+}
+
+func (m *UserBlock) SetExpiresAt(v *timestamppb.Timestamp) {
+	m.ExpiresAt = v
+}
+
+func (m *RemoveUserBlockRequest) SetUserId(v string) {
+	m.UserId = v
+}
+
+func (m *RemoveUserBlockMetadata) SetUserId(v string) {
+	m.UserId = v
+}
+
 func (m *PasswordWritebackErrorDetails) SetErrorCode(v PasswordWritebackErrorDetails_PasswordWritebackErrorCode) {
 	m.ErrorCode = v
 }

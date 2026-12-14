@@ -86,6 +86,10 @@ func (m *CreateOAuthClientRequest) SetPkceRequired(v bool) {
 	m.PkceRequired = v
 }
 
+func (m *CreateOAuthClientRequest) SetInitiateLoginUri(v string) {
+	m.InitiateLoginUri = v
+}
+
 func (m *UpdateOAuthClientRequest) SetOauthClientId(v string) {
 	m.OauthClientId = v
 }
@@ -116,6 +120,10 @@ func (m *UpdateOAuthClientRequest) SetPostLogoutRedirectUris(v []string) {
 
 func (m *UpdateOAuthClientRequest) SetPkceRequired(v bool) {
 	m.PkceRequired = v
+}
+
+func (m *UpdateOAuthClientRequest) SetInitiateLoginUri(v string) {
+	m.InitiateLoginUri = v
 }
 
 func (m *DeleteOAuthClientRequest) SetOauthClientId(v string) {

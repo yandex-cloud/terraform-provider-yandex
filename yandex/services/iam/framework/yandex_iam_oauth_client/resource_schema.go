@@ -72,6 +72,26 @@ func YandexIamOauthClientResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 
+			"initiate_login_uri": schema.StringAttribute{
+				MarkdownDescription: "URI where third-party initiated login requests are sent to the oauth client.",
+				Description: "URI where third-party initiated login requests are sent to the oauth client." +
+					// proto paths: +
+					// -> yandex.cloud.iam.v1.CreateOAuthClientRequest.initiate_login_uri
+					// -> yandex.cloud.iam.v1.OAuthClient.initiate_login_uri
+					// -> yandex.cloud.iam.v1.UpdateOAuthClientRequest.initiate_login_uri
+					"package: yandex.cloud.iam.v1\n" +
+					"filename: yandex/cloud/iam/v1/oauth_client.proto\n",
+				Optional: true,
+				Computed: true,
+
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				Validators: []validator.String{
+					stringvalidator.LengthBetween(0, 1000),
+				},
+			},
+
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Name for the oauth client.",
 				Description: "Name for the oauth client." +
