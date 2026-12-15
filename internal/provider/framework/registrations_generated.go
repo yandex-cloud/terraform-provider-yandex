@@ -104,6 +104,7 @@ import (
 	yandex_organization_manager_organization_iam_policy_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organization_manager_organization_iam_policy_binding"
 	yandex_organizationmanager_group "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_group"
 	yandex_organizationmanager_group_iam_member "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_group_iam_member"
+	yandex_organizationmanager_idp_application_linked_application "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_idp_application_linked_application"
 	yandex_organizationmanager_idp_application_oauth_application "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_idp_application_oauth_application"
 	yandex_organizationmanager_idp_application_saml_application "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_idp_application_saml_application"
 	yandex_organizationmanager_idp_application_saml_signature_certificate "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_idp_application_saml_signature_certificate"
@@ -342,6 +343,8 @@ func generatedResources() []func() resource.Resource {
 		yandex_organizationmanager_group.NewResource,
 		// tfgen:target=yandex_organizationmanager_group
 		yandex_organizationmanager_group_iam_member.NewResource,
+		// tfgen:target=yandex_organizationmanager_idp_application_linked_application
+		yandex_organizationmanager_idp_application_linked_application.NewResource,
 		// tfgen:target=yandex_organizationmanager_idp_application_oauth_application
 		yandex_organizationmanager_idp_application_oauth_application.NewResource,
 		// tfgen:target=yandex_organizationmanager_idp_application_saml_application
@@ -486,6 +489,8 @@ func generatedDataSources() []func() datasource.DataSource {
 		yandex_mdb_postgresql_backup_retention_policy.NewDataSource,
 		// tfgen:target=yandex_mdb_redis_backup_retention_policy
 		yandex_mdb_redis_backup_retention_policy.NewDataSource,
+		// tfgen:target=yandex_organizationmanager_idp_application_linked_application
+		yandex_organizationmanager_idp_application_linked_application.NewDataSource,
 		// tfgen:target=yandex_organizationmanager_idp_application_oauth_application
 		yandex_organizationmanager_idp_application_oauth_application.NewDataSource,
 		// tfgen:target=yandex_organizationmanager_idp_application_saml_application

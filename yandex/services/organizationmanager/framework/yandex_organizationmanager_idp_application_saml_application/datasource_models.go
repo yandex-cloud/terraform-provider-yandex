@@ -20,6 +20,7 @@ type yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel struc
 	AttributeMapping         types.Object   `tfsdk:"attribute_mapping"`
 	CreatedAt                types.String   `tfsdk:"created_at"`
 	Description              types.String   `tfsdk:"description"`
+	DisplayName              types.String   `tfsdk:"display_name"`
 	GroupClaimsSettings      types.Object   `tfsdk:"group_claims_settings"`
 	IdentityProviderMetadata types.Object   `tfsdk:"identity_provider_metadata"`
 	Labels                   types.Map      `tfsdk:"labels"`
@@ -29,6 +30,7 @@ type yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel struc
 	ServiceProvider          types.Object   `tfsdk:"service_provider"`
 	Status                   types.String   `tfsdk:"status"`
 	UpdatedAt                types.String   `tfsdk:"updated_at"`
+	VisibleInMyApps          types.Bool     `tfsdk:"visible_in_my_apps"`
 	Timeouts                 timeouts.Value `tfsdk:"timeouts"`
 }
 
@@ -46,6 +48,9 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) 
 }
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) GetDescription() types.String {
 	return m.Description
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) GetDisplayName() types.String {
+	return m.DisplayName
 }
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) GetGroupClaimsSettings() types.Object {
 	return m.GroupClaimsSettings
@@ -74,6 +79,9 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) 
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) GetUpdatedAt() types.String {
 	return m.UpdatedAt
 }
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) GetVisibleInMyApps() types.Bool {
+	return m.VisibleInMyApps
+}
 
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) SetApplicationId(target types.String) {
 	m.ApplicationId = target
@@ -89,6 +97,9 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) 
 }
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) SetDescription(target types.String) {
 	m.Description = target
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) SetDisplayName(target types.String) {
+	m.DisplayName = target
 }
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) SetGroupClaimsSettings(target types.Object) {
 	m.GroupClaimsSettings = target
@@ -117,6 +128,9 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) 
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) SetUpdatedAt(target types.String) {
 	m.UpdatedAt = target
 }
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel) SetVisibleInMyApps(target types.Bool) {
+	m.VisibleInMyApps = target
+}
 
 func NewYandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel() yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel {
 	return yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel{
@@ -125,6 +139,7 @@ func NewYandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel() 
 		AttributeMapping:         types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMappingModelType.AttrTypes),
 		CreatedAt:                types.StringNull(),
 		Description:              types.StringNull(),
+		DisplayName:              types.StringNull(),
 		GroupClaimsSettings:      types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModelType.AttrTypes),
 		IdentityProviderMetadata: types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationIdentityProviderMetadataModelType.AttrTypes),
 		Labels:                   types.MapNull(types.StringType),
@@ -134,6 +149,7 @@ func NewYandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModel() 
 		ServiceProvider:          types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModelType.AttrTypes),
 		Status:                   types.StringNull(),
 		UpdatedAt:                types.StringNull(),
+		VisibleInMyApps:          types.BoolNull(),
 	}
 }
 
@@ -152,6 +168,9 @@ func yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModelFillUn
 	}
 	if target.Description.IsUnknown() || target.Description.IsNull() {
 		target.Description = types.StringNull()
+	}
+	if target.DisplayName.IsUnknown() || target.DisplayName.IsNull() {
+		target.DisplayName = types.StringNull()
 	}
 	if target.GroupClaimsSettings.IsUnknown() || target.GroupClaimsSettings.IsNull() {
 		target.GroupClaimsSettings = types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModelType.AttrTypes)
@@ -180,6 +199,9 @@ func yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModelFillUn
 	if target.UpdatedAt.IsUnknown() || target.UpdatedAt.IsNull() {
 		target.UpdatedAt = types.StringNull()
 	}
+	if target.VisibleInMyApps.IsUnknown() || target.VisibleInMyApps.IsNull() {
+		target.VisibleInMyApps = types.BoolNull()
+	}
 	return target
 }
 
@@ -190,6 +212,7 @@ var yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModelType = 
 		"attribute_mapping":          yandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMappingModelType,
 		"created_at":                 types.StringType,
 		"description":                types.StringType,
+		"display_name":               types.StringType,
 		"group_claims_settings":      yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModelType,
 		"identity_provider_metadata": yandexOrganizationmanagerIdpApplicationSamlApplicationIdentityProviderMetadataModelType,
 		"labels":                     types.MapType{ElemType: types.StringType},
@@ -199,6 +222,7 @@ var yandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceModelType = 
 		"service_provider":           yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModelType,
 		"status":                     types.StringType,
 		"updated_at":                 types.StringType,
+		"visible_in_my_apps":         types.BoolType,
 		"timeouts":                   timeouts.AttributesAll(context.Background()).GetType(),
 	},
 }
@@ -217,6 +241,7 @@ func flattenYandexOrganizationmanagerIdpApplicationSamlApplicationDatasource(ctx
 		AttributeMapping:         flattenYandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMapping(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetAttributeMapping(), converter.ExpandObject(ctx, state.AttributeMapping, yandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMappingModel{}, diags).(yandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMappingModel), diags),
 		CreatedAt:                types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetCreatedAt().AsTime().Format(time.RFC3339)),
 		Description:              types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetDescription()),
+		DisplayName:              types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetDisplayName()),
 		GroupClaimsSettings:      flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetGroupClaimsSettings(), diags),
 		IdentityProviderMetadata: flattenYandexOrganizationmanagerIdpApplicationSamlApplicationIdentityProviderMetadata(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetIdentityProviderMetadata(), diags),
 		Labels:                   flattenYandexOrganizationmanagerIdpApplicationSamlApplicationLabels(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetLabels(), state.Labels, diags),
@@ -226,6 +251,7 @@ func flattenYandexOrganizationmanagerIdpApplicationSamlApplicationDatasource(ctx
 		ServiceProvider:          flattenYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvider(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetServiceProvider(), converter.ExpandObject(ctx, state.ServiceProvider, yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel{}, diags).(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel), diags),
 		Status:                   types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetStatus().String()),
 		UpdatedAt:                types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetUpdatedAt().AsTime().Format(time.RFC3339)),
+		VisibleInMyApps:          types.BoolValue(yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetVisibleInMyApps()),
 		Timeouts:                 to,
 	})
 	diags.Append(diag...)

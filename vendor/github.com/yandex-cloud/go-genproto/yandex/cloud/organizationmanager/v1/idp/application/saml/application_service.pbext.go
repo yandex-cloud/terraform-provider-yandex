@@ -67,6 +67,14 @@ func (m *CreateApplicationRequest) SetGroupClaimsSettings(v *GroupClaimsSettings
 	m.GroupClaimsSettings = v
 }
 
+func (m *CreateApplicationRequest) SetVisibleInMyApps(v bool) {
+	m.VisibleInMyApps = v
+}
+
+func (m *CreateApplicationRequest) SetDisplayName(v string) {
+	m.DisplayName = v
+}
+
 func (m *SecuritySettingsSpec) SetSignatureMode(v SecuritySettings_SignatureMode) {
 	m.SignatureMode = v
 }
@@ -125,6 +133,14 @@ func (m *UpdateApplicationRequest) SetAttributeMapping(v *AttributeMappingSpec) 
 
 func (m *UpdateApplicationRequest) SetGroupClaimsSettings(v *GroupClaimsSettings) {
 	m.GroupClaimsSettings = v
+}
+
+func (m *UpdateApplicationRequest) SetVisibleInMyApps(v bool) {
+	m.VisibleInMyApps = v
+}
+
+func (m *UpdateApplicationRequest) SetDisplayName(v string) {
+	m.DisplayName = v
 }
 
 func (m *UpdateApplicationMetadata) SetApplicationId(v string) {

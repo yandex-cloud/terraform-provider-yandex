@@ -272,6 +272,7 @@ type yandexOrganizationmanagerIdpApplicationSamlApplicationModel struct {
 	AttributeMapping         types.Object   `tfsdk:"attribute_mapping"`
 	CreatedAt                types.String   `tfsdk:"created_at"`
 	Description              types.String   `tfsdk:"description"`
+	DisplayName              types.String   `tfsdk:"display_name"`
 	GroupClaimsSettings      types.Object   `tfsdk:"group_claims_settings"`
 	IdentityProviderMetadata types.Object   `tfsdk:"identity_provider_metadata"`
 	Labels                   types.Map      `tfsdk:"labels"`
@@ -281,6 +282,7 @@ type yandexOrganizationmanagerIdpApplicationSamlApplicationModel struct {
 	ServiceProvider          types.Object   `tfsdk:"service_provider"`
 	Status                   types.String   `tfsdk:"status"`
 	UpdatedAt                types.String   `tfsdk:"updated_at"`
+	VisibleInMyApps          types.Bool     `tfsdk:"visible_in_my_apps"`
 	Timeouts                 timeouts.Value `tfsdk:"timeouts"`
 }
 
@@ -298,6 +300,9 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) GetCreated
 }
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) GetDescription() types.String {
 	return m.Description
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) GetDisplayName() types.String {
+	return m.DisplayName
 }
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) GetGroupClaimsSettings() types.Object {
 	return m.GroupClaimsSettings
@@ -326,6 +331,9 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) GetStatus(
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) GetUpdatedAt() types.String {
 	return m.UpdatedAt
 }
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) GetVisibleInMyApps() types.Bool {
+	return m.VisibleInMyApps
+}
 
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) SetApplicationId(target types.String) {
 	m.ApplicationId = target
@@ -341,6 +349,9 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) SetCreated
 }
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) SetDescription(target types.String) {
 	m.Description = target
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) SetDisplayName(target types.String) {
+	m.DisplayName = target
 }
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) SetGroupClaimsSettings(target types.Object) {
 	m.GroupClaimsSettings = target
@@ -369,6 +380,9 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) SetStatus(
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) SetUpdatedAt(target types.String) {
 	m.UpdatedAt = target
 }
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationModel) SetVisibleInMyApps(target types.Bool) {
+	m.VisibleInMyApps = target
+}
 
 func NewYandexOrganizationmanagerIdpApplicationSamlApplicationModel() yandexOrganizationmanagerIdpApplicationSamlApplicationModel {
 	return yandexOrganizationmanagerIdpApplicationSamlApplicationModel{
@@ -377,6 +391,7 @@ func NewYandexOrganizationmanagerIdpApplicationSamlApplicationModel() yandexOrga
 		AttributeMapping:         types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMappingModelType.AttrTypes),
 		CreatedAt:                types.StringNull(),
 		Description:              types.StringNull(),
+		DisplayName:              types.StringNull(),
 		GroupClaimsSettings:      types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModelType.AttrTypes),
 		IdentityProviderMetadata: types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationIdentityProviderMetadataModelType.AttrTypes),
 		Labels:                   types.MapNull(types.StringType),
@@ -386,6 +401,7 @@ func NewYandexOrganizationmanagerIdpApplicationSamlApplicationModel() yandexOrga
 		ServiceProvider:          types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModelType.AttrTypes),
 		Status:                   types.StringNull(),
 		UpdatedAt:                types.StringNull(),
+		VisibleInMyApps:          types.BoolNull(),
 	}
 }
 
@@ -404,6 +420,9 @@ func yandexOrganizationmanagerIdpApplicationSamlApplicationModelFillUnknown(targ
 	}
 	if target.Description.IsUnknown() || target.Description.IsNull() {
 		target.Description = types.StringNull()
+	}
+	if target.DisplayName.IsUnknown() || target.DisplayName.IsNull() {
+		target.DisplayName = types.StringNull()
 	}
 	if target.GroupClaimsSettings.IsUnknown() || target.GroupClaimsSettings.IsNull() {
 		target.GroupClaimsSettings = types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModelType.AttrTypes)
@@ -432,6 +451,9 @@ func yandexOrganizationmanagerIdpApplicationSamlApplicationModelFillUnknown(targ
 	if target.UpdatedAt.IsUnknown() || target.UpdatedAt.IsNull() {
 		target.UpdatedAt = types.StringNull()
 	}
+	if target.VisibleInMyApps.IsUnknown() || target.VisibleInMyApps.IsNull() {
+		target.VisibleInMyApps = types.BoolNull()
+	}
 	return target
 }
 
@@ -442,6 +464,7 @@ var yandexOrganizationmanagerIdpApplicationSamlApplicationModelType = types.Obje
 		"attribute_mapping":          yandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMappingModelType,
 		"created_at":                 types.StringType,
 		"description":                types.StringType,
+		"display_name":               types.StringType,
 		"group_claims_settings":      yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModelType,
 		"identity_provider_metadata": yandexOrganizationmanagerIdpApplicationSamlApplicationIdentityProviderMetadataModelType,
 		"labels":                     types.MapType{ElemType: types.StringType},
@@ -451,6 +474,7 @@ var yandexOrganizationmanagerIdpApplicationSamlApplicationModelType = types.Obje
 		"service_provider":           yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModelType,
 		"status":                     types.StringType,
 		"updated_at":                 types.StringType,
+		"visible_in_my_apps":         types.BoolType,
 		"timeouts":                   timeouts.AttributesAll(context.Background()).GetType(),
 	},
 }
@@ -469,6 +493,7 @@ func flattenYandexOrganizationmanagerIdpApplicationSamlApplication(ctx context.C
 		AttributeMapping:         flattenYandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMapping(ctx, yandexOrganizationmanagerIdpApplicationSamlApplication.GetAttributeMapping(), converter.ExpandObject(ctx, state.AttributeMapping, yandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMappingModel{}, diags).(yandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMappingModel), diags),
 		CreatedAt:                types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplication.GetCreatedAt().AsTime().Format(time.RFC3339)),
 		Description:              types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplication.GetDescription()),
+		DisplayName:              types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplication.GetDisplayName()),
 		GroupClaimsSettings:      flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings(ctx, yandexOrganizationmanagerIdpApplicationSamlApplication.GetGroupClaimsSettings(), diags),
 		IdentityProviderMetadata: flattenYandexOrganizationmanagerIdpApplicationSamlApplicationIdentityProviderMetadata(ctx, yandexOrganizationmanagerIdpApplicationSamlApplication.GetIdentityProviderMetadata(), diags),
 		Labels:                   flattenYandexOrganizationmanagerIdpApplicationSamlApplicationLabels(ctx, yandexOrganizationmanagerIdpApplicationSamlApplication.GetLabels(), state.Labels, diags),
@@ -478,6 +503,7 @@ func flattenYandexOrganizationmanagerIdpApplicationSamlApplication(ctx context.C
 		ServiceProvider:          flattenYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvider(ctx, yandexOrganizationmanagerIdpApplicationSamlApplication.GetServiceProvider(), converter.ExpandObject(ctx, state.ServiceProvider, yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel{}, diags).(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel), diags),
 		Status:                   types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplication.GetStatus().String()),
 		UpdatedAt:                types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplication.GetUpdatedAt().AsTime().Format(time.RFC3339)),
+		VisibleInMyApps:          types.BoolValue(yandexOrganizationmanagerIdpApplicationSamlApplication.GetVisibleInMyApps()),
 		Timeouts:                 to,
 	})
 	diags.Append(diag...)
@@ -502,6 +528,7 @@ func expandYandexOrganizationmanagerIdpApplicationSamlApplicationModel(ctx conte
 	value.SetAttributeMapping(expandYandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMapping(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationState.AttributeMapping, diags))
 	value.SetCreatedAt(converter.ParseTimestamp(yandexOrganizationmanagerIdpApplicationSamlApplicationState.CreatedAt.ValueString(), diags))
 	value.SetDescription(yandexOrganizationmanagerIdpApplicationSamlApplicationState.Description.ValueString())
+	value.SetDisplayName(yandexOrganizationmanagerIdpApplicationSamlApplicationState.DisplayName.ValueString())
 	value.SetGroupClaimsSettings(expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationState.GroupClaimsSettings, diags))
 	value.SetIdentityProviderMetadata(expandYandexOrganizationmanagerIdpApplicationSamlApplicationIdentityProviderMetadata(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationState.IdentityProviderMetadata, diags))
 	value.SetLabels(expandYandexOrganizationmanagerIdpApplicationSamlApplicationLabels(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationState.Labels, diags))
@@ -511,6 +538,7 @@ func expandYandexOrganizationmanagerIdpApplicationSamlApplicationModel(ctx conte
 	value.SetServiceProvider(expandYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvider(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationState.ServiceProvider, diags))
 	value.SetStatus(saml.Application_Status(saml.Application_Status_value[yandexOrganizationmanagerIdpApplicationSamlApplicationState.Status.ValueString()]))
 	value.SetUpdatedAt(converter.ParseTimestamp(yandexOrganizationmanagerIdpApplicationSamlApplicationState.UpdatedAt.ValueString(), diags))
+	value.SetVisibleInMyApps(yandexOrganizationmanagerIdpApplicationSamlApplicationState.VisibleInMyApps.ValueBool())
 	if diags.HasError() {
 		return nil
 	}
@@ -1129,9 +1157,10 @@ func expandYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySetting
 }
 
 type yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel struct {
-	AcsUrls  types.List   `tfsdk:"acs_urls"`
-	EntityId types.String `tfsdk:"entity_id"`
-	SloUrls  types.List   `tfsdk:"slo_urls"`
+	AcsUrls   types.List   `tfsdk:"acs_urls"`
+	EntityId  types.String `tfsdk:"entity_id"`
+	SignOnUrl types.String `tfsdk:"sign_on_url"`
+	SloUrls   types.List   `tfsdk:"slo_urls"`
 }
 
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel) GetAcsUrls() types.List {
@@ -1139,6 +1168,9 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderMo
 }
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel) GetEntityId() types.String {
 	return m.EntityId
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel) GetSignOnUrl() types.String {
+	return m.SignOnUrl
 }
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel) GetSloUrls() types.List {
 	return m.SloUrls
@@ -1150,15 +1182,19 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderMo
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel) SetEntityId(target types.String) {
 	m.EntityId = target
 }
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel) SetSignOnUrl(target types.String) {
+	m.SignOnUrl = target
+}
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel) SetSloUrls(target types.List) {
 	m.SloUrls = target
 }
 
 func NewYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel() yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel {
 	return yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel{
-		AcsUrls:  types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderAssertionConsumerServiceURLStructModelType),
-		EntityId: types.StringNull(),
-		SloUrls:  types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderSingleLogoutServiceURLStructModelType),
+		AcsUrls:   types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderAssertionConsumerServiceURLStructModelType),
+		EntityId:  types.StringNull(),
+		SignOnUrl: types.StringNull(),
+		SloUrls:   types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderSingleLogoutServiceURLStructModelType),
 	}
 }
 
@@ -1169,6 +1205,9 @@ func yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModelF
 	if target.EntityId.IsUnknown() || target.EntityId.IsNull() {
 		target.EntityId = types.StringNull()
 	}
+	if target.SignOnUrl.IsUnknown() || target.SignOnUrl.IsNull() {
+		target.SignOnUrl = types.StringNull()
+	}
 	if target.SloUrls.IsUnknown() || target.SloUrls.IsNull() {
 		target.SloUrls = types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderSingleLogoutServiceURLStructModelType)
 	}
@@ -1177,9 +1216,10 @@ func yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModelF
 
 var yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModelType = types.ObjectType{
 	AttrTypes: map[string]attr.Type{
-		"acs_urls":  types.ListType{ElemType: yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderAssertionConsumerServiceURLStructModelType},
-		"entity_id": types.StringType,
-		"slo_urls":  types.ListType{ElemType: yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderSingleLogoutServiceURLStructModelType},
+		"acs_urls":    types.ListType{ElemType: yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderAssertionConsumerServiceURLStructModelType},
+		"entity_id":   types.StringType,
+		"sign_on_url": types.StringType,
+		"slo_urls":    types.ListType{ElemType: yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderSingleLogoutServiceURLStructModelType},
 	},
 }
 
@@ -1191,9 +1231,10 @@ func flattenYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvide
 		return types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModelType.AttrTypes, yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderModel{
-		AcsUrls:  flattenYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderAcsUrls(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvider.GetAcsUrls(), state.AcsUrls, diags),
-		EntityId: types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvider.GetEntityId()),
-		SloUrls:  flattenYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderSloUrls(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvider.GetSloUrls(), state.SloUrls, diags),
+		AcsUrls:   flattenYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderAcsUrls(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvider.GetAcsUrls(), state.AcsUrls, diags),
+		EntityId:  types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvider.GetEntityId()),
+		SignOnUrl: types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvider.GetSignOnUrl()),
+		SloUrls:   flattenYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderSloUrls(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvider.GetSloUrls(), state.SloUrls, diags),
 	})
 	diags.Append(diag...)
 	return value
@@ -1215,6 +1256,7 @@ func expandYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProvider
 	value := &saml.ServiceProvider{}
 	value.SetAcsUrls(expandYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderAcsUrls(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderState.AcsUrls, diags))
 	value.SetEntityId(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderState.EntityId.ValueString())
+	value.SetSignOnUrl(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderState.SignOnUrl.ValueString())
 	value.SetSloUrls(expandYandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderSloUrls(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderState.SloUrls, diags))
 	if diags.HasError() {
 		return nil

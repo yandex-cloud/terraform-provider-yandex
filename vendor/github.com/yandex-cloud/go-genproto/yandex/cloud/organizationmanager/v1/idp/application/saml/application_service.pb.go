@@ -273,8 +273,13 @@ type CreateApplicationRequest struct {
 	AttributeMapping *AttributeMappingSpec `protobuf:"bytes,7,opt,name=attribute_mapping,json=attributeMapping,proto3" json:"attribute_mapping,omitempty"`
 	// Group claims settings for the SAML application.
 	GroupClaimsSettings *GroupClaimsSettings `protobuf:"bytes,8,opt,name=group_claims_settings,json=groupClaimsSettings,proto3" json:"group_claims_settings,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Whether the application is visible to assigned users in the My Applications portal.
+	// Default value: false.
+	VisibleInMyApps bool `protobuf:"varint,9,opt,name=visible_in_my_apps,json=visibleInMyApps,proto3" json:"visible_in_my_apps,omitempty"`
+	// Convenient name of the application.
+	DisplayName   string `protobuf:"bytes,10,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateApplicationRequest) Reset() {
@@ -361,6 +366,20 @@ func (x *CreateApplicationRequest) GetGroupClaimsSettings() *GroupClaimsSettings
 		return x.GroupClaimsSettings
 	}
 	return nil
+}
+
+func (x *CreateApplicationRequest) GetVisibleInMyApps() bool {
+	if x != nil {
+		return x.VisibleInMyApps
+	}
+	return false
+}
+
+func (x *CreateApplicationRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
 }
 
 // Security settings specification for SAML application creation.
@@ -586,8 +605,13 @@ type UpdateApplicationRequest struct {
 	AttributeMapping *AttributeMappingSpec `protobuf:"bytes,8,opt,name=attribute_mapping,json=attributeMapping,proto3" json:"attribute_mapping,omitempty"`
 	// New group claims settings for the SAML application.
 	GroupClaimsSettings *GroupClaimsSettings `protobuf:"bytes,9,opt,name=group_claims_settings,json=groupClaimsSettings,proto3" json:"group_claims_settings,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Whether the application is visible to assigned users in the My Applications portal.
+	// Default value: false.
+	VisibleInMyApps bool `protobuf:"varint,10,opt,name=visible_in_my_apps,json=visibleInMyApps,proto3" json:"visible_in_my_apps,omitempty"`
+	// Convenient name of the application.
+	DisplayName   string `protobuf:"bytes,11,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateApplicationRequest) Reset() {
@@ -681,6 +705,20 @@ func (x *UpdateApplicationRequest) GetGroupClaimsSettings() *GroupClaimsSettings
 		return x.GroupClaimsSettings
 	}
 	return nil
+}
+
+func (x *UpdateApplicationRequest) GetVisibleInMyApps() bool {
+	if x != nil {
+		return x.VisibleInMyApps
+	}
+	return false
+}
+
+func (x *UpdateApplicationRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
 }
 
 // Metadata for the [ApplicationService.Update] operation.
@@ -1638,7 +1676,7 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_
 	"\x8a\xc81\x06<=1000R\x06filter\"\xad\x01\n" +
 	"\x18ListApplicationsResponse\x12i\n" +
 	"\fapplications\x18\x01 \x03(\v2E.yandex.cloud.organizationmanager.v1.idp.application.saml.ApplicationR\fapplications\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa0\a\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xfb\a\n" +
 	"\x18CreateApplicationRequest\x125\n" +
 	"\x0forganization_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x0eorganizationId\x12;\n" +
 	"\x04name\x18\x02 \x01(\tB'\xe8\xc71\x01\xf2\xc71\x1f[a-z]([-a-z0-9]{0,61}[a-z0-9])?R\x04name\x12+\n" +
@@ -1647,7 +1685,10 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_
 	"\x10service_provider\x18\x05 \x01(\v2I.yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProviderR\x0fserviceProvider\x12{\n" +
 	"\x11security_settings\x18\x06 \x01(\v2N.yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettingsSpecR\x10securitySettings\x12{\n" +
 	"\x11attribute_mapping\x18\a \x01(\v2N.yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMappingSpecR\x10attributeMapping\x12\x81\x01\n" +
-	"\x15group_claims_settings\x18\b \x01(\v2M.yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettingsR\x13groupClaimsSettings\x1a9\n" +
+	"\x15group_claims_settings\x18\b \x01(\v2M.yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettingsR\x13groupClaimsSettings\x12+\n" +
+	"\x12visible_in_my_apps\x18\t \x01(\bR\x0fvisibleInMyApps\x12,\n" +
+	"\fdisplay_name\x18\n" +
+	" \x01(\tB\t\x8a\xc81\x05<=256R\vdisplayName\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x97\x01\n" +
@@ -1663,7 +1704,7 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_
 	"attributes\x18\x02 \x03(\v2C.yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeB\b\x82\xc81\x04<=50R\n" +
 	"attributes\"B\n" +
 	"\x19CreateApplicationMetadata\x12%\n" +
-	"\x0eapplication_id\x18\x01 \x01(\tR\rapplicationId\"\xd4\a\n" +
+	"\x0eapplication_id\x18\x01 \x01(\tR\rapplicationId\"\xaf\b\n" +
 	"\x18UpdateApplicationRequest\x123\n" +
 	"\x0eapplication_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\rapplicationId\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
@@ -1674,7 +1715,10 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_
 	"\x10service_provider\x18\x06 \x01(\v2I.yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProviderR\x0fserviceProvider\x12w\n" +
 	"\x11security_settings\x18\a \x01(\v2J.yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettingsR\x10securitySettings\x12{\n" +
 	"\x11attribute_mapping\x18\b \x01(\v2N.yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMappingSpecR\x10attributeMapping\x12\x81\x01\n" +
-	"\x15group_claims_settings\x18\t \x01(\v2M.yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettingsR\x13groupClaimsSettings\x1a9\n" +
+	"\x15group_claims_settings\x18\t \x01(\v2M.yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettingsR\x13groupClaimsSettings\x12+\n" +
+	"\x12visible_in_my_apps\x18\n" +
+	" \x01(\bR\x0fvisibleInMyApps\x12,\n" +
+	"\fdisplay_name\x18\v \x01(\tB\t\x8a\xc81\x05<=256R\vdisplayName\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"B\n" +

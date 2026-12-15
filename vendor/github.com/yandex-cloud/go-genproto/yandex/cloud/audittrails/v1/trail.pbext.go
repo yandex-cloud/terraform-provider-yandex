@@ -93,6 +93,12 @@ func (m *Trail_Destination) SetEventrouter(v *Trail_EventRouter) {
 	}
 }
 
+func (m *Trail_Destination) SetServerlessTrigger(v *Trail_ServerlessTrigger) {
+	m.Destination = &Trail_Destination_ServerlessTrigger{
+		ServerlessTrigger: v,
+	}
+}
+
 func (m *Trail_Destination) SetMonium(v *Trail_Monium) {
 	m.Destination = &Trail_Destination_Monium{
 		Monium: v,
@@ -137,6 +143,10 @@ func (m *Trail_DataStream) SetCodec(v Trail_Codec) {
 
 func (m *Trail_EventRouter) SetEventrouterConnectorId(v string) {
 	m.EventrouterConnectorId = v
+}
+
+func (m *Trail_ServerlessTrigger) SetServerlessTriggerId(v string) {
+	m.ServerlessTriggerId = v
 }
 
 func (m *Trail_Filter) SetPathFilter(v *Trail_PathFilter) {

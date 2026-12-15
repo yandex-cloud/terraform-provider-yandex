@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
@@ -228,6 +229,26 @@ func YandexOrganizationmanagerIdpApplicationSamlApplicationResourceSchema(ctx co
 					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.description
 					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.CreateApplicationRequest.description
 					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.description
+					"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+					"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+				Optional: true,
+				Computed: true,
+
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				Validators: []validator.String{
+					stringvalidator.LengthBetween(0, 256),
+				},
+			},
+
+			"display_name": schema.StringAttribute{
+				MarkdownDescription: "Convenient name of the application.",
+				Description: "Convenient name of the application." +
+					// proto paths: +
+					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.display_name
+					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.CreateApplicationRequest.display_name
+					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.display_name
 					"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
 					"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
 				Optional: true,
@@ -579,6 +600,26 @@ func YandexOrganizationmanagerIdpApplicationSamlApplicationResourceSchema(ctx co
 						},
 					},
 
+					"sign_on_url": schema.StringAttribute{
+						MarkdownDescription: "SP-initiated sign-on URL.",
+						Description: "SP-initiated sign-on URL." +
+							// proto paths: +
+							// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.service_provider -> yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider.sign_on_url
+							// -> yandex.cloud.organizationmanager.v1.idp.application.saml.CreateApplicationRequest.service_provider -> yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider.sign_on_url
+							// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.service_provider -> yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider.sign_on_url
+							"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+							"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+						Optional: true,
+						Computed: true,
+
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
+						Validators: []validator.String{
+							stringvalidator.LengthBetween(0, 8000),
+						},
+					},
+
 					"slo_urls": schema.ListNestedAttribute{
 						NestedObject: schema.NestedAttributeObject{
 
@@ -694,6 +735,23 @@ func YandexOrganizationmanagerIdpApplicationSamlApplicationResourceSchema(ctx co
 					"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
 					"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
 				Computed: true,
+			},
+
+			"visible_in_my_apps": schema.BoolAttribute{
+				MarkdownDescription: "Whether the application is visible to assigned users in the My Applications portal.\n Default value: false.",
+				Description: "Whether the application is visible to assigned users in the My Applications portal.\n Default value: false." +
+					// proto paths: +
+					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.visible_in_my_apps
+					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.CreateApplicationRequest.visible_in_my_apps
+					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.visible_in_my_apps
+					"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+					"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+				Optional: true,
+				Computed: true,
+
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"timeouts": timeouts.AttributesAll(ctx),
 		},

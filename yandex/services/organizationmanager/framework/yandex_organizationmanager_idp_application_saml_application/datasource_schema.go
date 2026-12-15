@@ -151,6 +151,16 @@ func YandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceSchema(ctx 
 				Computed: true,
 			},
 
+			"display_name": schema.StringAttribute{
+				MarkdownDescription: "Convenient name of the application.",
+				Description: "Convenient name of the application." +
+					// proto paths: +
+					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.display_name
+					"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+					"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+				Computed: true,
+			},
+
 			"group_claims_settings": schema.SingleNestedAttribute{
 
 				Attributes: map[string]schema.Attribute{
@@ -360,6 +370,16 @@ func YandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceSchema(ctx 
 						Computed: true,
 					},
 
+					"sign_on_url": schema.StringAttribute{
+						MarkdownDescription: "SP-initiated sign-on URL.",
+						Description: "SP-initiated sign-on URL." +
+							// proto paths: +
+							// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.service_provider -> yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider.sign_on_url
+							"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+							"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+						Computed: true,
+					},
+
 					"slo_urls": schema.ListNestedAttribute{
 						NestedObject: schema.NestedAttributeObject{
 
@@ -429,6 +449,16 @@ func YandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceSchema(ctx 
 				Description: "Modification timestamp." +
 					// proto paths: +
 					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.updated_at
+					"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+					"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+				Computed: true,
+			},
+
+			"visible_in_my_apps": schema.BoolAttribute{
+				MarkdownDescription: "Whether the application is visible to assigned users in the My Applications portal.\n Default value: false.",
+				Description: "Whether the application is visible to assigned users in the My Applications portal.\n Default value: false." +
+					// proto paths: +
+					// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.visible_in_my_apps
 					"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
 					"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
 				Computed: true,

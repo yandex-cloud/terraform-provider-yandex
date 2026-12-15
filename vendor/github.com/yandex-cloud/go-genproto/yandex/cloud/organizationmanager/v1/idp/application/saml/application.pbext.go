@@ -59,6 +59,14 @@ func (m *Application) SetIdentityProviderMetadata(v *IdentityProviderMetadata) {
 	m.IdentityProviderMetadata = v
 }
 
+func (m *Application) SetVisibleInMyApps(v bool) {
+	m.VisibleInMyApps = v
+}
+
+func (m *Application) SetDisplayName(v string) {
+	m.DisplayName = v
+}
+
 func (m *IdentityProviderMetadata) SetIssuer(v string) {
 	m.Issuer = v
 }
@@ -85,6 +93,10 @@ func (m *ServiceProvider) SetAcsUrls(v []*AssertionConsumerServiceURL) {
 
 func (m *ServiceProvider) SetSloUrls(v []*SingleLogoutServiceURL) {
 	m.SloUrls = v
+}
+
+func (m *ServiceProvider) SetSignOnUrl(v string) {
+	m.SignOnUrl = v
 }
 
 func (m *AssertionConsumerServiceURL) SetUrl(v string) {

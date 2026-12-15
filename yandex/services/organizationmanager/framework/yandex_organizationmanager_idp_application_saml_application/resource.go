@@ -159,6 +159,8 @@ func (r *yandexOrganizationmanagerIdpApplicationSamlApplicationResource) Create(
 	createReq.SetSecuritySettings(expandYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettings_create(ctx, plan.SecuritySettings, &diags))
 	createReq.SetAttributeMapping(expandYandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMapping_create(ctx, plan.AttributeMapping, &diags))
 	createReq.SetGroupClaimsSettings(expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings(ctx, plan.GroupClaimsSettings, &diags))
+	createReq.SetVisibleInMyApps(plan.VisibleInMyApps.ValueBool())
+	createReq.SetDisplayName(plan.DisplayName.ValueString())
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -364,6 +366,9 @@ func (r *yandexOrganizationmanagerIdpApplicationSamlApplicationResource) Update(
 	if !plan.Description.IsUnknown() && !plan.Description.Equal(state.Description) {
 		updatePaths = append(updatePaths, "description")
 	}
+	if !plan.DisplayName.IsUnknown() && !plan.DisplayName.Equal(state.DisplayName) {
+		updatePaths = append(updatePaths, "display_name")
+	}
 
 	if (plan.GroupClaimsSettings.IsNull() || state.GroupClaimsSettings.IsNull()) &&
 		!(plan.GroupClaimsSettings.IsNull() && state.GroupClaimsSettings.IsNull()) &&
@@ -444,6 +449,9 @@ func (r *yandexOrganizationmanagerIdpApplicationSamlApplicationResource) Update(
 		if !yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderPlan.EntityId.IsUnknown() && !yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderPlan.EntityId.Equal(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderState.EntityId) {
 			updatePaths = append(updatePaths, "service_provider.entity_id")
 		}
+		if !yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderPlan.SignOnUrl.IsUnknown() && !yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderPlan.SignOnUrl.Equal(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderState.SignOnUrl) {
+			updatePaths = append(updatePaths, "service_provider.sign_on_url")
+		}
 		if yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderPlan.SloUrls.IsNull() {
 			yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderPlan.SloUrls = types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderSingleLogoutServiceURLStructModelType)
 		}
@@ -453,6 +461,9 @@ func (r *yandexOrganizationmanagerIdpApplicationSamlApplicationResource) Update(
 		if !yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderPlan.SloUrls.IsUnknown() && !yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderPlan.SloUrls.Equal(yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderState.SloUrls) {
 			updatePaths = append(updatePaths, "service_provider.slo_urls")
 		}
+	}
+	if !plan.VisibleInMyApps.IsUnknown() && !plan.VisibleInMyApps.Equal(state.VisibleInMyApps) {
+		updatePaths = append(updatePaths, "visible_in_my_apps")
 	}
 	if len(updatePaths) != 0 {
 
@@ -469,6 +480,8 @@ func (r *yandexOrganizationmanagerIdpApplicationSamlApplicationResource) Update(
 		updateReq.SetSecuritySettings(expandYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettings(ctx, plan.SecuritySettings, &diags))
 		updateReq.SetAttributeMapping(expandYandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMapping_update(ctx, plan.AttributeMapping, &diags))
 		updateReq.SetGroupClaimsSettings(expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings(ctx, plan.GroupClaimsSettings, &diags))
+		updateReq.SetVisibleInMyApps(plan.VisibleInMyApps.ValueBool())
+		updateReq.SetDisplayName(plan.DisplayName.ValueString())
 		updateReq.SetUpdateMask(&field_mask.FieldMask{Paths: updatePaths})
 
 		resp.Diagnostics.Append(diags...)

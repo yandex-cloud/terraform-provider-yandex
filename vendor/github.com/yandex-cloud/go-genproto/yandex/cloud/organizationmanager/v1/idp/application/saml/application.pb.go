@@ -393,8 +393,13 @@ type Application struct {
 	GroupClaimsSettings *GroupClaimsSettings `protobuf:"bytes,12,opt,name=group_claims_settings,json=groupClaimsSettings,proto3" json:"group_claims_settings,omitempty"`
 	// Identity provider metadata for the SAML application.
 	IdentityProviderMetadata *IdentityProviderMetadata `protobuf:"bytes,13,opt,name=identity_provider_metadata,json=identityProviderMetadata,proto3" json:"identity_provider_metadata,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	// Whether the application is visible to assigned users in the My Applications portal.
+	// Default value: false.
+	VisibleInMyApps bool `protobuf:"varint,14,opt,name=visible_in_my_apps,json=visibleInMyApps,proto3" json:"visible_in_my_apps,omitempty"`
+	// Convenient name of the application.
+	DisplayName   string `protobuf:"bytes,15,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Application) Reset() {
@@ -518,6 +523,20 @@ func (x *Application) GetIdentityProviderMetadata() *IdentityProviderMetadata {
 	return nil
 }
 
+func (x *Application) GetVisibleInMyApps() bool {
+	if x != nil {
+		return x.VisibleInMyApps
+	}
+	return false
+}
+
+func (x *Application) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
 // Identity provider metadata for SAML applications.
 type IdentityProviderMetadata struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -599,7 +618,9 @@ type ServiceProvider struct {
 	// Assertion Consumer Service URLs.
 	AcsUrls []*AssertionConsumerServiceURL `protobuf:"bytes,2,rep,name=acs_urls,json=acsUrls,proto3" json:"acs_urls,omitempty"`
 	// Single Logout Service URLs.
-	SloUrls       []*SingleLogoutServiceURL `protobuf:"bytes,3,rep,name=slo_urls,json=sloUrls,proto3" json:"slo_urls,omitempty"`
+	SloUrls []*SingleLogoutServiceURL `protobuf:"bytes,3,rep,name=slo_urls,json=sloUrls,proto3" json:"slo_urls,omitempty"`
+	// SP-initiated sign-on URL.
+	SignOnUrl     string `protobuf:"bytes,4,opt,name=sign_on_url,json=signOnUrl,proto3" json:"sign_on_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -653,6 +674,13 @@ func (x *ServiceProvider) GetSloUrls() []*SingleLogoutServiceURL {
 		return x.SloUrls
 	}
 	return nil
+}
+
+func (x *ServiceProvider) GetSignOnUrl() string {
+	if x != nil {
+		return x.SignOnUrl
+	}
+	return ""
 }
 
 // Assertion Consumer Service URL configuration.
@@ -1062,7 +1090,8 @@ var File_yandex_cloud_organizationmanager_v1_idp_application_saml_application_pr
 
 const file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDesc = "" +
 	"\n" +
-	"Jyandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\x128yandex.cloud.organizationmanager.v1.idp.application.saml\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"\xd6\t\n" +
+	"Jyandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\x128yandex.cloud.organizationmanager.v1.idp.application.saml\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dyandex/cloud/validation.proto\"\xa6\n" +
+	"\n" +
 	"\vApplication\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x0forganization_id\x18\x02 \x01(\tR\x0eorganizationId\x12\x12\n" +
@@ -1079,7 +1108,9 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_
 	" \x01(\v2J.yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettingsR\x10securitySettings\x12w\n" +
 	"\x11attribute_mapping\x18\v \x01(\v2J.yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMappingR\x10attributeMapping\x12\x81\x01\n" +
 	"\x15group_claims_settings\x18\f \x01(\v2M.yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettingsR\x13groupClaimsSettings\x12\x90\x01\n" +
-	"\x1aidentity_provider_metadata\x18\r \x01(\v2R.yandex.cloud.organizationmanager.v1.idp.application.saml.IdentityProviderMetadataR\x18identityProviderMetadata\x1a9\n" +
+	"\x1aidentity_provider_metadata\x18\r \x01(\v2R.yandex.cloud.organizationmanager.v1.idp.application.saml.IdentityProviderMetadataR\x18identityProviderMetadata\x12+\n" +
+	"\x12visible_in_my_apps\x18\x0e \x01(\bR\x0fvisibleInMyApps\x12!\n" +
+	"\fdisplay_name\x18\x0f \x01(\tR\vdisplayName\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"W\n" +
@@ -1094,11 +1125,13 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_
 	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x17\n" +
 	"\asso_url\x18\x02 \x01(\tR\x06ssoUrl\x12!\n" +
 	"\fmetadata_url\x18\x03 \x01(\tR\vmetadataUrl\x12\x17\n" +
-	"\aslo_url\x18\x04 \x01(\tR\x06sloUrl\"\xb3\x02\n" +
+	"\aslo_url\x18\x04 \x01(\tR\x06sloUrl\"\xdf\x02\n" +
 	"\x0fServiceProvider\x12+\n" +
 	"\tentity_id\x18\x01 \x01(\tB\x0e\xe8\xc71\x01\x8a\xc81\x06<=8000R\bentityId\x12{\n" +
 	"\bacs_urls\x18\x02 \x03(\v2U.yandex.cloud.organizationmanager.v1.idp.application.saml.AssertionConsumerServiceURLB\t\x82\xc81\x051-100R\aacsUrls\x12v\n" +
-	"\bslo_urls\x18\x03 \x03(\v2P.yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURLB\t\x82\xc81\x050-100R\asloUrls\"r\n" +
+	"\bslo_urls\x18\x03 \x03(\v2P.yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURLB\t\x82\xc81\x050-100R\asloUrls\x12*\n" +
+	"\vsign_on_url\x18\x04 \x01(\tB\n" +
+	"\x8a\xc81\x06<=8000R\tsignOnUrl\"r\n" +
 	"\x1bAssertionConsumerServiceURL\x12 \n" +
 	"\x03url\x18\x01 \x01(\tB\x0e\xe8\xc71\x01\x8a\xc81\x06<=8000R\x03url\x121\n" +
 	"\x05index\x18\x02 \x01(\v2\x1b.google.protobuf.Int64ValueR\x05index\"\xd4\x02\n" +
