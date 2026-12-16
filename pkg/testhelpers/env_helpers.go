@@ -10,6 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/options"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
@@ -64,7 +66,41 @@ func NewFrameworkProviderServer(ctx context.Context) (func() tfprotov6.ProviderS
 	return providermux.New(ctx, pluginProvider, AccProvider)
 }
 
+// The private overlay registers the shared acceptance replay adapter.
+var acceptanceReplayMain func(*testing.M, string) int
+var acceptanceReplayTest func(*testing.T, []string, func(func(int) string) resource.TestCase)
+
+func acceptanceTransferRequested() bool {
+	return acceptanceReplayMain != nil &&
+		(os.Getenv("TF_REPLAY_MODE") != "" || os.Getenv("TF_REPLAY_SA") != "")
+}
+
+// RunAcceptanceReplay is the shared TestMain for a package with one opt-in test.
+func RunAcceptanceReplay(m *testing.M, test string) {
+	if AcceptanceReplayMode() != "" || acceptanceTransferRequested() {
+		os.Exit(acceptanceReplayMain(m, test))
+	}
+	m.Run()
+}
+
+// RunReplayableAcceptance runs one test case with random or recorded inputs.
+func RunReplayableAcceptance(t *testing.T, methods []string, testCase func(func(int) string) resource.TestCase) {
+	t.Helper()
+	if AcceptanceReplayMode() != "" {
+		acceptanceReplayTest(t, methods, testCase)
+		return
+	}
+	resource.Test(t, testCase(acctest.RandString))
+}
+
 func init() {
+	mode := AcceptanceReplayMode()
+	if mode != "" && acceptanceReplayMain == nil {
+		panic("Acceptance Record/Replay requires the internal overlay")
+	}
+	if mode != "" && mode != "record" && mode != "replay" {
+		panic("Acceptance requires record or replay mode")
+	}
 	AccProvider = yandex_framework.NewFrameworkProvider()
 	testAccProviderFunc, err := NewFrameworkProviderServer(context.Background())
 	if err != nil {
@@ -78,7 +114,11 @@ func init() {
 		},
 	}
 
-	if os.Getenv("TF_ACC") != "" {
+	if mode != "" || acceptanceTransferRequested() {
+		// Replay-enabled tests use the configured folder without live discovery.
+		// The internal TestMain validates the test before preparing the SDK.
+		folderID = os.Getenv("YC_FOLDER_ID")
+	} else if os.Getenv("TF_ACC") != "" {
 		if err := setTestIDs(); err != nil {
 			panic(err)
 		}
@@ -88,7 +128,24 @@ func init() {
 	//}
 }
 
+// AcceptanceReplayMode returns the explicit opt-in mode for acceptance tests.
+func AcceptanceReplayMode() string {
+	mode := os.Getenv("TF_ACCEPTANCE_REPLAY_MODE")
+	if mode == "off" {
+		return ""
+	}
+	return mode
+}
+
 func AccPreCheck(t *testing.T) {
+	t.Helper()
+	if AcceptanceReplayMode() != "" {
+		if config.AcceptanceSDK == nil {
+			t.Fatal("Acceptance Record/Replay requires the configured test SDK")
+		}
+		// The shared replay runner validates the folder and mode credentials.
+		return
+	}
 	for _, varName := range AccEnvVars {
 		if val := os.Getenv(varName); val == "" {
 			t.Fatalf("%s must be set for acceptance tests", varName)

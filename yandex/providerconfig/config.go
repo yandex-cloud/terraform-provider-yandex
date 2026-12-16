@@ -40,6 +40,7 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
+	frameworkconfig "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/logging"
 )
@@ -108,6 +109,10 @@ func (c *Config) InitAndValidate(stopContext context.Context, terraformVersion s
 	c.contextWithClientTraceID = requestid.ContextWithClientTraceID(stopContext, uuid.New().String())
 
 	c.userAgent = config.BuildUserAgent(terraformVersion, sweeper)
+	if frameworkconfig.AcceptanceSDK != nil {
+		c.SDK = frameworkconfig.AcceptanceSDK
+		return nil
+	}
 
 	headerMD := metadata.Pairs("user-agent", c.userAgent)
 

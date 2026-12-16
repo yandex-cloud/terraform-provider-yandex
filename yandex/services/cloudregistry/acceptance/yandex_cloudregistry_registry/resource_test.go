@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
@@ -17,34 +18,47 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	cloudregistrysdk "github.com/yandex-cloud/go-sdk/v2/services/cloudregistry/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
+func TestMain(m *testing.M) { test.RunAcceptanceReplay(m, "TestAccCloudRegistry_basic") }
+
 //revive:disable:var-naming
 func TestAccCloudRegistry_basic(t *testing.T) {
-
-	registryName := fmt.Sprintf("tf-test-%s", acctest.RandString(10))
-	var registry cloudregistry.Registry
-	folderID := test.GetExampleFolderID()
-
-	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
-		Steps: []resource.TestStep{
-			{
-				Config: testAccCloudRegistry_basic(registryName, folderID, cloudregistry.Registry_Kind_name[3], cloudregistry.Registry_Type_name[1], "my-value-for-tag"),
-				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
-					test.AccCheckCreatedAtAttr("yandex_cloudregistry_registry.foobar"),
-					testAccCheckCloudRegistryName(&registry, registryName),
-					testAccCheckCloudRegistryContainsLabel(&registry, "test-label", "my-value-for-tag"),
-					testAccCheckCloudRegistryStatus(&registry, "active"),
-				),
+	test.RunReplayableAcceptance(t, []string{
+		cloudregistry.RegistryService_Create_FullMethodName,
+		cloudregistry.RegistryService_Get_FullMethodName,
+		cloudregistry.RegistryService_Delete_FullMethodName,
+		operation.OperationService_Get_FullMethodName,
+	}, func(randomString func(int) string) resource.TestCase {
+		var registry cloudregistry.Registry
+		registryName := "tf-test-" + randomString(10)
+		return resource.TestCase{
+			PreCheck:                 func() { test.AccPreCheck(t) },
+			ProtoV6ProviderFactories: test.AccProviderFactories,
+			CheckDestroy: func(s *terraform.State) error {
+				id := registry.GetId()
+				if id == "" {
+					return fmt.Errorf("Registry CheckDestroy requires the created ID")
+				}
+				return checkCloudRegistryDestroyed(s, id)
 			},
-		},
+			Steps: []resource.TestStep{
+				{
+					Config: testAccCloudRegistry_basic(registryName, test.GetExampleFolderID(), cloudregistry.Registry_Kind_name[3], cloudregistry.Registry_Type_name[1], "my-value-for-tag"),
+					Check: resource.ComposeTestCheckFunc(
+						testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+						test.AccCheckCreatedAtAttr("yandex_cloudregistry_registry.foobar"),
+						testAccCheckCloudRegistryName(&registry, registryName),
+						testAccCheckCloudRegistryContainsLabel(&registry, "test-label", "my-value-for-tag"),
+						testAccCheckCloudRegistryStatus(&registry, "active"),
+					),
+				},
+			},
+		}
 	})
 }
 
@@ -457,27 +471,44 @@ func testAccCheckImportedCloudRegistryHasNoProperty(key string) resource.ImportS
 }
 
 func testAccCheckCloudRegistryDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+	return checkCloudRegistryDestroyed(s, "")
+}
 
-	for _, rs := range s.RootModule().Resources {
-		if rs.Type != "yandex_cloudregistry_registry" {
-			continue
-		}
-
-		_, err := cloudregistrysdk.NewRegistryClient(config.SDKv2).Get(context.Background(), &cloudregistry.GetRegistryRequest{
-			RegistryId: rs.Primary.ID,
-		})
-
-		if err != nil {
-			if grpcStatus, ok := status.FromError(err); ok && grpcStatus != nil && grpcStatus.Code() == codes.NotFound {
-				return nil
-			} else if ok {
-				return fmt.Errorf("Error while requesting Yandex Cloud: grpc code error : %d, http message error: %s", grpcStatus.Code(), grpcStatus.Message())
+func checkCloudRegistryDestroyed(s *terraform.State, expectedID string) error {
+	var root *terraform.ModuleState
+	if s != nil {
+		for _, module := range s.Modules {
+			if module != nil && (len(module.Path) == 0 || (len(module.Path) == 1 && module.Path[0] == "root")) {
+				root = module
+				break
 			}
-			return fmt.Errorf("Cloud Registry still exists")
 		}
 	}
-
+	if root == nil {
+		return fmt.Errorf("Registry CheckDestroy requires the root Terraform state")
+	}
+	for _, rs := range root.Resources {
+		if rs == nil || rs.Type != "yandex_cloudregistry_registry" || rs.Primary == nil ||
+			rs.Primary.ID == "" || (expectedID != "" && rs.Primary.ID != expectedID) {
+			continue
+		}
+		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		if config.SDKv2 == nil {
+			return fmt.Errorf("Registry provider SDK was not configured")
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		_, err := cloudregistrysdk.NewRegistryClient(config.SDKv2).Get(ctx, &cloudregistry.GetRegistryRequest{
+			RegistryId: rs.Primary.ID,
+		})
+		if code := status.Code(err); code != codes.NotFound {
+			return fmt.Errorf("Registry CheckDestroy requires NotFound for the created ID, got %s", code)
+		}
+		return nil
+	}
+	if expectedID != "" {
+		return fmt.Errorf("Registry CheckDestroy state must match the created ID")
+	}
 	return nil
 }
 
@@ -493,6 +524,9 @@ func testAccCheckCloudRegistryExists(n string, registry *cloudregistry.Registry)
 		}
 
 		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		if config.SDKv2 == nil {
+			return fmt.Errorf("Registry provider SDK was not configured")
+		}
 
 		found, err := cloudregistrysdk.NewRegistryClient(config.SDKv2).Get(context.Background(), &cloudregistry.GetRegistryRequest{
 			RegistryId: rs.Primary.ID,

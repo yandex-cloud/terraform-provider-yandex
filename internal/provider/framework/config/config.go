@@ -73,6 +73,10 @@ type Config struct {
 	ServiceData any
 }
 
+// AcceptanceSDK is supplied only by the internal acceptance binary,
+// before running the provider factories. That binary owns its lifetime.
+var AcceptanceSDK *ycsdkv2.SDK
+
 // Client configures and returns a fully initialized Yandex Cloud SDK
 func (c *Config) InitAndValidate(ctx context.Context, terraformVersion string, sweeper bool, diags diag.Diagnostics) diag.Diagnostics {
 	ctx = requestid.ContextWithClientTraceID(ctx, uuid.New().String())

@@ -6,6 +6,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-sdk/v2/credentials"
 	core "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	configutil "github.com/yandex-cloud/terraform-provider-yandex/pkg/config"
@@ -64,6 +65,11 @@ func (c *Config) Credentials(ctx context.Context) (credentials.Credentials, erro
 
 func (c *Config) InitAndValidate(ctx context.Context, terraformVersion string, sweeper bool, diags diag.Diagnostics) diag.Diagnostics {
 	coreConfig := c.CoreConfig()
+	if core.AcceptanceSDK != nil {
+		coreConfig.UserAgent = types.StringValue(configutil.BuildUserAgent(terraformVersion, sweeper))
+		coreConfig.SDKv2 = core.AcceptanceSDK
+		return diags
+	}
 	diags = coreConfig.InitAndValidate(ctx, terraformVersion, sweeper, diags)
 	if diags.HasError() {
 		return diags
