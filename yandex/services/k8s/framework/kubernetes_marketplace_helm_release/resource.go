@@ -186,7 +186,10 @@ func (r *helmReleaseResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("Install Helm Release request: %+v", installHelmReleaseRequest))
+	tflog.Debug(ctx, "Installing Helm Release", map[string]any{
+		"cluster_id":         installHelmReleaseRequest.GetClusterId(),
+		"product_version_id": installHelmReleaseRequest.GetProductVersionId(),
+	})
 
 	createTimeout, diags := plan.Timeouts.Create(ctx, yandexMarketplaceHelmReleaseTimeout)
 	resp.Diagnostics.Append(diags...)
@@ -244,7 +247,7 @@ func (r *helmReleaseResource) Read(ctx context.Context, req resource.ReadRequest
 		return
 	}
 
-	diags = helmReleaseToModel(ctx, hr, &state)
+	diags = helmReleaseToModel(hr, &state)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -267,16 +270,11 @@ func (r *helmReleaseResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	tflog.Debug(ctx, "Updating Helm Release", helmReleaseIDLogField(state.ID.ValueString()))
-
 	updateTimeout, diags := plan.Timeouts.Update(ctx, yandexMarketplaceHelmReleaseTimeout)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("Update Helm Release state: %+v", state))
-	tflog.Debug(ctx, fmt.Sprintf("Update Helm Release plan: %+v", plan))
 
 	updateHelmReleaseRequest := &marketplace.UpdateHelmReleaseRequest{
 		Id:               state.ID.ValueString(),
@@ -289,7 +287,10 @@ func (r *helmReleaseResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("Update Helm Release request: %+v", updateHelmReleaseRequest))
+	tflog.Debug(ctx, "Updating Helm Release", map[string]any{
+		"helm_release_id":    updateHelmReleaseRequest.GetId(),
+		"product_version_id": updateHelmReleaseRequest.GetProductVersionId(),
+	})
 
 	ctx, cancel := context.WithTimeout(ctx, updateTimeout)
 	defer cancel()
@@ -362,7 +363,7 @@ func updateState(ctx context.Context, sdk *ycsdk.SDK, state *helmReleaseResource
 		return diags
 	}
 
-	dd := helmReleaseToModel(ctx, hr, state)
+	dd := helmReleaseToModel(hr, state)
 	diags.Append(dd...)
 	return diags
 }
@@ -375,13 +376,13 @@ func helmReleaseIDLogField(id string) map[string]interface{} {
 
 func userValuesFromPlan(ctx context.Context, plan helmReleaseResourceModel) ([]*marketplace.ValueWithKey, diag.Diagnostics) {
 	var planValues map[string]string
-
-	var diags diag.Diagnostics
-
 	if !plan.UserValues.IsNull() {
-		diags = plan.UserValues.ElementsAs(ctx, &planValues, false)
-		if diags.HasError() {
-			return nil, diags
+		if diags := plan.UserValues.ElementsAs(ctx, &planValues, false); diags.HasError() {
+			return nil, diag.Diagnostics{diag.NewAttributeErrorDiagnostic(
+				path.Root("user_values"),
+				"Invalid Helm values",
+				"Each user_values entry must contain a known, non-null string.",
+			)}
 		}
 	}
 
@@ -412,5 +413,5 @@ func userValuesFromPlan(ctx context.Context, plan helmReleaseResourceModel) ([]*
 		})
 	}
 
-	return values, diags
+	return values, nil
 }

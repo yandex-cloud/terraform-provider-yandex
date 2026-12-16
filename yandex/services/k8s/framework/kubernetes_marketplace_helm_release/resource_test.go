@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	marketplace "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/marketplace/v1"
 )
@@ -108,6 +110,23 @@ func TestUserValuesFromPlan(t *testing.T) {
 				t.Errorf("expected %v, got %v", tc.values, values)
 			}
 		})
+	}
+}
+
+func TestUserValuesFromPlanInvalidValueDiagnostic(t *testing.T) {
+	plan := helmReleaseResourceModel{
+		UserValues: types.MapValueMust(types.StringType, map[string]attr.Value{
+			"example-key": types.StringNull(),
+		}),
+	}
+	values, diags := userValuesFromPlan(context.Background(), plan)
+	want := diag.NewAttributeErrorDiagnostic(
+		path.Root("user_values"),
+		"Invalid Helm values",
+		"Each user_values entry must contain a known, non-null string.",
+	)
+	if values != nil || len(diags) != 1 || !want.Equal(diags[0]) {
+		t.Fatalf("expected only an attribute-level diagnostic, got values %v and diagnostics %v", values, diags)
 	}
 }
 

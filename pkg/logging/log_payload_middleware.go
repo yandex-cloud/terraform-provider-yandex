@@ -19,6 +19,18 @@ import (
 // request/response payloads
 type HeaderLoggingDecider func(key string) bool
 
+type sensitiveAPIPayloadsKey struct{}
+
+// WithSensitiveAPIPayloads limits API logs to RPC methods, request and trace IDs, and status codes.
+func WithSensitiveAPIPayloads(ctx context.Context) context.Context {
+	return context.WithValue(ctx, sensitiveAPIPayloadsKey{}, struct{}{})
+}
+
+// HasSensitiveAPIPayloads reports whether raw API data should be omitted from logs.
+func HasSensitiveAPIPayloads(ctx context.Context) bool {
+	return ctx.Value(sensitiveAPIPayloadsKey{}) != nil
+}
+
 func defaultLogPayloadOptions() *logPayloadOptions {
 	return &logPayloadOptions{
 		marshaller: DefaultJSONPBMarshal,
@@ -94,7 +106,7 @@ type reqEntry struct {
 
 func (h *logHelper) request(ctx context.Context, ent reqEntry) {
 	// Extra space after 'Request' makes log entry aligned with 'Response' entry :)
-	h.log(ctx, "request", "Request ", logEntry{
+	h.log(ctx, "Request ", logEntry{
 		method:  ent.method,
 		message: ent.message,
 		header:  ent.md,
@@ -109,12 +121,19 @@ type respEntry struct {
 }
 
 func (h *logHelper) response(ctx context.Context, ent respEntry) {
-	h.log(ctx, "response", "Response", logEntry(ent))
+	h.log(ctx, "Response", logEntry(ent))
 }
 
-func (h *logHelper) filterMeta(md metadata.MD) metadata.MD {
+func (h *logHelper) filterMeta(md metadata.MD, correlationOnly bool) metadata.MD {
 	x := make(metadata.MD, len(md))
 	for k, v := range md {
+		if correlationOnly {
+			switch k {
+			case "x-request-id", "x-client-trace-id", "x-server-trace-id":
+			default:
+				continue
+			}
+		}
 		if !h.options.header(k) {
 			v = []string{"*** hidden ***"}
 		}
@@ -123,10 +142,11 @@ func (h *logHelper) filterMeta(md metadata.MD) metadata.MD {
 	return x
 }
 
-func (h *logHelper) log(ctx context.Context, key string, msg string, ent logEntry) {
+func (h *logHelper) log(ctx context.Context, msg string, ent logEntry) {
+	sensitive := HasSensitiveAPIPayloads(ctx)
 	var payload interface{}
 
-	if !IsNil(ent.message) {
+	if !sensitive && !IsNil(ent.message) {
 		p, ok := ent.message.(proto.Message)
 		if ok {
 			payload = &jsonpbMarshaller{p, h.options.marshaller}
@@ -136,20 +156,24 @@ func (h *logHelper) log(ctx context.Context, key string, msg string, ent logEntr
 		}
 	}
 	// if err is gRPC error, marshall it as proto.Message
-	var outErr interface{} = ent.err
+	var outErr interface{}
 	var statusCode string
 	if ent.err != nil {
-		st, ok := statusFromError(ent.err)
-		pb := st.Proto()
-		if ok && pb != nil {
-			statusCode = codeString(st.Code())
-			outErr = &jsonpbMarshaller{pb, h.options.marshaller}
+		if sensitive {
+			statusCode = codeString(status.Code(ent.err))
+		} else {
+			outErr = ent.err
+			st, ok := statusFromError(ent.err)
+			if pb := st.Proto(); ok && pb != nil {
+				statusCode = codeString(st.Code())
+				outErr = &jsonpbMarshaller{pb, h.options.marshaller}
+			}
 		}
 	}
 	bytes, err := json.Marshal(jsonMessage{
 		Method:     ent.method,
-		Header:     h.filterMeta(ent.header),
-		Trailer:    h.filterMeta(ent.trailer),
+		Header:     h.filterMeta(ent.header, sensitive),
+		Trailer:    h.filterMeta(ent.trailer, sensitive),
 		Payload:    payload,
 		StatusCode: statusCode,
 		Error:      outErr,

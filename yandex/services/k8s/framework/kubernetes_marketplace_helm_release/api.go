@@ -2,18 +2,23 @@ package kubernetes_marketplace_helm_release
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	marketplace "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/marketplace/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	marketplacesdk "github.com/yandex-cloud/go-sdk/services/k8s/marketplace/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport/middleware/requestid"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/logging"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 )
@@ -21,24 +26,21 @@ import (
 func installHelmRelease(ctx context.Context, sdk *ycsdk.SDK, req *marketplace.InstallHelmReleaseRequest) (string, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
+	ctx = logging.WithSensitiveAPIPayloads(ctx)
 	op, err := marketplacesdk.NewHelmReleaseClient(sdk).Install(ctx, req)
 	if err != nil {
-		diags = append(diags, diag.NewErrorDiagnostic(
-			"Failed to install Helm Release",
-			"Error while requesting API to install Helm Release: "+err.Error(),
-		))
+		diags.Append(helmReleaseAPIDiagnostic("Failed to install Helm Release", err, ""))
 	}
 
 	if op == nil {
 		return "", diags
 	}
 
-	err = waitHelmReleaseOperation(ctx, sdk, op.ID())
+	operationID := op.ID()
+	tflog.Debug(ctx, "Waiting for Helm Release installation", map[string]any{"operation_id": operationID})
+	err = waitHelmReleaseOperation(ctx, sdk, operationID)
 	if err != nil {
-		diags = append(diags, diag.NewErrorDiagnostic(
-			"Failed to install Helm Release",
-			"Error while requesting API to install Helm Release. Failed to wait: "+err.Error(),
-		))
+		diags.Append(helmReleaseAPIDiagnostic("Failed to wait for Helm Release installation", err, operationID))
 	}
 
 	return op.Metadata().GetHelmReleaseId(), diags
@@ -75,6 +77,7 @@ func waitOperationWithoutResponse(
 }
 
 func getHelmRelease(ctx context.Context, sdk *ycsdk.SDK, id string) (*marketplace.HelmRelease, diag.Diagnostic) {
+	ctx = logging.WithSensitiveAPIPayloads(ctx)
 	helmRelease, err := marketplacesdk.NewHelmReleaseClient(sdk).Get(ctx, &marketplace.GetHelmReleaseRequest{
 		Id: id,
 	})
@@ -83,10 +86,7 @@ func getHelmRelease(ctx context.Context, sdk *ycsdk.SDK, id string) (*marketplac
 			return nil, nil
 		}
 
-		return nil, diag.NewErrorDiagnostic(
-			"Failed to read Helm Release",
-			"Error while requesting API to get Helm Release: "+err.Error(),
-		)
+		return nil, helmReleaseAPIDiagnostic("Failed to read Helm Release", err, "")
 	}
 	return helmRelease, nil
 }
@@ -96,14 +96,18 @@ func updateHelmRelease(ctx context.Context, sdk *ycsdk.SDK, req *marketplace.Upd
 		return nil
 	}
 
+	ctx = logging.WithSensitiveAPIPayloads(ctx)
 	op, err := retry.ConflictingOperationV2(ctx, sdk, func() (*marketplacesdk.HelmReleaseUpdateOperation, error) {
 		return marketplacesdk.NewHelmReleaseClient(sdk).Update(ctx, req)
 	})
+	var operationID string
 	if err == nil {
+		operationID = op.ID()
+		tflog.Debug(ctx, "Waiting for Helm Release update", map[string]any{"operation_id": operationID})
 		_, err = op.Wait(ctx)
 	}
 	if err != nil {
-		return diag.NewErrorDiagnostic("Failed to update Helm release", err.Error())
+		return helmReleaseAPIDiagnostic("Failed to update Helm release", err, operationID)
 	}
 	return nil
 }
@@ -113,14 +117,34 @@ func uninstallHelmRelease(ctx context.Context, sdk *ycsdk.SDK, req *marketplace.
 		return nil
 	}
 
+	ctx = logging.WithSensitiveAPIPayloads(ctx)
 	op, err := retry.ConflictingOperationV2(ctx, sdk, func() (*marketplacesdk.HelmReleaseUninstallOperation, error) {
 		return marketplacesdk.NewHelmReleaseClient(sdk).Uninstall(ctx, req)
 	})
+	var operationID string
 	if err == nil {
+		operationID = op.ID()
+		tflog.Debug(ctx, "Waiting for Helm Release uninstall", map[string]any{"operation_id": operationID})
 		_, err = op.Wait(ctx)
 	}
 	if err != nil {
-		return diag.NewErrorDiagnostic("Failed to delete Helm release", err.Error())
+		return helmReleaseAPIDiagnostic("Failed to delete Helm release", err, operationID)
 	}
 	return nil
+}
+
+func helmReleaseAPIDiagnostic(summary string, err error, operationID string) diag.Diagnostic {
+	code := status.Code(err)
+	if code == codes.Unknown {
+		code = status.FromContextError(err).Code()
+	}
+	detail := fmt.Sprintf("Marketplace API status is %s.", code)
+	if operationID != "" {
+		detail += fmt.Sprintf(" Operation ID is %s.", operationID)
+	}
+	var requestError *requestid.ErrorWithRequestIDs
+	if errors.As(err, &requestError) && requestError.IDs.RequestID != "" {
+		detail += fmt.Sprintf(" Request ID is %s.", requestError.IDs.RequestID)
+	}
+	return diag.NewErrorDiagnostic(summary, detail)
 }

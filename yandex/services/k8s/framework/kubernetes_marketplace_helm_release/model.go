@@ -1,13 +1,9 @@
 package kubernetes_marketplace_helm_release
 
 import (
-	"context"
-	"fmt"
-
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	marketplace "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/marketplace/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/timestamp"
 )
@@ -27,10 +23,7 @@ type helmReleaseResourceModel struct {
 	Timeouts         timeouts.Value `tfsdk:"timeouts"`
 }
 
-func helmReleaseToModel(ctx context.Context, helmRelease *marketplace.HelmRelease, model *helmReleaseResourceModel) diag.Diagnostics {
-	tflog.Debug(ctx, fmt.Sprintf("helmReleaseToState: Helm Release state: %+v", model))
-	tflog.Debug(ctx, fmt.Sprintf("helmReleaseToState: Received Helm Release data: %+v", helmRelease))
-
+func helmReleaseToModel(helmRelease *marketplace.HelmRelease, model *helmReleaseResourceModel) diag.Diagnostics {
 	model.CreatedAt = types.StringValue(timestamp.Get(helmRelease.GetCreatedAt()))
 	model.ClusterID = types.StringValue(helmRelease.GetClusterId())
 	model.Name = types.StringValue(helmRelease.GetAppName())

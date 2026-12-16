@@ -118,7 +118,9 @@ func testAccK8sMarketplaceHelmRelease_basic(appName, versionID string) string {
 	deps := testAccKubernetesCluster()
 	return deps + fmt.Sprintf(`
 resource "yandex_kubernetes_marketplace_helm_release" "example" {
-  cluster_id = yandex_kubernetes_cluster.test.id
+  depends_on = [yandex_kubernetes_node_group.test]
+
+  cluster_id      = yandex_kubernetes_cluster.test.id
   product_version = "%s"
   name            = "%s"
   namespace       = "default"

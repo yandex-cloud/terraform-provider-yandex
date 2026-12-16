@@ -27,6 +27,11 @@ const (
 	defaultListSize       = 1000
 )
 
+type cloudRegistryIAMMemberFixture struct {
+	name    string
+	subject string
+}
+
 func importCloudRegistryIDFunc(registry *cloudregistry.Registry, role, member string) func(*terraform.State) (string, error) {
 	return func(s *terraform.State) (string, error) {
 		return registry.Id + "," + role + "," + member, nil
@@ -36,8 +41,14 @@ func importCloudRegistryIDFunc(registry *cloudregistry.Registry, role, member st
 func TestAccCloudRegistryIamMember_lifecycle(t *testing.T) {
 	var registry cloudregistry.Registry
 	registryName := acctest.RandomWithPrefix("tf-cloud-registry")
-	firstMember := "system:allUsers"
-	secondMember := "system:allAuthenticatedUsers"
+	firstMember := cloudRegistryIAMMemberFixture{
+		name:    "all_users",
+		subject: "system:allUsers",
+	}
+	secondMember := cloudRegistryIAMMemberFixture{
+		name:    "authenticated_users",
+		subject: "system:allAuthenticatedUsers",
+	}
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
@@ -47,12 +58,12 @@ func TestAccCloudRegistryIamMember_lifecycle(t *testing.T) {
 				Config: testAccCloudRegistryIamMemberConfig(registryName, cloudRegistryIamRole, firstMember, secondMember),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckCloudRegistryExists(cloudRegistryResource, &registry),
-					testAccCheckCloudRegistryIam(cloudRegistryResource, cloudRegistryIamRole, []string{firstMember, secondMember}),
+					testAccCheckCloudRegistryIam(cloudRegistryResource, cloudRegistryIamRole, []string{firstMember.subject, secondMember.subject}),
 				),
 			},
 			{
 				PreConfig: func() {
-					removeCloudRegistryRegistryIamMember(t, registry.Id, cloudRegistryIamRole, firstMember)
+					removeCloudRegistryRegistryIamMember(t, registry.Id, cloudRegistryIamRole, firstMember.subject)
 				},
 				Config:             testAccCloudRegistryIamMemberConfig(registryName, cloudRegistryIamRole, firstMember, secondMember),
 				PlanOnly:           true,
@@ -61,18 +72,18 @@ func TestAccCloudRegistryIamMember_lifecycle(t *testing.T) {
 			{
 				Config: testAccCloudRegistryIamMemberConfig(registryName, cloudRegistryIamRole, firstMember, secondMember),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryIam(cloudRegistryResource, cloudRegistryIamRole, []string{firstMember, secondMember}),
+					testAccCheckCloudRegistryIam(cloudRegistryResource, cloudRegistryIamRole, []string{firstMember.subject, secondMember.subject}),
 				),
 			},
 			{
 				Config: testAccCloudRegistryIamMemberConfig(registryName, cloudRegistryIamRole, secondMember),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryIam(cloudRegistryResource, cloudRegistryIamRole, []string{secondMember}),
+					testAccCheckCloudRegistryIam(cloudRegistryResource, cloudRegistryIamRole, []string{secondMember.subject}),
 				),
 			},
 			{
-				ResourceName:                         "yandex_cloudregistry_registry_iam_member.puller_0",
-				ImportStateIdFunc:                    importCloudRegistryIDFunc(&registry, cloudRegistryIamRole, secondMember),
+				ResourceName:                         "yandex_cloudregistry_registry_iam_member." + secondMember.name,
+				ImportStateIdFunc:                    importCloudRegistryIDFunc(&registry, cloudRegistryIamRole, secondMember.subject),
 				ImportState:                          true,
 				ImportStateVerify:                    true,
 				ImportStateVerifyIdentifierAttribute: "registry_id",
@@ -88,17 +99,17 @@ func TestAccCloudRegistryIamMember_lifecycle(t *testing.T) {
 	})
 }
 
-func testAccCloudRegistryIamMemberConfig(registryName, role string, members ...string) string {
+func testAccCloudRegistryIamMemberConfig(registryName, role string, members ...cloudRegistryIAMMemberFixture) string {
 	config := testAccCloudRegistry(registryName, "DOCKER", "LOCAL")
-	for i, member := range members {
+	for _, member := range members {
 		config += fmt.Sprintf(`
-resource "yandex_cloudregistry_registry_iam_member" "puller_%d" {
+resource "yandex_cloudregistry_registry_iam_member" %q {
   registry_id = yandex_cloudregistry_registry.test-registry.id
-  role        = "%s"
-  member      = "%s"
+  role        = %q
+  member      = %q
   sleep_after = 30
 }
-`, i, role, member)
+`, member.name, role, member.subject)
 	}
 	return config
 }
