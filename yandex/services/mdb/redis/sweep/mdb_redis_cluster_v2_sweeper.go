@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	redissdk "github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
+	redissdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/redis/v1"
 
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 

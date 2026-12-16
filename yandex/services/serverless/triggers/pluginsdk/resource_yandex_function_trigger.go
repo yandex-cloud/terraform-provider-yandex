@@ -12,7 +12,7 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/triggers/v1"
-	triggerssdk "github.com/yandex-cloud/go-sdk/services/serverless/triggers/v1"
+	triggerssdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/triggers/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"

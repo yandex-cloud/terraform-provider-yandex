@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	cloudrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudrouter/v1"
-	cloudrouterv1sdk "github.com/yandex-cloud/go-sdk/services/cloudrouter/v1"
+	cloudrouterv1sdk "github.com/yandex-cloud/go-sdk/v2/services/cloudrouter/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 	"google.golang.org/grpc"

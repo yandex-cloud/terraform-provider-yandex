@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
-	opensearchsdk "github.com/yandex-cloud/go-sdk/services/mdb/opensearch/v1"
+	opensearchsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/opensearch/v1"
 	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"

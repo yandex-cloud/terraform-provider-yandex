@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
-	ydbsdk "github.com/yandex-cloud/go-sdk/services/ydb/v1"
+	ydbsdk "github.com/yandex-cloud/go-sdk/v2/services/ydb/v1"
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )

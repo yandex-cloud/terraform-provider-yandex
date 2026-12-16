@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/spark/v1"
-	sparksdk "github.com/yandex-cloud/go-sdk/services/spark/v1"
+	sparksdk "github.com/yandex-cloud/go-sdk/v2/services/spark/v1"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )

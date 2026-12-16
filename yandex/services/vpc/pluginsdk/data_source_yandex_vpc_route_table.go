@@ -6,7 +6,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
-	vpcsdk "github.com/yandex-cloud/go-sdk/services/vpc/v1"
+	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"

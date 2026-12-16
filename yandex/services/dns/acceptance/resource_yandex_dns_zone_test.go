@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
-	dnssdk "github.com/yandex-cloud/go-sdk/services/dns/v1"
+	dnssdk "github.com/yandex-cloud/go-sdk/v2/services/dns/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/testfixtures"
 )

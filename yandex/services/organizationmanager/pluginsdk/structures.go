@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	organizationmanagersdk "github.com/yandex-cloud/go-sdk/services/organizationmanager/v1"
+	organizationmanagersdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 

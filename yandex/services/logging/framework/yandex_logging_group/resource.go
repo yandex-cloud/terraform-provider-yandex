@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	logging "github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
-	loggingv1sdk "github.com/yandex-cloud/go-sdk/services/logging/v1"
+	loggingv1sdk "github.com/yandex-cloud/go-sdk/v2/services/logging/v1"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"

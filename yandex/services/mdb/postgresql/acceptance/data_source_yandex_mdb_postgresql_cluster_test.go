@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
+	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
 
 	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
 

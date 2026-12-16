@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	dataspheresdk "github.com/yandex-cloud/go-sdk/services/datasphere/v2"
+	dataspheresdk "github.com/yandex-cloud/go-sdk/v2/services/datasphere/v2"
 
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"

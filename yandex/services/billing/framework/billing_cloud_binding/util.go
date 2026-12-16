@@ -10,8 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
-	billingsdk "github.com/yandex-cloud/go-sdk/services/billing/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	billingsdk "github.com/yandex-cloud/go-sdk/v2/services/billing/v1"
 )
 
 type InstanceID struct {

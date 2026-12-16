@@ -20,7 +20,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	greenplumsdk "github.com/yandex-cloud/go-sdk/services/mdb/greenplum/v1"
+	greenplumsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/greenplum/v1"
 
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"

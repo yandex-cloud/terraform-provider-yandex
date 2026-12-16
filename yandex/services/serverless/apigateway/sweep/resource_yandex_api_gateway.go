@@ -6,7 +6,7 @@ import (
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/apigateway/v1"
-	apigatewaysdk "github.com/yandex-cloud/go-sdk/services/serverless/apigateway/v1"
+	apigatewaysdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/apigateway/v1"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	svc_api_gateway "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/apigateway/pluginsdk"

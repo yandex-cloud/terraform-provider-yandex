@@ -3,7 +3,7 @@ package mdb_mongodb_user_test
 import (
 	"context"
 	"fmt"
-	"github.com/yandex-cloud/go-sdk/services/mdb/mongodb/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/mdb/mongodb/v1"
 	"regexp"
 	"testing"
 

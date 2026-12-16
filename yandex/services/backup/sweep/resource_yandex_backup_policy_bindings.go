@@ -6,7 +6,7 @@ import (
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	backuppb "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
-	backupsdk "github.com/yandex-cloud/go-sdk/services/backup/v1"
+	backupsdk "github.com/yandex-cloud/go-sdk/v2/services/backup/v1"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"

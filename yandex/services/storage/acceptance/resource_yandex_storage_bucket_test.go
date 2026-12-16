@@ -1,7 +1,7 @@
 package acceptance
 
 import (
-	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
+	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	iamfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testfixtures"

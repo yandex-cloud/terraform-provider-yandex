@@ -3,7 +3,7 @@ package mdb_clickhouse_user_test
 import (
 	"context"
 	"fmt"
-	"github.com/yandex-cloud/go-sdk/services/mdb/clickhouse/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/mdb/clickhouse/v1"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"

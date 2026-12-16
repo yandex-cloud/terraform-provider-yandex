@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	triggers "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/triggers/v2"
-	triggersv2sdk "github.com/yandex-cloud/go-sdk/services/serverless/triggers/v2"
+	triggersv2sdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/triggers/v2"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 	"google.golang.org/grpc"

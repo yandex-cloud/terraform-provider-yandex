@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
-	cdnsdk "github.com/yandex-cloud/go-sdk/services/cdn/v1"
+	cdnsdk "github.com/yandex-cloud/go-sdk/v2/services/cdn/v1"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"

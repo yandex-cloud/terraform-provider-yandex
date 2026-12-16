@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/gitlab/v1"
-	gitlabsdk "github.com/yandex-cloud/go-sdk/services/gitlab/v1"
+	gitlabsdk "github.com/yandex-cloud/go-sdk/v2/services/gitlab/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	config "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 	"google.golang.org/genproto/protobuf/field_mask"

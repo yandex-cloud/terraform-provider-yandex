@@ -3,7 +3,7 @@ package acceptance
 import (
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
-	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
+	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
 
 	"context"
 	"errors"
@@ -27,9 +27,9 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 
-	mysqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
+	mysqlsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mysql/v1"
 
-	vpcsdk "github.com/yandex-cloud/go-sdk/services/vpc/v1"
+	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
 
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 

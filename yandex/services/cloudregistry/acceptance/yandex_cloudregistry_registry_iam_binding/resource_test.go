@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
-	cloudregistrysdk "github.com/yandex-cloud/go-sdk/services/cloudregistry/v1"
+	cloudregistrysdk "github.com/yandex-cloud/go-sdk/v2/services/cloudregistry/v1"
 	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"

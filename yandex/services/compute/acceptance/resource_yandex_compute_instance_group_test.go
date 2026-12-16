@@ -12,7 +12,7 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1/instancegroup"
-	instancegroupsdk "github.com/yandex-cloud/go-sdk/services/compute/v1/instancegroup"
+	instancegroupsdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1/instancegroup"
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )

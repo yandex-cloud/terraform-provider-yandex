@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
-	mysqlv1sdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
+	mysqlv1sdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mysql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/resourceid"

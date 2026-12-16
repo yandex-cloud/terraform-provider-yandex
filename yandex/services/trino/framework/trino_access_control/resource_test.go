@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/yandex-cloud/go-sdk/services/trino/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/trino/v1"
 	"os"
 	"testing"
 	"text/template"

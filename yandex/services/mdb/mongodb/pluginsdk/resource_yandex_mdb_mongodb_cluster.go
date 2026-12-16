@@ -17,7 +17,7 @@ import (
 	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	mongodbsdk "github.com/yandex-cloud/go-sdk/services/mdb/mongodb/v1"
+	mongodbsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mongodb/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 

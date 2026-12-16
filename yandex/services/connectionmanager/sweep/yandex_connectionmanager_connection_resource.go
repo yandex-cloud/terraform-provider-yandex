@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	connectionmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/connectionmanager/v1"
-	connectionmanagerv1sdk "github.com/yandex-cloud/go-sdk/services/connectionmanager/v1"
+	connectionmanagerv1sdk "github.com/yandex-cloud/go-sdk/v2/services/connectionmanager/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 )

@@ -6,8 +6,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
-	trinosdk "github.com/yandex-cloud/go-sdk/services/trino/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	trinosdk "github.com/yandex-cloud/go-sdk/v2/services/trino/v1"
 	"google.golang.org/grpc/codes"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"

@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	maintenance "github.com/yandex-cloud/go-genproto/yandex/cloud/maintenance/v2"
-	kafkav1sdk "github.com/yandex-cloud/go-sdk/services/mdb/kafka/v1"
+	kafkav1sdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/kafka/v1"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"

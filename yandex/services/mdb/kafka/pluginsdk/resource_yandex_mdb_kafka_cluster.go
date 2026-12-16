@@ -17,7 +17,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	kafkasdk "github.com/yandex-cloud/go-sdk/services/mdb/kafka/v1"
+	kafkasdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/kafka/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 

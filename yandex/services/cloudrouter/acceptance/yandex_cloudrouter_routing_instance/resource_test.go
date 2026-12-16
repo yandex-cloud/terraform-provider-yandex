@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	cloudrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudrouter/v1"
-	cloudroutersdk "github.com/yandex-cloud/go-sdk/services/cloudrouter/v1"
+	cloudroutersdk "github.com/yandex-cloud/go-sdk/v2/services/cloudrouter/v1"
 	yandexframework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/providermux"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex"

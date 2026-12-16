@@ -21,7 +21,7 @@ import (
 
 	mdbv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
 
-	mysqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
+	mysqlsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mysql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/hashcode"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"

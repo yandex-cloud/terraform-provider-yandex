@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
-	eventrouterv1sdk "github.com/yandex-cloud/go-sdk/services/serverless/eventrouter/v1"
+	eventrouterv1sdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/eventrouter/v1"
 	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"

@@ -6,8 +6,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
-	opensearchsdk "github.com/yandex-cloud/go-sdk/services/mdb/opensearch/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	opensearchsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/opensearch/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 	"google.golang.org/grpc/codes"

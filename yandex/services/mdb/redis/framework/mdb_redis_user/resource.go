@@ -3,7 +3,7 @@ package mdb_redis_user
 import (
 	"context"
 	"fmt"
-	"github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/mdb/redis/v1"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"

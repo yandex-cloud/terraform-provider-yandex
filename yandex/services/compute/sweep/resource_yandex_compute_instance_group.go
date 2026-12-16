@@ -8,7 +8,7 @@ import (
 	"google.golang.org/genproto/protobuf/field_mask"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1/instancegroup"
-	instancegroupsdk "github.com/yandex-cloud/go-sdk/services/compute/v1/instancegroup"
+	instancegroupsdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1/instancegroup"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	iamsweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sweep"

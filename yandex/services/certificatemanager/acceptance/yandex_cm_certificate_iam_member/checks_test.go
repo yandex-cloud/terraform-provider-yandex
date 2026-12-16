@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/certificatemanager/v1"
-	cm1sdk "github.com/yandex-cloud/go-sdk/services/certificatemanager/v1"
+	cm1sdk "github.com/yandex-cloud/go-sdk/v2/services/certificatemanager/v1"
 	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )

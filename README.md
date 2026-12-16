@@ -7,10 +7,12 @@ Requirements
 ------------
 
 - [Terraform](https://www.terraform.io/downloads.html) 0.12+
-- [Go](https://golang.org/doc/install) 1.21 (to build the provider plugin)
+- [Go](https://go.dev/doc/install) as specified in [go.mod](go.mod) or later (to build the provider plugin)
 
 Building The Provider
 ---------------------
+
+Build with the dependencies in `vendor/`. The release pipeline generates the Go SDK and `go-genproto` from the same API revision. Their `-tf.` versions are local to the release build. Import service clients from the single `github.com/yandex-cloud/go-sdk/v2` module, for example `github.com/yandex-cloud/go-sdk/v2/services/compute/v1`.
 
 Clone repository to: `$GOPATH/src/github.com/yandex-cloud/terraform-provider-yandex`
 

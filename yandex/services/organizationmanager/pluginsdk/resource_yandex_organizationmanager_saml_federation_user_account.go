@@ -12,9 +12,9 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/saml"
-	organizationmanagersdk "github.com/yandex-cloud/go-sdk/services/organizationmanager/v1"
-	samlsdk "github.com/yandex-cloud/go-sdk/services/organizationmanager/v1/saml"
 	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
+	organizationmanagersdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1"
+	samlsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/saml"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )

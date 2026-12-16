@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	kms "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricsignature"
-	asymmetricsignaturesdk "github.com/yandex-cloud/go-sdk/services/kms/v1/asymmetricsignature"
+	asymmetricsignaturesdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1/asymmetricsignature"
 	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )

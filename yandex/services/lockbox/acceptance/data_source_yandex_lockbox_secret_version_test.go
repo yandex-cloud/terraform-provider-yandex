@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/lockbox/v1"
-	lockboxsdk "github.com/yandex-cloud/go-sdk/services/lockbox/v1"
+	lockboxsdk "github.com/yandex-cloud/go-sdk/v2/services/lockbox/v1"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"

@@ -9,8 +9,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
-	spqrsdk "github.com/yandex-cloud/go-sdk/services/mdb/spqr/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	spqrsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/spqr/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"
 )
 

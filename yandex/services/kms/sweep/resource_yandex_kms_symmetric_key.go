@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1"
-	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
+	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"

@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
-	billingsdk "github.com/yandex-cloud/go-sdk/services/billing/v1"
+	billingsdk "github.com/yandex-cloud/go-sdk/v2/services/billing/v1"
 	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	yandex_billing_cloud_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/billing/framework/billing_cloud_binding"

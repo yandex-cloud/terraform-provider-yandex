@@ -13,7 +13,7 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	kms "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricsignature"
-	kmssignaturesdk "github.com/yandex-cloud/go-sdk/services/kms/v1/asymmetricsignature"
+	kmssignaturesdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1/asymmetricsignature"
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_kms "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/pluginsdk"
 )

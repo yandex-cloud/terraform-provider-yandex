@@ -10,7 +10,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
-	greenplumsdk "github.com/yandex-cloud/go-sdk/services/mdb/greenplum/v1"
+	greenplumsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/greenplum/v1"
 
 	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
 	"google.golang.org/genproto/protobuf/field_mask"

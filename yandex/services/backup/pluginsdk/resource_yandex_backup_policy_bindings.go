@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	backuppb "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
-	backupsdk "github.com/yandex-cloud/go-sdk/services/backup/v1"
+	backupsdk "github.com/yandex-cloud/go-sdk/v2/services/backup/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"

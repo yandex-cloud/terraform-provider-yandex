@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/metastore/v1"
-	metastoresdk "github.com/yandex-cloud/go-sdk/services/metastore/v1"
+	metastoresdk "github.com/yandex-cloud/go-sdk/v2/services/metastore/v1"
 	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"

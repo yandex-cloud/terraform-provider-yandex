@@ -11,7 +11,7 @@ import (
 
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
-	kmssdk "github.com/yandex-cloud/go-sdk/services/kms/v1"
+	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
 
 	"github.com/golang/mock/gomock"
 	"github.com/golang/protobuf/ptypes/wrappers"
@@ -32,7 +32,7 @@ import (
 
 	ctyjson "github.com/hashicorp/go-cty/cty/json"
 	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
-	kafkasdk "github.com/yandex-cloud/go-sdk/services/mdb/kafka/v1"
+	kafkasdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/kafka/v1"
 
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/kafka/mocks"

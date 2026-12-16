@@ -11,7 +11,7 @@ import (
 	"google.golang.org/genproto/protobuf/field_mask"
 
 	afv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/airflow/v1"
-	airflowsdk "github.com/yandex-cloud/go-sdk/services/airflow/v1"
+	airflowsdk "github.com/yandex-cloud/go-sdk/v2/services/airflow/v1"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"

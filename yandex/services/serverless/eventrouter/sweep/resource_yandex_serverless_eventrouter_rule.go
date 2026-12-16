@@ -6,7 +6,7 @@ import (
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
-	eventroutersdk "github.com/yandex-cloud/go-sdk/services/serverless/eventrouter/v1"
+	eventroutersdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/eventrouter/v1"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	svc_eventrouter "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/eventrouter/pluginsdk"

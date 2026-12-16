@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
-	containerregistryv1sdk "github.com/yandex-cloud/go-sdk/services/containerregistry/v1"
+	containerregistryv1sdk "github.com/yandex-cloud/go-sdk/v2/services/containerregistry/v1"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"

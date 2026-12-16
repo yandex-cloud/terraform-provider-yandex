@@ -10,8 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
-	dnsv1sdk "github.com/yandex-cloud/go-sdk/services/dns/v1"
-	vpcv1sdk "github.com/yandex-cloud/go-sdk/services/vpc/v1"
+	dnsv1sdk "github.com/yandex-cloud/go-sdk/v2/services/dns/v1"
+	vpcv1sdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
 	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )

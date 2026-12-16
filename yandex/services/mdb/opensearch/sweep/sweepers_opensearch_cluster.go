@@ -11,7 +11,7 @@ import (
 	"google.golang.org/genproto/protobuf/field_mask"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
-	opensearchsdk "github.com/yandex-cloud/go-sdk/services/mdb/opensearch/v1"
+	opensearchsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/opensearch/v1"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"

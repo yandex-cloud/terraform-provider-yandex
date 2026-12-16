@@ -3,7 +3,7 @@ package trino_catalog
 import (
 	"context"
 	"fmt"
-	"github.com/yandex-cloud/go-sdk/services/trino/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/trino/v1"
 	"time"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"

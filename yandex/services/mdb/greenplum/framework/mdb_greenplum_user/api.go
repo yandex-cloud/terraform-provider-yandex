@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/yandex-cloud/go-sdk/services/mdb/greenplum/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/mdb/greenplum/v1"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"

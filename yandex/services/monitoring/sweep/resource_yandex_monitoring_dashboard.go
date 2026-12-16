@@ -6,7 +6,7 @@ import (
 
 	"github.com/hashicorp/go-multierror"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/monitoring/v3"
-	monitoringsdk "github.com/yandex-cloud/go-sdk/services/monitoring/v3"
+	monitoringsdk "github.com/yandex-cloud/go-sdk/v2/services/monitoring/v3"
 	"google.golang.org/grpc/codes"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"

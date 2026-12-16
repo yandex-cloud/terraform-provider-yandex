@@ -6,8 +6,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/metastore/v1"
-	metastoresdk "github.com/yandex-cloud/go-sdk/services/metastore/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	metastoresdk "github.com/yandex-cloud/go-sdk/v2/services/metastore/v1"
 	"google.golang.org/grpc/codes"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"

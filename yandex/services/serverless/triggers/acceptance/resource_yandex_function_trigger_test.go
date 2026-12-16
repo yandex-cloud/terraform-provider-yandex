@@ -16,7 +16,7 @@ import (
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/functions/v1"
-	triggerssdk "github.com/yandex-cloud/go-sdk/services/serverless/triggers/v1"
+	triggerssdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/triggers/v1"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"

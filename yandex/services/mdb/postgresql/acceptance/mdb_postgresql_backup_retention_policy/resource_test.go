@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
-	postgresqlv1sdk "github.com/yandex-cloud/go-sdk/services/mdb/postgresql/v1"
+	postgresqlv1sdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/postgresql/v1"
 	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )

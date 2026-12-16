@@ -13,7 +13,7 @@ import (
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 	"google.golang.org/genproto/protobuf/field_mask"
 
-	dataprocsdk "github.com/yandex-cloud/go-sdk/services/dataproc/v1"
+	dataprocsdk "github.com/yandex-cloud/go-sdk/v2/services/dataproc/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"

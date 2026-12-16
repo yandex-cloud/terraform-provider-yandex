@@ -3,7 +3,7 @@ package mdb_sharded_postgresql_shard
 import (
 	"context"
 	"fmt"
-	"github.com/yandex-cloud/go-sdk/services/mdb/spqr/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/mdb/spqr/v1"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"

@@ -3,7 +3,7 @@ package mdb_clickhouse_database_test
 import (
 	"context"
 	"fmt"
-	"github.com/yandex-cloud/go-sdk/services/mdb/clickhouse/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/mdb/clickhouse/v1"
 	"sort"
 	"testing"
 

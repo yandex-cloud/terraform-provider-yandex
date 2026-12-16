@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-multierror"
-	triggerssdk "github.com/yandex-cloud/go-sdk/services/serverless/triggers/v1"
+	triggerssdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/triggers/v1"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 

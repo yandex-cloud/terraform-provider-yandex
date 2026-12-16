@@ -5,8 +5,8 @@ import (
 
 	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	operationpb "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	postgresqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/postgresql/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	postgresqlsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/postgresql/v1"
 )
 
 // requestPostgreSQLDatabaseUpdate starts the operation through genproto so the

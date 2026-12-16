@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/stretchr/testify/require"
 	trinov1 "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
-	trinosdk "github.com/yandex-cloud/go-sdk/services/trino/v1"
+	trinosdk "github.com/yandex-cloud/go-sdk/v2/services/trino/v1"
 	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/trino/framework/trino_cluster"

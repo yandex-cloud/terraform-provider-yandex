@@ -5,8 +5,8 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/datasphere/v2"
 	operationpb "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	dataspheresdk "github.com/yandex-cloud/go-sdk/services/datasphere/v2"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	dataspheresdk "github.com/yandex-cloud/go-sdk/v2/services/datasphere/v2"
 )
 
 func requestCreateCommunity(ctx context.Context, sdk *ycsdk.SDK, req *datasphere.CreateCommunityRequest) (*operationpb.Operation, error) {

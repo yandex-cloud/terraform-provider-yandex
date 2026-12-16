@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/monitoring/v3"
-	monitoringsdk "github.com/yandex-cloud/go-sdk/services/monitoring/v3"
+	monitoringsdk "github.com/yandex-cloud/go-sdk/v2/services/monitoring/v3"
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 

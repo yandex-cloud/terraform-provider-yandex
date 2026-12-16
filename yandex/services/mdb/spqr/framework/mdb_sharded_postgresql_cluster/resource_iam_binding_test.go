@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	spqrsdk "github.com/yandex-cloud/go-sdk/services/mdb/spqr/v1"
+	spqrsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/spqr/v1"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"

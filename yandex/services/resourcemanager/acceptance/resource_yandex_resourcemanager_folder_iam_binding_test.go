@@ -14,7 +14,7 @@ import (
 
 	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
 
-	resourcemanagersdk "github.com/yandex-cloud/go-sdk/services/resourcemanager/v1"
+	resourcemanagersdk "github.com/yandex-cloud/go-sdk/v2/services/resourcemanager/v1"
 
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 

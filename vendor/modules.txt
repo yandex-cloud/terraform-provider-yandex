@@ -1272,149 +1272,6 @@ github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1
 github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1/privatelink
 github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1
 github.com/yandex-cloud/go-genproto/yandex/cloud/ytsaurus/v1
-# github.com/yandex-cloud/go-sdk/services/airflow v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/airflow/v1
-# github.com/yandex-cloud/go-sdk/services/apploadbalancer v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/apploadbalancer/v1
-# github.com/yandex-cloud/go-sdk/services/audittrails v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/audittrails/v1
-# github.com/yandex-cloud/go-sdk/services/backup v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/backup/v1
-# github.com/yandex-cloud/go-sdk/services/billing v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/billing/v1
-# github.com/yandex-cloud/go-sdk/services/cdn v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/cdn/v1
-# github.com/yandex-cloud/go-sdk/services/certificatemanager v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/certificatemanager/v1
-# github.com/yandex-cloud/go-sdk/services/cic v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/cic/v1
-# github.com/yandex-cloud/go-sdk/services/cloudregistry v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/cloudregistry/v1
-# github.com/yandex-cloud/go-sdk/services/cloudrouter v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/cloudrouter/v1
-# github.com/yandex-cloud/go-sdk/services/compute v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/compute/v1
-github.com/yandex-cloud/go-sdk/services/compute/v1/instancegroup
-# github.com/yandex-cloud/go-sdk/services/connectionmanager v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/connectionmanager/v1
-# github.com/yandex-cloud/go-sdk/services/containerregistry v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/containerregistry/v1
-# github.com/yandex-cloud/go-sdk/services/datacatalog v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/datacatalog/v1
-# github.com/yandex-cloud/go-sdk/services/dataproc v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/dataproc/v1
-# github.com/yandex-cloud/go-sdk/services/datasphere v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/datasphere/v2
-# github.com/yandex-cloud/go-sdk/services/datatransfer v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/datatransfer/v1
-# github.com/yandex-cloud/go-sdk/services/dns v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/dns/v1
-# github.com/yandex-cloud/go-sdk/services/gitlab v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/gitlab/v1
-# github.com/yandex-cloud/go-sdk/services/k8s v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/k8s/marketplace/v1
-github.com/yandex-cloud/go-sdk/services/k8s/v1
-# github.com/yandex-cloud/go-sdk/services/kms v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/kms/v1
-github.com/yandex-cloud/go-sdk/services/kms/v1/asymmetricencryption
-github.com/yandex-cloud/go-sdk/services/kms/v1/asymmetricsignature
-# github.com/yandex-cloud/go-sdk/services/loadbalancer v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/loadbalancer/v1
-# github.com/yandex-cloud/go-sdk/services/lockbox v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/lockbox/v1
-# github.com/yandex-cloud/go-sdk/services/logging v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/logging/v1
-# github.com/yandex-cloud/go-sdk/services/mdb v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/mdb/clickhouse/v1
-github.com/yandex-cloud/go-sdk/services/mdb/greenplum/v1
-github.com/yandex-cloud/go-sdk/services/mdb/kafka/v1
-github.com/yandex-cloud/go-sdk/services/mdb/mongodb/v1
-github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1
-github.com/yandex-cloud/go-sdk/services/mdb/opensearch/v1
-github.com/yandex-cloud/go-sdk/services/mdb/postgresql/v1
-github.com/yandex-cloud/go-sdk/services/mdb/redis/v1
-github.com/yandex-cloud/go-sdk/services/mdb/spqr/v1
-# github.com/yandex-cloud/go-sdk/services/metastore v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/metastore/v1
-# github.com/yandex-cloud/go-sdk/services/monitoring v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/monitoring/v3
-# github.com/yandex-cloud/go-sdk/services/organizationmanager v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/organizationmanager/v1
-github.com/yandex-cloud/go-sdk/services/organizationmanager/v1/idp
-github.com/yandex-cloud/go-sdk/services/organizationmanager/v1/idp/application/linked
-github.com/yandex-cloud/go-sdk/services/organizationmanager/v1/idp/application/oauth
-github.com/yandex-cloud/go-sdk/services/organizationmanager/v1/idp/application/saml
-github.com/yandex-cloud/go-sdk/services/organizationmanager/v1/policy
-github.com/yandex-cloud/go-sdk/services/organizationmanager/v1/saml
-# github.com/yandex-cloud/go-sdk/services/resourcemanager v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/resourcemanager/v1
-# github.com/yandex-cloud/go-sdk/services/serverless v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/serverless/apigateway/v1
-github.com/yandex-cloud/go-sdk/services/serverless/containers/v1
-github.com/yandex-cloud/go-sdk/services/serverless/eventrouter/v1
-github.com/yandex-cloud/go-sdk/services/serverless/functions/v1
-github.com/yandex-cloud/go-sdk/services/serverless/triggers/v1
-github.com/yandex-cloud/go-sdk/services/serverless/triggers/v2
-github.com/yandex-cloud/go-sdk/services/serverless/workflows/v1
-# github.com/yandex-cloud/go-sdk/services/smartcaptcha v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/smartcaptcha/v1
-# github.com/yandex-cloud/go-sdk/services/smartwebsecurity v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/smartwebsecurity/v1
-github.com/yandex-cloud/go-sdk/services/smartwebsecurity/v1/advanced_rate_limiter
-github.com/yandex-cloud/go-sdk/services/smartwebsecurity/v1/load_balancer
-github.com/yandex-cloud/go-sdk/services/smartwebsecurity/v1/match_list
-github.com/yandex-cloud/go-sdk/services/smartwebsecurity/v1/waf
-# github.com/yandex-cloud/go-sdk/services/spark v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/spark/v1
-# github.com/yandex-cloud/go-sdk/services/storage v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/storage/v1
-# github.com/yandex-cloud/go-sdk/services/trino v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/trino/v1
-# github.com/yandex-cloud/go-sdk/services/vpc v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/vpc/v1
-github.com/yandex-cloud/go-sdk/services/vpc/v1/privatelink
-# github.com/yandex-cloud/go-sdk/services/ydb v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/ydb/v1
-# github.com/yandex-cloud/go-sdk/services/ytsaurus v0.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
-## explicit; go 1.26.10
-github.com/yandex-cloud/go-sdk/services/ytsaurus/v1
 # github.com/yandex-cloud/go-sdk/v2 v2.0.0-tf.c6a71a4c9f31fb19884b12469c7455dd846954c7
 ## explicit; go 1.26.10
 github.com/yandex-cloud/go-sdk/v2
@@ -1436,12 +1293,79 @@ github.com/yandex-cloud/go-sdk/v2/pkg/transport/middleware/authentication
 github.com/yandex-cloud/go-sdk/v2/pkg/transport/middleware/grpcdebug
 github.com/yandex-cloud/go-sdk/v2/pkg/transport/middleware/idempotency
 github.com/yandex-cloud/go-sdk/v2/pkg/transport/middleware/requestid
+github.com/yandex-cloud/go-sdk/v2/services/airflow/v1
+github.com/yandex-cloud/go-sdk/v2/services/apploadbalancer/v1
+github.com/yandex-cloud/go-sdk/v2/services/audittrails/v1
+github.com/yandex-cloud/go-sdk/v2/services/backup/v1
+github.com/yandex-cloud/go-sdk/v2/services/billing/v1
+github.com/yandex-cloud/go-sdk/v2/services/cdn/v1
+github.com/yandex-cloud/go-sdk/v2/services/certificatemanager/v1
+github.com/yandex-cloud/go-sdk/v2/services/cic/v1
+github.com/yandex-cloud/go-sdk/v2/services/cloudregistry/v1
+github.com/yandex-cloud/go-sdk/v2/services/cloudrouter/v1
+github.com/yandex-cloud/go-sdk/v2/services/compute/v1
+github.com/yandex-cloud/go-sdk/v2/services/compute/v1/instancegroup
+github.com/yandex-cloud/go-sdk/v2/services/connectionmanager/v1
+github.com/yandex-cloud/go-sdk/v2/services/containerregistry/v1
+github.com/yandex-cloud/go-sdk/v2/services/datacatalog/v1
+github.com/yandex-cloud/go-sdk/v2/services/dataproc/v1
+github.com/yandex-cloud/go-sdk/v2/services/datasphere/v2
+github.com/yandex-cloud/go-sdk/v2/services/datatransfer/v1
+github.com/yandex-cloud/go-sdk/v2/services/dns/v1
 github.com/yandex-cloud/go-sdk/v2/services/endpoint
 github.com/yandex-cloud/go-sdk/v2/services/endpoints
+github.com/yandex-cloud/go-sdk/v2/services/gitlab/v1
 github.com/yandex-cloud/go-sdk/v2/services/iam/v1
 github.com/yandex-cloud/go-sdk/v2/services/iam/v1/awscompatibility
 github.com/yandex-cloud/go-sdk/v2/services/iam/v1/workload
 github.com/yandex-cloud/go-sdk/v2/services/iam/v1/workload/oidc
+github.com/yandex-cloud/go-sdk/v2/services/k8s/marketplace/v1
+github.com/yandex-cloud/go-sdk/v2/services/k8s/v1
+github.com/yandex-cloud/go-sdk/v2/services/kms/v1
+github.com/yandex-cloud/go-sdk/v2/services/kms/v1/asymmetricencryption
+github.com/yandex-cloud/go-sdk/v2/services/kms/v1/asymmetricsignature
+github.com/yandex-cloud/go-sdk/v2/services/loadbalancer/v1
+github.com/yandex-cloud/go-sdk/v2/services/lockbox/v1
+github.com/yandex-cloud/go-sdk/v2/services/logging/v1
+github.com/yandex-cloud/go-sdk/v2/services/mdb/clickhouse/v1
+github.com/yandex-cloud/go-sdk/v2/services/mdb/greenplum/v1
+github.com/yandex-cloud/go-sdk/v2/services/mdb/kafka/v1
+github.com/yandex-cloud/go-sdk/v2/services/mdb/mongodb/v1
+github.com/yandex-cloud/go-sdk/v2/services/mdb/mysql/v1
+github.com/yandex-cloud/go-sdk/v2/services/mdb/opensearch/v1
+github.com/yandex-cloud/go-sdk/v2/services/mdb/postgresql/v1
+github.com/yandex-cloud/go-sdk/v2/services/mdb/redis/v1
+github.com/yandex-cloud/go-sdk/v2/services/mdb/spqr/v1
+github.com/yandex-cloud/go-sdk/v2/services/metastore/v1
+github.com/yandex-cloud/go-sdk/v2/services/monitoring/v3
+github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1
+github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp
+github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp/application/linked
+github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp/application/oauth
+github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp/application/saml
+github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/policy
+github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/saml
+github.com/yandex-cloud/go-sdk/v2/services/resourcemanager/v1
+github.com/yandex-cloud/go-sdk/v2/services/serverless/apigateway/v1
+github.com/yandex-cloud/go-sdk/v2/services/serverless/containers/v1
+github.com/yandex-cloud/go-sdk/v2/services/serverless/eventrouter/v1
+github.com/yandex-cloud/go-sdk/v2/services/serverless/functions/v1
+github.com/yandex-cloud/go-sdk/v2/services/serverless/triggers/v1
+github.com/yandex-cloud/go-sdk/v2/services/serverless/triggers/v2
+github.com/yandex-cloud/go-sdk/v2/services/serverless/workflows/v1
+github.com/yandex-cloud/go-sdk/v2/services/smartcaptcha/v1
+github.com/yandex-cloud/go-sdk/v2/services/smartwebsecurity/v1
+github.com/yandex-cloud/go-sdk/v2/services/smartwebsecurity/v1/advanced_rate_limiter
+github.com/yandex-cloud/go-sdk/v2/services/smartwebsecurity/v1/load_balancer
+github.com/yandex-cloud/go-sdk/v2/services/smartwebsecurity/v1/match_list
+github.com/yandex-cloud/go-sdk/v2/services/smartwebsecurity/v1/waf
+github.com/yandex-cloud/go-sdk/v2/services/spark/v1
+github.com/yandex-cloud/go-sdk/v2/services/storage/v1
+github.com/yandex-cloud/go-sdk/v2/services/trino/v1
+github.com/yandex-cloud/go-sdk/v2/services/vpc/v1
+github.com/yandex-cloud/go-sdk/v2/services/vpc/v1/privatelink
+github.com/yandex-cloud/go-sdk/v2/services/ydb/v1
+github.com/yandex-cloud/go-sdk/v2/services/ytsaurus/v1
 # github.com/ydb-platform/terraform-provider-ydb v0.0.29
 ## explicit; go 1.22.5
 github.com/ydb-platform/terraform-provider-ydb/internal/helpers

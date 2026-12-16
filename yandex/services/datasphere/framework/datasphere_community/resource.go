@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/datasphere/v2"
-	dataspheresdk "github.com/yandex-cloud/go-sdk/services/datasphere/v2"
+	dataspheresdk "github.com/yandex-cloud/go-sdk/v2/services/datasphere/v2"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/operationcompat"

@@ -2,7 +2,7 @@ package mdb_mongodb_user
 
 import (
 	"context"
-	"github.com/yandex-cloud/go-sdk/services/mdb/mongodb/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/mdb/mongodb/v1"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"

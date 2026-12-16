@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
-	greenplumv1sdk "github.com/yandex-cloud/go-sdk/services/mdb/greenplum/v1"
+	greenplumv1sdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/greenplum/v1"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 	"google.golang.org/grpc"

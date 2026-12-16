@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/stretchr/testify/require"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/metastore/v1"
-	metastoresdk "github.com/yandex-cloud/go-sdk/services/metastore/v1"
+	metastoresdk "github.com/yandex-cloud/go-sdk/v2/services/metastore/v1"
 	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )

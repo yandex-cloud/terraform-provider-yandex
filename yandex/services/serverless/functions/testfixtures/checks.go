@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/functions/v1"
-	functionssdk "github.com/yandex-cloud/go-sdk/services/serverless/functions/v1"
+	functionssdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/functions/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 

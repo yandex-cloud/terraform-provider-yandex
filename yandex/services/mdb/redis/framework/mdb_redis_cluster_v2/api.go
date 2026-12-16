@@ -3,7 +3,7 @@ package mdb_redis_cluster_v2
 import (
 	"context"
 	"fmt"
-	"github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/mdb/redis/v1"
 	"log"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"

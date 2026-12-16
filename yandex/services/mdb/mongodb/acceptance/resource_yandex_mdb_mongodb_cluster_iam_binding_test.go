@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
-	mongodbsdk "github.com/yandex-cloud/go-sdk/services/mdb/mongodb/v1"
+	mongodbsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mongodb/v1"
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )

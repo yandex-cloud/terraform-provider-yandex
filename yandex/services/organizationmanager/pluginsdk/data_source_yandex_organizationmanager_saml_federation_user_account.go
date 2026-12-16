@@ -6,7 +6,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/saml"
-	samlsdk "github.com/yandex-cloud/go-sdk/services/organizationmanager/v1/saml"
+	samlsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/saml"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 

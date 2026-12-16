@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	maintenance "github.com/yandex-cloud/go-genproto/yandex/cloud/maintenance/v2"
-	sparkv1sdk "github.com/yandex-cloud/go-sdk/services/spark/v1"
+	sparkv1sdk "github.com/yandex-cloud/go-sdk/v2/services/spark/v1"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"

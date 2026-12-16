@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/loadbalancer/v1"
-	loadbalancersdk "github.com/yandex-cloud/go-sdk/services/loadbalancer/v1"
+	loadbalancersdk "github.com/yandex-cloud/go-sdk/v2/services/loadbalancer/v1"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"

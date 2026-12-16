@@ -12,7 +12,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
 
-	functionssdk "github.com/yandex-cloud/go-sdk/services/serverless/functions/v1"
+	functionssdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/functions/v1"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 

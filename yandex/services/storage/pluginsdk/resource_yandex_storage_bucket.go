@@ -25,7 +25,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	storagepb "github.com/yandex-cloud/go-genproto/yandex/cloud/storage/v1"
 
-	storagesdk "github.com/yandex-cloud/go-sdk/services/storage/v1"
+	storagesdk "github.com/yandex-cloud/go-sdk/v2/services/storage/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/hashcode"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/encoding/protojson"

@@ -3,7 +3,7 @@ package mdb_redis_user_test
 import (
 	"context"
 	"fmt"
-	"github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/mdb/redis/v1"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"

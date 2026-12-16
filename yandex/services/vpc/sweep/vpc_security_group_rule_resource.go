@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	vpcsdk "github.com/yandex-cloud/go-sdk/services/vpc/v1"
+	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
 
 	"github.com/hashicorp/go-multierror"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"

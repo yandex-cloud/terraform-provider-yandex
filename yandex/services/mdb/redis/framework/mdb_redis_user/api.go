@@ -2,7 +2,7 @@ package mdb_redis_user
 
 import (
 	"context"
-	"github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/mdb/redis/v1"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"

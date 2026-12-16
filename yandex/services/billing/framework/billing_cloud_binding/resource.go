@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
-	billingsdk "github.com/yandex-cloud/go-sdk/services/billing/v1"
+	billingsdk "github.com/yandex-cloud/go-sdk/v2/services/billing/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 )

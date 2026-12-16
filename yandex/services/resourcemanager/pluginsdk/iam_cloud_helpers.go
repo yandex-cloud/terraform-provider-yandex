@@ -3,7 +3,7 @@ package pluginsdk
 import (
 	"fmt"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/resourcemanager/v1"
-	resourcemanagersdk "github.com/yandex-cloud/go-sdk/services/resourcemanager/v1"
+	resourcemanagersdk "github.com/yandex-cloud/go-sdk/v2/services/resourcemanager/v1"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )

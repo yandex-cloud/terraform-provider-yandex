@@ -22,7 +22,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/functions/v1"
 	serverlesssdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/sdkcommon"
 
-	functionssdk "github.com/yandex-cloud/go-sdk/services/serverless/functions/v1"
+	functionssdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/functions/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"

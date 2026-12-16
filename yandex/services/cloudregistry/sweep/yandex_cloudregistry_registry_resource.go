@@ -11,7 +11,7 @@ import (
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
-	cloudregistrysdk "github.com/yandex-cloud/go-sdk/services/cloudregistry/v1"
+	cloudregistrysdk "github.com/yandex-cloud/go-sdk/v2/services/cloudregistry/v1"
 )
 
 const yandexCloudRegistryDefaultTimeout = 15 * time.Minute

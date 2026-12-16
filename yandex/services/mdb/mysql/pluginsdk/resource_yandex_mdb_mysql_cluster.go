@@ -16,7 +16,7 @@ import (
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	mysqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
+	mysqlsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mysql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 

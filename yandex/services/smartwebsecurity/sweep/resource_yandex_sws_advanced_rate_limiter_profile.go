@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	advanced_rate_limiter "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/advanced_rate_limiter"
-	arlsdk "github.com/yandex-cloud/go-sdk/services/smartwebsecurity/v1/advanced_rate_limiter"
+	arlsdk "github.com/yandex-cloud/go-sdk/v2/services/smartwebsecurity/v1/advanced_rate_limiter"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )

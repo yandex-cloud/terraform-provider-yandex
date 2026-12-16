@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	policy "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/policy"
-	policysdk "github.com/yandex-cloud/go-sdk/services/organizationmanager/v1/policy"
+	policysdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/policy"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"

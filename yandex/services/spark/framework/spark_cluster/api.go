@@ -7,8 +7,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	operationpb "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/spark/v1"
-	sparksdk "github.com/yandex-cloud/go-sdk/services/spark/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	sparksdk "github.com/yandex-cloud/go-sdk/v2/services/spark/v1"
 	"google.golang.org/grpc/codes"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/operationcompat"

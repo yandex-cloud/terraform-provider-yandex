@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
-	cicv1sdk "github.com/yandex-cloud/go-sdk/services/cic/v1"
+	cicv1sdk "github.com/yandex-cloud/go-sdk/v2/services/cic/v1"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/converter"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"

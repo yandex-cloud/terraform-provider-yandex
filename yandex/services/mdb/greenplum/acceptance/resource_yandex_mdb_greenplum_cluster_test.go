@@ -15,7 +15,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
-	greenplumsdk "github.com/yandex-cloud/go-sdk/services/mdb/greenplum/v1"
+	greenplumsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/greenplum/v1"
 
 	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
 

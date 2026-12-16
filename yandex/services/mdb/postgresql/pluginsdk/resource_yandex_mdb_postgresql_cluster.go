@@ -22,7 +22,7 @@ import (
 
 	operationpb "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 
-	postgresqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/postgresql/v1"
+	postgresqlsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/postgresql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenancesdk"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/operationcompat"

@@ -2,7 +2,7 @@ package yq_monitoring_connection
 
 import (
 	"context"
-	"github.com/yandex-cloud/go-sdk/services/resourcemanager/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/resourcemanager/v1"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"

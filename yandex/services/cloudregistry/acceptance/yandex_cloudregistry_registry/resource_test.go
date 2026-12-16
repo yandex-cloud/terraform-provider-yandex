@@ -17,7 +17,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
-	cloudregistrysdk "github.com/yandex-cloud/go-sdk/services/cloudregistry/v1"
+	cloudregistrysdk "github.com/yandex-cloud/go-sdk/v2/services/cloudregistry/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

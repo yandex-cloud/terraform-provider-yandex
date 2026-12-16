@@ -3,7 +3,7 @@ package datasphere_community
 import (
 	"context"
 	"fmt"
-	"github.com/yandex-cloud/go-sdk/services/datasphere/v2"
+	"github.com/yandex-cloud/go-sdk/v2/services/datasphere/v2"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"

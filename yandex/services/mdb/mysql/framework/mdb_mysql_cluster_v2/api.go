@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	mysqlsdk "github.com/yandex-cloud/go-sdk/services/mdb/mysql/v1"
+	mysqlsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mysql/v1"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-log/tflog"

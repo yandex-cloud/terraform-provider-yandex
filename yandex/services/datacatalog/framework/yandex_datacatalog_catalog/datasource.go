@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	datacatalog "github.com/yandex-cloud/go-genproto/yandex/cloud/datacatalog/v1"
-	datacatalogv1sdk "github.com/yandex-cloud/go-sdk/services/datacatalog/v1"
+	datacatalogv1sdk "github.com/yandex-cloud/go-sdk/v2/services/datacatalog/v1"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
 	"google.golang.org/grpc"

@@ -11,7 +11,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
 
-	k8ssdk "github.com/yandex-cloud/go-sdk/services/k8s/v1"
+	k8ssdk "github.com/yandex-cloud/go-sdk/v2/services/k8s/v1"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 

@@ -6,8 +6,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	trinosdk "github.com/yandex-cloud/go-sdk/services/trino/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	trinosdk "github.com/yandex-cloud/go-sdk/v2/services/trino/v1"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/objectid"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"

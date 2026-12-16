@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/stretchr/testify/require"
 	sparkv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/spark/v1"
-	sparksdk "github.com/yandex-cloud/go-sdk/services/spark/v1"
+	sparksdk "github.com/yandex-cloud/go-sdk/v2/services/spark/v1"
 	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )

@@ -3,7 +3,7 @@ package cloudregistry_registry
 import (
 	"context"
 	"fmt"
-	"github.com/yandex-cloud/go-sdk/services/cloudregistry/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/cloudregistry/v1"
 	"reflect"
 	"sort"
 	"strings"

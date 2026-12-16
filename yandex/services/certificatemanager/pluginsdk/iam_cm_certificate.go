@@ -10,7 +10,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
 
-	certificatemanagersdk "github.com/yandex-cloud/go-sdk/services/certificatemanager/v1"
+	certificatemanagersdk "github.com/yandex-cloud/go-sdk/v2/services/certificatemanager/v1"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 

@@ -3,7 +3,7 @@ package api
 import (
 	"context"
 
-	"github.com/yandex-cloud/go-sdk/services/vpc/v1"
+	"github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-log/tflog"

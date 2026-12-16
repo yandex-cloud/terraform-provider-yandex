@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
-	dnsv1sdk "github.com/yandex-cloud/go-sdk/services/dns/v1"
+	dnsv1sdk "github.com/yandex-cloud/go-sdk/v2/services/dns/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
 )

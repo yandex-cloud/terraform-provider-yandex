@@ -5,8 +5,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
-	mongodbsdk "github.com/yandex-cloud/go-sdk/services/mdb/mongodb/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	mongodbsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mongodb/v1"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"
 )

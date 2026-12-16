@@ -20,7 +20,7 @@ import (
 	"google.golang.org/genproto/protobuf/field_mask"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
-	k8ssdk "github.com/yandex-cloud/go-sdk/services/k8s/v1"
+	k8ssdk "github.com/yandex-cloud/go-sdk/v2/services/k8s/v1"
 )
 
 const (

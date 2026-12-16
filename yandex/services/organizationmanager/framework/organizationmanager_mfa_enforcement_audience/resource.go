@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
-	sdk "github.com/yandex-cloud/go-sdk/services/organizationmanager/v1"
+	sdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 )
 

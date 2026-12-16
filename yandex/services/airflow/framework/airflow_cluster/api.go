@@ -6,8 +6,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/airflow/v1"
-	airflowsdk "github.com/yandex-cloud/go-sdk/services/airflow/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	airflowsdk "github.com/yandex-cloud/go-sdk/v2/services/airflow/v1"
 	"google.golang.org/grpc/codes"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"

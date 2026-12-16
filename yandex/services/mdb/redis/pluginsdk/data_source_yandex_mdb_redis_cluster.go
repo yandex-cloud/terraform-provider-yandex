@@ -8,7 +8,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
-	redissdk "github.com/yandex-cloud/go-sdk/services/mdb/redis/v1"
+	redissdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/redis/v1"
 
 	sdkresolversv2 "github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"

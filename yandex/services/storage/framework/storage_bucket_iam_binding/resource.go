@@ -13,7 +13,7 @@ import (
 
 	storage "github.com/yandex-cloud/go-genproto/yandex/cloud/storage/v1"
 
-	storagesdk "github.com/yandex-cloud/go-sdk/services/storage/v1"
+	storagesdk "github.com/yandex-cloud/go-sdk/v2/services/storage/v1"
 
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/framework/accessbinding"

@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
-	kafkasdk "github.com/yandex-cloud/go-sdk/services/mdb/kafka/v1"
+	kafkasdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/kafka/v1"
 	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )

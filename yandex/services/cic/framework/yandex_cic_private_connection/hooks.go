@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
-	cicv1sdk "github.com/yandex-cloud/go-sdk/services/cic/v1"
+	cicv1sdk "github.com/yandex-cloud/go-sdk/v2/services/cic/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"

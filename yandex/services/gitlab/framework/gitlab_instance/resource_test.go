@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/stretchr/testify/require"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/gitlab/v1"
-	gitlabsdk "github.com/yandex-cloud/go-sdk/services/gitlab/v1"
+	gitlabsdk "github.com/yandex-cloud/go-sdk/v2/services/gitlab/v1"
 	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )

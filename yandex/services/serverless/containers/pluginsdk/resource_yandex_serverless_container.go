@@ -13,7 +13,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/containers/v1"
 	serverlesssdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/sdkcommon"
 
-	containerssdk "github.com/yandex-cloud/go-sdk/services/serverless/containers/v1"
+	containerssdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/containers/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"

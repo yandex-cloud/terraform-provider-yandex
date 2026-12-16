@@ -6,7 +6,7 @@ import (
 	multierror "github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1/privatelink"
-	privatelinksdk "github.com/yandex-cloud/go-sdk/services/vpc/v1/privatelink"
+	privatelinksdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1/privatelink"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"

@@ -7,9 +7,9 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/resourcemanager/v1"
-	resourcemanagersdk "github.com/yandex-cloud/go-sdk/services/resourcemanager/v1"
 	ycsdk "github.com/yandex-cloud/go-sdk/v2"
 	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
+	resourcemanagersdk "github.com/yandex-cloud/go-sdk/v2/services/resourcemanager/v1"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/status"
 )
