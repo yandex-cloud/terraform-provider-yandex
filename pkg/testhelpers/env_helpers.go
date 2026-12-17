@@ -2,8 +2,11 @@ package testhelpers
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"os"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -75,12 +78,37 @@ func acceptanceTransferRequested() bool {
 		(os.Getenv("TF_REPLAY_MODE") != "" || os.Getenv("TF_REPLAY_SA") != "")
 }
 
-// RunAcceptanceReplay is the shared TestMain for a package with one opt-in test.
-func RunAcceptanceReplay(m *testing.M, test string) {
+// RunAcceptanceReplay is the shared TestMain for a package's opt-in tests.
+func RunAcceptanceReplay(m *testing.M, test string, other ...string) {
 	if AcceptanceReplayMode() != "" || acceptanceTransferRequested() {
+		if len(other) != 0 {
+			test = selectRegisteredAcceptanceTest(append([]string{test}, other...))
+		}
 		os.Exit(acceptanceReplayMain(m, test))
 	}
 	m.Run()
+}
+
+// Leave all validation of flags and mode to the overlay once the registered
+// test name is known. The hook remains compatible with older overlays.
+func selectRegisteredAcceptanceTest(tests []string) string {
+	if acceptanceTransferRequested() {
+		test := os.Getenv("TF_REPLAY_TEST")
+		if slices.Contains(tests, test) {
+			return test
+		}
+		return ""
+	}
+	if !flag.Parsed() {
+		flag.Parse()
+	}
+	selection := flag.Lookup("test.run").Value.String()
+	for _, test := range tests {
+		if selection == "^"+regexp.QuoteMeta(test)+"$" {
+			return test
+		}
+	}
+	return ""
 }
 
 // RunReplayableAcceptance runs one test case with random or recorded inputs.
