@@ -360,10 +360,20 @@ func YandexComputeReservedInstancePoolDatasourceSchema(ctx context.Context) sche
 				Attributes: map[string]schema.Attribute{
 
 					"available": schema.Int64Attribute{
-						MarkdownDescription: "Number of slots available for instances (but not currently used)",
-						Description: "Number of slots available for instances (but not currently used)" +
+						MarkdownDescription: "Number of slots available for instances (but not currently used).\n When allow_oversubscription is false, slots reserved for non-running instances are counted as occupied and excluded from available slots.\n When allow_oversubscription is true, non-running instances do not affect the number of available slots.",
+						Description: "Number of slots available for instances (but not currently used).\n When allow_oversubscription is false, slots reserved for non-running instances are counted as occupied and excluded from available slots.\n When allow_oversubscription is true, non-running instances do not affect the number of available slots." +
 							// proto paths: +
 							// -> yandex.cloud.compute.v1.ReservedInstancePool.slot_stats -> yandex.cloud.compute.v1.ReservedInstancePool.SlotStats.available
+							"package: yandex.cloud.compute.v1\n" +
+							"filename: yandex/cloud/compute/v1/reserved_instance_pool.proto\n",
+						Computed: true,
+					},
+
+					"occupied": schema.Int64Attribute{
+						MarkdownDescription: "Number of slots reserved for non-running instances of the pool.\n Used only when allow_oversubscription is false; otherwise, this value is zero.",
+						Description: "Number of slots reserved for non-running instances of the pool.\n Used only when allow_oversubscription is false; otherwise, this value is zero." +
+							// proto paths: +
+							// -> yandex.cloud.compute.v1.ReservedInstancePool.slot_stats -> yandex.cloud.compute.v1.ReservedInstancePool.SlotStats.occupied
 							"package: yandex.cloud.compute.v1\n" +
 							"filename: yandex/cloud/compute/v1/reserved_instance_pool.proto\n",
 						Computed: true,

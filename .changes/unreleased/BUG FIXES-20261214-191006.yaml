@@ -1,3 +1,0 @@
-kind: BUG FIXES
-body: 'kubernetes_marketplace_helm_release: Remove sensitive Helm values from debug logs.'
-time: 2026-12-14T19:10:06.003985918+03:00

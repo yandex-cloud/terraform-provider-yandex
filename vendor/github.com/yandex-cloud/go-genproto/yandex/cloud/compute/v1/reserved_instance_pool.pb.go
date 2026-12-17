@@ -474,12 +474,17 @@ type ReservedInstancePool_SlotStats struct {
 	Total int64 `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
 	// Number of slots used by running instances
 	Used int64 `protobuf:"varint,2,opt,name=used,proto3" json:"used,omitempty"`
-	// Number of slots available for instances (but not currently used)
+	// Number of slots available for instances (but not currently used).
+	// When allow_oversubscription is false, slots reserved for non-running instances are counted as occupied and excluded from available slots.
+	// When allow_oversubscription is true, non-running instances do not affect the number of available slots.
 	Available int64 `protobuf:"varint,3,opt,name=available,proto3" json:"available,omitempty"`
 	// Number of slots unavailable for some reason (for example because of underlying host failure)
 	Unavailable int64 `protobuf:"varint,4,opt,name=unavailable,proto3" json:"unavailable,omitempty"`
 	// Number of slots requested for async update, but still waiting for resources and not yet available for usage
-	Pending       int64 `protobuf:"varint,5,opt,name=pending,proto3" json:"pending,omitempty"`
+	Pending int64 `protobuf:"varint,5,opt,name=pending,proto3" json:"pending,omitempty"`
+	// Number of slots reserved for non-running instances of the pool.
+	// Used only when allow_oversubscription is false; otherwise, this value is zero.
+	Occupied      int64 `protobuf:"varint,6,opt,name=occupied,proto3" json:"occupied,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -549,6 +554,13 @@ func (x *ReservedInstancePool_SlotStats) GetPending() int64 {
 	return 0
 }
 
+func (x *ReservedInstancePool_SlotStats) GetOccupied() int64 {
+	if x != nil {
+		return x.Occupied
+	}
+	return 0
+}
+
 type ReservedInstancePool_InstanceStats struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Total number of instances linked to the pool
@@ -598,7 +610,7 @@ var File_yandex_cloud_compute_v1_reserved_instance_pool_proto protoreflect.FileD
 
 const file_yandex_cloud_compute_v1_reserved_instance_pool_proto_rawDesc = "" +
 	"\n" +
-	"4yandex/cloud/compute/v1/reserved_instance_pool.proto\x12\x17yandex.cloud.compute.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a&yandex/cloud/compute/v1/instance.proto\x1a.yandex/cloud/compute/v1/instance_service.proto\"\x86\v\n" +
+	"4yandex/cloud/compute/v1/reserved_instance_pool.proto\x12\x17yandex.cloud.compute.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a&yandex/cloud/compute/v1/instance.proto\x1a.yandex/cloud/compute/v1/instance_service.proto\"\xa2\v\n" +
 	"\x14ReservedInstancePool\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\tR\x06zoneId\x12\x19\n" +
@@ -624,13 +636,14 @@ const file_yandex_cloud_compute_v1_reserved_instance_pool_proto_rawDesc = "" +
 	"\n" +
 	"slot_stats\x18\x11 \x01(\v27.yandex.cloud.compute.v1.ReservedInstancePool.SlotStatsR\tslotStats\x12b\n" +
 	"\x0einstance_stats\x18\x12 \x01(\v2;.yandex.cloud.compute.v1.ReservedInstancePool.InstanceStatsR\rinstanceStats\x12L\n" +
-	"\x06status\x18\x14 \x01(\x0e24.yandex.cloud.compute.v1.ReservedInstancePool.StatusR\x06status\x1a\x8f\x01\n" +
+	"\x06status\x18\x14 \x01(\x0e24.yandex.cloud.compute.v1.ReservedInstancePool.StatusR\x06status\x1a\xab\x01\n" +
 	"\tSlotStats\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total\x12\x12\n" +
 	"\x04used\x18\x02 \x01(\x03R\x04used\x12\x1c\n" +
 	"\tavailable\x18\x03 \x01(\x03R\tavailable\x12 \n" +
 	"\vunavailable\x18\x04 \x01(\x03R\vunavailable\x12\x18\n" +
-	"\apending\x18\x05 \x01(\x03R\apending\x1a%\n" +
+	"\apending\x18\x05 \x01(\x03R\apending\x12\x1a\n" +
+	"\boccupied\x18\x06 \x01(\x03R\boccupied\x1a%\n" +
 	"\rInstanceStats\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +

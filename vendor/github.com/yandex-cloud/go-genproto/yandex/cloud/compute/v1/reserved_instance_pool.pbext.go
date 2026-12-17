@@ -106,6 +106,10 @@ func (m *ReservedInstancePool_SlotStats) SetPending(v int64) {
 	m.Pending = v
 }
 
+func (m *ReservedInstancePool_SlotStats) SetOccupied(v int64) {
+	m.Occupied = v
+}
+
 func (m *ReservedInstancePool_InstanceStats) SetTotal(v int64) {
 	m.Total = v
 }

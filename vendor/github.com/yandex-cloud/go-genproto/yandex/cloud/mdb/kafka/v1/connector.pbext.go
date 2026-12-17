@@ -366,6 +366,12 @@ func (m *IcebergS3ConnectionSpec) SetExternalS3(v *ExternalIcebergS3StorageSpec)
 	}
 }
 
+func (m *IcebergS3ConnectionSpec) SetYandexObjectStorage(v *YandexObjectStorageIcebergStorageSpec) {
+	m.Storage = &IcebergS3ConnectionSpec_YandexObjectStorage{
+		YandexObjectStorage: v,
+	}
+}
+
 func (m *ExternalIcebergS3StorageSpec) SetAccessKeyId(v string) {
 	m.AccessKeyId = v
 }
@@ -380,6 +386,14 @@ func (m *ExternalIcebergS3StorageSpec) SetEndpoint(v string) {
 
 func (m *ExternalIcebergS3StorageSpec) SetRegion(v string) {
 	m.Region = v
+}
+
+func (m *YandexObjectStorageIcebergStorageSpec) SetBucket(v string) {
+	m.Bucket = v
+}
+
+func (m *YandexObjectStorageIcebergStorageSpec) SetServiceAccountId(v string) {
+	m.ServiceAccountId = v
 }
 
 func (m *IcebergTablesConfigSpec) SetDefaultCommitBranch(v string) {
@@ -682,6 +696,12 @@ func (m *IcebergS3Connection) SetExternalS3(v *ExternalIcebergS3Storage) {
 	}
 }
 
+func (m *IcebergS3Connection) SetYandexObjectStorage(v *YandexObjectStorageIcebergStorage) {
+	m.Storage = &IcebergS3Connection_YandexObjectStorage{
+		YandexObjectStorage: v,
+	}
+}
+
 func (m *ExternalIcebergS3Storage) SetAccessKeyId(v string) {
 	m.AccessKeyId = v
 }
@@ -692,6 +712,14 @@ func (m *ExternalIcebergS3Storage) SetEndpoint(v string) {
 
 func (m *ExternalIcebergS3Storage) SetRegion(v string) {
 	m.Region = v
+}
+
+func (m *YandexObjectStorageIcebergStorage) SetBucket(v string) {
+	m.Bucket = v
+}
+
+func (m *YandexObjectStorageIcebergStorage) SetServiceAccountId(v string) {
+	m.ServiceAccountId = v
 }
 
 func (m *IcebergTablesConfig) SetDefaultCommitBranch(v string) {

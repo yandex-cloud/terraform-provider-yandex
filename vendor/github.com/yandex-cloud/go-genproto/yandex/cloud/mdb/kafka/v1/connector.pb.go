@@ -72,7 +72,7 @@ func (x Connector_Health) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Connector_Health.Descriptor instead.
 func (Connector_Health) EnumDescriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{22, 0}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{23, 0}
 }
 
 type Connector_Status int32
@@ -128,7 +128,7 @@ func (x Connector_Status) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Connector_Status.Descriptor instead.
 func (Connector_Status) EnumDescriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{22, 1}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{23, 1}
 }
 
 type ConnectorConfigMirrorCheckpoint_ReplicationPolicy int32
@@ -180,7 +180,7 @@ func (x ConnectorConfigMirrorCheckpoint_ReplicationPolicy) Number() protoreflect
 
 // Deprecated: Use ConnectorConfigMirrorCheckpoint_ReplicationPolicy.Descriptor instead.
 func (ConnectorConfigMirrorCheckpoint_ReplicationPolicy) EnumDescriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{23, 0}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{24, 0}
 }
 
 type ConnectorConfigMirrorCheckpoint_OffsetSyncsTopicLocation int32
@@ -232,7 +232,7 @@ func (x ConnectorConfigMirrorCheckpoint_OffsetSyncsTopicLocation) Number() proto
 
 // Deprecated: Use ConnectorConfigMirrorCheckpoint_OffsetSyncsTopicLocation.Descriptor instead.
 func (ConnectorConfigMirrorCheckpoint_OffsetSyncsTopicLocation) EnumDescriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{23, 1}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{24, 1}
 }
 
 // An object that represents an Apache Kafka® connector.
@@ -1771,6 +1771,7 @@ type IcebergS3ConnectionSpec struct {
 	// Types that are valid to be assigned to Storage:
 	//
 	//	*IcebergS3ConnectionSpec_ExternalS3
+	//	*IcebergS3ConnectionSpec_YandexObjectStorage
 	Storage       isIcebergS3ConnectionSpec_Storage `protobuf_oneof:"storage"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1822,6 +1823,15 @@ func (x *IcebergS3ConnectionSpec) GetExternalS3() *ExternalIcebergS3StorageSpec 
 	return nil
 }
 
+func (x *IcebergS3ConnectionSpec) GetYandexObjectStorage() *YandexObjectStorageIcebergStorageSpec {
+	if x != nil {
+		if x, ok := x.Storage.(*IcebergS3ConnectionSpec_YandexObjectStorage); ok {
+			return x.YandexObjectStorage
+		}
+	}
+	return nil
+}
+
 type isIcebergS3ConnectionSpec_Storage interface {
 	isIcebergS3ConnectionSpec_Storage()
 }
@@ -1831,7 +1841,14 @@ type IcebergS3ConnectionSpec_ExternalS3 struct {
 	ExternalS3 *ExternalIcebergS3StorageSpec `protobuf:"bytes,1,opt,name=external_s3,json=externalS3,proto3,oneof"`
 }
 
+type IcebergS3ConnectionSpec_YandexObjectStorage struct {
+	// Configuration for connection to YC Object Storage.
+	YandexObjectStorage *YandexObjectStorageIcebergStorageSpec `protobuf:"bytes,2,opt,name=yandex_object_storage,json=yandexObjectStorage,proto3,oneof"`
+}
+
 func (*IcebergS3ConnectionSpec_ExternalS3) isIcebergS3ConnectionSpec_Storage() {}
+
+func (*IcebergS3ConnectionSpec_YandexObjectStorage) isIcebergS3ConnectionSpec_Storage() {}
 
 type ExternalIcebergS3StorageSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1905,6 +1922,58 @@ func (x *ExternalIcebergS3StorageSpec) GetRegion() string {
 	return ""
 }
 
+type YandexObjectStorageIcebergStorageSpec struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Bucket           string                 `protobuf:"bytes,1,opt,name=bucket,proto3" json:"bucket,omitempty"`
+	ServiceAccountId string                 `protobuf:"bytes,2,opt,name=service_account_id,json=serviceAccountId,proto3" json:"service_account_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *YandexObjectStorageIcebergStorageSpec) Reset() {
+	*x = YandexObjectStorageIcebergStorageSpec{}
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *YandexObjectStorageIcebergStorageSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*YandexObjectStorageIcebergStorageSpec) ProtoMessage() {}
+
+func (x *YandexObjectStorageIcebergStorageSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use YandexObjectStorageIcebergStorageSpec.ProtoReflect.Descriptor instead.
+func (*YandexObjectStorageIcebergStorageSpec) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *YandexObjectStorageIcebergStorageSpec) GetBucket() string {
+	if x != nil {
+		return x.Bucket
+	}
+	return ""
+}
+
+func (x *YandexObjectStorageIcebergStorageSpec) GetServiceAccountId() string {
+	if x != nil {
+		return x.ServiceAccountId
+	}
+	return ""
+}
+
 type IcebergTablesConfigSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Default Git-like branch name for Iceberg commits.
@@ -1936,7 +2005,7 @@ type IcebergTablesConfigSpec struct {
 
 func (x *IcebergTablesConfigSpec) Reset() {
 	*x = IcebergTablesConfigSpec{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[20]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1948,7 +2017,7 @@ func (x *IcebergTablesConfigSpec) String() string {
 func (*IcebergTablesConfigSpec) ProtoMessage() {}
 
 func (x *IcebergTablesConfigSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[20]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1961,7 +2030,7 @@ func (x *IcebergTablesConfigSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IcebergTablesConfigSpec.ProtoReflect.Descriptor instead.
 func (*IcebergTablesConfigSpec) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{20}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *IcebergTablesConfigSpec) GetDefaultCommitBranch() string {
@@ -2029,7 +2098,7 @@ type IcebergControlSpec struct {
 
 func (x *IcebergControlSpec) Reset() {
 	*x = IcebergControlSpec{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[21]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2041,7 +2110,7 @@ func (x *IcebergControlSpec) String() string {
 func (*IcebergControlSpec) ProtoMessage() {}
 
 func (x *IcebergControlSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[21]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2054,7 +2123,7 @@ func (x *IcebergControlSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IcebergControlSpec.ProtoReflect.Descriptor instead.
 func (*IcebergControlSpec) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{21}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *IcebergControlSpec) GetGroupIdPrefix() string {
@@ -2124,7 +2193,7 @@ type Connector struct {
 
 func (x *Connector) Reset() {
 	*x = Connector{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[22]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2136,7 +2205,7 @@ func (x *Connector) String() string {
 func (*Connector) ProtoMessage() {}
 
 func (x *Connector) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[22]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2149,7 +2218,7 @@ func (x *Connector) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Connector.ProtoReflect.Descriptor instead.
 func (*Connector) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{22}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *Connector) GetName() string {
@@ -2292,7 +2361,7 @@ type ConnectorConfigMirrorCheckpoint struct {
 
 func (x *ConnectorConfigMirrorCheckpoint) Reset() {
 	*x = ConnectorConfigMirrorCheckpoint{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[23]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2304,7 +2373,7 @@ func (x *ConnectorConfigMirrorCheckpoint) String() string {
 func (*ConnectorConfigMirrorCheckpoint) ProtoMessage() {}
 
 func (x *ConnectorConfigMirrorCheckpoint) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[23]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2317,7 +2386,7 @@ func (x *ConnectorConfigMirrorCheckpoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorConfigMirrorCheckpoint.ProtoReflect.Descriptor instead.
 func (*ConnectorConfigMirrorCheckpoint) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{23}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ConnectorConfigMirrorCheckpoint) GetSourceConnectorName() string {
@@ -2364,7 +2433,7 @@ type ConnectorConfigMirrorMaker struct {
 
 func (x *ConnectorConfigMirrorMaker) Reset() {
 	*x = ConnectorConfigMirrorMaker{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[24]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2376,7 +2445,7 @@ func (x *ConnectorConfigMirrorMaker) String() string {
 func (*ConnectorConfigMirrorMaker) ProtoMessage() {}
 
 func (x *ConnectorConfigMirrorMaker) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[24]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2389,7 +2458,7 @@ func (x *ConnectorConfigMirrorMaker) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorConfigMirrorMaker.ProtoReflect.Descriptor instead.
 func (*ConnectorConfigMirrorMaker) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{24}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ConnectorConfigMirrorMaker) GetSourceCluster() *ClusterConnection {
@@ -2438,7 +2507,7 @@ type ClusterConnection struct {
 
 func (x *ClusterConnection) Reset() {
 	*x = ClusterConnection{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[25]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2450,7 +2519,7 @@ func (x *ClusterConnection) String() string {
 func (*ClusterConnection) ProtoMessage() {}
 
 func (x *ClusterConnection) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[25]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2463,7 +2532,7 @@ func (x *ClusterConnection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClusterConnection.ProtoReflect.Descriptor instead.
 func (*ClusterConnection) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{25}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ClusterConnection) GetAlias() string {
@@ -2524,7 +2593,7 @@ type ThisCluster struct {
 
 func (x *ThisCluster) Reset() {
 	*x = ThisCluster{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[26]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2536,7 +2605,7 @@ func (x *ThisCluster) String() string {
 func (*ThisCluster) ProtoMessage() {}
 
 func (x *ThisCluster) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[26]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2549,7 +2618,7 @@ func (x *ThisCluster) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ThisCluster.ProtoReflect.Descriptor instead.
 func (*ThisCluster) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{26}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{27}
 }
 
 type ExternalClusterConnection struct {
@@ -2568,7 +2637,7 @@ type ExternalClusterConnection struct {
 
 func (x *ExternalClusterConnection) Reset() {
 	*x = ExternalClusterConnection{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[27]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2580,7 +2649,7 @@ func (x *ExternalClusterConnection) String() string {
 func (*ExternalClusterConnection) ProtoMessage() {}
 
 func (x *ExternalClusterConnection) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[27]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2593,7 +2662,7 @@ func (x *ExternalClusterConnection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExternalClusterConnection.ProtoReflect.Descriptor instead.
 func (*ExternalClusterConnection) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{27}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ExternalClusterConnection) GetBootstrapServers() string {
@@ -2644,7 +2713,7 @@ type ConnectorConfigS3Sink struct {
 
 func (x *ConnectorConfigS3Sink) Reset() {
 	*x = ConnectorConfigS3Sink{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[28]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2656,7 +2725,7 @@ func (x *ConnectorConfigS3Sink) String() string {
 func (*ConnectorConfigS3Sink) ProtoMessage() {}
 
 func (x *ConnectorConfigS3Sink) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[28]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2669,7 +2738,7 @@ func (x *ConnectorConfigS3Sink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorConfigS3Sink.ProtoReflect.Descriptor instead.
 func (*ConnectorConfigS3Sink) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{28}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ConnectorConfigS3Sink) GetTopics() string {
@@ -2718,7 +2787,7 @@ type S3Connection struct {
 
 func (x *S3Connection) Reset() {
 	*x = S3Connection{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[29]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2730,7 +2799,7 @@ func (x *S3Connection) String() string {
 func (*S3Connection) ProtoMessage() {}
 
 func (x *S3Connection) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[29]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2743,7 +2812,7 @@ func (x *S3Connection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use S3Connection.ProtoReflect.Descriptor instead.
 func (*S3Connection) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{29}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *S3Connection) GetBucketName() string {
@@ -2794,7 +2863,7 @@ type ExternalS3Storage struct {
 
 func (x *ExternalS3Storage) Reset() {
 	*x = ExternalS3Storage{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[30]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2806,7 +2875,7 @@ func (x *ExternalS3Storage) String() string {
 func (*ExternalS3Storage) ProtoMessage() {}
 
 func (x *ExternalS3Storage) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[30]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2819,7 +2888,7 @@ func (x *ExternalS3Storage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExternalS3Storage.ProtoReflect.Descriptor instead.
 func (*ExternalS3Storage) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{30}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ExternalS3Storage) GetAccessKeyId() string {
@@ -2874,7 +2943,7 @@ type ConnectorConfigIcebergSink struct {
 
 func (x *ConnectorConfigIcebergSink) Reset() {
 	*x = ConnectorConfigIcebergSink{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[31]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2886,7 +2955,7 @@ func (x *ConnectorConfigIcebergSink) String() string {
 func (*ConnectorConfigIcebergSink) ProtoMessage() {}
 
 func (x *ConnectorConfigIcebergSink) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[31]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2899,7 +2968,7 @@ func (x *ConnectorConfigIcebergSink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorConfigIcebergSink.ProtoReflect.Descriptor instead.
 func (*ConnectorConfigIcebergSink) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{31}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ConnectorConfigIcebergSink) GetTopicsSource() isConnectorConfigIcebergSink_TopicsSource {
@@ -3033,7 +3102,7 @@ type StaticTables struct {
 
 func (x *StaticTables) Reset() {
 	*x = StaticTables{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[32]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3045,7 +3114,7 @@ func (x *StaticTables) String() string {
 func (*StaticTables) ProtoMessage() {}
 
 func (x *StaticTables) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[32]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3058,7 +3127,7 @@ func (x *StaticTables) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StaticTables.ProtoReflect.Descriptor instead.
 func (*StaticTables) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{32}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *StaticTables) GetTables() string {
@@ -3079,7 +3148,7 @@ type DynamicTables struct {
 
 func (x *DynamicTables) Reset() {
 	*x = DynamicTables{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[33]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3091,7 +3160,7 @@ func (x *DynamicTables) String() string {
 func (*DynamicTables) ProtoMessage() {}
 
 func (x *DynamicTables) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[33]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3104,7 +3173,7 @@ func (x *DynamicTables) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DynamicTables.ProtoReflect.Descriptor instead.
 func (*DynamicTables) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{33}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *DynamicTables) GetRouteField() string {
@@ -3129,7 +3198,7 @@ type MetastoreConnection struct {
 
 func (x *MetastoreConnection) Reset() {
 	*x = MetastoreConnection{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[34]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3141,7 +3210,7 @@ func (x *MetastoreConnection) String() string {
 func (*MetastoreConnection) ProtoMessage() {}
 
 func (x *MetastoreConnection) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[34]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3154,7 +3223,7 @@ func (x *MetastoreConnection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetastoreConnection.ProtoReflect.Descriptor instead.
 func (*MetastoreConnection) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{34}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *MetastoreConnection) GetCatalogUri() string {
@@ -3180,6 +3249,7 @@ type IcebergS3Connection struct {
 	// Types that are valid to be assigned to Storage:
 	//
 	//	*IcebergS3Connection_ExternalS3
+	//	*IcebergS3Connection_YandexObjectStorage
 	Storage       isIcebergS3Connection_Storage `protobuf_oneof:"storage"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3187,7 +3257,7 @@ type IcebergS3Connection struct {
 
 func (x *IcebergS3Connection) Reset() {
 	*x = IcebergS3Connection{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[35]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3199,7 +3269,7 @@ func (x *IcebergS3Connection) String() string {
 func (*IcebergS3Connection) ProtoMessage() {}
 
 func (x *IcebergS3Connection) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[35]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3212,7 +3282,7 @@ func (x *IcebergS3Connection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IcebergS3Connection.ProtoReflect.Descriptor instead.
 func (*IcebergS3Connection) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{35}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *IcebergS3Connection) GetStorage() isIcebergS3Connection_Storage {
@@ -3231,6 +3301,15 @@ func (x *IcebergS3Connection) GetExternalS3() *ExternalIcebergS3Storage {
 	return nil
 }
 
+func (x *IcebergS3Connection) GetYandexObjectStorage() *YandexObjectStorageIcebergStorage {
+	if x != nil {
+		if x, ok := x.Storage.(*IcebergS3Connection_YandexObjectStorage); ok {
+			return x.YandexObjectStorage
+		}
+	}
+	return nil
+}
+
 type isIcebergS3Connection_Storage interface {
 	isIcebergS3Connection_Storage()
 }
@@ -3240,7 +3319,14 @@ type IcebergS3Connection_ExternalS3 struct {
 	ExternalS3 *ExternalIcebergS3Storage `protobuf:"bytes,1,opt,name=external_s3,json=externalS3,proto3,oneof"`
 }
 
+type IcebergS3Connection_YandexObjectStorage struct {
+	// Configuration for connection to Yandex Object Storage.
+	YandexObjectStorage *YandexObjectStorageIcebergStorage `protobuf:"bytes,2,opt,name=yandex_object_storage,json=yandexObjectStorage,proto3,oneof"`
+}
+
 func (*IcebergS3Connection_ExternalS3) isIcebergS3Connection_Storage() {}
+
+func (*IcebergS3Connection_YandexObjectStorage) isIcebergS3Connection_Storage() {}
 
 type ExternalIcebergS3Storage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3256,7 +3342,7 @@ type ExternalIcebergS3Storage struct {
 
 func (x *ExternalIcebergS3Storage) Reset() {
 	*x = ExternalIcebergS3Storage{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[36]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3268,7 +3354,7 @@ func (x *ExternalIcebergS3Storage) String() string {
 func (*ExternalIcebergS3Storage) ProtoMessage() {}
 
 func (x *ExternalIcebergS3Storage) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[36]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3281,7 +3367,7 @@ func (x *ExternalIcebergS3Storage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExternalIcebergS3Storage.ProtoReflect.Descriptor instead.
 func (*ExternalIcebergS3Storage) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{36}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ExternalIcebergS3Storage) GetAccessKeyId() string {
@@ -3301,6 +3387,60 @@ func (x *ExternalIcebergS3Storage) GetEndpoint() string {
 func (x *ExternalIcebergS3Storage) GetRegion() string {
 	if x != nil {
 		return x.Region
+	}
+	return ""
+}
+
+type YandexObjectStorageIcebergStorage struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Name of the Object Storage bucket.
+	Bucket string `protobuf:"bytes,1,opt,name=bucket,proto3" json:"bucket,omitempty"`
+	// ID of the service account used for access to Object Storage.
+	ServiceAccountId string `protobuf:"bytes,2,opt,name=service_account_id,json=serviceAccountId,proto3" json:"service_account_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *YandexObjectStorageIcebergStorage) Reset() {
+	*x = YandexObjectStorageIcebergStorage{}
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *YandexObjectStorageIcebergStorage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*YandexObjectStorageIcebergStorage) ProtoMessage() {}
+
+func (x *YandexObjectStorageIcebergStorage) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use YandexObjectStorageIcebergStorage.ProtoReflect.Descriptor instead.
+func (*YandexObjectStorageIcebergStorage) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *YandexObjectStorageIcebergStorage) GetBucket() string {
+	if x != nil {
+		return x.Bucket
+	}
+	return ""
+}
+
+func (x *YandexObjectStorageIcebergStorage) GetServiceAccountId() string {
+	if x != nil {
+		return x.ServiceAccountId
 	}
 	return ""
 }
@@ -3336,7 +3476,7 @@ type IcebergTablesConfig struct {
 
 func (x *IcebergTablesConfig) Reset() {
 	*x = IcebergTablesConfig{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[37]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3348,7 +3488,7 @@ func (x *IcebergTablesConfig) String() string {
 func (*IcebergTablesConfig) ProtoMessage() {}
 
 func (x *IcebergTablesConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[37]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3361,7 +3501,7 @@ func (x *IcebergTablesConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IcebergTablesConfig.ProtoReflect.Descriptor instead.
 func (*IcebergTablesConfig) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{37}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *IcebergTablesConfig) GetDefaultCommitBranch() string {
@@ -3429,7 +3569,7 @@ type IcebergControl struct {
 
 func (x *IcebergControl) Reset() {
 	*x = IcebergControl{}
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[38]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3441,7 +3581,7 @@ func (x *IcebergControl) String() string {
 func (*IcebergControl) ProtoMessage() {}
 
 func (x *IcebergControl) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[38]
+	mi := &file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3454,7 +3594,7 @@ func (x *IcebergControl) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IcebergControl.ProtoReflect.Descriptor instead.
 func (*IcebergControl) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{38}
+	return file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *IcebergControl) GetGroupIdPrefix() string {
@@ -3608,16 +3748,20 @@ const file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDesc = "" +
 	"\x17MetastoreConnectionSpec\x12\x1f\n" +
 	"\vcatalog_uri\x18\x01 \x01(\tR\n" +
 	"catalogUri\x12\x1c\n" +
-	"\twarehouse\x18\x02 \x01(\tR\twarehouse\"\x80\x01\n" +
+	"\twarehouse\x18\x02 \x01(\tR\twarehouse\"\xf8\x01\n" +
 	"\x17IcebergS3ConnectionSpec\x12Z\n" +
 	"\vexternal_s3\x18\x01 \x01(\v27.yandex.cloud.mdb.kafka.v1.ExternalIcebergS3StorageSpecH\x00R\n" +
-	"externalS3B\t\n" +
+	"externalS3\x12v\n" +
+	"\x15yandex_object_storage\x18\x02 \x01(\v2@.yandex.cloud.mdb.kafka.v1.YandexObjectStorageIcebergStorageSpecH\x00R\x13yandexObjectStorageB\t\n" +
 	"\astorage\"\xa2\x01\n" +
 	"\x1cExternalIcebergS3StorageSpec\x12\"\n" +
 	"\raccess_key_id\x18\x01 \x01(\tR\vaccessKeyId\x12*\n" +
 	"\x11secret_access_key\x18\x02 \x01(\tR\x0fsecretAccessKey\x12\x1a\n" +
 	"\bendpoint\x18\x03 \x01(\tR\bendpoint\x12\x16\n" +
-	"\x06region\x18\x04 \x01(\tR\x06region\"\xcd\x02\n" +
+	"\x06region\x18\x04 \x01(\tR\x06region\"s\n" +
+	"%YandexObjectStorageIcebergStorageSpec\x12\x1c\n" +
+	"\x06bucket\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\x06bucket\x12,\n" +
+	"\x12service_account_id\x18\x02 \x01(\tR\x10serviceAccountId\"\xcd\x02\n" +
 	"\x17IcebergTablesConfigSpec\x122\n" +
 	"\x15default_commit_branch\x18\x01 \x01(\tR\x13defaultCommitBranch\x12,\n" +
 	"\x12default_id_columns\x18\x02 \x01(\tR\x10defaultIdColumns\x120\n" +
@@ -3728,15 +3872,19 @@ const file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDesc = "" +
 	"\x13MetastoreConnection\x12\x1f\n" +
 	"\vcatalog_uri\x18\x01 \x01(\tR\n" +
 	"catalogUri\x12\x1c\n" +
-	"\twarehouse\x18\x02 \x01(\tR\twarehouse\"x\n" +
+	"\twarehouse\x18\x02 \x01(\tR\twarehouse\"\xec\x01\n" +
 	"\x13IcebergS3Connection\x12V\n" +
 	"\vexternal_s3\x18\x01 \x01(\v23.yandex.cloud.mdb.kafka.v1.ExternalIcebergS3StorageH\x00R\n" +
-	"externalS3B\t\n" +
+	"externalS3\x12r\n" +
+	"\x15yandex_object_storage\x18\x02 \x01(\v2<.yandex.cloud.mdb.kafka.v1.YandexObjectStorageIcebergStorageH\x00R\x13yandexObjectStorageB\t\n" +
 	"\astorage\"r\n" +
 	"\x18ExternalIcebergS3Storage\x12\"\n" +
 	"\raccess_key_id\x18\x01 \x01(\tR\vaccessKeyId\x12\x1a\n" +
 	"\bendpoint\x18\x02 \x01(\tR\bendpoint\x12\x16\n" +
-	"\x06region\x18\x03 \x01(\tR\x06region\"\xc9\x02\n" +
+	"\x06region\x18\x03 \x01(\tR\x06region\"i\n" +
+	"!YandexObjectStorageIcebergStorage\x12\x16\n" +
+	"\x06bucket\x18\x01 \x01(\tR\x06bucket\x12,\n" +
+	"\x12service_account_id\x18\x02 \x01(\tR\x10serviceAccountId\"\xc9\x02\n" +
 	"\x13IcebergTablesConfig\x122\n" +
 	"\x15default_commit_branch\x18\x01 \x01(\tR\x13defaultCommitBranch\x12,\n" +
 	"\x12default_id_columns\x18\x02 \x01(\tR\x10defaultIdColumns\x120\n" +
@@ -3765,7 +3913,7 @@ func file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDescGZIP() []byte {
 }
 
 var file_yandex_cloud_mdb_kafka_v1_connector_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
+var file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
 var file_yandex_cloud_mdb_kafka_v1_connector_proto_goTypes = []any{
 	(Connector_Health)(0), // 0: yandex.cloud.mdb.kafka.v1.Connector.Health
 	(Connector_Status)(0), // 1: yandex.cloud.mdb.kafka.v1.Connector.Status
@@ -3791,40 +3939,42 @@ var file_yandex_cloud_mdb_kafka_v1_connector_proto_goTypes = []any{
 	(*MetastoreConnectionSpec)(nil),                   // 21: yandex.cloud.mdb.kafka.v1.MetastoreConnectionSpec
 	(*IcebergS3ConnectionSpec)(nil),                   // 22: yandex.cloud.mdb.kafka.v1.IcebergS3ConnectionSpec
 	(*ExternalIcebergS3StorageSpec)(nil),              // 23: yandex.cloud.mdb.kafka.v1.ExternalIcebergS3StorageSpec
-	(*IcebergTablesConfigSpec)(nil),                   // 24: yandex.cloud.mdb.kafka.v1.IcebergTablesConfigSpec
-	(*IcebergControlSpec)(nil),                        // 25: yandex.cloud.mdb.kafka.v1.IcebergControlSpec
-	(*Connector)(nil),                                 // 26: yandex.cloud.mdb.kafka.v1.Connector
-	(*ConnectorConfigMirrorCheckpoint)(nil),           // 27: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint
-	(*ConnectorConfigMirrorMaker)(nil),                // 28: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMaker
-	(*ClusterConnection)(nil),                         // 29: yandex.cloud.mdb.kafka.v1.ClusterConnection
-	(*ThisCluster)(nil),                               // 30: yandex.cloud.mdb.kafka.v1.ThisCluster
-	(*ExternalClusterConnection)(nil),                 // 31: yandex.cloud.mdb.kafka.v1.ExternalClusterConnection
-	(*ConnectorConfigS3Sink)(nil),                     // 32: yandex.cloud.mdb.kafka.v1.ConnectorConfigS3Sink
-	(*S3Connection)(nil),                              // 33: yandex.cloud.mdb.kafka.v1.S3Connection
-	(*ExternalS3Storage)(nil),                         // 34: yandex.cloud.mdb.kafka.v1.ExternalS3Storage
-	(*ConnectorConfigIcebergSink)(nil),                // 35: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink
-	(*StaticTables)(nil),                              // 36: yandex.cloud.mdb.kafka.v1.StaticTables
-	(*DynamicTables)(nil),                             // 37: yandex.cloud.mdb.kafka.v1.DynamicTables
-	(*MetastoreConnection)(nil),                       // 38: yandex.cloud.mdb.kafka.v1.MetastoreConnection
-	(*IcebergS3Connection)(nil),                       // 39: yandex.cloud.mdb.kafka.v1.IcebergS3Connection
-	(*ExternalIcebergS3Storage)(nil),                  // 40: yandex.cloud.mdb.kafka.v1.ExternalIcebergS3Storage
-	(*IcebergTablesConfig)(nil),                       // 41: yandex.cloud.mdb.kafka.v1.IcebergTablesConfig
-	(*IcebergControl)(nil),                            // 42: yandex.cloud.mdb.kafka.v1.IcebergControl
-	nil,                                               // 43: yandex.cloud.mdb.kafka.v1.ConnectorSpec.PropertiesEntry
-	nil,                                               // 44: yandex.cloud.mdb.kafka.v1.UpdateConnectorSpec.PropertiesEntry
-	nil,                                               // 45: yandex.cloud.mdb.kafka.v1.Connector.PropertiesEntry
-	(*wrapperspb.Int64Value)(nil),                     // 46: google.protobuf.Int64Value
+	(*YandexObjectStorageIcebergStorageSpec)(nil),     // 24: yandex.cloud.mdb.kafka.v1.YandexObjectStorageIcebergStorageSpec
+	(*IcebergTablesConfigSpec)(nil),                   // 25: yandex.cloud.mdb.kafka.v1.IcebergTablesConfigSpec
+	(*IcebergControlSpec)(nil),                        // 26: yandex.cloud.mdb.kafka.v1.IcebergControlSpec
+	(*Connector)(nil),                                 // 27: yandex.cloud.mdb.kafka.v1.Connector
+	(*ConnectorConfigMirrorCheckpoint)(nil),           // 28: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint
+	(*ConnectorConfigMirrorMaker)(nil),                // 29: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMaker
+	(*ClusterConnection)(nil),                         // 30: yandex.cloud.mdb.kafka.v1.ClusterConnection
+	(*ThisCluster)(nil),                               // 31: yandex.cloud.mdb.kafka.v1.ThisCluster
+	(*ExternalClusterConnection)(nil),                 // 32: yandex.cloud.mdb.kafka.v1.ExternalClusterConnection
+	(*ConnectorConfigS3Sink)(nil),                     // 33: yandex.cloud.mdb.kafka.v1.ConnectorConfigS3Sink
+	(*S3Connection)(nil),                              // 34: yandex.cloud.mdb.kafka.v1.S3Connection
+	(*ExternalS3Storage)(nil),                         // 35: yandex.cloud.mdb.kafka.v1.ExternalS3Storage
+	(*ConnectorConfigIcebergSink)(nil),                // 36: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink
+	(*StaticTables)(nil),                              // 37: yandex.cloud.mdb.kafka.v1.StaticTables
+	(*DynamicTables)(nil),                             // 38: yandex.cloud.mdb.kafka.v1.DynamicTables
+	(*MetastoreConnection)(nil),                       // 39: yandex.cloud.mdb.kafka.v1.MetastoreConnection
+	(*IcebergS3Connection)(nil),                       // 40: yandex.cloud.mdb.kafka.v1.IcebergS3Connection
+	(*ExternalIcebergS3Storage)(nil),                  // 41: yandex.cloud.mdb.kafka.v1.ExternalIcebergS3Storage
+	(*YandexObjectStorageIcebergStorage)(nil),         // 42: yandex.cloud.mdb.kafka.v1.YandexObjectStorageIcebergStorage
+	(*IcebergTablesConfig)(nil),                       // 43: yandex.cloud.mdb.kafka.v1.IcebergTablesConfig
+	(*IcebergControl)(nil),                            // 44: yandex.cloud.mdb.kafka.v1.IcebergControl
+	nil,                                               // 45: yandex.cloud.mdb.kafka.v1.ConnectorSpec.PropertiesEntry
+	nil,                                               // 46: yandex.cloud.mdb.kafka.v1.UpdateConnectorSpec.PropertiesEntry
+	nil,                                               // 47: yandex.cloud.mdb.kafka.v1.Connector.PropertiesEntry
+	(*wrapperspb.Int64Value)(nil),                     // 48: google.protobuf.Int64Value
 }
 var file_yandex_cloud_mdb_kafka_v1_connector_proto_depIdxs = []int32{
-	46, // 0: yandex.cloud.mdb.kafka.v1.ConnectorSpec.tasks_max:type_name -> google.protobuf.Int64Value
-	43, // 1: yandex.cloud.mdb.kafka.v1.ConnectorSpec.properties:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorSpec.PropertiesEntry
+	48, // 0: yandex.cloud.mdb.kafka.v1.ConnectorSpec.tasks_max:type_name -> google.protobuf.Int64Value
+	45, // 1: yandex.cloud.mdb.kafka.v1.ConnectorSpec.properties:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorSpec.PropertiesEntry
 	5,  // 2: yandex.cloud.mdb.kafka.v1.ConnectorSpec.placement:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorPlacement
 	9,  // 3: yandex.cloud.mdb.kafka.v1.ConnectorSpec.connector_config_mirrormaker:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMakerSpec
 	13, // 4: yandex.cloud.mdb.kafka.v1.ConnectorSpec.connector_config_s3_sink:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigS3SinkSpec
 	17, // 5: yandex.cloud.mdb.kafka.v1.ConnectorSpec.connector_config_iceberg_sink:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSinkSpec
 	7,  // 6: yandex.cloud.mdb.kafka.v1.ConnectorSpec.connector_config_mirror_checkpoint:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpointSpec
-	46, // 7: yandex.cloud.mdb.kafka.v1.UpdateConnectorSpec.tasks_max:type_name -> google.protobuf.Int64Value
-	44, // 8: yandex.cloud.mdb.kafka.v1.UpdateConnectorSpec.properties:type_name -> yandex.cloud.mdb.kafka.v1.UpdateConnectorSpec.PropertiesEntry
+	48, // 7: yandex.cloud.mdb.kafka.v1.UpdateConnectorSpec.tasks_max:type_name -> google.protobuf.Int64Value
+	46, // 8: yandex.cloud.mdb.kafka.v1.UpdateConnectorSpec.properties:type_name -> yandex.cloud.mdb.kafka.v1.UpdateConnectorSpec.PropertiesEntry
 	9,  // 9: yandex.cloud.mdb.kafka.v1.UpdateConnectorSpec.connector_config_mirrormaker:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMakerSpec
 	14, // 10: yandex.cloud.mdb.kafka.v1.UpdateConnectorSpec.connector_config_s3_sink:type_name -> yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigS3SinkSpec
 	18, // 11: yandex.cloud.mdb.kafka.v1.UpdateConnectorSpec.connector_config_iceberg_sink:type_name -> yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigIcebergSinkSpec
@@ -3835,62 +3985,64 @@ var file_yandex_cloud_mdb_kafka_v1_connector_proto_depIdxs = []int32{
 	3,  // 16: yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigMirrorCheckpointSpec.offset_syncs_topic_location:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint.OffsetSyncsTopicLocation
 	10, // 17: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMakerSpec.source_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ClusterConnectionSpec
 	10, // 18: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMakerSpec.target_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ClusterConnectionSpec
-	46, // 19: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMakerSpec.replication_factor:type_name -> google.protobuf.Int64Value
+	48, // 19: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMakerSpec.replication_factor:type_name -> google.protobuf.Int64Value
 	11, // 20: yandex.cloud.mdb.kafka.v1.ClusterConnectionSpec.this_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ThisClusterSpec
 	12, // 21: yandex.cloud.mdb.kafka.v1.ClusterConnectionSpec.external_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ExternalClusterConnectionSpec
-	46, // 22: yandex.cloud.mdb.kafka.v1.ConnectorConfigS3SinkSpec.file_max_records:type_name -> google.protobuf.Int64Value
+	48, // 22: yandex.cloud.mdb.kafka.v1.ConnectorConfigS3SinkSpec.file_max_records:type_name -> google.protobuf.Int64Value
 	15, // 23: yandex.cloud.mdb.kafka.v1.ConnectorConfigS3SinkSpec.s3_connection:type_name -> yandex.cloud.mdb.kafka.v1.S3ConnectionSpec
-	46, // 24: yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigS3SinkSpec.file_max_records:type_name -> google.protobuf.Int64Value
+	48, // 24: yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigS3SinkSpec.file_max_records:type_name -> google.protobuf.Int64Value
 	15, // 25: yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigS3SinkSpec.s3_connection:type_name -> yandex.cloud.mdb.kafka.v1.S3ConnectionSpec
 	16, // 26: yandex.cloud.mdb.kafka.v1.S3ConnectionSpec.external_s3:type_name -> yandex.cloud.mdb.kafka.v1.ExternalS3StorageSpec
 	21, // 27: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSinkSpec.metastore_connection:type_name -> yandex.cloud.mdb.kafka.v1.MetastoreConnectionSpec
 	22, // 28: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSinkSpec.s3_connection:type_name -> yandex.cloud.mdb.kafka.v1.IcebergS3ConnectionSpec
 	19, // 29: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSinkSpec.static_tables:type_name -> yandex.cloud.mdb.kafka.v1.StaticTablesSpec
 	20, // 30: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSinkSpec.dynamic_tables:type_name -> yandex.cloud.mdb.kafka.v1.DynamicTablesSpec
-	24, // 31: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSinkSpec.tables_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergTablesConfigSpec
-	25, // 32: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSinkSpec.control_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergControlSpec
+	25, // 31: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSinkSpec.tables_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergTablesConfigSpec
+	26, // 32: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSinkSpec.control_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergControlSpec
 	21, // 33: yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigIcebergSinkSpec.metastore_connection:type_name -> yandex.cloud.mdb.kafka.v1.MetastoreConnectionSpec
 	22, // 34: yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigIcebergSinkSpec.s3_connection:type_name -> yandex.cloud.mdb.kafka.v1.IcebergS3ConnectionSpec
-	24, // 35: yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigIcebergSinkSpec.tables_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergTablesConfigSpec
-	25, // 36: yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigIcebergSinkSpec.control_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergControlSpec
+	25, // 35: yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigIcebergSinkSpec.tables_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergTablesConfigSpec
+	26, // 36: yandex.cloud.mdb.kafka.v1.UpdateConnectorConfigIcebergSinkSpec.control_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergControlSpec
 	23, // 37: yandex.cloud.mdb.kafka.v1.IcebergS3ConnectionSpec.external_s3:type_name -> yandex.cloud.mdb.kafka.v1.ExternalIcebergS3StorageSpec
-	46, // 38: yandex.cloud.mdb.kafka.v1.IcebergControlSpec.commit_interval_ms:type_name -> google.protobuf.Int64Value
-	46, // 39: yandex.cloud.mdb.kafka.v1.IcebergControlSpec.commit_timeout_ms:type_name -> google.protobuf.Int64Value
-	46, // 40: yandex.cloud.mdb.kafka.v1.IcebergControlSpec.commit_threads:type_name -> google.protobuf.Int64Value
-	46, // 41: yandex.cloud.mdb.kafka.v1.Connector.tasks_max:type_name -> google.protobuf.Int64Value
-	45, // 42: yandex.cloud.mdb.kafka.v1.Connector.properties:type_name -> yandex.cloud.mdb.kafka.v1.Connector.PropertiesEntry
-	0,  // 43: yandex.cloud.mdb.kafka.v1.Connector.health:type_name -> yandex.cloud.mdb.kafka.v1.Connector.Health
-	1,  // 44: yandex.cloud.mdb.kafka.v1.Connector.status:type_name -> yandex.cloud.mdb.kafka.v1.Connector.Status
-	5,  // 45: yandex.cloud.mdb.kafka.v1.Connector.placement:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorPlacement
-	28, // 46: yandex.cloud.mdb.kafka.v1.Connector.connector_config_mirrormaker:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMaker
-	32, // 47: yandex.cloud.mdb.kafka.v1.Connector.connector_config_s3_sink:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigS3Sink
-	35, // 48: yandex.cloud.mdb.kafka.v1.Connector.connector_config_iceberg_sink:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink
-	27, // 49: yandex.cloud.mdb.kafka.v1.Connector.connector_config_mirror_checkpoint:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint
-	2,  // 50: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint.replication_policy:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint.ReplicationPolicy
-	3,  // 51: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint.offset_syncs_topic_location:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint.OffsetSyncsTopicLocation
-	29, // 52: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMaker.source_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ClusterConnection
-	29, // 53: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMaker.target_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ClusterConnection
-	46, // 54: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMaker.replication_factor:type_name -> google.protobuf.Int64Value
-	30, // 55: yandex.cloud.mdb.kafka.v1.ClusterConnection.this_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ThisCluster
-	31, // 56: yandex.cloud.mdb.kafka.v1.ClusterConnection.external_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ExternalClusterConnection
-	46, // 57: yandex.cloud.mdb.kafka.v1.ConnectorConfigS3Sink.file_max_records:type_name -> google.protobuf.Int64Value
-	33, // 58: yandex.cloud.mdb.kafka.v1.ConnectorConfigS3Sink.s3_connection:type_name -> yandex.cloud.mdb.kafka.v1.S3Connection
-	34, // 59: yandex.cloud.mdb.kafka.v1.S3Connection.external_s3:type_name -> yandex.cloud.mdb.kafka.v1.ExternalS3Storage
-	38, // 60: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.metastore_connection:type_name -> yandex.cloud.mdb.kafka.v1.MetastoreConnection
-	39, // 61: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.s3_connection:type_name -> yandex.cloud.mdb.kafka.v1.IcebergS3Connection
-	36, // 62: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.static_tables:type_name -> yandex.cloud.mdb.kafka.v1.StaticTables
-	37, // 63: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.dynamic_tables:type_name -> yandex.cloud.mdb.kafka.v1.DynamicTables
-	41, // 64: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.tables_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergTablesConfig
-	42, // 65: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.control_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergControl
-	40, // 66: yandex.cloud.mdb.kafka.v1.IcebergS3Connection.external_s3:type_name -> yandex.cloud.mdb.kafka.v1.ExternalIcebergS3Storage
-	46, // 67: yandex.cloud.mdb.kafka.v1.IcebergControl.commit_interval_ms:type_name -> google.protobuf.Int64Value
-	46, // 68: yandex.cloud.mdb.kafka.v1.IcebergControl.commit_timeout_ms:type_name -> google.protobuf.Int64Value
-	46, // 69: yandex.cloud.mdb.kafka.v1.IcebergControl.commit_threads:type_name -> google.protobuf.Int64Value
-	70, // [70:70] is the sub-list for method output_type
-	70, // [70:70] is the sub-list for method input_type
-	70, // [70:70] is the sub-list for extension type_name
-	70, // [70:70] is the sub-list for extension extendee
-	0,  // [0:70] is the sub-list for field type_name
+	24, // 38: yandex.cloud.mdb.kafka.v1.IcebergS3ConnectionSpec.yandex_object_storage:type_name -> yandex.cloud.mdb.kafka.v1.YandexObjectStorageIcebergStorageSpec
+	48, // 39: yandex.cloud.mdb.kafka.v1.IcebergControlSpec.commit_interval_ms:type_name -> google.protobuf.Int64Value
+	48, // 40: yandex.cloud.mdb.kafka.v1.IcebergControlSpec.commit_timeout_ms:type_name -> google.protobuf.Int64Value
+	48, // 41: yandex.cloud.mdb.kafka.v1.IcebergControlSpec.commit_threads:type_name -> google.protobuf.Int64Value
+	48, // 42: yandex.cloud.mdb.kafka.v1.Connector.tasks_max:type_name -> google.protobuf.Int64Value
+	47, // 43: yandex.cloud.mdb.kafka.v1.Connector.properties:type_name -> yandex.cloud.mdb.kafka.v1.Connector.PropertiesEntry
+	0,  // 44: yandex.cloud.mdb.kafka.v1.Connector.health:type_name -> yandex.cloud.mdb.kafka.v1.Connector.Health
+	1,  // 45: yandex.cloud.mdb.kafka.v1.Connector.status:type_name -> yandex.cloud.mdb.kafka.v1.Connector.Status
+	5,  // 46: yandex.cloud.mdb.kafka.v1.Connector.placement:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorPlacement
+	29, // 47: yandex.cloud.mdb.kafka.v1.Connector.connector_config_mirrormaker:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMaker
+	33, // 48: yandex.cloud.mdb.kafka.v1.Connector.connector_config_s3_sink:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigS3Sink
+	36, // 49: yandex.cloud.mdb.kafka.v1.Connector.connector_config_iceberg_sink:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink
+	28, // 50: yandex.cloud.mdb.kafka.v1.Connector.connector_config_mirror_checkpoint:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint
+	2,  // 51: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint.replication_policy:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint.ReplicationPolicy
+	3,  // 52: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint.offset_syncs_topic_location:type_name -> yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorCheckpoint.OffsetSyncsTopicLocation
+	30, // 53: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMaker.source_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ClusterConnection
+	30, // 54: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMaker.target_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ClusterConnection
+	48, // 55: yandex.cloud.mdb.kafka.v1.ConnectorConfigMirrorMaker.replication_factor:type_name -> google.protobuf.Int64Value
+	31, // 56: yandex.cloud.mdb.kafka.v1.ClusterConnection.this_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ThisCluster
+	32, // 57: yandex.cloud.mdb.kafka.v1.ClusterConnection.external_cluster:type_name -> yandex.cloud.mdb.kafka.v1.ExternalClusterConnection
+	48, // 58: yandex.cloud.mdb.kafka.v1.ConnectorConfigS3Sink.file_max_records:type_name -> google.protobuf.Int64Value
+	34, // 59: yandex.cloud.mdb.kafka.v1.ConnectorConfigS3Sink.s3_connection:type_name -> yandex.cloud.mdb.kafka.v1.S3Connection
+	35, // 60: yandex.cloud.mdb.kafka.v1.S3Connection.external_s3:type_name -> yandex.cloud.mdb.kafka.v1.ExternalS3Storage
+	39, // 61: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.metastore_connection:type_name -> yandex.cloud.mdb.kafka.v1.MetastoreConnection
+	40, // 62: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.s3_connection:type_name -> yandex.cloud.mdb.kafka.v1.IcebergS3Connection
+	37, // 63: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.static_tables:type_name -> yandex.cloud.mdb.kafka.v1.StaticTables
+	38, // 64: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.dynamic_tables:type_name -> yandex.cloud.mdb.kafka.v1.DynamicTables
+	43, // 65: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.tables_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergTablesConfig
+	44, // 66: yandex.cloud.mdb.kafka.v1.ConnectorConfigIcebergSink.control_config:type_name -> yandex.cloud.mdb.kafka.v1.IcebergControl
+	41, // 67: yandex.cloud.mdb.kafka.v1.IcebergS3Connection.external_s3:type_name -> yandex.cloud.mdb.kafka.v1.ExternalIcebergS3Storage
+	42, // 68: yandex.cloud.mdb.kafka.v1.IcebergS3Connection.yandex_object_storage:type_name -> yandex.cloud.mdb.kafka.v1.YandexObjectStorageIcebergStorage
+	48, // 69: yandex.cloud.mdb.kafka.v1.IcebergControl.commit_interval_ms:type_name -> google.protobuf.Int64Value
+	48, // 70: yandex.cloud.mdb.kafka.v1.IcebergControl.commit_timeout_ms:type_name -> google.protobuf.Int64Value
+	48, // 71: yandex.cloud.mdb.kafka.v1.IcebergControl.commit_threads:type_name -> google.protobuf.Int64Value
+	72, // [72:72] is the sub-list for method output_type
+	72, // [72:72] is the sub-list for method input_type
+	72, // [72:72] is the sub-list for extension type_name
+	72, // [72:72] is the sub-list for extension extendee
+	0,  // [0:72] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_mdb_kafka_v1_connector_proto_init() }
@@ -3929,28 +4081,30 @@ func file_yandex_cloud_mdb_kafka_v1_connector_proto_init() {
 	}
 	file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[18].OneofWrappers = []any{
 		(*IcebergS3ConnectionSpec_ExternalS3)(nil),
+		(*IcebergS3ConnectionSpec_YandexObjectStorage)(nil),
 	}
-	file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[22].OneofWrappers = []any{
+	file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[23].OneofWrappers = []any{
 		(*Connector_ConnectorConfigMirrormaker)(nil),
 		(*Connector_ConnectorConfigS3Sink)(nil),
 		(*Connector_ConnectorConfigIcebergSink)(nil),
 		(*Connector_ConnectorConfigMirrorCheckpoint)(nil),
 	}
-	file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[25].OneofWrappers = []any{
+	file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[26].OneofWrappers = []any{
 		(*ClusterConnection_ThisCluster)(nil),
 		(*ClusterConnection_ExternalCluster)(nil),
 	}
-	file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[29].OneofWrappers = []any{
+	file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[30].OneofWrappers = []any{
 		(*S3Connection_ExternalS3)(nil),
 	}
-	file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[31].OneofWrappers = []any{
+	file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[32].OneofWrappers = []any{
 		(*ConnectorConfigIcebergSink_Topics)(nil),
 		(*ConnectorConfigIcebergSink_TopicsRegex)(nil),
 		(*ConnectorConfigIcebergSink_StaticTables)(nil),
 		(*ConnectorConfigIcebergSink_DynamicTables)(nil),
 	}
-	file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[35].OneofWrappers = []any{
+	file_yandex_cloud_mdb_kafka_v1_connector_proto_msgTypes[36].OneofWrappers = []any{
 		(*IcebergS3Connection_ExternalS3)(nil),
+		(*IcebergS3Connection_YandexObjectStorage)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -3958,7 +4112,7 @@ func file_yandex_cloud_mdb_kafka_v1_connector_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDesc), len(file_yandex_cloud_mdb_kafka_v1_connector_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   42,
+			NumMessages:   44,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

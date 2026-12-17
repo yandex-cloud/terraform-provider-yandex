@@ -1267,6 +1267,7 @@ func expandYandexComputeReservedInstancePoolResourcesSpecModel(ctx context.Conte
 
 type yandexComputeReservedInstancePoolSlotStatsModel struct {
 	Available   types.Int64 `tfsdk:"available"`
+	Occupied    types.Int64 `tfsdk:"occupied"`
 	Pending     types.Int64 `tfsdk:"pending"`
 	Total       types.Int64 `tfsdk:"total"`
 	Unavailable types.Int64 `tfsdk:"unavailable"`
@@ -1275,6 +1276,9 @@ type yandexComputeReservedInstancePoolSlotStatsModel struct {
 
 func (m *yandexComputeReservedInstancePoolSlotStatsModel) GetAvailable() types.Int64 {
 	return m.Available
+}
+func (m *yandexComputeReservedInstancePoolSlotStatsModel) GetOccupied() types.Int64 {
+	return m.Occupied
 }
 func (m *yandexComputeReservedInstancePoolSlotStatsModel) GetPending() types.Int64 {
 	return m.Pending
@@ -1292,6 +1296,9 @@ func (m *yandexComputeReservedInstancePoolSlotStatsModel) GetUsed() types.Int64 
 func (m *yandexComputeReservedInstancePoolSlotStatsModel) SetAvailable(target types.Int64) {
 	m.Available = target
 }
+func (m *yandexComputeReservedInstancePoolSlotStatsModel) SetOccupied(target types.Int64) {
+	m.Occupied = target
+}
 func (m *yandexComputeReservedInstancePoolSlotStatsModel) SetPending(target types.Int64) {
 	m.Pending = target
 }
@@ -1308,6 +1315,7 @@ func (m *yandexComputeReservedInstancePoolSlotStatsModel) SetUsed(target types.I
 func NewYandexComputeReservedInstancePoolSlotStatsModel() yandexComputeReservedInstancePoolSlotStatsModel {
 	return yandexComputeReservedInstancePoolSlotStatsModel{
 		Available:   types.Int64Null(),
+		Occupied:    types.Int64Null(),
 		Pending:     types.Int64Null(),
 		Total:       types.Int64Null(),
 		Unavailable: types.Int64Null(),
@@ -1318,6 +1326,9 @@ func NewYandexComputeReservedInstancePoolSlotStatsModel() yandexComputeReservedI
 func yandexComputeReservedInstancePoolSlotStatsModelFillUnknown(target yandexComputeReservedInstancePoolSlotStatsModel) yandexComputeReservedInstancePoolSlotStatsModel {
 	if target.Available.IsUnknown() || target.Available.IsNull() {
 		target.Available = types.Int64Null()
+	}
+	if target.Occupied.IsUnknown() || target.Occupied.IsNull() {
+		target.Occupied = types.Int64Null()
 	}
 	if target.Pending.IsUnknown() || target.Pending.IsNull() {
 		target.Pending = types.Int64Null()
@@ -1337,6 +1348,7 @@ func yandexComputeReservedInstancePoolSlotStatsModelFillUnknown(target yandexCom
 var yandexComputeReservedInstancePoolSlotStatsModelType = types.ObjectType{
 	AttrTypes: map[string]attr.Type{
 		"available":   types.Int64Type,
+		"occupied":    types.Int64Type,
 		"pending":     types.Int64Type,
 		"total":       types.Int64Type,
 		"unavailable": types.Int64Type,
@@ -1352,6 +1364,7 @@ func flattenYandexComputeReservedInstancePoolSlotStats(ctx context.Context,
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexComputeReservedInstancePoolSlotStatsModelType.AttrTypes, yandexComputeReservedInstancePoolSlotStatsModel{
 		Available:   types.Int64Value(int64(yandexComputeReservedInstancePoolSlotStats.GetAvailable())),
+		Occupied:    types.Int64Value(int64(yandexComputeReservedInstancePoolSlotStats.GetOccupied())),
 		Pending:     types.Int64Value(int64(yandexComputeReservedInstancePoolSlotStats.GetPending())),
 		Total:       types.Int64Value(int64(yandexComputeReservedInstancePoolSlotStats.GetTotal())),
 		Unavailable: types.Int64Value(int64(yandexComputeReservedInstancePoolSlotStats.GetUnavailable())),
@@ -1376,6 +1389,7 @@ func expandYandexComputeReservedInstancePoolSlotStats(ctx context.Context, yande
 func expandYandexComputeReservedInstancePoolSlotStatsModel(ctx context.Context, yandexComputeReservedInstancePoolSlotStatsState yandexComputeReservedInstancePoolSlotStatsModel, diags *diag.Diagnostics) *compute.ReservedInstancePool_SlotStats {
 	value := &compute.ReservedInstancePool_SlotStats{}
 	value.SetAvailable((yandexComputeReservedInstancePoolSlotStatsState.Available.ValueInt64()))
+	value.SetOccupied((yandexComputeReservedInstancePoolSlotStatsState.Occupied.ValueInt64()))
 	value.SetPending((yandexComputeReservedInstancePoolSlotStatsState.Pending.ValueInt64()))
 	value.SetTotal((yandexComputeReservedInstancePoolSlotStatsState.Total.ValueInt64()))
 	value.SetUnavailable((yandexComputeReservedInstancePoolSlotStatsState.Unavailable.ValueInt64()))

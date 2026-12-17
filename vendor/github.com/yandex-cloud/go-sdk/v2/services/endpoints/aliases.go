@@ -10,7 +10,6 @@ var Aliases map[string]protoreflect.FullName = map[string]protoreflect.FullName{
 	"container-registry":   protoreflect.FullName("yandex.cloud.containerregistry"),
 	"dataproc":             protoreflect.FullName("yandex.cloud.dataproc"),
 	"iam":                  protoreflect.FullName("yandex.cloud.iam"),
-	"io-t":                 protoreflect.FullName("yandex.cloud.iot"),
 	"k8s":                  protoreflect.FullName("yandex.cloud.k8s"),
 	"kms":                  protoreflect.FullName("yandex.cloud.kms"),
 	"load-balancer":        protoreflect.FullName("yandex.cloud.loadbalancer"),
