@@ -33,6 +33,7 @@ func TestAccDataSourceSparkCluster_basic(t *testing.T) {
 
 func sparkDatasourceClusterConfig(t *testing.T, randSuffix string, byID bool) string {
 	resource := sparkClusterConfig(t, sparkClusterConfigParams{
+		Zone:               "ru-central1-f",
 		RandSuffix:         randSuffix,
 		Description:        "datasource-step-01 [created with terraform]",
 		IncludeBlockLabels: true,

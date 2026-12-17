@@ -79,6 +79,7 @@ func TestAccSparkClusterIamBinding_multiple(t *testing.T) {
 			// Prepare cluster
 			{
 				Config: sparkClusterConfig(t, sparkClusterConfigParams{
+					Zone:                     "ru-central1-a",
 					RandSuffix:               clusterName,
 					Description:              clusterDesc,
 					DriverResourcePresetID:   "c2-m8",
@@ -124,6 +125,7 @@ func TestAccSparkClusterIamBinding_multiple(t *testing.T) {
 			// Remove all
 			{
 				Config: sparkClusterConfig(t, sparkClusterConfigParams{
+					Zone:                     "ru-central1-a",
 					RandSuffix:               clusterName,
 					Description:              clusterDesc,
 					DriverResourcePresetID:   "c2-m8",
@@ -149,6 +151,7 @@ func TestAccSparkClusterIamBinding_multiple(t *testing.T) {
 
 func testAccSparkClusterIamBindingConfig(t *testing.T, role, userID, name, desc string) string {
 	main := sparkClusterConfig(t, sparkClusterConfigParams{
+		Zone:                     "ru-central1-a",
 		RandSuffix:               name,
 		Description:              desc,
 		DriverResourcePresetID:   "c2-m8",
@@ -169,6 +172,7 @@ resource "%s" "foo" {
 
 func testAccSparkClusterIamBindingMultipleConfig(t *testing.T, roleFoo, roleBar, userID, name, desc string) string {
 	main := sparkClusterConfig(t, sparkClusterConfigParams{
+		Zone:                     "ru-central1-a",
 		RandSuffix:               name,
 		Description:              desc,
 		DriverResourcePresetID:   "c2-m8",

@@ -45,10 +45,10 @@ func trinoDatasourceClusterConfig(t *testing.T, randSuffix string, byID bool) st
 		RandSuffix: randSuffix,
 		FolderID:   os.Getenv("YC_FOLDER_ID"),
 		Coordinator: trinoComponentParams{
-			ResourcePresetID: "c8-m32",
+			ResourcePresetID: "v4a-c8-m32",
 		},
 		Worker: trinoWorkerParams{
-			ResourcePresetID: "c4-m16",
+			ResourcePresetID: "v4a-c4-m16",
 			FixedScale: &FixedScaleParams{
 				Count: 2,
 			},
@@ -78,7 +78,7 @@ func trinoDatasourceClusterConfig(t *testing.T, randSuffix string, byID bool) st
 		TrustedCerts:   []string{caCert1},
 		ResourceGroups: resourceGroups2,
 		QueryProperties: map[string]string{
-			"query.max-memory-per-node": "7GB",
+			"query.max-memory-per-node": "5GB",
 		},
 	})
 
@@ -106,8 +106,8 @@ func datasourceTestCheckComposeFunc(randSuffix string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttrSet("data.yandex_trino_cluster.trino_cluster", "subnet_ids.0"),
 		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "name", fmt.Sprintf("trino-%s", randSuffix)),
 		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "folder_id", folderID),
-		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "coordinator.resource_preset_id", "c8-m32"),
-		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "worker.resource_preset_id", "c4-m16"),
+		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "coordinator.resource_preset_id", "v4a-c8-m32"),
+		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "worker.resource_preset_id", "v4a-c4-m16"),
 		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "worker.fixed_scale.count", "2"),
 		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "labels.label", "value"),
 		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "deletion_protection", "false"),
@@ -125,6 +125,6 @@ func datasourceTestCheckComposeFunc(randSuffix string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "version", "476"),
 		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "tls.trusted_certificates.0", caCert1),
 		testCheckResourceGroupsEqual("data.yandex_trino_cluster.trino_cluster", "resource_groups_json", resourceGroups2),
-		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "query_properties.query.max-memory-per-node", "7GB"),
+		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "query_properties.query.max-memory-per-node", "5GB"),
 	)
 }

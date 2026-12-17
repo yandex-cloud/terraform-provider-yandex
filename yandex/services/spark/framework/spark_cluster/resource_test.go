@@ -29,20 +29,22 @@ func TestMain(m *testing.M) {
 	resource.TestMain(m)
 }
 
-func infraResources(t *testing.T, randSuffix string) string {
+func infraResources(t *testing.T, randSuffix, zone string) string {
 	type params struct {
 		RandSuffix string
+		Zone       string
 		FolderID   string
 	}
 	p := params{
 		RandSuffix: randSuffix,
+		Zone:       zone,
 		FolderID:   os.Getenv("YC_FOLDER_ID"),
 	}
 	tpl, err := template.New("spark").Parse(`
 resource "yandex_vpc_network" "spark-net" {}
 
-resource "yandex_vpc_subnet" "spark-d" {
-  zone           = "ru-central1-d"
+resource "yandex_vpc_subnet" "spark-subnet" {
+  zone           = "{{ .Zone }}"
   network_id     = yandex_vpc_network.spark-net.id
   v4_cidr_blocks = ["10.1.0.0/24"]
 }
@@ -70,6 +72,7 @@ resource "yandex_resourcemanager_folder_iam_member" "spark-sa-bindings-{{ .RandS
 }
 
 type sparkClusterConfigParams struct {
+	Zone                      string
 	MoniumLogging             bool
 	RandSuffix                string
 	Description               string
@@ -168,7 +171,7 @@ resource "yandex_spark_cluster" "spark_cluster" {
   }
 
   network = {
-    subnet_ids = [yandex_vpc_subnet.spark-d.id]
+    subnet_ids = [yandex_vpc_subnet.spark-subnet.id]
     {{ if .SecurityGroup }}
     security_group_ids = [yandex_vpc_security_group.spark-sg1.id]
     {{ end }}
@@ -214,7 +217,7 @@ resource "yandex_spark_cluster" "spark_cluster" {
 	b := new(bytes.Buffer)
 	require.NoError(t, tpl.Execute(b, params))
 
-	return fmt.Sprintf("%s\n%s", infraResources(t, params.RandSuffix), b.String())
+	return fmt.Sprintf("%s\n%s", infraResources(t, params.RandSuffix, params.Zone), b.String())
 }
 
 func testAccCheckSparkClusterDestroy(s *terraform.State) error {
@@ -304,6 +307,7 @@ resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
 		Steps: []resource.TestStep{
 			{
 				Config: sparkClusterConfig(t, sparkClusterConfigParams{
+					Zone:                      "ru-central1-d",
 					RandSuffix:                randSuffix,
 					Description:               "acc-basic-step-01 [created with terraform]",
 					DriverResourcePresetID:    "c2-m8",
@@ -341,6 +345,7 @@ resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
 			sparkClusterImportStep("yandex_spark_cluster.spark_cluster"),
 			{
 				Config: sparkClusterConfig(t, sparkClusterConfigParams{
+					Zone:               "ru-central1-d",
 					MoniumLogging:      true,
 					RandSuffix:         randSuffix,
 					Description:        "acc-step-02 [created with terraform]",
@@ -398,6 +403,7 @@ resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
 			sparkClusterImportStep("yandex_spark_cluster.spark_cluster"),
 			{
 				Config: sparkClusterConfig(t, sparkClusterConfigParams{
+					Zone:               "ru-central1-d",
 					RandSuffix:         randSuffix,
 					Description:        "acc-basic-step-03 [created with terraform]",
 					IncludeBlockLabels: true,

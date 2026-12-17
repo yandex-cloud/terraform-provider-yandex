@@ -581,9 +581,9 @@ func TestAccMDBTrinoCluster_moniumLogging(t *testing.T) {
 	params := trinoClusterConfigParams{
 		RandSuffix:  fmt.Sprintf("%d", acctest.RandInt()),
 		FolderID:    os.Getenv("YC_FOLDER_ID"),
-		Coordinator: trinoComponentParams{ResourcePresetID: "c4-m16"},
+		Coordinator: trinoComponentParams{ResourcePresetID: "v4a-c4-m16"},
 		Worker: trinoWorkerParams{
-			ResourcePresetID: "c4-m16",
+			ResourcePresetID: "v4a-c4-m16",
 			FixedScale:       &FixedScaleParams{Count: 1},
 		},
 		Version: "483",
