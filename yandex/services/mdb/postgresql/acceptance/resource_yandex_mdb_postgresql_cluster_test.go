@@ -549,6 +549,18 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 	// Multiple hosts share each zone, so they are compared by FQDN after import
 	savedHosts := new(map[string]map[string]string)
 
+	failoverStep := func(master, description string) resource.TestStep {
+		return resource.TestStep{
+			Config: testAccMDBPGClusterConfigHANamedSwitchMaster(clusterName, version, master, description),
+			Check: resource.ComposeTestCheckFunc(
+				suite.testAccCheckMDBPGClusterExists(clusterResource, &cluster, 4),
+				resource.TestCheckResourceAttr(clusterResource, "description", description),
+				resource.TestCheckResourceAttr(clusterResource, "host_master_name", master),
+				suite.testAccPGCheckMaster(clusterResource, master),
+			),
+		}
+	}
+
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
 		ProtoV6ProviderFactories: suite.Protocol6Factories(),
@@ -556,10 +568,12 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 		Steps: []resource.TestStep{
 			// 1. Create PostgreSQL Cluster
 			{
-				Config: testAccMDBPGClusterConfigHANamed(clusterName, version),
+				Config: testAccMDBPGClusterConfigHANamedSwitchMaster(clusterName, version, "na", "PostgreSQL HA Cluster Terraform Test"),
 				Check: resource.ComposeTestCheckFunc(
 					suite.testAccCheckMDBPGClusterExists(clusterResource, &cluster, 4),
 					resource.TestCheckResourceAttr(clusterResource, "name", clusterName),
+					resource.TestCheckResourceAttr(clusterResource, "host_master_name", "na"),
+					suite.testAccPGCheckMaster(clusterResource, "na"),
 					resource.TestCheckResourceAttr(clusterResource, "host.0.name", "na"),
 					resource.TestCheckResourceAttr(clusterResource, "host.1.name", "nd"),
 					resource.TestCheckResourceAttr(clusterResource, "host.2.name", "nb"),
@@ -573,7 +587,10 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 				),
 			},
 			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts),
-			// 3. Change Public IP
+			// Switch master on the same hosts, then update only the description.
+			failoverStep("nb", "PostgreSQL HA Cluster Terraform Test"),
+			failoverStep("nb", "Updated PostgreSQL HA Cluster Terraform Test"),
+			// 5. Change Public IP
 			{
 				Config: testAccMDBPGClusterConfigHANamedChangePublicIP(clusterName, version),
 				Check: resource.ComposeTestCheckFunc(
@@ -588,7 +605,7 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 				),
 			},
 			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts),
-			// 5. Set cascade replication
+			// 7. Set cascade replication
 			{
 				Config: testAccMDBPGClusterConfigHANamedWithCascade(clusterName, version),
 				Check: resource.ComposeTestCheckFunc(
@@ -602,7 +619,7 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 				),
 			},
 			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts),
-			// 7. Unset cascade replication
+			// 9. Unset cascade replication
 			{
 				Config: testAccMDBPGClusterConfigHANamedChangePublicIP(clusterName, version),
 				Check: resource.ComposeTestCheckFunc(
@@ -616,7 +633,7 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 				),
 			},
 			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts),
-			// 9. Delete last host
+			// 11. Delete last host
 			{
 				Config: testAccMDBPGClusterConfigHANamedDeleteLastHost(clusterName, version),
 				Check: resource.ComposeTestCheckFunc(
@@ -628,8 +645,8 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 					testAccPGSaveHostAttrs(clusterResource, savedHosts),
 				),
 			},
-			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts), // 10
-			// 11. delete first host
+			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts), // 12
+			// 13. delete first host
 			{
 				Config: testAccMDBPGClusterConfigHANamedDeleteFirstHost(clusterName, version),
 				Check: resource.ComposeTestCheckFunc(
@@ -643,6 +660,32 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts),
 		},
 	})
+}
+
+func (suite testSuite) testAccPGCheckMaster(resourceName, master string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs := s.RootModule().Resources[resourceName]
+		if rs == nil || rs.Primary == nil || rs.Primary.ID == "" {
+			return fmt.Errorf("missing cluster ID for %s", resourceName)
+		}
+		config, err := suite.Config()
+		if err != nil {
+			return err
+		}
+		hosts, err := testAccPGListHosts(context.Background(), config, rs.Primary.ID)
+		if err != nil {
+			return err
+		}
+		for _, host := range hosts {
+			if host.Role == postgresql.Host_MASTER {
+				return resource.TestCheckTypeSetElemNestedAttrs(resourceName, "host.*", map[string]string{
+					"name": master,
+					"fqdn": host.Name,
+				})(s)
+			}
+		}
+		return fmt.Errorf("no master reported for PostgreSQL cluster %s", rs.Primary.ID)
+	}
 }
 
 // Test that PostgreSQL cluster can be restored
@@ -2108,10 +2151,14 @@ func testAccMDBPGClusterConfigHAChangePublicIP(name, version string) string {
 }
 
 func testAccMDBPGClusterConfigHANamedBasicConfig(name, hosts, version string) string {
+	return testAccMDBPGClusterConfigHANamedWithDescription(name, version, "PostgreSQL HA Cluster Terraform Test", hosts)
+}
+
+func testAccMDBPGClusterConfigHANamedWithDescription(name, version, description, hosts string) string {
 	return fmt.Sprintf(pgVPCDependenciesMultiZone+`
 resource "yandex_mdb_postgresql_cluster" "ha_cluster_with_names" {
   name        = "%s"
-  description = "PostgreSQL HA Cluster Terraform Test"
+  description = %q
   environment = "PRESTABLE"
   network_id  = yandex_vpc_network.mdb-pg-test-net.id
 
@@ -2136,49 +2183,25 @@ resource "yandex_mdb_postgresql_cluster" "ha_cluster_with_names" {
 
 %s
 }
-`, name, version, hosts)
+`, name, description, version, hosts)
 }
 
-// Keep the na -> nb -> nc cascade across zones A -> D -> A in every named-host step.
-func testAccMDBPGClusterConfigHANamed(name, version string) string {
-	return testAccMDBPGClusterConfigHANamedBasicConfig(name, `
-  host {
-    name                    = "na"
-    zone                    = "ru-central1-a"
-    subnet_id               = yandex_vpc_subnet.mdb-pg-test-subnet-a.id
-    
-    assign_public_ip = true
-  }
+func testAccMDBPGClusterConfigHANamedSwitchMaster(name, version, master, description string) string {
+	return testAccMDBPGClusterConfigHANamedWithDescription(name, version, description, fmt.Sprintf(`
+  host_master_name = %q
 
-  host {
-    name                    = "nd"
-    zone                    = "ru-central1-d"
-    subnet_id               = yandex_vpc_subnet.mdb-pg-test-subnet-d.id
-  }
-
-  host {
-    name                    = "nb"
-    zone                    = "ru-central1-d"
-    subnet_id               = yandex_vpc_subnet.mdb-pg-test-subnet-d.id
-  }
-
-  host {
-    name             = "nc"
-    zone             = "ru-central1-a"
-    subnet_id        = yandex_vpc_subnet.mdb-pg-test-subnet-a.id
-  }
-`, version)
-}
-
-//nolint:unused
-func testAccMDBPGClusterConfigHANamedSwitchMaster(name, version string) string {
-	return testAccMDBPGClusterConfigHANamedBasicConfig(name, `
   host {
     name      = "na"
     zone      = "ru-central1-a"
     subnet_id = yandex_vpc_subnet.mdb-pg-test-subnet-a.id
     
     assign_public_ip = true
+  }
+
+  host {
+    name      = "nd"
+    zone      = "ru-central1-d"
+    subnet_id = yandex_vpc_subnet.mdb-pg-test-subnet-d.id
   }
 
   host {
@@ -2192,7 +2215,7 @@ func testAccMDBPGClusterConfigHANamedSwitchMaster(name, version string) string {
     zone      = "ru-central1-a"
     subnet_id = yandex_vpc_subnet.mdb-pg-test-subnet-a.id
   }
-`, version)
+`, master))
 }
 
 func testAccMDBPGClusterConfigHANamedChangePublicIP(name, version string) string {

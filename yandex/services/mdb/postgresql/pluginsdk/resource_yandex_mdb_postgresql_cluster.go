@@ -1432,11 +1432,17 @@ func createPGClusterHosts(ctx context.Context, config *providerconfig.Config, d 
 }
 
 func startPGFailoverIfNeed(d *schema.ResourceData, meta interface{}) error {
-	rawHostMasterName, ok := d.GetOk("host_master_name")
+	// The previous master can remain in state when host_master_name is omitted.
+	master, ok := mdbcommon.LookupRawConfigPath(d, "host_master_name")
 	if !ok {
 		return nil
 	}
-	hostMasterName := rawHostMasterName.(string)
+
+	// With ignore_changes the plan can keep a different master than the configuration.
+	hostMasterName := master.AsString()
+	if hostMasterName == "" || d.Get("host_master_name") != hostMasterName {
+		return nil
+	}
 
 	log.Printf("[DEBUG] startPGFailoverIfNeed")
 	config := meta.(*providerconfig.Config)

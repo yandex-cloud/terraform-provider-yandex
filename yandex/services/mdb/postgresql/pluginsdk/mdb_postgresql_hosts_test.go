@@ -128,6 +128,43 @@ func pgClusterRawConfig(hosts ...cty.Value) cty.Value {
 	return cty.ObjectVal(config)
 }
 
+func TestPGFailoverSkipsMasterFromState(t *testing.T) {
+	na := map[string]any{"zone": "z1", "name": "na"}
+	nb := map[string]any{"zone": "z2", "name": "nb"}
+	nc := map[string]any{"zone": "z3", "name": "nc"}
+	previous := pgClusterDataWithHosts(t, na, nb, nc)
+	previous.SetId("cluster-id")
+
+	// Simulate a read where the public API reports nc as the master.
+	require.NoError(t, previous.Set("host_master_name", "nc"))
+
+	// The user makes nc a replica of nb without setting host_master_name.
+	d := pgClusterDataOnApply(t, previous.State(), na, nb, map[string]any{
+		"zone": "z3", "name": "nc", "replication_source_name": "nb",
+	})
+	master, ok := d.GetOk("host_master_name")
+	require.True(t, ok)
+	require.Equal(t, "nc", master)
+	require.True(t, d.GetRawConfig().GetAttr("host_master_name").IsNull())
+
+	// The provider must not call StartFailover to make nc the master again.
+	require.NoError(t, startPGFailoverIfNeed(d, nil))
+}
+
+func TestPGFailoverSkipsIgnoredMaster(t *testing.T) {
+	// ignore_changes keeps na in the plan even though the configuration names nc.
+	config := pgClusterRawConfig().AsValueMap()
+	config["host_master_name"] = cty.StringVal("nc")
+	d := ResourceYandexMDBPostgreSQLCluster().Data(&terraform.InstanceState{
+		ID:         "cluster-id",
+		Attributes: map[string]string{"host_master_name": "na"},
+		RawConfig:  cty.ObjectVal(config),
+	})
+	require.Equal(t, "na", d.Get("host_master_name"))
+	require.Equal(t, "nc", d.GetRawConfig().GetAttr("host_master_name").AsString())
+	require.NoError(t, startPGFailoverIfNeed(d, nil))
+}
+
 func TestPGHostPriorityRequiresNameInConfig(t *testing.T) {
 	const priorityWithoutName = "priority can be set only when name is specified"
 	zone := cty.StringVal("z1")
