@@ -436,6 +436,11 @@ func dataSourceYandexMDBPostgreSQLClusterConfigBlock() *schema.Resource {
 					},
 				},
 			},
+			"client_tls_mode": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: "TLS mode for client connections returned by the API. CLIENT_TLS_MODE_REQUIRE requires TLS for all connections. CLIENT_TLS_MODE_ALLOW permits connections without TLS only to hosts without public access. The API value is preserved in state. CLIENT_TLS_MODE_UNSPECIFIED means that no mode is explicitly set and the existing cluster follows the CLIENT_TLS_MODE_ALLOW rules.",
+			},
 		},
 	}
 }

@@ -653,6 +653,7 @@ func TestYandexProvider_MDBPostgresClusterConfigFlatten(t *testing.T) {
 					"managed_repack": types.ObjectValueMust(ManagedRepackAttrTypes, map[string]attr.Value{
 						"enabled": types.BoolValue(false),
 					}),
+					"client_tls_mode": types.StringValue("CLIENT_TLS_MODE_UNSPECIFIED"),
 				},
 			),
 		},
@@ -693,6 +694,7 @@ func TestYandexProvider_MDBPostgresClusterConfigFlatten(t *testing.T) {
 					"managed_repack": types.ObjectValueMust(ManagedRepackAttrTypes, map[string]attr.Value{
 						"enabled": types.BoolValue(false),
 					}),
+					"client_tls_mode": types.StringValue("CLIENT_TLS_MODE_UNSPECIFIED"),
 				},
 			),
 		},
@@ -803,5 +805,24 @@ func TestYandexProvider_MDBPostgresClusterConfigFlattenPgConfig(t *testing.T) {
 			expectedVal,
 			pgConfResult,
 		)
+	}
+}
+
+func TestFlattenClientTLSMode(t *testing.T) {
+	for _, tc := range []struct {
+		mode postgresql.ClientTLSMode
+		want string
+	}{
+		{postgresql.ClientTLSMode_CLIENT_TLS_MODE_UNSPECIFIED, "CLIENT_TLS_MODE_UNSPECIFIED"},
+		{postgresql.ClientTLSMode_CLIENT_TLS_MODE_ALLOW, "CLIENT_TLS_MODE_ALLOW"},
+		{postgresql.ClientTLSMode_CLIENT_TLS_MODE_REQUIRE, "CLIENT_TLS_MODE_REQUIRE"},
+		{postgresql.ClientTLSMode(3), "3"},
+	} {
+		t.Run(tc.want, func(t *testing.T) {
+			got := flattenClientTLSMode(tc.mode)
+			if !got.Equal(types.StringValue(tc.want)) {
+				t.Fatalf("expected %q, got %s", tc.want, got)
+			}
+		})
 	}
 }

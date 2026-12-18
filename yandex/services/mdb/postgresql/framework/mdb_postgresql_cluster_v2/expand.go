@@ -182,6 +182,7 @@ func expandConfig(ctx context.Context, c types.Object, diags *diag.Diagnostics) 
 		DiskSizeAutoscaling:    expandDiskSizeAutoscaling(ctx, configSpec.DiskSizeAutoscaling, diags),
 		ConnectionManager:      mdbcommon.ExpandClusterConnectionManagerFramework(ctx, configSpec.ConnectionManager, diags),
 		ManagedRepack:          expandManagedRepack(ctx, configSpec.ManagedRepack, diags),
+		ClientTlsMode:          expandClientTLSMode(configSpec.ClientTLSMode, diags),
 	}
 }
 
@@ -189,4 +190,16 @@ func expandFolderId(ctx context.Context, f types.String, providerConfig *config.
 	folderID, d := validate.FolderID(f, providerConfig)
 	diags.Append(d)
 	return folderID
+}
+
+func expandClientTLSMode(mode types.String, diags *diag.Diagnostics) postgresql.ClientTLSMode {
+	if mode.IsNull() || mode.IsUnknown() {
+		return postgresql.ClientTLSMode_CLIENT_TLS_MODE_UNSPECIFIED
+	}
+
+	value, ok := postgresql.ClientTLSMode_value[mode.ValueString()]
+	if !ok {
+		diags.AddError("Invalid client TLS mode", fmt.Sprintf("Unknown client TLS mode %q.", mode.ValueString()))
+	}
+	return postgresql.ClientTLSMode(value)
 }

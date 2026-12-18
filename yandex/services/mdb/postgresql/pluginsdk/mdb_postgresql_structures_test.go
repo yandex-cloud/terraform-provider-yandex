@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 )
 
@@ -229,6 +230,91 @@ func TestPGChangedDatabases(t *testing.T) {
 				if !reflect.DeepEqual(change.UpdatePath, tt.expected[i].UpdatePath) {
 					t.Errorf("pgChangedDatabases()[%d].UpdatePath = %v, want %v", i, change.UpdatePath, tt.expected[i].UpdatePath)
 				}
+			}
+		})
+	}
+}
+
+func TestExpandPGClientTLSMode(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		tfFileMode string
+		stateMode  string
+		want       postgresql.ClientTLSMode
+		wantError  bool
+	}{
+		{
+			name: "create without mode",
+		},
+		{
+			name:       "create with require",
+			tfFileMode: "CLIENT_TLS_MODE_REQUIRE",
+			want:       postgresql.ClientTLSMode_CLIENT_TLS_MODE_REQUIRE,
+		},
+		{
+			name:      "unrelated update with future API value",
+			stateMode: "3",
+		},
+		{
+			name:       "explicit change to allow",
+			stateMode:  "3",
+			tfFileMode: "CLIENT_TLS_MODE_ALLOW",
+			want:       postgresql.ClientTLSMode_CLIENT_TLS_MODE_ALLOW,
+		},
+		{
+			name:       "explicit allow after API reset",
+			stateMode:  "CLIENT_TLS_MODE_UNSPECIFIED",
+			tfFileMode: "CLIENT_TLS_MODE_ALLOW",
+			want:       postgresql.ClientTLSMode_CLIENT_TLS_MODE_ALLOW,
+		},
+		{
+			name:       "unknown mode selected for write",
+			tfFileMode: "3",
+			wantError:  true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := map[string]any{"version": "17"}
+			if tc.tfFileMode != "" {
+				cfg["client_tls_mode"] = tc.tfFileMode
+			}
+			r := ResourceYandexMDBPostgreSQLCluster()
+			config := map[string]any{"config": []any{cfg}, "description": "new description"}
+			var d *schema.ResourceData
+			if tc.stateMode == "" {
+				d = schema.TestResourceDataRaw(t, r.Schema, config)
+			} else {
+				state := &terraform.InstanceState{ID: "pg-test", Attributes: map[string]string{
+					"config.#": "1", "config.0.version": "17", pgClientTLSModeField: tc.stateMode,
+				}}
+				diff := pgPoolerTestPlan(t, r, state, config)
+				var err error
+				d, err = schema.InternalMap(r.Schema).Data(state, diff)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			got, err := expandPGClientTLSMode(d)
+			if got != tc.want || (err != nil) != tc.wantError {
+				t.Fatalf("got mode %v, error %v", got, err)
+			}
+		})
+	}
+}
+
+func TestFlattenPGClientTLSMode(t *testing.T) {
+	for _, tc := range []struct {
+		mode postgresql.ClientTLSMode
+		want string
+	}{
+		{postgresql.ClientTLSMode_CLIENT_TLS_MODE_UNSPECIFIED, "CLIENT_TLS_MODE_UNSPECIFIED"},
+		{postgresql.ClientTLSMode_CLIENT_TLS_MODE_ALLOW, "CLIENT_TLS_MODE_ALLOW"},
+		{postgresql.ClientTLSMode_CLIENT_TLS_MODE_REQUIRE, "CLIENT_TLS_MODE_REQUIRE"},
+		{postgresql.ClientTLSMode(3), "3"},
+	} {
+		t.Run(tc.want, func(t *testing.T) {
+			if got := flattenPGClientTLSMode(tc.mode); got != tc.want {
+				t.Fatalf("expected %q, got %q", tc.want, got)
 			}
 		})
 	}

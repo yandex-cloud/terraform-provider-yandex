@@ -62,6 +62,7 @@ type Config struct {
 	DiskSizeAutoscaling    types.Object               `tfsdk:"disk_size_autoscaling"`
 	ConnectionManager      types.Object               `tfsdk:"connection_manager"`
 	ManagedRepack          types.Object               `tfsdk:"managed_repack"`
+	ClientTLSMode          types.String               `tfsdk:"client_tls_mode"`
 }
 
 type PoolerConfig struct {
@@ -86,6 +87,7 @@ var ConfigAttrTypes = map[string]attr.Type{
 	"disk_size_autoscaling":     types.ObjectType{AttrTypes: DiskSizeAutoscalingAttrTypes},
 	"connection_manager":        types.ObjectType{AttrTypes: mdbcommon.ClusterConnectionManagerAttrTypes},
 	"managed_repack":            types.ObjectType{AttrTypes: ManagedRepackAttrTypes},
+	"client_tls_mode":           types.StringType,
 }
 
 var accessAttrTypes = mdbcommon.AccessAttrTypes(true, true, true, true, true)

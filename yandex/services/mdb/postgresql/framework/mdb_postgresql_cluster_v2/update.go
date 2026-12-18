@@ -11,6 +11,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
 	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/proto"
@@ -135,6 +136,11 @@ func prepareConfigChange(ctx context.Context, plan, state *Config) (*postgresql.
 	var updateMaskPaths []string
 	config := &postgresql.ConfigSpec{}
 	diags := diag.Diagnostics{}
+
+	if wrappers.IsPresent(plan.ClientTLSMode) && !plan.ClientTLSMode.Equal(state.ClientTLSMode) {
+		config.SetClientTlsMode(expandClientTLSMode(plan.ClientTLSMode, &diags))
+		updateMaskPaths = append(updateMaskPaths, "config_spec.client_tls_mode")
+	}
 
 	if !plan.Resources.Equal(state.Resources) {
 		config.SetResources(mdbcommon.ExpandResources[postgresql.Resources](ctx, plan.Resources, &diags))

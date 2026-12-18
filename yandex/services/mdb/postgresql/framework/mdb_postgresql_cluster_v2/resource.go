@@ -298,6 +298,17 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 							),
 						},
 					},
+					"client_tls_mode": schema.StringAttribute{
+						Description: "TLS mode for client connections. Accepted configuration values are CLIENT_TLS_MODE_ALLOW and CLIENT_TLS_MODE_REQUIRE. CLIENT_TLS_MODE_REQUIRE requires TLS for all connections. CLIENT_TLS_MODE_ALLOW permits connections without TLS only to hosts without public access. The API value is preserved in state. CLIENT_TLS_MODE_UNSPECIFIED means that no mode is explicitly set and the existing cluster follows the CLIENT_TLS_MODE_ALLOW rules. If omitted on creation, the API selects CLIENT_TLS_MODE_REQUIRE. Removing this setting preserves the recorded mode.",
+						Optional:    true,
+						Computed:    true,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
+						Validators: []validator.String{
+							stringvalidator.OneOf("CLIENT_TLS_MODE_ALLOW", "CLIENT_TLS_MODE_REQUIRE"),
+						},
+					},
 					"access": schema.SingleNestedAttribute{
 						Description: "Access policy to the PostgreSQL cluster.",
 						Optional:    true,

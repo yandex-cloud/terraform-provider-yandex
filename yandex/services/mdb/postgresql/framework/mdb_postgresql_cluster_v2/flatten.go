@@ -117,6 +117,7 @@ func flattenConfig(ctx context.Context, statePGCfg mdbcommon.SettingsMapValue, c
 		PostgtgreSQLConfig:     statePGCfg,
 		ConnectionManager:      mdbcommon.FlattenClusterConnectionManagerFramework(ctx, c.GetConnectionManager(), diags),
 		ManagedRepack:          flattenManagedRepack(ctx, c.GetManagedRepack(), diags),
+		ClientTLSMode:          flattenClientTLSMode(c.GetClientTlsMode()),
 	})
 	diags.Append(d...)
 	return obj
@@ -149,4 +150,8 @@ func flattenPostgresqlConfig(ctx context.Context, c postgresql.ClusterConfig_Pos
 	mv, d := NewPgSettingsMapValue(attrsPresent)
 	diags.Append(d...)
 	return mv
+}
+
+func flattenClientTLSMode(mode postgresql.ClientTLSMode) types.String {
+	return types.StringValue(mode.String())
 }

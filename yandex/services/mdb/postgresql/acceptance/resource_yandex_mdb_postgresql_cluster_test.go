@@ -494,14 +494,19 @@ func TestAccMDBPostgreSQLCluster_HAWithoutNames_update(t *testing.T) {
 	var hostNames *[]string = new([]string)
 	savedHosts := new(map[string]map[string]string)
 
+	configWithTLS := func(clientTLSMode string) string {
+		return testAccMDBPGClusterConfigHA(clusterName, version, clientTLSMode)
+	}
+
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
 		ProtoV6ProviderFactories: suite.Protocol6Factories(),
 		CheckDestroy:             suite.testAccCheckMDBPGClusterDestroy,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccMDBPGClusterConfigHA(clusterName, version),
+				Config: configWithTLS(""),
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(clusterResource, "config.0.client_tls_mode", "CLIENT_TLS_MODE_REQUIRE"),
 					suite.testAccCheckMDBPGClusterExists(clusterResource, &cluster, 3),
 					resource.TestCheckResourceAttr(clusterResource, "name", clusterName),
 					resource.TestCheckResourceAttrSet(clusterResource, "host.0.fqdn"),
@@ -518,6 +523,11 @@ func TestAccMDBPostgreSQLCluster_HAWithoutNames_update(t *testing.T) {
 					suite.testAccPGGetHostNames(clusterResource, hostNames),
 					testAccPGSaveHostAttrs(clusterResource, savedHosts),
 				),
+			},
+			// Set ALLOW explicitly after creation with the API default.
+			{
+				Config: configWithTLS("CLIENT_TLS_MODE_ALLOW"),
+				Check:  resource.TestCheckResourceAttr(clusterResource, "config.0.client_tls_mode", "CLIENT_TLS_MODE_ALLOW"),
 			},
 			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts),
 			{
@@ -551,13 +561,23 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 
 	failoverStep := func(master, description string) resource.TestStep {
 		return resource.TestStep{
-			Config: testAccMDBPGClusterConfigHANamedSwitchMaster(clusterName, version, master, description),
+			Config: testAccMDBPGClusterConfigHANamedSwitchMaster(clusterName, version, master, description, ""),
 			Check: resource.ComposeTestCheckFunc(
 				suite.testAccCheckMDBPGClusterExists(clusterResource, &cluster, 4),
 				resource.TestCheckResourceAttr(clusterResource, "description", description),
 				resource.TestCheckResourceAttr(clusterResource, "host_master_name", master),
 				suite.testAccPGCheckMaster(clusterResource, master),
 			),
+		}
+	}
+
+	configWithTLS := func(clientTLSMode string) string {
+		return testAccMDBPGClusterConfigHANamedSwitchMaster(clusterName, version, "na", "PostgreSQL HA Cluster Terraform Test", clientTLSMode)
+	}
+	tlsStep := func(mode string) resource.TestStep {
+		return resource.TestStep{
+			Config: configWithTLS(mode),
+			Check:  resource.TestCheckResourceAttr(clusterResource, "config.0.client_tls_mode", "CLIENT_TLS_MODE_REQUIRE"),
 		}
 	}
 
@@ -568,8 +588,9 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 		Steps: []resource.TestStep{
 			// 1. Create PostgreSQL Cluster
 			{
-				Config: testAccMDBPGClusterConfigHANamedSwitchMaster(clusterName, version, "na", "PostgreSQL HA Cluster Terraform Test"),
+				Config: configWithTLS("CLIENT_TLS_MODE_ALLOW"),
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(clusterResource, "config.0.client_tls_mode", "CLIENT_TLS_MODE_ALLOW"),
 					suite.testAccCheckMDBPGClusterExists(clusterResource, &cluster, 4),
 					resource.TestCheckResourceAttr(clusterResource, "name", clusterName),
 					resource.TestCheckResourceAttr(clusterResource, "host_master_name", "na"),
@@ -586,11 +607,14 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 					testAccPGSaveHostAttrs(clusterResource, savedHosts),
 				),
 			},
+			// Update TLS independently, then verify that omitting it preserves REQUIRE.
+			tlsStep("CLIENT_TLS_MODE_REQUIRE"),
+			tlsStep(""),
 			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts),
 			// Switch master on the same hosts, then update only the description.
 			failoverStep("nb", "PostgreSQL HA Cluster Terraform Test"),
 			failoverStep("nb", "Updated PostgreSQL HA Cluster Terraform Test"),
-			// 5. Change Public IP
+			// 7. Change Public IP
 			{
 				Config: testAccMDBPGClusterConfigHANamedChangePublicIP(clusterName, version),
 				Check: resource.ComposeTestCheckFunc(
@@ -605,7 +629,7 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 				),
 			},
 			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts),
-			// 7. Set cascade replication
+			// 9. Set cascade replication
 			{
 				Config: testAccMDBPGClusterConfigHANamedWithCascade(clusterName, version),
 				Check: resource.ComposeTestCheckFunc(
@@ -619,7 +643,7 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 				),
 			},
 			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts),
-			// 9. Unset cascade replication
+			// 11. Unset cascade replication
 			{
 				Config: testAccMDBPGClusterConfigHANamedChangePublicIP(clusterName, version),
 				Check: resource.ComposeTestCheckFunc(
@@ -633,7 +657,7 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 				),
 			},
 			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts),
-			// 11. Delete last host
+			// 13. Delete last host
 			{
 				Config: testAccMDBPGClusterConfigHANamedDeleteLastHost(clusterName, version),
 				Check: resource.ComposeTestCheckFunc(
@@ -645,8 +669,8 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 					testAccPGSaveHostAttrs(clusterResource, savedHosts),
 				),
 			},
-			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts), // 12
-			// 13. delete first host
+			mdbPGClusterImportStepCompareHostsByFQDN(clusterResource, savedHosts), // 14
+			// 15. delete first host
 			{
 				Config: testAccMDBPGClusterConfigHANamedDeleteFirstHost(clusterName, version),
 				Check: resource.ComposeTestCheckFunc(
@@ -2076,7 +2100,11 @@ func testAccMDBPGClusterConfigCheckUsersAndDBsDropping(name, desc, version strin
 `, name, desc, version, diskSize)
 }
 
-func testAccMDBPGClusterConfigHABasicConfig(name, hosts, version string) string {
+func testAccMDBPGClusterConfigHABasicConfig(name, hosts, version, clientTLSMode string) string {
+	clientTLSModeConfig := ""
+	if clientTLSMode != "" {
+		clientTLSModeConfig = fmt.Sprintf("client_tls_mode = %q", clientTLSMode)
+	}
 	return fmt.Sprintf(pgVPCDependenciesMultiZone+`
 resource "yandex_mdb_postgresql_cluster" "ha_cluster" {
   name        = "%s"
@@ -2085,6 +2113,7 @@ resource "yandex_mdb_postgresql_cluster" "ha_cluster" {
   network_id  = yandex_vpc_network.mdb-pg-test-net.id
 
   config {
+    %s
     version = "%s"
 
     resources {
@@ -2101,11 +2130,11 @@ resource "yandex_mdb_postgresql_cluster" "ha_cluster" {
 
   %s
 }
-`, name, version, hosts)
+`, name, clientTLSModeConfig, version, hosts)
 }
 
 // Unnamed hosts sharing a zone and subnet need identical options because refresh matches only those fields.
-func testAccMDBPGClusterConfigHA(name, version string) string {
+func testAccMDBPGClusterConfigHA(name, version, clientTLSMode string) string {
 	return testAccMDBPGClusterConfigHABasicConfig(name, `
 	host {
 		zone             = "ru-central1-a"
@@ -2125,7 +2154,7 @@ func testAccMDBPGClusterConfigHA(name, version string) string {
 	maintenance_window {
 		type = "ANYTIME"
   	}
-`, version)
+`, version, clientTLSMode)
 }
 
 func testAccMDBPGClusterConfigHAChangePublicIP(name, version string) string {
@@ -2147,14 +2176,18 @@ func testAccMDBPGClusterConfigHAChangePublicIP(name, version string) string {
 	maintenance_window {
 		type = "ANYTIME"
   	}
-`, version)
+`, version, "")
 }
 
 func testAccMDBPGClusterConfigHANamedBasicConfig(name, hosts, version string) string {
-	return testAccMDBPGClusterConfigHANamedWithDescription(name, version, "PostgreSQL HA Cluster Terraform Test", hosts)
+	return testAccMDBPGClusterConfigHANamedWithDescription(name, version, "PostgreSQL HA Cluster Terraform Test", hosts, "")
 }
 
-func testAccMDBPGClusterConfigHANamedWithDescription(name, version, description, hosts string) string {
+func testAccMDBPGClusterConfigHANamedWithDescription(name, version, description, hosts, clientTLSMode string) string {
+	clientTLSModeConfig := ""
+	if clientTLSMode != "" {
+		clientTLSModeConfig = fmt.Sprintf("client_tls_mode = %q", clientTLSMode)
+	}
 	return fmt.Sprintf(pgVPCDependenciesMultiZone+`
 resource "yandex_mdb_postgresql_cluster" "ha_cluster_with_names" {
   name        = "%s"
@@ -2167,6 +2200,7 @@ resource "yandex_mdb_postgresql_cluster" "ha_cluster_with_names" {
   }
 
   config {
+    %s
     version = "%s"
 
     resources {
@@ -2183,10 +2217,10 @@ resource "yandex_mdb_postgresql_cluster" "ha_cluster_with_names" {
 
 %s
 }
-`, name, description, version, hosts)
+`, name, description, clientTLSModeConfig, version, hosts)
 }
 
-func testAccMDBPGClusterConfigHANamedSwitchMaster(name, version, master, description string) string {
+func testAccMDBPGClusterConfigHANamedSwitchMaster(name, version, master, description, clientTLSMode string) string {
 	return testAccMDBPGClusterConfigHANamedWithDescription(name, version, description, fmt.Sprintf(`
   host_master_name = %q
 
@@ -2215,7 +2249,7 @@ func testAccMDBPGClusterConfigHANamedSwitchMaster(name, version, master, descrip
     zone      = "ru-central1-a"
     subnet_id = yandex_vpc_subnet.mdb-pg-test-subnet-a.id
   }
-`, master))
+`, master), clientTLSMode)
 }
 
 func testAccMDBPGClusterConfigHANamedChangePublicIP(name, version string) string {

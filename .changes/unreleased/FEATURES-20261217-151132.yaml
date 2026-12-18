@@ -1,0 +1,3 @@
+kind: FEATURES
+body: 'mdb_postgresql: add client_tls_mode to yandex_mdb_postgresql_cluster and yandex_mdb_postgresql_cluster_v2 with ALLOW and REQUIRE modes.'
+time: 2026-12-17T15:11:32.212926+03:00

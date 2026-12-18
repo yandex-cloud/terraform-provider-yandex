@@ -543,6 +543,7 @@ func TestYandexProvider_MDBPostgresClusterConfigExpand(t *testing.T) {
 					"disk_size_autoscaling":     types.ObjectNull(expectedDiskSizeAutoscalingAttrs),
 					"connection_manager":        types.ObjectNull(mdbcommon.ClusterConnectionManagerAttrTypes),
 					"managed_repack":            types.ObjectNull(ManagedRepackAttrTypes),
+					"client_tls_mode":           types.StringValue("CLIENT_TLS_MODE_UNSPECIFIED"),
 				},
 			),
 			expectedVal: &postgresql.ConfigSpec{
@@ -619,6 +620,7 @@ func TestYandexProvider_MDBPostgresClusterConfigExpand(t *testing.T) {
 					}),
 					"connection_manager": types.ObjectNull(mdbcommon.ClusterConnectionManagerAttrTypes),
 					"managed_repack":     types.ObjectNull(ManagedRepackAttrTypes),
+					"client_tls_mode":    types.StringValue("CLIENT_TLS_MODE_ALLOW"),
 				},
 			),
 			expectedVal: &postgresql.ConfigSpec{
@@ -658,6 +660,7 @@ func TestYandexProvider_MDBPostgresClusterConfigExpand(t *testing.T) {
 					EmergencyUsageThreshold: 20,
 					PlannedUsageThreshold:   30,
 				},
+				ClientTlsMode: postgresql.ClientTLSMode_CLIENT_TLS_MODE_ALLOW,
 			},
 		},
 		{

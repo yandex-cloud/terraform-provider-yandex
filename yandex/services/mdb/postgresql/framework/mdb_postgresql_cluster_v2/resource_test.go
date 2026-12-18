@@ -152,6 +152,10 @@ func TestAccMDBPostgreSQLCluster_basic(t *testing.T) {
     key4 = "value4"
     `
 
+	configWithTLS := func(clientTLSMode string) string {
+		return testAccMDBPGClusterBasic(resourceId, clusterName, description, "PRESTABLE", labels, version, resources, "", clientTLSMode)
+	}
+
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
 		ProtoV6ProviderFactories: test.AccProviderFactories,
@@ -159,7 +163,7 @@ func TestAccMDBPostgreSQLCluster_basic(t *testing.T) {
 		Steps: []resource.TestStep{
 			// Create PostgreSQL Cluster
 			{
-				Config: testAccMDBPGClusterBasic(resourceId, clusterName, description, "PRESTABLE", labels, version, resources, ""),
+				Config: configWithTLS(""),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("name"), knownvalue.StringExact(clusterName)),
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("description"), knownvalue.StringExact(description)),
@@ -207,6 +211,7 @@ func TestAccMDBPostgreSQLCluster_basic(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("security_group_ids"), knownvalue.Null()),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(clusterResource, "config.client_tls_mode", "CLIENT_TLS_MODE_REQUIRE"),
 					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
 					testAccCheckClusterLabelsExact(&cluster, map[string]string{"key1": "value1", "key2": "value2", "key3": "value3"}),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-hdd", 10*1024*1024*1024),
@@ -237,10 +242,15 @@ func TestAccMDBPostgreSQLCluster_basic(t *testing.T) {
 					testAccCheckClusterSecurityGroupIdsExact(&cluster, nil),
 				),
 			},
+			// Set ALLOW explicitly after creation with the API default.
+			{
+				Config: configWithTLS("CLIENT_TLS_MODE_ALLOW"),
+				Check:  resource.TestCheckResourceAttr(clusterResource, "config.client_tls_mode", "CLIENT_TLS_MODE_ALLOW"),
+			},
 			mdbPGClusterImportStep(clusterResource),
 			// Update PostgreSQL Cluster
 			{
-				Config: testAccMDBPGClusterBasic(resourceId, clusterName, descriptionUpdated, "PRESTABLE", labelsUpdated, versionUpdate, resourcesUpdated, ""),
+				Config: testAccMDBPGClusterBasic(resourceId, clusterName, descriptionUpdated, "PRESTABLE", labelsUpdated, versionUpdate, resourcesUpdated, "", ""),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("name"), knownvalue.StringExact(clusterName)),
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("description"), knownvalue.StringExact(descriptionUpdated)),
@@ -476,6 +486,33 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 		hour = 5
 	`
 
+	configWithTLS := func(clientTLSMode string) string {
+		return testAccMDBPGClusterFull(
+			resourceId, clusterName, description,
+			environment, labels, version,
+			resources, access,
+			performanceDiagnostics,
+			backupWindowStart,
+			poolerCfg,
+			dsa,
+			postgresqlConfig,
+			maintenanceWindow,
+			connectionManagerEnabled,
+			managedRepackEnabled,
+			backupRetainPeriodDays, true,
+			[]string{
+				"yandex_vpc_security_group.sgroup1.id",
+			},
+			clientTLSMode,
+		)
+	}
+	tlsStep := func(mode string) resource.TestStep {
+		return resource.TestStep{
+			Config: configWithTLS(mode),
+			Check:  resource.TestCheckResourceAttr(clusterResource, "config.client_tls_mode", "CLIENT_TLS_MODE_REQUIRE"),
+		}
+	}
+
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
 		ProtoV6ProviderFactories: test.AccProviderFactories,
@@ -483,23 +520,7 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 		Steps: []resource.TestStep{
 			// Create PostgreSQL Cluster
 			{
-				Config: testAccMDBPGClusterFull(
-					resourceId, clusterName, description,
-					environment, labels, version,
-					resources, access,
-					performanceDiagnostics,
-					backupWindowStart,
-					poolerCfg,
-					dsa,
-					postgresqlConfig,
-					maintenanceWindow,
-					connectionManagerEnabled,
-					managedRepackEnabled,
-					backupRetainPeriodDays, true,
-					[]string{
-						"yandex_vpc_security_group.sgroup1.id",
-					},
-				),
+				Config: configWithTLS("CLIENT_TLS_MODE_ALLOW"),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("name"), knownvalue.StringExact(clusterName)),
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("description"), knownvalue.StringExact(description)),
@@ -577,6 +598,7 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("host").AtMapKey("priority"), knownvalue.Int64Exact(10)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(clusterResource, "config.client_tls_mode", "CLIENT_TLS_MODE_ALLOW"),
 					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
 					testAccCheckClusterLabelsExact(&cluster, map[string]string{"key1": "value1", "key2": "value2", "key3": "value3"}),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
@@ -642,6 +664,9 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 					resource.TestCheckNoResourceAttr(clusterResource, `disk_encryption_key_id`),
 				),
 			},
+			// Update TLS independently, then verify that omitting it preserves REQUIRE.
+			tlsStep("CLIENT_TLS_MODE_REQUIRE"),
+			tlsStep(""),
 			mdbPGClusterImportStep(clusterResource),
 			{
 				Config: testAccMDBPGClusterFull(
@@ -659,6 +684,7 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 					[]string{
 						"yandex_vpc_security_group.sgroup2.id",
 					},
+					"",
 				),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("name"), knownvalue.StringExact(clusterName)),
@@ -820,6 +846,7 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 					[]string{
 						"yandex_vpc_security_group.sgroup2.id",
 					},
+					"",
 				),
 				ExpectError: regexp.MustCompile(`connection_manager\.enabled cannot be set to false, disabling Connection Manager integration is not supported`),
 			},
@@ -840,6 +867,7 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 					[]string{
 						"yandex_vpc_security_group.sgroup2.id",
 					},
+					"",
 				),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("name"), knownvalue.StringExact(clusterName)),
@@ -1155,7 +1183,7 @@ func TestAccMDBPostgreSQLCluster_mixed(t *testing.T) {
 
 	stepsFullBasic := []resource.TestStep{
 		{
-			Config: testAccMDBPGClusterBasic(resourceId, clusterName, descriptionBasic, environment, labels, version, resources, ""),
+			Config: testAccMDBPGClusterBasic(resourceId, clusterName, descriptionBasic, environment, labels, version, resources, "", ""),
 			ConfigStateChecks: []statecheck.StateCheck{
 				statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("name"), knownvalue.StringExact(clusterName)),
 				statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("description"), knownvalue.StringExact(descriptionBasic)),
@@ -1256,6 +1284,7 @@ func TestAccMDBPostgreSQLCluster_mixed(t *testing.T) {
 				`enabled = false`,
 				backupRetainPeriodDays,
 				false, []string{},
+				"",
 			),
 			ConfigStateChecks: []statecheck.StateCheck{
 				statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("name"), knownvalue.StringExact(clusterName)),
@@ -1350,7 +1379,7 @@ func TestAccMDBPostgreSQLCluster_mixed(t *testing.T) {
 			),
 		},
 		{
-			Config: testAccMDBPGClusterBasic(resourceId, clusterName, descriptionBasic, environment, labels, version, resources, performanceDiagnosticsDisabled),
+			Config: testAccMDBPGClusterBasic(resourceId, clusterName, descriptionBasic, environment, labels, version, resources, performanceDiagnosticsDisabled, ""),
 			ConfigStateChecks: []statecheck.StateCheck{
 				statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("name"), knownvalue.StringExact(clusterName)),
 				statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("description"), knownvalue.StringExact(descriptionBasic)),
@@ -2086,7 +2115,11 @@ resource "yandex_mdb_postgresql_cluster_v2" "foo" {
 `, clusterName, test.GetExampleFolderID(), pgRestoreBackupId, pgRestoreVersion, createTimeout)
 }
 
-func testAccMDBPGClusterBasic(resourceId, name, description, environment, labels, version, resources, performanceDiagnostics string) string {
+func testAccMDBPGClusterBasic(resourceId, name, description, environment, labels, version, resources, performanceDiagnostics, clientTLSMode string) string {
+	clientTLSModeConfig := ""
+	if clientTLSMode != "" {
+		clientTLSModeConfig = fmt.Sprintf("client_tls_mode = %q", clientTLSMode)
+	}
 	performanceDiagnosticsBlock := ""
 	if performanceDiagnostics != "" {
 		performanceDiagnosticsBlock = fmt.Sprintf(`
@@ -2115,6 +2148,7 @@ resource "yandex_mdb_postgresql_cluster_v2" "%s" {
   }
 
   config {
+    %s
     version = "%s"
     resources {
       %s
@@ -2122,7 +2156,7 @@ resource "yandex_mdb_postgresql_cluster_v2" "%s" {
     %s
   }
 }
-`, resourceId, name, description, environment, labels, version, resources, performanceDiagnosticsBlock)
+`, resourceId, name, description, environment, labels, clientTLSModeConfig, version, resources, performanceDiagnosticsBlock)
 }
 
 // testAccMDBPGClusterConnectionManager renders a cluster matching the one
@@ -2163,7 +2197,12 @@ func testAccMDBPGClusterFull(
 	dsa,
 	pgConfig,
 	maintenanceWindow, connectionManager, managedRepack string, backupRetainPeriodDays int, deletionProtection bool, confSecurityGroupIds []string,
+	clientTLSMode string,
 ) string {
+	clientTLSModeConfig := ""
+	if clientTLSMode != "" {
+		clientTLSModeConfig = fmt.Sprintf("client_tls_mode = %q", clientTLSMode)
+	}
 	return fmt.Sprintf(pgVPCDependencies+`
 resource "yandex_mdb_postgresql_cluster_v2" "%s" {
   name        = "%s"
@@ -2184,6 +2223,7 @@ resource "yandex_mdb_postgresql_cluster_v2" "%s" {
   }
 
   config {
+    %s
     version = "%s"
     resources {
       %s
@@ -2227,7 +2267,7 @@ resource "yandex_mdb_postgresql_cluster_v2" "%s" {
 
 }
 `, resourceId, clusterName, description, environment,
-		labels, version, resources, access,
+		labels, clientTLSModeConfig, version, resources, access,
 		performanceDiagnostics, backupRetainPeriodDays, backupWindowStart, poolerConfig, dsa, pgConfig, connectionManager, managedRepack,
 		maintenanceWindow, deletionProtection, testAccMDBPostgreSQLSecurityGroupIds(confSecurityGroupIds),
 	)

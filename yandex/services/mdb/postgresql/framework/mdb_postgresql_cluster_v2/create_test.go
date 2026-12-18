@@ -34,6 +34,7 @@ var (
 		"disk_size_autoscaling":     types.ObjectType{AttrTypes: expectedDiskSizeAutoscalingAttrs},
 		"connection_manager":        types.ObjectType{AttrTypes: mdbcommon.ClusterConnectionManagerAttrTypes},
 		"managed_repack":            types.ObjectType{AttrTypes: ManagedRepackAttrTypes},
+		"client_tls_mode":           types.StringType,
 	}
 	expectedBWSAttrs = map[string]attr.Type{
 		"hours":   types.Int64Type,
@@ -111,6 +112,7 @@ var (
 			}),
 			"connection_manager": types.ObjectNull(mdbcommon.ClusterConnectionManagerAttrTypes),
 			"managed_repack":     types.ObjectNull(ManagedRepackAttrTypes),
+			"client_tls_mode":    types.StringUnknown(),
 		},
 	)
 )
@@ -152,7 +154,7 @@ func TestYandexProvider_MDBPostgresClusterPrepareCreateRequest(t *testing.T) {
 							"hour": types.Int64Value(1),
 						},
 					),
-					"config":              baseConfig,
+					"config":              configWithClientTLSMode("CLIENT_TLS_MODE_REQUIRE"),
 					"deletion_protection": types.BoolValue(true),
 					"security_group_ids": types.SetValueMust(types.StringType, []attr.Value{
 						types.StringValue("test-sg"),
@@ -197,6 +199,7 @@ func TestYandexProvider_MDBPostgresClusterPrepareCreateRequest(t *testing.T) {
 						PlannedUsageThreshold:   20,
 						EmergencyUsageThreshold: 20,
 					},
+					ClientTlsMode: postgresql.ClientTLSMode_CLIENT_TLS_MODE_REQUIRE,
 				},
 				SecurityGroupIds:    []string{"test-sg"},
 				DeletionProtection:  true,
@@ -341,7 +344,7 @@ func TestYandexProvider_MDBPostgresClusterPrepareRestoreRequest(t *testing.T) {
 							"hour": types.Int64Value(1),
 						},
 					),
-					"config":              baseConfig,
+					"config":              configWithClientTLSMode("CLIENT_TLS_MODE_REQUIRE"),
 					"deletion_protection": types.BoolValue(true),
 					"security_group_ids": types.SetValueMust(types.StringType, []attr.Value{
 						types.StringValue("test-sg"),
@@ -389,6 +392,7 @@ func TestYandexProvider_MDBPostgresClusterPrepareRestoreRequest(t *testing.T) {
 						PlannedUsageThreshold:   20,
 						EmergencyUsageThreshold: 20,
 					},
+					ClientTlsMode: postgresql.ClientTLSMode_CLIENT_TLS_MODE_REQUIRE,
 				},
 				SecurityGroupIds:    []string{"test-sg"},
 				DeletionProtection:  true,
@@ -437,4 +441,10 @@ func TestYandexProvider_MDBPostgresClusterPrepareRestoreRequest(t *testing.T) {
 func parceTime(time string) time.Time {
 	v, _ := mdbcommon.ParseStringToTime(time)
 	return v
+}
+
+func configWithClientTLSMode(mode string) types.Object {
+	attrs := baseConfig.Attributes()
+	attrs["client_tls_mode"] = types.StringValue(mode)
+	return types.ObjectValueMust(expectedConfigAttrs, attrs)
 }

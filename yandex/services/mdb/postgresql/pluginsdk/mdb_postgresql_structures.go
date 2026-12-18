@@ -58,6 +58,7 @@ func flattenPGClusterConfig(c *postgresql.ClusterConfig) ([]interface{}, error) 
 	out["postgresql_config"] = settings
 	out["connection_manager"] = mdbcommon.FlattenClusterConnectionManager(c.ConnectionManager)
 	out["managed_repack"] = flattenPGManagedRepack(c.ManagedRepack)
+	out["client_tls_mode"] = flattenPGClientTLSMode(c.GetClientTlsMode())
 
 	return []interface{}{out}, nil
 }
@@ -1081,6 +1082,7 @@ func expandPGParamsUpdatePath(d *schema.ResourceData, settingNames []string) ([]
 		"config.0.disk_size_autoscaling.0.emergency_usage_threshold":      "config_spec.disk_size_autoscaling.emergency_usage_threshold",
 		"config.0.disk_size_autoscaling.0.planned_usage_threshold":        "config_spec.disk_size_autoscaling.planned_usage_threshold",
 		"config.0.disk_size_autoscaling.0.disk_size_limit":                "config_spec.disk_size_autoscaling.disk_size_limit",
+		pgClientTLSModeField:                                              "config_spec.client_tls_mode",
 		"config.0.managed_repack.0.enabled":                               "config_spec.managed_repack.enabled",
 		"config.0.backup_window_start":                                    "config_spec.backup_window_start",
 		"config.0.resources":                                              "config_spec.resources",
@@ -1121,6 +1123,8 @@ func expandPGParamsUpdatePath(d *schema.ResourceData, settingNames []string) ([]
 	return updatePath, nil
 }
 
+const pgClientTLSModeField = "config.0.client_tls_mode"
+
 func expandPGConfigSpec(d *schema.ResourceData) (*postgresql.ConfigSpec, []string, error) {
 	poolerConfig, err := expandPGPoolerConfig(d)
 	if err != nil {
@@ -1128,6 +1132,11 @@ func expandPGConfigSpec(d *schema.ResourceData) (*postgresql.ConfigSpec, []strin
 	}
 
 	resources, err := expandPGResources(d)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	tlsMode, err := expandPGClientTLSMode(d)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -1143,6 +1152,7 @@ func expandPGConfigSpec(d *schema.ResourceData) (*postgresql.ConfigSpec, []strin
 		DiskSizeAutoscaling:    expandPGDiskSizeAutoscaling(d),
 		ConnectionManager:      mdbcommon.ExpandClusterConnectionManager(d, "config.0.connection_manager"),
 		ManagedRepack:          expandPGManagedRepack(d),
+		ClientTlsMode:          tlsMode,
 	}
 
 	settingNames, err := expandPGConfigSpecSettings(d, cs)
@@ -2389,3 +2399,20 @@ var mdbPGSettingsFieldsInfo14_1C = sdkcommon.NewObjectFieldsInfo().
 var mdbPGPoolerConfigFieldsInfo = sdkcommon.NewObjectFieldsInfo().
 	AddType(postgresql.ConnectionPoolerConfig{}, []reflect.Type{}).
 	AddEnumGeneratedNamesWithCompareAndValidFuncs("pooling_mode", postgresql.ConnectionPoolerConfig_PoolingMode_name)
+
+func flattenPGClientTLSMode(mode postgresql.ClientTLSMode) string {
+	return mode.String()
+}
+
+func expandPGClientTLSMode(d *schema.ResourceData) (postgresql.ClientTLSMode, error) {
+	raw, ok := d.GetOk(pgClientTLSModeField)
+	if !ok || !d.HasChange(pgClientTLSModeField) {
+		return postgresql.ClientTLSMode_CLIENT_TLS_MODE_UNSPECIFIED, nil
+	}
+
+	value, known := postgresql.ClientTLSMode_value[raw.(string)]
+	if !known {
+		return 0, fmt.Errorf("unknown client TLS mode %q", raw)
+	}
+	return postgresql.ClientTLSMode(value), nil
+}
