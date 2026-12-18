@@ -247,6 +247,10 @@ func ResourceYandexComputeInstance() *schema.Resource {
 							Computed:    true,
 						},
 
+						"ipv4_prefix_delegation":  prefixDelegationSchema(),
+						"ipv4_delegated_prefixes": delegatedPrefixesSchema(),
+						"ipv6_prefix_delegation":  prefixDelegationSchema(),
+						"ipv6_delegated_prefixes": delegatedPrefixesSchema(),
 						"ipv6": {
 							Type:        schema.TypeBool,
 							Description: "If `true`, allocate an IPv6 address for the interface. The address will be automatically assigned from the specified subnet.",
@@ -904,6 +908,11 @@ func resourceYandexComputeInstanceRead(d *schema.ResourceData, meta interface{})
 	if instance.NetworkSettings != nil {
 		d.Set("network_acceleration_type", strings.ToLower(instance.NetworkSettings.Type.String()))
 	}
+
+	// The response contains allocated prefixes, not their allocation specifications.
+	// Preserve the configured specs separately to avoid replacing a dynamic request
+	// with the resulting static allocation on refresh.
+	preservePrefixDelegationSpecs(networkInterfaces, d.Get("network_interface").([]interface{}))
 
 	if err := d.Set("network_interface", networkInterfaces); err != nil {
 		return err
@@ -2112,6 +2121,11 @@ func getSpecsForUpdateNetworkInterfaces(d *schema.ResourceData, networkInterface
 		}
 		newV6Spec, err := expandPrimaryV6AddressSpec(newIface)
 		if err != nil {
+			return nil, stopInstance, err
+		}
+
+		// Replacing a primary address also replaces its delegated prefix specs.
+		if err := setPrefixDelegation(newIface, newV4Spec, newV6Spec); err != nil {
 			return nil, stopInstance, err
 		}
 

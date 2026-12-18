@@ -194,6 +194,8 @@ func DataSourceYandexComputeInstance() *schema.Resource {
 							Type:     schema.TypeString,
 							Computed: true,
 						},
+						"ipv4_delegated_prefixes": delegatedPrefixesSchema(),
+						"ipv6_delegated_prefixes": delegatedPrefixesSchema(),
 						"ipv6": {
 							Type:     schema.TypeBool,
 							Computed: true,

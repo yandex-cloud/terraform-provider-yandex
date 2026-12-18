@@ -220,11 +220,13 @@ func FlattenInstanceNetworkInterfaces(instance *compute.Instance) ([]map[string]
 		}
 
 		nics[i] = map[string]interface{}{
-			"index":       index,
-			"mac_address": iface.MacAddress,
-			"subnet_id":   iface.SubnetId,
-			"ipv4":        false,
-			"ipv6":        false,
+			"index":                   index,
+			"mac_address":             iface.MacAddress,
+			"subnet_id":               iface.SubnetId,
+			"ipv4_delegated_prefixes": flattenDelegatedPrefixes(iface.GetPrimaryV4Address().GetDelegatedPrefixes()),
+			"ipv6_delegated_prefixes": flattenDelegatedPrefixes(iface.GetPrimaryV6Address().GetDelegatedPrefixes()),
+			"ipv4":                    false,
+			"ipv6":                    false,
 		}
 
 		if iface.GetSecurityGroupIds() != nil {
@@ -611,6 +613,11 @@ func expandNetworkInterfaceSpec(data map[string]interface{}) (*compute.NetworkIn
 			iface.PrimaryV4AddressSpec.OneToOneNatSpec.DnsRecordSpecs = expandComputeInstanceDnsRecords(rec.([]interface{}))
 		}
 	}
+
+	if err := setPrefixDelegation(data, iface.PrimaryV4AddressSpec, iface.PrimaryV6AddressSpec); err != nil {
+		return nil, err
+	}
+
 	return iface, nil
 }
 

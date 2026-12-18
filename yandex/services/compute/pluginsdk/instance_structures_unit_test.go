@@ -237,7 +237,8 @@ func TestFlattenInstanceNetworkInterfaces(t *testing.T) {
 					{
 						Index: "1",
 						PrimaryV4Address: &compute.PrimaryAddress{
-							Address: "192.168.19.16",
+							Address:           "192.168.19.16",
+							DelegatedPrefixes: []*compute.IpamCidr{{IpamCidrId: "cidr", Prefix: "10.0.0.0/28"}},
 						},
 						SubnetId:   "some-subnet-id",
 						MacAddress: "aa-bb-cc-dd-ee-ff",
@@ -253,6 +254,9 @@ func TestFlattenInstanceNetworkInterfaces(t *testing.T) {
 					"ipv6":        false,
 					"ip_address":  "192.168.19.16",
 					"nat":         false,
+
+					"ipv4_delegated_prefixes": []map[string]interface{}{{"ipam_cidr_id": "cidr", "prefix": "10.0.0.0/28"}},
+					"ipv6_delegated_prefixes": []map[string]interface{}{},
 				},
 			},
 			externalIP: "",
@@ -288,6 +292,9 @@ func TestFlattenInstanceNetworkInterfaces(t *testing.T) {
 					"nat":            true,
 					"nat_ip_address": "92.68.12.34",
 					"nat_ip_version": "IPV4",
+
+					"ipv4_delegated_prefixes": []map[string]interface{}{},
+					"ipv6_delegated_prefixes": []map[string]interface{}{},
 				},
 			},
 			externalIP: "92.68.12.34",
@@ -301,7 +308,8 @@ func TestFlattenInstanceNetworkInterfaces(t *testing.T) {
 					{
 						Index: "1",
 						PrimaryV6Address: &compute.PrimaryAddress{
-							Address: "2001:db8::370:7348",
+							Address:           "2001:db8::370:7348",
+							DelegatedPrefixes: []*compute.IpamCidr{{IpamCidrId: "cidr", Prefix: "2001:db8:1::/80"}},
 						},
 						SubnetId:   "some-subnet-id",
 						MacAddress: "aa-bb-cc-dd-ee-ff",
@@ -316,6 +324,9 @@ func TestFlattenInstanceNetworkInterfaces(t *testing.T) {
 					"ipv4":         false,
 					"ipv6":         true,
 					"ipv6_address": "2001:db8::370:7348",
+
+					"ipv4_delegated_prefixes": []map[string]interface{}{},
+					"ipv6_delegated_prefixes": []map[string]interface{}{{"ipam_cidr_id": "cidr", "prefix": "2001:db8:1::/80"}},
 				},
 			},
 			externalIP: "2001:db8::370:7348",
@@ -347,6 +358,9 @@ func TestFlattenInstanceNetworkInterfaces(t *testing.T) {
 					"ip_address":         "192.168.19.16",
 					"nat":                false,
 					"security_group_ids": append(make([]interface{}, 0), "test-sg-id1", "test-sg-id2"),
+
+					"ipv4_delegated_prefixes": []map[string]interface{}{},
+					"ipv6_delegated_prefixes": []map[string]interface{}{},
 				},
 			},
 			externalIP: "",
