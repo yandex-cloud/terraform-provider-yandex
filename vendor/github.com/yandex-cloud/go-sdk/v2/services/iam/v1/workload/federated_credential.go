@@ -4,10 +4,10 @@ package workloadsdk
 import (
 	"context"
 
-	workload "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	workload "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -59,7 +59,8 @@ type FederatedCredentialCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederatedCredentialCreateOperation) Metadata() *workload.CreateFederatedCredentialMetadata {
-	return o.Operation.Metadata().(*workload.CreateFederatedCredentialMetadata)
+	metadata, _ := o.Operation.Metadata().(*workload.CreateFederatedCredentialMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -95,7 +96,8 @@ func (c federatedCredentialClient) Create(ctx context.Context, in *workload.Crea
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*workload.CreateFederatedCredentialMetadata).GetFederatedCredentialId()
+			typed, _ := metadata.(*workload.CreateFederatedCredentialMetadata)
+			return typed.GetFederatedCredentialId()
 		},
 		MetadataType: (*workload.CreateFederatedCredentialMetadata)(nil),
 		ResponseType: (*workload.FederatedCredential)(nil),
@@ -113,7 +115,8 @@ type FederatedCredentialDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederatedCredentialDeleteOperation) Metadata() *workload.DeleteFederatedCredentialMetadata {
-	return o.Operation.Metadata().(*workload.DeleteFederatedCredentialMetadata)
+	metadata, _ := o.Operation.Metadata().(*workload.DeleteFederatedCredentialMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -149,7 +152,8 @@ func (c federatedCredentialClient) Delete(ctx context.Context, in *workload.Dele
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*workload.DeleteFederatedCredentialMetadata).GetFederatedCredentialId()
+			typed, _ := metadata.(*workload.DeleteFederatedCredentialMetadata)
+			return typed.GetFederatedCredentialId()
 		},
 		MetadataType: (*workload.DeleteFederatedCredentialMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

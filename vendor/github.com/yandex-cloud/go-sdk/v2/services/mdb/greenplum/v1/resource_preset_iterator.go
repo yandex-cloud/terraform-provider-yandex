@@ -4,8 +4,8 @@ package greenplumsdk
 import (
 	"context"
 
-	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ResourcePresetClientIterator interface {
 }
 
 type resourcePresetServiceListInternal struct {
-	ListResourcePresetsResponse *greenplum.ListResourcePresetsResponse
+	*greenplum.ListResourcePresetsResponse
 }
 
 func (r resourcePresetServiceListInternal) Items() []*greenplum.ResourcePreset {
 	return r.ListResourcePresetsResponse.ResourcePresets
-}
-func (r resourcePresetServiceListInternal) GetNextPageToken() string {
-	return r.ListResourcePresetsResponse.GetNextPageToken()
 }
 
 func (c resourcePresetClient) Iterator(ctx context.Context, req *greenplum.ListResourcePresetsRequest, opts ...grpc.CallOption) *iterator.Iterator[*greenplum.ListResourcePresetsRequest, *greenplum.ResourcePreset] {
@@ -32,5 +29,5 @@ func (c resourcePresetClient) Iterator(ctx context.Context, req *greenplum.ListR
 				return nil, err
 			}
 			return resourcePresetServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

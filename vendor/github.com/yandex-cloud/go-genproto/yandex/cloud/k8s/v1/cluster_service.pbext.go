@@ -220,6 +220,30 @@ func (m *CreateClusterRequest) SetCilium(v *Cilium) {
 	}
 }
 
+func (m *CreateClusterRequest) SetNativeNetworking(v *NativeNetworking) {
+	m.NetworkImplementation = &CreateClusterRequest_NativeNetworking{
+		NativeNetworking: v,
+	}
+}
+
+func (m *CreateClusterRequest) SetCalico(v *Calico) {
+	m.NetworkImplementation = &CreateClusterRequest_Calico{
+		Calico: v,
+	}
+}
+
+func (m *CreateClusterRequest) SetManageNetworkRoutes(v *ManageNetworkRoutes) {
+	m.NetworkImplementation = &CreateClusterRequest_ManageNetworkRoutes{
+		ManageNetworkRoutes: v,
+	}
+}
+
+func (m *CreateClusterRequest) SetUnmanagedNetworking(v *UnmanagedNetworking) {
+	m.NetworkImplementation = &CreateClusterRequest_UnmanagedNetworking{
+		UnmanagedNetworking: v,
+	}
+}
+
 func (m *CreateClusterRequest) SetWorkloadIdentityFederation(v *WorkloadIdentityFederationSpec) {
 	m.WorkloadIdentityFederation = v
 }

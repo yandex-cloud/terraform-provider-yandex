@@ -4,8 +4,8 @@ package clickhousesdk
 import (
 	"context"
 
-	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ResourcePresetClientIterator interface {
 }
 
 type resourcePresetServiceListInternal struct {
-	ListResourcePresetsResponse *clickhouse.ListResourcePresetsResponse
+	*clickhouse.ListResourcePresetsResponse
 }
 
 func (r resourcePresetServiceListInternal) Items() []*clickhouse.ResourcePreset {
 	return r.ListResourcePresetsResponse.ResourcePresets
-}
-func (r resourcePresetServiceListInternal) GetNextPageToken() string {
-	return r.ListResourcePresetsResponse.GetNextPageToken()
 }
 
 func (c resourcePresetClient) Iterator(ctx context.Context, req *clickhouse.ListResourcePresetsRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListResourcePresetsRequest, *clickhouse.ResourcePreset] {
@@ -32,5 +29,5 @@ func (c resourcePresetClient) Iterator(ctx context.Context, req *clickhouse.List
 				return nil, err
 			}
 			return resourcePresetServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

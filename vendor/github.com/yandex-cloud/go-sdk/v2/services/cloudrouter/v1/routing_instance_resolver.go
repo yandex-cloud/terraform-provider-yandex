@@ -4,8 +4,8 @@ package cloudroutersdk
 import (
 	"context"
 
-	cloudrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudrouter/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	cloudrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudrouter/v1"
 )
 
 type routingInstanceResolver struct {

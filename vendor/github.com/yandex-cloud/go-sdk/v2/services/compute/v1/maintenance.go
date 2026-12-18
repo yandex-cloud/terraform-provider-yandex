@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	maintenance "github.com/yandex-cloud/go-genproto/yandex/cloud/maintenance/v2"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )

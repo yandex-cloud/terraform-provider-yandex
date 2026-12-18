@@ -4,10 +4,10 @@ package iamsdk
 import (
 	"context"
 
-	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
@@ -46,7 +46,8 @@ type RefreshTokenRevokeOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RefreshTokenRevokeOperation) Metadata() *iam.RevokeRefreshTokenMetadata {
-	return o.Operation.Metadata().(*iam.RevokeRefreshTokenMetadata)
+	metadata, _ := o.Operation.Metadata().(*iam.RevokeRefreshTokenMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

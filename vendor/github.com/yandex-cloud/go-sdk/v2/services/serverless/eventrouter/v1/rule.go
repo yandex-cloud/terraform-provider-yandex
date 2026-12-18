@@ -4,11 +4,11 @@ package eventroutersdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	eventrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -67,7 +67,8 @@ type RuleCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RuleCreateOperation) Metadata() *eventrouter.CreateRuleMetadata {
-	return o.Operation.Metadata().(*eventrouter.CreateRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.CreateRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -103,7 +104,8 @@ func (c ruleClient) Create(ctx context.Context, in *eventrouter.CreateRuleReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.CreateRuleMetadata).GetRuleId()
+			typed, _ := metadata.(*eventrouter.CreateRuleMetadata)
+			return typed.GetRuleId()
 		},
 		MetadataType: (*eventrouter.CreateRuleMetadata)(nil),
 		ResponseType: (*eventrouter.Rule)(nil),
@@ -121,7 +123,8 @@ type RuleUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RuleUpdateOperation) Metadata() *eventrouter.UpdateRuleMetadata {
-	return o.Operation.Metadata().(*eventrouter.UpdateRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.UpdateRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -157,7 +160,8 @@ func (c ruleClient) Update(ctx context.Context, in *eventrouter.UpdateRuleReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.UpdateRuleMetadata).GetRuleId()
+			typed, _ := metadata.(*eventrouter.UpdateRuleMetadata)
+			return typed.GetRuleId()
 		},
 		MetadataType: (*eventrouter.UpdateRuleMetadata)(nil),
 		ResponseType: (*eventrouter.Rule)(nil),
@@ -175,7 +179,8 @@ type RuleDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RuleDeleteOperation) Metadata() *eventrouter.DeleteRuleMetadata {
-	return o.Operation.Metadata().(*eventrouter.DeleteRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.DeleteRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -211,7 +216,8 @@ func (c ruleClient) Delete(ctx context.Context, in *eventrouter.DeleteRuleReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.DeleteRuleMetadata).GetRuleId()
+			typed, _ := metadata.(*eventrouter.DeleteRuleMetadata)
+			return typed.GetRuleId()
 		},
 		MetadataType: (*eventrouter.DeleteRuleMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -229,7 +235,8 @@ type RuleEnableOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RuleEnableOperation) Metadata() *eventrouter.EnableRuleMetadata {
-	return o.Operation.Metadata().(*eventrouter.EnableRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.EnableRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -265,7 +272,8 @@ func (c ruleClient) Enable(ctx context.Context, in *eventrouter.EnableRuleReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.EnableRuleMetadata).GetRuleId()
+			typed, _ := metadata.(*eventrouter.EnableRuleMetadata)
+			return typed.GetRuleId()
 		},
 		MetadataType: (*eventrouter.EnableRuleMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -283,7 +291,8 @@ type RuleDisableOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RuleDisableOperation) Metadata() *eventrouter.DisableRuleMetadata {
-	return o.Operation.Metadata().(*eventrouter.DisableRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.DisableRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -319,7 +328,8 @@ func (c ruleClient) Disable(ctx context.Context, in *eventrouter.DisableRuleRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.DisableRuleMetadata).GetRuleId()
+			typed, _ := metadata.(*eventrouter.DisableRuleMetadata)
+			return typed.GetRuleId()
 		},
 		MetadataType: (*eventrouter.DisableRuleMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -346,7 +356,8 @@ type RuleSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RuleSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -380,7 +391,11 @@ func (c ruleClient) SetAccessBindings(ctx context.Context, in *access.SetAccessB
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -397,7 +412,8 @@ type RuleUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RuleUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -431,7 +447,11 @@ func (c ruleClient) UpdateAccessBindings(ctx context.Context, in *access.UpdateA
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

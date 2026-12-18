@@ -4,8 +4,8 @@ package iamsdk
 import (
 	"context"
 
-	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type RoleClientIterator interface {
 }
 
 type roleServiceListInternal struct {
-	ListRolesResponse *iam.ListRolesResponse
+	*iam.ListRolesResponse
 }
 
 func (r roleServiceListInternal) Items() []*iam.Role { return r.ListRolesResponse.Roles }
-func (r roleServiceListInternal) GetNextPageToken() string {
-	return r.ListRolesResponse.GetNextPageToken()
-}
 
 func (c roleClient) Iterator(ctx context.Context, req *iam.ListRolesRequest, opts ...grpc.CallOption) *iterator.Iterator[*iam.ListRolesRequest, *iam.Role] {
 	return iterator.NewIterator[*iam.ListRolesRequest, *iam.Role](ctx, req,
@@ -30,5 +27,5 @@ func (c roleClient) Iterator(ctx context.Context, req *iam.ListRolesRequest, opt
 				return nil, err
 			}
 			return roleServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

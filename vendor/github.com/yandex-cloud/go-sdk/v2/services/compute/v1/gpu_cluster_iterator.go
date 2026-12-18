@@ -4,10 +4,10 @@ package computesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,14 +19,11 @@ type GpuClusterClientIterator interface {
 }
 
 type gpuClusterServiceListInternal struct {
-	ListGpuClustersResponse *compute.ListGpuClustersResponse
+	*compute.ListGpuClustersResponse
 }
 
 func (r gpuClusterServiceListInternal) Items() []*compute.GpuCluster {
 	return r.ListGpuClustersResponse.GpuClusters
-}
-func (r gpuClusterServiceListInternal) GetNextPageToken() string {
-	return r.ListGpuClustersResponse.GetNextPageToken()
 }
 
 func (c gpuClusterClient) Iterator(ctx context.Context, req *compute.ListGpuClustersRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListGpuClustersRequest, *compute.GpuCluster] {
@@ -37,18 +34,15 @@ func (c gpuClusterClient) Iterator(ctx context.Context, req *compute.ListGpuClus
 				return nil, err
 			}
 			return gpuClusterServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type gpuClusterServiceListOperationsInternal struct {
-	ListGpuClusterOperationsResponse *compute.ListGpuClusterOperationsResponse
+	*compute.ListGpuClusterOperationsResponse
 }
 
 func (r gpuClusterServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListGpuClusterOperationsResponse.Operations
-}
-func (r gpuClusterServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListGpuClusterOperationsResponse.GetNextPageToken()
 }
 
 func (c gpuClusterClient) OperationsIterator(ctx context.Context, req *compute.ListGpuClusterOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListGpuClusterOperationsRequest, *operation.Operation] {
@@ -59,18 +53,15 @@ func (c gpuClusterClient) OperationsIterator(ctx context.Context, req *compute.L
 				return nil, err
 			}
 			return gpuClusterServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type gpuClusterServiceListInstancesInternal struct {
-	ListGpuClusterInstancesResponse *compute.ListGpuClusterInstancesResponse
+	*compute.ListGpuClusterInstancesResponse
 }
 
 func (r gpuClusterServiceListInstancesInternal) Items() []*compute.Instance {
 	return r.ListGpuClusterInstancesResponse.Instances
-}
-func (r gpuClusterServiceListInstancesInternal) GetNextPageToken() string {
-	return r.ListGpuClusterInstancesResponse.GetNextPageToken()
 }
 
 func (c gpuClusterClient) InstancesIterator(ctx context.Context, req *compute.ListGpuClusterInstancesRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListGpuClusterInstancesRequest, *compute.Instance] {
@@ -81,18 +72,15 @@ func (c gpuClusterClient) InstancesIterator(ctx context.Context, req *compute.Li
 				return nil, err
 			}
 			return gpuClusterServiceListInstancesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type gpuClusterServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r gpuClusterServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r gpuClusterServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c gpuClusterClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -103,5 +91,5 @@ func (c gpuClusterClient) AccessBindingsIterator(ctx context.Context, req *acces
 				return nil, err
 			}
 			return gpuClusterServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

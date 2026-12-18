@@ -4,8 +4,8 @@ package apploadbalancersdk
 import (
 	"context"
 
-	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type VirtualHostClientIterator interface {
 }
 
 type virtualHostServiceListInternal struct {
-	ListVirtualHostsResponse *apploadbalancer.ListVirtualHostsResponse
+	*apploadbalancer.ListVirtualHostsResponse
 }
 
 func (r virtualHostServiceListInternal) Items() []*apploadbalancer.VirtualHost {
 	return r.ListVirtualHostsResponse.VirtualHosts
-}
-func (r virtualHostServiceListInternal) GetNextPageToken() string {
-	return r.ListVirtualHostsResponse.GetNextPageToken()
 }
 
 func (c virtualHostClient) Iterator(ctx context.Context, req *apploadbalancer.ListVirtualHostsRequest, opts ...grpc.CallOption) *iterator.Iterator[*apploadbalancer.ListVirtualHostsRequest, *apploadbalancer.VirtualHost] {
@@ -32,5 +29,5 @@ func (c virtualHostClient) Iterator(ctx context.Context, req *apploadbalancer.Li
 				return nil, err
 			}
 			return virtualHostServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

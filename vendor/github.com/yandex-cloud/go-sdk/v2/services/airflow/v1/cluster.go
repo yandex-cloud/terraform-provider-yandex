@@ -4,11 +4,11 @@ package airflowsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	airflow "github.com/yandex-cloud/go-genproto/yandex/cloud/airflow/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -67,7 +67,8 @@ type ClusterCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterCreateOperation) Metadata() *airflow.CreateClusterMetadata {
-	return o.Operation.Metadata().(*airflow.CreateClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*airflow.CreateClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -103,7 +104,8 @@ func (c clusterClient) Create(ctx context.Context, in *airflow.CreateClusterRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*airflow.CreateClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*airflow.CreateClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*airflow.CreateClusterMetadata)(nil),
 		ResponseType: (*airflow.Cluster)(nil),
@@ -121,7 +123,8 @@ type ClusterUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateOperation) Metadata() *airflow.UpdateClusterMetadata {
-	return o.Operation.Metadata().(*airflow.UpdateClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*airflow.UpdateClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -157,7 +160,8 @@ func (c clusterClient) Update(ctx context.Context, in *airflow.UpdateClusterRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*airflow.UpdateClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*airflow.UpdateClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*airflow.UpdateClusterMetadata)(nil),
 		ResponseType: (*airflow.Cluster)(nil),
@@ -175,7 +179,8 @@ type ClusterDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterDeleteOperation) Metadata() *airflow.DeleteClusterMetadata {
-	return o.Operation.Metadata().(*airflow.DeleteClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*airflow.DeleteClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -211,7 +216,8 @@ func (c clusterClient) Delete(ctx context.Context, in *airflow.DeleteClusterRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*airflow.DeleteClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*airflow.DeleteClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*airflow.DeleteClusterMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -229,7 +235,8 @@ type ClusterStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterStartOperation) Metadata() *airflow.StartClusterMetadata {
-	return o.Operation.Metadata().(*airflow.StartClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*airflow.StartClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -265,7 +272,8 @@ func (c clusterClient) Start(ctx context.Context, in *airflow.StartClusterReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*airflow.StartClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*airflow.StartClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*airflow.StartClusterMetadata)(nil),
 		ResponseType: (*airflow.Cluster)(nil),
@@ -283,7 +291,8 @@ type ClusterStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterStopOperation) Metadata() *airflow.StopClusterMetadata {
-	return o.Operation.Metadata().(*airflow.StopClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*airflow.StopClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -319,7 +328,8 @@ func (c clusterClient) Stop(ctx context.Context, in *airflow.StopClusterRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*airflow.StopClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*airflow.StopClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*airflow.StopClusterMetadata)(nil),
 		ResponseType: (*airflow.Cluster)(nil),
@@ -355,7 +365,8 @@ type ClusterSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -389,7 +400,11 @@ func (c clusterClient) SetAccessBindings(ctx context.Context, in *access.SetAcce
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -406,7 +421,8 @@ type ClusterUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -440,7 +456,11 @@ func (c clusterClient) UpdateAccessBindings(ctx context.Context, in *access.Upda
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

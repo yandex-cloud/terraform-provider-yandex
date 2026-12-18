@@ -4,8 +4,8 @@ package iamsdk
 import (
 	"context"
 
-	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type AccessAnalyzerClientIterator interface {
 }
 
 type accessAnalyzerServiceListSubjectAccessBindingsInternal struct {
-	ListSubjectAccessBindingsResponse *iam.ListSubjectAccessBindingsResponse
+	*iam.ListSubjectAccessBindingsResponse
 }
 
 func (r accessAnalyzerServiceListSubjectAccessBindingsInternal) Items() []*iam.SubjectAccessBinding {
 	return r.ListSubjectAccessBindingsResponse.SubjectAccessBindings
-}
-func (r accessAnalyzerServiceListSubjectAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListSubjectAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c accessAnalyzerClient) SubjectAccessBindingsIterator(ctx context.Context, req *iam.ListSubjectAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*iam.ListSubjectAccessBindingsRequest, *iam.SubjectAccessBinding] {
@@ -32,5 +29,5 @@ func (c accessAnalyzerClient) SubjectAccessBindingsIterator(ctx context.Context,
 				return nil, err
 			}
 			return accessAnalyzerServiceListSubjectAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

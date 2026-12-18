@@ -4,11 +4,12 @@ package cdnsdk
 import (
 	"context"
 
-	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
+	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
@@ -40,7 +41,8 @@ type RawLogsActivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RawLogsActivateOperation) Metadata() *cdn.ActivateRawLogsMetadata {
-	return o.Operation.Metadata().(*cdn.ActivateRawLogsMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.ActivateRawLogsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -74,7 +76,11 @@ func (c rawLogsClient) Activate(ctx context.Context, in *cdn.ActivateRawLogsRequ
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*cdn.ActivateRawLogsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*cdn.ActivateRawLogsMetadata)(nil),
 		ResponseType: (*cdn.ActivateRawLogsResponse)(nil),
 	})
@@ -91,7 +97,8 @@ type RawLogsDeactivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RawLogsDeactivateOperation) Metadata() *cdn.DeactivateRawLogsMetadata {
-	return o.Operation.Metadata().(*cdn.DeactivateRawLogsMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.DeactivateRawLogsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -125,7 +132,11 @@ func (c rawLogsClient) Deactivate(ctx context.Context, in *cdn.DeactivateRawLogs
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*cdn.DeactivateRawLogsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*cdn.DeactivateRawLogsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -151,7 +162,8 @@ type RawLogsUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RawLogsUpdateOperation) Metadata() *cdn.UpdateRawLogsMetadata {
-	return o.Operation.Metadata().(*cdn.UpdateRawLogsMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.UpdateRawLogsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -185,7 +197,11 @@ func (c rawLogsClient) Update(ctx context.Context, in *cdn.UpdateRawLogsRequest,
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*cdn.UpdateRawLogsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*cdn.UpdateRawLogsMetadata)(nil),
 		ResponseType: (*cdn.UpdateRawLogsResponse)(nil),
 	})

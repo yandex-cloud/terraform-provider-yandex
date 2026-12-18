@@ -4,10 +4,10 @@ package apploadbalancersdk
 import (
 	"context"
 
-	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -64,7 +64,8 @@ type BackendGroupCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackendGroupCreateOperation) Metadata() *apploadbalancer.CreateBackendGroupMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.CreateBackendGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.CreateBackendGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -100,7 +101,8 @@ func (c backendGroupClient) Create(ctx context.Context, in *apploadbalancer.Crea
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.CreateBackendGroupMetadata).GetBackendGroupId()
+			typed, _ := metadata.(*apploadbalancer.CreateBackendGroupMetadata)
+			return typed.GetBackendGroupId()
 		},
 		MetadataType: (*apploadbalancer.CreateBackendGroupMetadata)(nil),
 		ResponseType: (*apploadbalancer.BackendGroup)(nil),
@@ -118,7 +120,8 @@ type BackendGroupUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackendGroupUpdateOperation) Metadata() *apploadbalancer.UpdateBackendGroupMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.UpdateBackendGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.UpdateBackendGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -154,7 +157,8 @@ func (c backendGroupClient) Update(ctx context.Context, in *apploadbalancer.Upda
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.UpdateBackendGroupMetadata).GetBackendGroupId()
+			typed, _ := metadata.(*apploadbalancer.UpdateBackendGroupMetadata)
+			return typed.GetBackendGroupId()
 		},
 		MetadataType: (*apploadbalancer.UpdateBackendGroupMetadata)(nil),
 		ResponseType: (*apploadbalancer.BackendGroup)(nil),
@@ -172,7 +176,8 @@ type BackendGroupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackendGroupDeleteOperation) Metadata() *apploadbalancer.DeleteBackendGroupMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.DeleteBackendGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.DeleteBackendGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -208,7 +213,8 @@ func (c backendGroupClient) Delete(ctx context.Context, in *apploadbalancer.Dele
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.DeleteBackendGroupMetadata).GetBackendGroupId()
+			typed, _ := metadata.(*apploadbalancer.DeleteBackendGroupMetadata)
+			return typed.GetBackendGroupId()
 		},
 		MetadataType: (*apploadbalancer.DeleteBackendGroupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -226,7 +232,8 @@ type BackendGroupAddBackendOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackendGroupAddBackendOperation) Metadata() *apploadbalancer.AddBackendMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.AddBackendMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.AddBackendMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -262,7 +269,8 @@ func (c backendGroupClient) AddBackend(ctx context.Context, in *apploadbalancer.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.AddBackendMetadata).GetBackendGroupId()
+			typed, _ := metadata.(*apploadbalancer.AddBackendMetadata)
+			return typed.GetBackendGroupId()
 		},
 		MetadataType: (*apploadbalancer.AddBackendMetadata)(nil),
 		ResponseType: (*apploadbalancer.BackendGroup)(nil),
@@ -280,7 +288,8 @@ type BackendGroupRemoveBackendOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackendGroupRemoveBackendOperation) Metadata() *apploadbalancer.RemoveBackendMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.RemoveBackendMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.RemoveBackendMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -316,7 +325,8 @@ func (c backendGroupClient) RemoveBackend(ctx context.Context, in *apploadbalanc
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.RemoveBackendMetadata).GetBackendGroupId()
+			typed, _ := metadata.(*apploadbalancer.RemoveBackendMetadata)
+			return typed.GetBackendGroupId()
 		},
 		MetadataType: (*apploadbalancer.RemoveBackendMetadata)(nil),
 		ResponseType: (*apploadbalancer.BackendGroup)(nil),
@@ -334,7 +344,8 @@ type BackendGroupUpdateBackendOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackendGroupUpdateBackendOperation) Metadata() *apploadbalancer.UpdateBackendMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.UpdateBackendMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.UpdateBackendMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -370,7 +381,8 @@ func (c backendGroupClient) UpdateBackend(ctx context.Context, in *apploadbalanc
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.UpdateBackendMetadata).GetBackendGroupId()
+			typed, _ := metadata.(*apploadbalancer.UpdateBackendMetadata)
+			return typed.GetBackendGroupId()
 		},
 		MetadataType: (*apploadbalancer.UpdateBackendMetadata)(nil),
 		ResponseType: (*apploadbalancer.BackendGroup)(nil),

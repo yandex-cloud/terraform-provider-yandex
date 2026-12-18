@@ -4,8 +4,8 @@ package datatransfersdk
 import (
 	"context"
 
-	datatransfer "github.com/yandex-cloud/go-genproto/yandex/cloud/datatransfer/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	datatransfer "github.com/yandex-cloud/go-genproto/yandex/cloud/datatransfer/v1"
 )
 
 type endpointResolver struct {

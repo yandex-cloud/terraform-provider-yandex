@@ -4,10 +4,10 @@ package kafkasdk
 import (
 	"context"
 
-	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -61,7 +61,8 @@ type UserCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserCreateOperation) Metadata() *kafka.CreateUserMetadata {
-	return o.Operation.Metadata().(*kafka.CreateUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.CreateUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -112,7 +113,8 @@ type UserUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserUpdateOperation) Metadata() *kafka.UpdateUserMetadata {
-	return o.Operation.Metadata().(*kafka.UpdateUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.UpdateUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -163,7 +165,8 @@ type UserDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserDeleteOperation) Metadata() *kafka.DeleteUserMetadata {
-	return o.Operation.Metadata().(*kafka.DeleteUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.DeleteUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -214,7 +217,8 @@ type UserGrantPermissionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserGrantPermissionOperation) Metadata() *kafka.GrantUserPermissionMetadata {
-	return o.Operation.Metadata().(*kafka.GrantUserPermissionMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.GrantUserPermissionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -265,7 +269,8 @@ type UserRevokePermissionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserRevokePermissionOperation) Metadata() *kafka.RevokeUserPermissionMetadata {
-	return o.Operation.Metadata().(*kafka.RevokeUserPermissionMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.RevokeUserPermissionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

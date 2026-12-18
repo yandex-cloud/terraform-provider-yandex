@@ -4,10 +4,10 @@ package computesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type FilesystemClientIterator interface {
 }
 
 type filesystemServiceListInternal struct {
-	ListFilesystemsResponse *compute.ListFilesystemsResponse
+	*compute.ListFilesystemsResponse
 }
 
 func (r filesystemServiceListInternal) Items() []*compute.Filesystem {
 	return r.ListFilesystemsResponse.Filesystems
-}
-func (r filesystemServiceListInternal) GetNextPageToken() string {
-	return r.ListFilesystemsResponse.GetNextPageToken()
 }
 
 func (c filesystemClient) Iterator(ctx context.Context, req *compute.ListFilesystemsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListFilesystemsRequest, *compute.Filesystem] {
@@ -36,18 +33,15 @@ func (c filesystemClient) Iterator(ctx context.Context, req *compute.ListFilesys
 				return nil, err
 			}
 			return filesystemServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type filesystemServiceListOperationsInternal struct {
-	ListFilesystemOperationsResponse *compute.ListFilesystemOperationsResponse
+	*compute.ListFilesystemOperationsResponse
 }
 
 func (r filesystemServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListFilesystemOperationsResponse.Operations
-}
-func (r filesystemServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListFilesystemOperationsResponse.GetNextPageToken()
 }
 
 func (c filesystemClient) OperationsIterator(ctx context.Context, req *compute.ListFilesystemOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListFilesystemOperationsRequest, *operation.Operation] {
@@ -58,18 +52,15 @@ func (c filesystemClient) OperationsIterator(ctx context.Context, req *compute.L
 				return nil, err
 			}
 			return filesystemServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type filesystemServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r filesystemServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r filesystemServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c filesystemClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -80,5 +71,5 @@ func (c filesystemClient) AccessBindingsIterator(ctx context.Context, req *acces
 				return nil, err
 			}
 			return filesystemServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,10 +4,10 @@ package dnssdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type DnsFirewallClientIterator interface {
 }
 
 type dnsFirewallServiceListInternal struct {
-	ListDnsFirewallsResponse *dns.ListDnsFirewallsResponse
+	*dns.ListDnsFirewallsResponse
 }
 
 func (r dnsFirewallServiceListInternal) Items() []*dns.DnsFirewall {
 	return r.ListDnsFirewallsResponse.DnsFirewalls
-}
-func (r dnsFirewallServiceListInternal) GetNextPageToken() string {
-	return r.ListDnsFirewallsResponse.GetNextPageToken()
 }
 
 func (c dnsFirewallClient) Iterator(ctx context.Context, req *dns.ListDnsFirewallsRequest, opts ...grpc.CallOption) *iterator.Iterator[*dns.ListDnsFirewallsRequest, *dns.DnsFirewall] {
@@ -36,18 +33,15 @@ func (c dnsFirewallClient) Iterator(ctx context.Context, req *dns.ListDnsFirewal
 				return nil, err
 			}
 			return dnsFirewallServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type dnsFirewallServiceListOperationsInternal struct {
-	ListDnsFirewallOperationsResponse *dns.ListDnsFirewallOperationsResponse
+	*dns.ListDnsFirewallOperationsResponse
 }
 
 func (r dnsFirewallServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListDnsFirewallOperationsResponse.Operations
-}
-func (r dnsFirewallServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListDnsFirewallOperationsResponse.GetNextPageToken()
 }
 
 func (c dnsFirewallClient) OperationsIterator(ctx context.Context, req *dns.ListDnsFirewallOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*dns.ListDnsFirewallOperationsRequest, *operation.Operation] {
@@ -58,18 +52,15 @@ func (c dnsFirewallClient) OperationsIterator(ctx context.Context, req *dns.List
 				return nil, err
 			}
 			return dnsFirewallServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type dnsFirewallServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r dnsFirewallServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r dnsFirewallServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c dnsFirewallClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -80,5 +71,5 @@ func (c dnsFirewallClient) AccessBindingsIterator(ctx context.Context, req *acce
 				return nil, err
 			}
 			return dnsFirewallServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

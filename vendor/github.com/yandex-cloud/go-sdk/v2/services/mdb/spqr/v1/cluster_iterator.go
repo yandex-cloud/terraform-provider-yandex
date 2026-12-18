@@ -4,10 +4,10 @@ package spqrsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -22,13 +22,10 @@ type ClusterClientIterator interface {
 }
 
 type clusterServiceListInternal struct {
-	ListClustersResponse *spqr.ListClustersResponse
+	*spqr.ListClustersResponse
 }
 
 func (r clusterServiceListInternal) Items() []*spqr.Cluster { return r.ListClustersResponse.Clusters }
-func (r clusterServiceListInternal) GetNextPageToken() string {
-	return r.ListClustersResponse.GetNextPageToken()
-}
 
 func (c clusterClient) Iterator(ctx context.Context, req *spqr.ListClustersRequest, opts ...grpc.CallOption) *iterator.Iterator[*spqr.ListClustersRequest, *spqr.Cluster] {
 	return iterator.NewIterator[*spqr.ListClustersRequest, *spqr.Cluster](ctx, req,
@@ -38,18 +35,15 @@ func (c clusterClient) Iterator(ctx context.Context, req *spqr.ListClustersReque
 				return nil, err
 			}
 			return clusterServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListLogsInternal struct {
-	ListClusterLogsResponse *spqr.ListClusterLogsResponse
+	*spqr.ListClusterLogsResponse
 }
 
 func (r clusterServiceListLogsInternal) Items() []*spqr.LogRecord {
 	return r.ListClusterLogsResponse.Logs
-}
-func (r clusterServiceListLogsInternal) GetNextPageToken() string {
-	return r.ListClusterLogsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) LogsIterator(ctx context.Context, req *spqr.ListClusterLogsRequest, opts ...grpc.CallOption) *iterator.Iterator[*spqr.ListClusterLogsRequest, *spqr.LogRecord] {
@@ -60,18 +54,15 @@ func (c clusterClient) LogsIterator(ctx context.Context, req *spqr.ListClusterLo
 				return nil, err
 			}
 			return clusterServiceListLogsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListOperationsInternal struct {
-	ListClusterOperationsResponse *spqr.ListClusterOperationsResponse
+	*spqr.ListClusterOperationsResponse
 }
 
 func (r clusterServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListClusterOperationsResponse.Operations
-}
-func (r clusterServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListClusterOperationsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) OperationsIterator(ctx context.Context, req *spqr.ListClusterOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*spqr.ListClusterOperationsRequest, *operation.Operation] {
@@ -82,18 +73,15 @@ func (c clusterClient) OperationsIterator(ctx context.Context, req *spqr.ListClu
 				return nil, err
 			}
 			return clusterServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListBackupsInternal struct {
-	ListClusterBackupsResponse *spqr.ListClusterBackupsResponse
+	*spqr.ListClusterBackupsResponse
 }
 
 func (r clusterServiceListBackupsInternal) Items() []*spqr.Backup {
 	return r.ListClusterBackupsResponse.Backups
-}
-func (r clusterServiceListBackupsInternal) GetNextPageToken() string {
-	return r.ListClusterBackupsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) BackupsIterator(ctx context.Context, req *spqr.ListClusterBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*spqr.ListClusterBackupsRequest, *spqr.Backup] {
@@ -104,18 +92,15 @@ func (c clusterClient) BackupsIterator(ctx context.Context, req *spqr.ListCluste
 				return nil, err
 			}
 			return clusterServiceListBackupsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListHostsInternal struct {
-	ListClusterHostsResponse *spqr.ListClusterHostsResponse
+	*spqr.ListClusterHostsResponse
 }
 
 func (r clusterServiceListHostsInternal) Items() []*spqr.Host {
 	return r.ListClusterHostsResponse.Hosts
-}
-func (r clusterServiceListHostsInternal) GetNextPageToken() string {
-	return r.ListClusterHostsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) HostsIterator(ctx context.Context, req *spqr.ListClusterHostsRequest, opts ...grpc.CallOption) *iterator.Iterator[*spqr.ListClusterHostsRequest, *spqr.Host] {
@@ -126,18 +111,15 @@ func (c clusterClient) HostsIterator(ctx context.Context, req *spqr.ListClusterH
 				return nil, err
 			}
 			return clusterServiceListHostsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListShardsInternal struct {
-	ListClusterShardsResponse *spqr.ListClusterShardsResponse
+	*spqr.ListClusterShardsResponse
 }
 
 func (r clusterServiceListShardsInternal) Items() []*spqr.Shard {
 	return r.ListClusterShardsResponse.Shards
-}
-func (r clusterServiceListShardsInternal) GetNextPageToken() string {
-	return r.ListClusterShardsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) ShardsIterator(ctx context.Context, req *spqr.ListClusterShardsRequest, opts ...grpc.CallOption) *iterator.Iterator[*spqr.ListClusterShardsRequest, *spqr.Shard] {
@@ -148,18 +130,15 @@ func (c clusterClient) ShardsIterator(ctx context.Context, req *spqr.ListCluster
 				return nil, err
 			}
 			return clusterServiceListShardsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r clusterServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r clusterServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -170,5 +149,5 @@ func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.L
 				return nil, err
 			}
 			return clusterServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

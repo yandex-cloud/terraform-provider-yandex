@@ -4,8 +4,8 @@ package matchlistsdk
 import (
 	"context"
 
-	match_list "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/match_list"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	match_list "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/match_list"
 )
 
 type matchListResolver struct {

@@ -4,9 +4,9 @@ package awscompatibilitysdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	awscompatibility "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/awscompatibility"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type AccessKeyClientIterator interface {
 }
 
 type accessKeyServiceListInternal struct {
-	ListAccessKeysResponse *awscompatibility.ListAccessKeysResponse
+	*awscompatibility.ListAccessKeysResponse
 }
 
 func (r accessKeyServiceListInternal) Items() []*awscompatibility.AccessKey {
 	return r.ListAccessKeysResponse.AccessKeys
-}
-func (r accessKeyServiceListInternal) GetNextPageToken() string {
-	return r.ListAccessKeysResponse.GetNextPageToken()
 }
 
 func (c accessKeyClient) Iterator(ctx context.Context, req *awscompatibility.ListAccessKeysRequest, opts ...grpc.CallOption) *iterator.Iterator[*awscompatibility.ListAccessKeysRequest, *awscompatibility.AccessKey] {
@@ -34,18 +31,15 @@ func (c accessKeyClient) Iterator(ctx context.Context, req *awscompatibility.Lis
 				return nil, err
 			}
 			return accessKeyServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type accessKeyServiceListOperationsInternal struct {
-	ListAccessKeyOperationsResponse *awscompatibility.ListAccessKeyOperationsResponse
+	*awscompatibility.ListAccessKeyOperationsResponse
 }
 
 func (r accessKeyServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListAccessKeyOperationsResponse.Operations
-}
-func (r accessKeyServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListAccessKeyOperationsResponse.GetNextPageToken()
 }
 
 func (c accessKeyClient) OperationsIterator(ctx context.Context, req *awscompatibility.ListAccessKeyOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*awscompatibility.ListAccessKeyOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c accessKeyClient) OperationsIterator(ctx context.Context, req *awscompati
 				return nil, err
 			}
 			return accessKeyServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

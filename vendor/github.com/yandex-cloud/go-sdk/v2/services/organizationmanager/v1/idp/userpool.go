@@ -4,11 +4,11 @@ package idpsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -70,7 +70,8 @@ type UserpoolCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserpoolCreateOperation) Metadata() *idp.CreateUserpoolMetadata {
-	return o.Operation.Metadata().(*idp.CreateUserpoolMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.CreateUserpoolMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -106,7 +107,8 @@ func (c userpoolClient) Create(ctx context.Context, in *idp.CreateUserpoolReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.CreateUserpoolMetadata).GetUserpoolId()
+			typed, _ := metadata.(*idp.CreateUserpoolMetadata)
+			return typed.GetUserpoolId()
 		},
 		MetadataType: (*idp.CreateUserpoolMetadata)(nil),
 		ResponseType: (*idp.Userpool)(nil),
@@ -124,7 +126,8 @@ type UserpoolUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserpoolUpdateOperation) Metadata() *idp.UpdateUserpoolMetadata {
-	return o.Operation.Metadata().(*idp.UpdateUserpoolMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.UpdateUserpoolMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -160,7 +163,8 @@ func (c userpoolClient) Update(ctx context.Context, in *idp.UpdateUserpoolReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.UpdateUserpoolMetadata).GetUserpoolId()
+			typed, _ := metadata.(*idp.UpdateUserpoolMetadata)
+			return typed.GetUserpoolId()
 		},
 		MetadataType: (*idp.UpdateUserpoolMetadata)(nil),
 		ResponseType: (*idp.Userpool)(nil),
@@ -178,7 +182,8 @@ type UserpoolDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserpoolDeleteOperation) Metadata() *idp.DeleteUserpoolMetadata {
-	return o.Operation.Metadata().(*idp.DeleteUserpoolMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.DeleteUserpoolMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -214,7 +219,8 @@ func (c userpoolClient) Delete(ctx context.Context, in *idp.DeleteUserpoolReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.DeleteUserpoolMetadata).GetUserpoolId()
+			typed, _ := metadata.(*idp.DeleteUserpoolMetadata)
+			return typed.GetUserpoolId()
 		},
 		MetadataType: (*idp.DeleteUserpoolMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -250,7 +256,8 @@ type UserpoolAddDomainOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserpoolAddDomainOperation) Metadata() *idp.AddUserpoolDomainMetadata {
-	return o.Operation.Metadata().(*idp.AddUserpoolDomainMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.AddUserpoolDomainMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -286,7 +293,8 @@ func (c userpoolClient) AddDomain(ctx context.Context, in *idp.AddUserpoolDomain
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.AddUserpoolDomainMetadata).GetUserpoolId()
+			typed, _ := metadata.(*idp.AddUserpoolDomainMetadata)
+			return typed.GetUserpoolId()
 		},
 		MetadataType: (*idp.AddUserpoolDomainMetadata)(nil),
 		ResponseType: (*idp.Domain)(nil),
@@ -304,7 +312,8 @@ type UserpoolValidateDomainOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserpoolValidateDomainOperation) Metadata() *idp.ValidateUserpoolDomainMetadata {
-	return o.Operation.Metadata().(*idp.ValidateUserpoolDomainMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.ValidateUserpoolDomainMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -340,7 +349,8 @@ func (c userpoolClient) ValidateDomain(ctx context.Context, in *idp.ValidateUser
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.ValidateUserpoolDomainMetadata).GetUserpoolId()
+			typed, _ := metadata.(*idp.ValidateUserpoolDomainMetadata)
+			return typed.GetUserpoolId()
 		},
 		MetadataType: (*idp.ValidateUserpoolDomainMetadata)(nil),
 		ResponseType: (*idp.Domain)(nil),
@@ -358,7 +368,8 @@ type UserpoolDeleteDomainOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserpoolDeleteDomainOperation) Metadata() *idp.DeleteUserpoolDomainMetadata {
-	return o.Operation.Metadata().(*idp.DeleteUserpoolDomainMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.DeleteUserpoolDomainMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -394,7 +405,8 @@ func (c userpoolClient) DeleteDomain(ctx context.Context, in *idp.DeleteUserpool
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.DeleteUserpoolDomainMetadata).GetUserpoolId()
+			typed, _ := metadata.(*idp.DeleteUserpoolDomainMetadata)
+			return typed.GetUserpoolId()
 		},
 		MetadataType: (*idp.DeleteUserpoolDomainMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -430,7 +442,8 @@ type UserpoolSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserpoolSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -464,7 +477,11 @@ func (c userpoolClient) SetAccessBindings(ctx context.Context, in *access.SetAcc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -481,7 +498,8 @@ type UserpoolUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserpoolUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -515,7 +533,11 @@ func (c userpoolClient) UpdateAccessBindings(ctx context.Context, in *access.Upd
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

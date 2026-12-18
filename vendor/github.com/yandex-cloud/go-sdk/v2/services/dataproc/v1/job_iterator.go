@@ -4,8 +4,8 @@ package dataprocsdk
 import (
 	"context"
 
-	dataproc "github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	dataproc "github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type JobClientIterator interface {
 }
 
 type jobServiceListInternal struct {
-	ListJobsResponse *dataproc.ListJobsResponse
+	*dataproc.ListJobsResponse
 }
 
 func (r jobServiceListInternal) Items() []*dataproc.Job { return r.ListJobsResponse.Jobs }
-func (r jobServiceListInternal) GetNextPageToken() string {
-	return r.ListJobsResponse.GetNextPageToken()
-}
 
 func (c jobClient) Iterator(ctx context.Context, req *dataproc.ListJobsRequest, opts ...grpc.CallOption) *iterator.Iterator[*dataproc.ListJobsRequest, *dataproc.Job] {
 	return iterator.NewIterator[*dataproc.ListJobsRequest, *dataproc.Job](ctx, req,
@@ -30,5 +27,5 @@ func (c jobClient) Iterator(ctx context.Context, req *dataproc.ListJobsRequest, 
 				return nil, err
 			}
 			return jobServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

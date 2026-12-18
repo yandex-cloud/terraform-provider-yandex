@@ -4,10 +4,10 @@ package samlsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/saml"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/saml"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type SignatureCertificateCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SignatureCertificateCreateOperation) Metadata() *saml.CreateSignatureCertificateMetadata {
-	return o.Operation.Metadata().(*saml.CreateSignatureCertificateMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.CreateSignatureCertificateMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -96,7 +97,8 @@ func (c signatureCertificateClient) Create(ctx context.Context, in *saml.CreateS
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.CreateSignatureCertificateMetadata).GetSignatureCertificateId()
+			typed, _ := metadata.(*saml.CreateSignatureCertificateMetadata)
+			return typed.GetSignatureCertificateId()
 		},
 		MetadataType: (*saml.CreateSignatureCertificateMetadata)(nil),
 		ResponseType: (*saml.SignatureCertificate)(nil),
@@ -114,7 +116,8 @@ type SignatureCertificateUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SignatureCertificateUpdateOperation) Metadata() *saml.UpdateSignatureCertificateMetadata {
-	return o.Operation.Metadata().(*saml.UpdateSignatureCertificateMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.UpdateSignatureCertificateMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c signatureCertificateClient) Update(ctx context.Context, in *saml.UpdateS
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.UpdateSignatureCertificateMetadata).GetSignatureCertificateId()
+			typed, _ := metadata.(*saml.UpdateSignatureCertificateMetadata)
+			return typed.GetSignatureCertificateId()
 		},
 		MetadataType: (*saml.UpdateSignatureCertificateMetadata)(nil),
 		ResponseType: (*saml.SignatureCertificate)(nil),
@@ -168,7 +172,8 @@ type SignatureCertificateDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SignatureCertificateDeleteOperation) Metadata() *saml.DeleteSignatureCertificateMetadata {
-	return o.Operation.Metadata().(*saml.DeleteSignatureCertificateMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.DeleteSignatureCertificateMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c signatureCertificateClient) Delete(ctx context.Context, in *saml.DeleteS
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.DeleteSignatureCertificateMetadata).GetSignatureCertificateId()
+			typed, _ := metadata.(*saml.DeleteSignatureCertificateMetadata)
+			return typed.GetSignatureCertificateId()
 		},
 		MetadataType: (*saml.DeleteSignatureCertificateMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

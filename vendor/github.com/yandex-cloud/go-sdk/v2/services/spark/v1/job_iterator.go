@@ -4,8 +4,8 @@ package sparksdk
 import (
 	"context"
 
-	spark "github.com/yandex-cloud/go-genproto/yandex/cloud/spark/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	spark "github.com/yandex-cloud/go-genproto/yandex/cloud/spark/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type JobClientIterator interface {
 }
 
 type jobServiceListInternal struct {
-	ListJobsResponse *spark.ListJobsResponse
+	*spark.ListJobsResponse
 }
 
 func (r jobServiceListInternal) Items() []*spark.Job { return r.ListJobsResponse.Jobs }
-func (r jobServiceListInternal) GetNextPageToken() string {
-	return r.ListJobsResponse.GetNextPageToken()
-}
 
 func (c jobClient) Iterator(ctx context.Context, req *spark.ListJobsRequest, opts ...grpc.CallOption) *iterator.Iterator[*spark.ListJobsRequest, *spark.Job] {
 	return iterator.NewIterator[*spark.ListJobsRequest, *spark.Job](ctx, req,
@@ -30,5 +27,5 @@ func (c jobClient) Iterator(ctx context.Context, req *spark.ListJobsRequest, opt
 				return nil, err
 			}
 			return jobServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

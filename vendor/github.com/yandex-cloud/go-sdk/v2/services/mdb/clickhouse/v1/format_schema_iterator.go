@@ -4,8 +4,8 @@ package clickhousesdk
 import (
 	"context"
 
-	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type FormatSchemaClientIterator interface {
 }
 
 type formatSchemaServiceListInternal struct {
-	ListFormatSchemasResponse *clickhouse.ListFormatSchemasResponse
+	*clickhouse.ListFormatSchemasResponse
 }
 
 func (r formatSchemaServiceListInternal) Items() []*clickhouse.FormatSchema {
 	return r.ListFormatSchemasResponse.FormatSchemas
-}
-func (r formatSchemaServiceListInternal) GetNextPageToken() string {
-	return r.ListFormatSchemasResponse.GetNextPageToken()
 }
 
 func (c formatSchemaClient) Iterator(ctx context.Context, req *clickhouse.ListFormatSchemasRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListFormatSchemasRequest, *clickhouse.FormatSchema] {
@@ -32,5 +29,5 @@ func (c formatSchemaClient) Iterator(ctx context.Context, req *clickhouse.ListFo
 				return nil, err
 			}
 			return formatSchemaServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

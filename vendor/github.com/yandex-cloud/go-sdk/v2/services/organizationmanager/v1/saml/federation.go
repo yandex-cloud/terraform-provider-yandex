@@ -4,10 +4,10 @@ package samlsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/saml"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/saml"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -71,7 +71,8 @@ type FederationCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationCreateOperation) Metadata() *saml.CreateFederationMetadata {
-	return o.Operation.Metadata().(*saml.CreateFederationMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.CreateFederationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -107,7 +108,8 @@ func (c federationClient) Create(ctx context.Context, in *saml.CreateFederationR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.CreateFederationMetadata).GetFederationId()
+			typed, _ := metadata.(*saml.CreateFederationMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*saml.CreateFederationMetadata)(nil),
 		ResponseType: (*saml.Federation)(nil),
@@ -125,7 +127,8 @@ type FederationUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationUpdateOperation) Metadata() *saml.UpdateFederationMetadata {
-	return o.Operation.Metadata().(*saml.UpdateFederationMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.UpdateFederationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +164,8 @@ func (c federationClient) Update(ctx context.Context, in *saml.UpdateFederationR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.UpdateFederationMetadata).GetFederationId()
+			typed, _ := metadata.(*saml.UpdateFederationMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*saml.UpdateFederationMetadata)(nil),
 		ResponseType: (*saml.Federation)(nil),
@@ -179,7 +183,8 @@ type FederationDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationDeleteOperation) Metadata() *saml.DeleteFederationMetadata {
-	return o.Operation.Metadata().(*saml.DeleteFederationMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.DeleteFederationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -215,7 +220,8 @@ func (c federationClient) Delete(ctx context.Context, in *saml.DeleteFederationR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.DeleteFederationMetadata).GetFederationId()
+			typed, _ := metadata.(*saml.DeleteFederationMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*saml.DeleteFederationMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -233,7 +239,8 @@ type FederationAddUserAccountsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationAddUserAccountsOperation) Metadata() *saml.AddFederatedUserAccountsMetadata {
-	return o.Operation.Metadata().(*saml.AddFederatedUserAccountsMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.AddFederatedUserAccountsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -269,7 +276,8 @@ func (c federationClient) AddUserAccounts(ctx context.Context, in *saml.AddFeder
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.AddFederatedUserAccountsMetadata).GetFederationId()
+			typed, _ := metadata.(*saml.AddFederatedUserAccountsMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*saml.AddFederatedUserAccountsMetadata)(nil),
 		ResponseType: (*saml.AddFederatedUserAccountsResponse)(nil),
@@ -287,7 +295,8 @@ type FederationDeleteUserAccountsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationDeleteUserAccountsOperation) Metadata() *saml.DeleteFederatedUserAccountsMetadata {
-	return o.Operation.Metadata().(*saml.DeleteFederatedUserAccountsMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.DeleteFederatedUserAccountsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -323,7 +332,8 @@ func (c federationClient) DeleteUserAccounts(ctx context.Context, in *saml.Delet
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.DeleteFederatedUserAccountsMetadata).GetFederationId()
+			typed, _ := metadata.(*saml.DeleteFederatedUserAccountsMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*saml.DeleteFederatedUserAccountsMetadata)(nil),
 		ResponseType: (*saml.DeleteFederatedUserAccountsResponse)(nil),
@@ -377,7 +387,8 @@ type FederationAddDomainOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationAddDomainOperation) Metadata() *saml.AddFederationDomainMetadata {
-	return o.Operation.Metadata().(*saml.AddFederationDomainMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.AddFederationDomainMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -413,7 +424,8 @@ func (c federationClient) AddDomain(ctx context.Context, in *saml.AddFederationD
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.AddFederationDomainMetadata).GetFederationId()
+			typed, _ := metadata.(*saml.AddFederationDomainMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*saml.AddFederationDomainMetadata)(nil),
 		ResponseType: (*saml.Domain)(nil),
@@ -431,7 +443,8 @@ type FederationValidateDomainOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationValidateDomainOperation) Metadata() *saml.ValidateFederationDomainMetadata {
-	return o.Operation.Metadata().(*saml.ValidateFederationDomainMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.ValidateFederationDomainMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -467,7 +480,8 @@ func (c federationClient) ValidateDomain(ctx context.Context, in *saml.ValidateF
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.ValidateFederationDomainMetadata).GetFederationId()
+			typed, _ := metadata.(*saml.ValidateFederationDomainMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*saml.ValidateFederationDomainMetadata)(nil),
 		ResponseType: (*saml.Domain)(nil),
@@ -485,7 +499,8 @@ type FederationDeleteDomainOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationDeleteDomainOperation) Metadata() *saml.DeleteFederationDomainMetadata {
-	return o.Operation.Metadata().(*saml.DeleteFederationDomainMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.DeleteFederationDomainMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -521,7 +536,8 @@ func (c federationClient) DeleteDomain(ctx context.Context, in *saml.DeleteFeder
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.DeleteFederationDomainMetadata).GetFederationId()
+			typed, _ := metadata.(*saml.DeleteFederationDomainMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*saml.DeleteFederationDomainMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -539,7 +555,8 @@ type FederationSuspendUserAccountsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationSuspendUserAccountsOperation) Metadata() *saml.SuspendFederatedUserAccountsMetadata {
-	return o.Operation.Metadata().(*saml.SuspendFederatedUserAccountsMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.SuspendFederatedUserAccountsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -575,7 +592,8 @@ func (c federationClient) SuspendUserAccounts(ctx context.Context, in *saml.Susp
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.SuspendFederatedUserAccountsMetadata).GetFederationId()
+			typed, _ := metadata.(*saml.SuspendFederatedUserAccountsMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*saml.SuspendFederatedUserAccountsMetadata)(nil),
 		ResponseType: (*saml.SuspendFederatedUserAccountsResponse)(nil),
@@ -593,7 +611,8 @@ type FederationReactivateUserAccountsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationReactivateUserAccountsOperation) Metadata() *saml.ReactivateFederatedUserAccountsMetadata {
-	return o.Operation.Metadata().(*saml.ReactivateFederatedUserAccountsMetadata)
+	metadata, _ := o.Operation.Metadata().(*saml.ReactivateFederatedUserAccountsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -629,7 +648,8 @@ func (c federationClient) ReactivateUserAccounts(ctx context.Context, in *saml.R
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*saml.ReactivateFederatedUserAccountsMetadata).GetFederationId()
+			typed, _ := metadata.(*saml.ReactivateFederatedUserAccountsMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*saml.ReactivateFederatedUserAccountsMetadata)(nil),
 		ResponseType: (*saml.ReactivateFederatedUserAccountsResponse)(nil),

@@ -4,8 +4,8 @@ package dataprocsdk
 import (
 	"context"
 
-	dataproc "github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	dataproc "github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
 )
 
 type jobResolver struct {

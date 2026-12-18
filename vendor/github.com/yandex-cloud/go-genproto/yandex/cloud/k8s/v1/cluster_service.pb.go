@@ -836,6 +836,10 @@ type CreateClusterRequest struct {
 	// Types that are valid to be assigned to NetworkImplementation:
 	//
 	//	*CreateClusterRequest_Cilium
+	//	*CreateClusterRequest_NativeNetworking
+	//	*CreateClusterRequest_Calico
+	//	*CreateClusterRequest_ManageNetworkRoutes
+	//	*CreateClusterRequest_UnmanagedNetworking
 	NetworkImplementation      isCreateClusterRequest_NetworkImplementation `protobuf_oneof:"network_implementation"`
 	WorkloadIdentityFederation *WorkloadIdentityFederationSpec              `protobuf:"bytes,15,opt,name=workload_identity_federation,json=workloadIdentityFederation,proto3" json:"workload_identity_federation,omitempty"`
 	unknownFields              protoimpl.UnknownFields
@@ -988,6 +992,42 @@ func (x *CreateClusterRequest) GetCilium() *Cilium {
 	return nil
 }
 
+func (x *CreateClusterRequest) GetNativeNetworking() *NativeNetworking {
+	if x != nil {
+		if x, ok := x.NetworkImplementation.(*CreateClusterRequest_NativeNetworking); ok {
+			return x.NativeNetworking
+		}
+	}
+	return nil
+}
+
+func (x *CreateClusterRequest) GetCalico() *Calico {
+	if x != nil {
+		if x, ok := x.NetworkImplementation.(*CreateClusterRequest_Calico); ok {
+			return x.Calico
+		}
+	}
+	return nil
+}
+
+func (x *CreateClusterRequest) GetManageNetworkRoutes() *ManageNetworkRoutes {
+	if x != nil {
+		if x, ok := x.NetworkImplementation.(*CreateClusterRequest_ManageNetworkRoutes); ok {
+			return x.ManageNetworkRoutes
+		}
+	}
+	return nil
+}
+
+func (x *CreateClusterRequest) GetUnmanagedNetworking() *UnmanagedNetworking {
+	if x != nil {
+		if x, ok := x.NetworkImplementation.(*CreateClusterRequest_UnmanagedNetworking); ok {
+			return x.UnmanagedNetworking
+		}
+	}
+	return nil
+}
+
 func (x *CreateClusterRequest) GetWorkloadIdentityFederation() *WorkloadIdentityFederationSpec {
 	if x != nil {
 		return x.WorkloadIdentityFederation
@@ -1014,7 +1054,35 @@ type CreateClusterRequest_Cilium struct {
 	Cilium *Cilium `protobuf:"bytes,14,opt,name=cilium,proto3,oneof"`
 }
 
+type CreateClusterRequest_NativeNetworking struct {
+	// Managed networking in the cluster including VPC native routing (default on create when network_implementation is unset and network_policy.provider is not CALICO).
+	NativeNetworking *NativeNetworking `protobuf:"bytes,17,opt,name=native_networking,json=nativeNetworking,proto3,oneof"`
+}
+
+type CreateClusterRequest_Calico struct {
+	// Managed Calico CNI.
+	Calico *Calico `protobuf:"bytes,18,opt,name=calico,proto3,oneof"`
+}
+
+type CreateClusterRequest_ManageNetworkRoutes struct {
+	// Bring-your-own CNI - service manages VPC routes to direct traffic to pod IPs to the nodes the pods are deployed on.
+	ManageNetworkRoutes *ManageNetworkRoutes `protobuf:"bytes,19,opt,name=manage_network_routes,json=manageNetworkRoutes,proto3,oneof"`
+}
+
+type CreateClusterRequest_UnmanagedNetworking struct {
+	// Bring-your-own CNI - service does not manage VPC routes.
+	UnmanagedNetworking *UnmanagedNetworking `protobuf:"bytes,20,opt,name=unmanaged_networking,json=unmanagedNetworking,proto3,oneof"`
+}
+
 func (*CreateClusterRequest_Cilium) isCreateClusterRequest_NetworkImplementation() {}
+
+func (*CreateClusterRequest_NativeNetworking) isCreateClusterRequest_NetworkImplementation() {}
+
+func (*CreateClusterRequest_Calico) isCreateClusterRequest_NetworkImplementation() {}
+
+func (*CreateClusterRequest_ManageNetworkRoutes) isCreateClusterRequest_NetworkImplementation() {}
+
+func (*CreateClusterRequest_UnmanagedNetworking) isCreateClusterRequest_NetworkImplementation() {}
 
 type CreateClusterMetadata struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2381,7 +2449,7 @@ const file_yandex_cloud_k8s_v1_cluster_service_proto_rawDesc = "" +
 	"\fscale_policy\x18\a \x01(\v2*.yandex.cloud.k8s.v1.MasterScalePolicySpecR\vscalePolicy\"6\n" +
 	"\x15UpdateClusterMetadata\x12\x1d\n" +
 	"\n" +
-	"cluster_id\x18\x01 \x01(\tR\tclusterId\"\x93\t\n" +
+	"cluster_id\x18\x01 \x01(\tR\tclusterId\"\xe5\v\n" +
 	"\x14CreateClusterRequest\x12!\n" +
 	"\tfolder_id\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\bfolderId\x128\n" +
 	"\x04name\x18\x02 \x01(\tB$\xf2\xc71 |[a-z]([-a-z0-9]{0,61}[a-z0-9])?R\x04name\x12+\n" +
@@ -2399,13 +2467,17 @@ const file_yandex_cloud_k8s_v1_cluster_service_proto_rawDesc = "" +
 	"\x0frelease_channel\x18\v \x01(\x0e2#.yandex.cloud.k8s.v1.ReleaseChannelR\x0ereleaseChannel\x12I\n" +
 	"\x0enetwork_policy\x18\f \x01(\v2\".yandex.cloud.k8s.v1.NetworkPolicyR\rnetworkPolicy\x12C\n" +
 	"\fkms_provider\x18\r \x01(\v2 .yandex.cloud.k8s.v1.KMSProviderR\vkmsProvider\x125\n" +
-	"\x06cilium\x18\x0e \x01(\v2\x1b.yandex.cloud.k8s.v1.CiliumH\x01R\x06cilium\x12u\n" +
+	"\x06cilium\x18\x0e \x01(\v2\x1b.yandex.cloud.k8s.v1.CiliumH\x01R\x06cilium\x12T\n" +
+	"\x11native_networking\x18\x11 \x01(\v2%.yandex.cloud.k8s.v1.NativeNetworkingH\x01R\x10nativeNetworking\x125\n" +
+	"\x06calico\x18\x12 \x01(\v2\x1b.yandex.cloud.k8s.v1.CalicoH\x01R\x06calico\x12^\n" +
+	"\x15manage_network_routes\x18\x13 \x01(\v2(.yandex.cloud.k8s.v1.ManageNetworkRoutesH\x01R\x13manageNetworkRoutes\x12]\n" +
+	"\x14unmanaged_networking\x18\x14 \x01(\v2(.yandex.cloud.k8s.v1.UnmanagedNetworkingH\x01R\x13unmanagedNetworking\x12u\n" +
 	"\x1cworkload_identity_federation\x18\x0f \x01(\v23.yandex.cloud.k8s.v1.WorkloadIdentityFederationSpecR\x1aworkloadIdentityFederation\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x12\n" +
 	"\x10internet_gatewayB\x18\n" +
-	"\x16network_implementation\"6\n" +
+	"\x16network_implementationJ\x04\b\x10\x10\x11\"6\n" +
 	"\x15CreateClusterMetadata\x12\x1d\n" +
 	"\n" +
 	"cluster_id\x18\x01 \x01(\tR\tclusterId\":\n" +
@@ -2587,14 +2659,18 @@ var file_yandex_cloud_k8s_v1_cluster_service_proto_goTypes = []any{
 	(ReleaseChannel)(0),                        // 43: yandex.cloud.k8s.v1.ReleaseChannel
 	(*KMSProvider)(nil),                        // 44: yandex.cloud.k8s.v1.KMSProvider
 	(*Cilium)(nil),                             // 45: yandex.cloud.k8s.v1.Cilium
-	(*operation.Operation)(nil),                // 46: yandex.cloud.operation.Operation
-	(*NodeGroup)(nil),                          // 47: yandex.cloud.k8s.v1.NodeGroup
-	(*Node)(nil),                               // 48: yandex.cloud.k8s.v1.Node
-	(*timestamppb.Timestamp)(nil),              // 49: google.protobuf.Timestamp
-	(*access.ListAccessBindingsRequest)(nil),   // 50: yandex.cloud.access.ListAccessBindingsRequest
-	(*access.SetAccessBindingsRequest)(nil),    // 51: yandex.cloud.access.SetAccessBindingsRequest
-	(*access.UpdateAccessBindingsRequest)(nil), // 52: yandex.cloud.access.UpdateAccessBindingsRequest
-	(*access.ListAccessBindingsResponse)(nil),  // 53: yandex.cloud.access.ListAccessBindingsResponse
+	(*NativeNetworking)(nil),                   // 46: yandex.cloud.k8s.v1.NativeNetworking
+	(*Calico)(nil),                             // 47: yandex.cloud.k8s.v1.Calico
+	(*ManageNetworkRoutes)(nil),                // 48: yandex.cloud.k8s.v1.ManageNetworkRoutes
+	(*UnmanagedNetworking)(nil),                // 49: yandex.cloud.k8s.v1.UnmanagedNetworking
+	(*operation.Operation)(nil),                // 50: yandex.cloud.operation.Operation
+	(*NodeGroup)(nil),                          // 51: yandex.cloud.k8s.v1.NodeGroup
+	(*Node)(nil),                               // 52: yandex.cloud.k8s.v1.Node
+	(*timestamppb.Timestamp)(nil),              // 53: google.protobuf.Timestamp
+	(*access.ListAccessBindingsRequest)(nil),   // 54: yandex.cloud.access.ListAccessBindingsRequest
+	(*access.SetAccessBindingsRequest)(nil),    // 55: yandex.cloud.access.SetAccessBindingsRequest
+	(*access.UpdateAccessBindingsRequest)(nil), // 56: yandex.cloud.access.UpdateAccessBindingsRequest
+	(*access.ListAccessBindingsResponse)(nil),  // 57: yandex.cloud.access.ListAccessBindingsResponse
 }
 var file_yandex_cloud_k8s_v1_cluster_service_proto_depIdxs = []int32{
 	36, // 0: yandex.cloud.k8s.v1.ListClustersResponse.clusters:type_name -> yandex.cloud.k8s.v1.Cluster
@@ -2617,59 +2693,63 @@ var file_yandex_cloud_k8s_v1_cluster_service_proto_depIdxs = []int32{
 	38, // 17: yandex.cloud.k8s.v1.CreateClusterRequest.network_policy:type_name -> yandex.cloud.k8s.v1.NetworkPolicy
 	44, // 18: yandex.cloud.k8s.v1.CreateClusterRequest.kms_provider:type_name -> yandex.cloud.k8s.v1.KMSProvider
 	45, // 19: yandex.cloud.k8s.v1.CreateClusterRequest.cilium:type_name -> yandex.cloud.k8s.v1.Cilium
-	32, // 20: yandex.cloud.k8s.v1.CreateClusterRequest.workload_identity_federation:type_name -> yandex.cloud.k8s.v1.WorkloadIdentityFederationSpec
-	46, // 21: yandex.cloud.k8s.v1.ListClusterOperationsResponse.operations:type_name -> yandex.cloud.operation.Operation
-	47, // 22: yandex.cloud.k8s.v1.ListClusterNodeGroupsResponse.node_groups:type_name -> yandex.cloud.k8s.v1.NodeGroup
-	48, // 23: yandex.cloud.k8s.v1.ListClusterNodesResponse.nodes:type_name -> yandex.cloud.k8s.v1.Node
-	24, // 24: yandex.cloud.k8s.v1.MasterSpec.zonal_master_spec:type_name -> yandex.cloud.k8s.v1.ZonalMasterSpec
-	27, // 25: yandex.cloud.k8s.v1.MasterSpec.regional_master_spec:type_name -> yandex.cloud.k8s.v1.RegionalMasterSpec
-	29, // 26: yandex.cloud.k8s.v1.MasterSpec.locations:type_name -> yandex.cloud.k8s.v1.LocationSpec
-	26, // 27: yandex.cloud.k8s.v1.MasterSpec.external_v4_address_spec:type_name -> yandex.cloud.k8s.v1.ExternalAddressSpec
-	26, // 28: yandex.cloud.k8s.v1.MasterSpec.external_v6_address_spec:type_name -> yandex.cloud.k8s.v1.ExternalAddressSpec
-	41, // 29: yandex.cloud.k8s.v1.MasterSpec.maintenance_policy:type_name -> yandex.cloud.k8s.v1.MasterMaintenancePolicy
-	23, // 30: yandex.cloud.k8s.v1.MasterSpec.scale_policy:type_name -> yandex.cloud.k8s.v1.MasterScalePolicySpec
-	42, // 31: yandex.cloud.k8s.v1.MasterSpec.master_logging:type_name -> yandex.cloud.k8s.v1.MasterLogging
-	35, // 32: yandex.cloud.k8s.v1.MasterScalePolicySpec.auto_scale:type_name -> yandex.cloud.k8s.v1.MasterScalePolicySpec.AutoScale
-	25, // 33: yandex.cloud.k8s.v1.ZonalMasterSpec.internal_v4_address_spec:type_name -> yandex.cloud.k8s.v1.InternalAddressSpec
-	26, // 34: yandex.cloud.k8s.v1.ZonalMasterSpec.external_v4_address_spec:type_name -> yandex.cloud.k8s.v1.ExternalAddressSpec
-	28, // 35: yandex.cloud.k8s.v1.RegionalMasterSpec.locations:type_name -> yandex.cloud.k8s.v1.MasterLocation
-	26, // 36: yandex.cloud.k8s.v1.RegionalMasterSpec.external_v4_address_spec:type_name -> yandex.cloud.k8s.v1.ExternalAddressSpec
-	26, // 37: yandex.cloud.k8s.v1.RegionalMasterSpec.external_v6_address_spec:type_name -> yandex.cloud.k8s.v1.ExternalAddressSpec
-	25, // 38: yandex.cloud.k8s.v1.MasterLocation.internal_v4_address_spec:type_name -> yandex.cloud.k8s.v1.InternalAddressSpec
-	49, // 39: yandex.cloud.k8s.v1.RescheduleMaintenanceRequest.delayed_until:type_name -> google.protobuf.Timestamp
-	0,  // 40: yandex.cloud.k8s.v1.ClusterService.Get:input_type -> yandex.cloud.k8s.v1.GetClusterRequest
-	1,  // 41: yandex.cloud.k8s.v1.ClusterService.List:input_type -> yandex.cloud.k8s.v1.ListClustersRequest
-	12, // 42: yandex.cloud.k8s.v1.ClusterService.Create:input_type -> yandex.cloud.k8s.v1.CreateClusterRequest
-	5,  // 43: yandex.cloud.k8s.v1.ClusterService.Update:input_type -> yandex.cloud.k8s.v1.UpdateClusterRequest
-	3,  // 44: yandex.cloud.k8s.v1.ClusterService.Delete:input_type -> yandex.cloud.k8s.v1.DeleteClusterRequest
-	7,  // 45: yandex.cloud.k8s.v1.ClusterService.Stop:input_type -> yandex.cloud.k8s.v1.StopClusterRequest
-	9,  // 46: yandex.cloud.k8s.v1.ClusterService.Start:input_type -> yandex.cloud.k8s.v1.StartClusterRequest
-	30, // 47: yandex.cloud.k8s.v1.ClusterService.RescheduleMaintenance:input_type -> yandex.cloud.k8s.v1.RescheduleMaintenanceRequest
-	18, // 48: yandex.cloud.k8s.v1.ClusterService.ListNodeGroups:input_type -> yandex.cloud.k8s.v1.ListClusterNodeGroupsRequest
-	20, // 49: yandex.cloud.k8s.v1.ClusterService.ListNodes:input_type -> yandex.cloud.k8s.v1.ListClusterNodesRequest
-	16, // 50: yandex.cloud.k8s.v1.ClusterService.ListOperations:input_type -> yandex.cloud.k8s.v1.ListClusterOperationsRequest
-	50, // 51: yandex.cloud.k8s.v1.ClusterService.ListAccessBindings:input_type -> yandex.cloud.access.ListAccessBindingsRequest
-	51, // 52: yandex.cloud.k8s.v1.ClusterService.SetAccessBindings:input_type -> yandex.cloud.access.SetAccessBindingsRequest
-	52, // 53: yandex.cloud.k8s.v1.ClusterService.UpdateAccessBindings:input_type -> yandex.cloud.access.UpdateAccessBindingsRequest
-	36, // 54: yandex.cloud.k8s.v1.ClusterService.Get:output_type -> yandex.cloud.k8s.v1.Cluster
-	2,  // 55: yandex.cloud.k8s.v1.ClusterService.List:output_type -> yandex.cloud.k8s.v1.ListClustersResponse
-	46, // 56: yandex.cloud.k8s.v1.ClusterService.Create:output_type -> yandex.cloud.operation.Operation
-	46, // 57: yandex.cloud.k8s.v1.ClusterService.Update:output_type -> yandex.cloud.operation.Operation
-	46, // 58: yandex.cloud.k8s.v1.ClusterService.Delete:output_type -> yandex.cloud.operation.Operation
-	46, // 59: yandex.cloud.k8s.v1.ClusterService.Stop:output_type -> yandex.cloud.operation.Operation
-	46, // 60: yandex.cloud.k8s.v1.ClusterService.Start:output_type -> yandex.cloud.operation.Operation
-	46, // 61: yandex.cloud.k8s.v1.ClusterService.RescheduleMaintenance:output_type -> yandex.cloud.operation.Operation
-	19, // 62: yandex.cloud.k8s.v1.ClusterService.ListNodeGroups:output_type -> yandex.cloud.k8s.v1.ListClusterNodeGroupsResponse
-	21, // 63: yandex.cloud.k8s.v1.ClusterService.ListNodes:output_type -> yandex.cloud.k8s.v1.ListClusterNodesResponse
-	17, // 64: yandex.cloud.k8s.v1.ClusterService.ListOperations:output_type -> yandex.cloud.k8s.v1.ListClusterOperationsResponse
-	53, // 65: yandex.cloud.k8s.v1.ClusterService.ListAccessBindings:output_type -> yandex.cloud.access.ListAccessBindingsResponse
-	46, // 66: yandex.cloud.k8s.v1.ClusterService.SetAccessBindings:output_type -> yandex.cloud.operation.Operation
-	46, // 67: yandex.cloud.k8s.v1.ClusterService.UpdateAccessBindings:output_type -> yandex.cloud.operation.Operation
-	54, // [54:68] is the sub-list for method output_type
-	40, // [40:54] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	46, // 20: yandex.cloud.k8s.v1.CreateClusterRequest.native_networking:type_name -> yandex.cloud.k8s.v1.NativeNetworking
+	47, // 21: yandex.cloud.k8s.v1.CreateClusterRequest.calico:type_name -> yandex.cloud.k8s.v1.Calico
+	48, // 22: yandex.cloud.k8s.v1.CreateClusterRequest.manage_network_routes:type_name -> yandex.cloud.k8s.v1.ManageNetworkRoutes
+	49, // 23: yandex.cloud.k8s.v1.CreateClusterRequest.unmanaged_networking:type_name -> yandex.cloud.k8s.v1.UnmanagedNetworking
+	32, // 24: yandex.cloud.k8s.v1.CreateClusterRequest.workload_identity_federation:type_name -> yandex.cloud.k8s.v1.WorkloadIdentityFederationSpec
+	50, // 25: yandex.cloud.k8s.v1.ListClusterOperationsResponse.operations:type_name -> yandex.cloud.operation.Operation
+	51, // 26: yandex.cloud.k8s.v1.ListClusterNodeGroupsResponse.node_groups:type_name -> yandex.cloud.k8s.v1.NodeGroup
+	52, // 27: yandex.cloud.k8s.v1.ListClusterNodesResponse.nodes:type_name -> yandex.cloud.k8s.v1.Node
+	24, // 28: yandex.cloud.k8s.v1.MasterSpec.zonal_master_spec:type_name -> yandex.cloud.k8s.v1.ZonalMasterSpec
+	27, // 29: yandex.cloud.k8s.v1.MasterSpec.regional_master_spec:type_name -> yandex.cloud.k8s.v1.RegionalMasterSpec
+	29, // 30: yandex.cloud.k8s.v1.MasterSpec.locations:type_name -> yandex.cloud.k8s.v1.LocationSpec
+	26, // 31: yandex.cloud.k8s.v1.MasterSpec.external_v4_address_spec:type_name -> yandex.cloud.k8s.v1.ExternalAddressSpec
+	26, // 32: yandex.cloud.k8s.v1.MasterSpec.external_v6_address_spec:type_name -> yandex.cloud.k8s.v1.ExternalAddressSpec
+	41, // 33: yandex.cloud.k8s.v1.MasterSpec.maintenance_policy:type_name -> yandex.cloud.k8s.v1.MasterMaintenancePolicy
+	23, // 34: yandex.cloud.k8s.v1.MasterSpec.scale_policy:type_name -> yandex.cloud.k8s.v1.MasterScalePolicySpec
+	42, // 35: yandex.cloud.k8s.v1.MasterSpec.master_logging:type_name -> yandex.cloud.k8s.v1.MasterLogging
+	35, // 36: yandex.cloud.k8s.v1.MasterScalePolicySpec.auto_scale:type_name -> yandex.cloud.k8s.v1.MasterScalePolicySpec.AutoScale
+	25, // 37: yandex.cloud.k8s.v1.ZonalMasterSpec.internal_v4_address_spec:type_name -> yandex.cloud.k8s.v1.InternalAddressSpec
+	26, // 38: yandex.cloud.k8s.v1.ZonalMasterSpec.external_v4_address_spec:type_name -> yandex.cloud.k8s.v1.ExternalAddressSpec
+	28, // 39: yandex.cloud.k8s.v1.RegionalMasterSpec.locations:type_name -> yandex.cloud.k8s.v1.MasterLocation
+	26, // 40: yandex.cloud.k8s.v1.RegionalMasterSpec.external_v4_address_spec:type_name -> yandex.cloud.k8s.v1.ExternalAddressSpec
+	26, // 41: yandex.cloud.k8s.v1.RegionalMasterSpec.external_v6_address_spec:type_name -> yandex.cloud.k8s.v1.ExternalAddressSpec
+	25, // 42: yandex.cloud.k8s.v1.MasterLocation.internal_v4_address_spec:type_name -> yandex.cloud.k8s.v1.InternalAddressSpec
+	53, // 43: yandex.cloud.k8s.v1.RescheduleMaintenanceRequest.delayed_until:type_name -> google.protobuf.Timestamp
+	0,  // 44: yandex.cloud.k8s.v1.ClusterService.Get:input_type -> yandex.cloud.k8s.v1.GetClusterRequest
+	1,  // 45: yandex.cloud.k8s.v1.ClusterService.List:input_type -> yandex.cloud.k8s.v1.ListClustersRequest
+	12, // 46: yandex.cloud.k8s.v1.ClusterService.Create:input_type -> yandex.cloud.k8s.v1.CreateClusterRequest
+	5,  // 47: yandex.cloud.k8s.v1.ClusterService.Update:input_type -> yandex.cloud.k8s.v1.UpdateClusterRequest
+	3,  // 48: yandex.cloud.k8s.v1.ClusterService.Delete:input_type -> yandex.cloud.k8s.v1.DeleteClusterRequest
+	7,  // 49: yandex.cloud.k8s.v1.ClusterService.Stop:input_type -> yandex.cloud.k8s.v1.StopClusterRequest
+	9,  // 50: yandex.cloud.k8s.v1.ClusterService.Start:input_type -> yandex.cloud.k8s.v1.StartClusterRequest
+	30, // 51: yandex.cloud.k8s.v1.ClusterService.RescheduleMaintenance:input_type -> yandex.cloud.k8s.v1.RescheduleMaintenanceRequest
+	18, // 52: yandex.cloud.k8s.v1.ClusterService.ListNodeGroups:input_type -> yandex.cloud.k8s.v1.ListClusterNodeGroupsRequest
+	20, // 53: yandex.cloud.k8s.v1.ClusterService.ListNodes:input_type -> yandex.cloud.k8s.v1.ListClusterNodesRequest
+	16, // 54: yandex.cloud.k8s.v1.ClusterService.ListOperations:input_type -> yandex.cloud.k8s.v1.ListClusterOperationsRequest
+	54, // 55: yandex.cloud.k8s.v1.ClusterService.ListAccessBindings:input_type -> yandex.cloud.access.ListAccessBindingsRequest
+	55, // 56: yandex.cloud.k8s.v1.ClusterService.SetAccessBindings:input_type -> yandex.cloud.access.SetAccessBindingsRequest
+	56, // 57: yandex.cloud.k8s.v1.ClusterService.UpdateAccessBindings:input_type -> yandex.cloud.access.UpdateAccessBindingsRequest
+	36, // 58: yandex.cloud.k8s.v1.ClusterService.Get:output_type -> yandex.cloud.k8s.v1.Cluster
+	2,  // 59: yandex.cloud.k8s.v1.ClusterService.List:output_type -> yandex.cloud.k8s.v1.ListClustersResponse
+	50, // 60: yandex.cloud.k8s.v1.ClusterService.Create:output_type -> yandex.cloud.operation.Operation
+	50, // 61: yandex.cloud.k8s.v1.ClusterService.Update:output_type -> yandex.cloud.operation.Operation
+	50, // 62: yandex.cloud.k8s.v1.ClusterService.Delete:output_type -> yandex.cloud.operation.Operation
+	50, // 63: yandex.cloud.k8s.v1.ClusterService.Stop:output_type -> yandex.cloud.operation.Operation
+	50, // 64: yandex.cloud.k8s.v1.ClusterService.Start:output_type -> yandex.cloud.operation.Operation
+	50, // 65: yandex.cloud.k8s.v1.ClusterService.RescheduleMaintenance:output_type -> yandex.cloud.operation.Operation
+	19, // 66: yandex.cloud.k8s.v1.ClusterService.ListNodeGroups:output_type -> yandex.cloud.k8s.v1.ListClusterNodeGroupsResponse
+	21, // 67: yandex.cloud.k8s.v1.ClusterService.ListNodes:output_type -> yandex.cloud.k8s.v1.ListClusterNodesResponse
+	17, // 68: yandex.cloud.k8s.v1.ClusterService.ListOperations:output_type -> yandex.cloud.k8s.v1.ListClusterOperationsResponse
+	57, // 69: yandex.cloud.k8s.v1.ClusterService.ListAccessBindings:output_type -> yandex.cloud.access.ListAccessBindingsResponse
+	50, // 70: yandex.cloud.k8s.v1.ClusterService.SetAccessBindings:output_type -> yandex.cloud.operation.Operation
+	50, // 71: yandex.cloud.k8s.v1.ClusterService.UpdateAccessBindings:output_type -> yandex.cloud.operation.Operation
+	58, // [58:72] is the sub-list for method output_type
+	44, // [44:58] is the sub-list for method input_type
+	44, // [44:44] is the sub-list for extension type_name
+	44, // [44:44] is the sub-list for extension extendee
+	0,  // [0:44] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_k8s_v1_cluster_service_proto_init() }
@@ -2687,6 +2767,10 @@ func file_yandex_cloud_k8s_v1_cluster_service_proto_init() {
 	file_yandex_cloud_k8s_v1_cluster_service_proto_msgTypes[12].OneofWrappers = []any{
 		(*CreateClusterRequest_GatewayIpv4Address)(nil),
 		(*CreateClusterRequest_Cilium)(nil),
+		(*CreateClusterRequest_NativeNetworking)(nil),
+		(*CreateClusterRequest_Calico)(nil),
+		(*CreateClusterRequest_ManageNetworkRoutes)(nil),
+		(*CreateClusterRequest_UnmanagedNetworking)(nil),
 	}
 	file_yandex_cloud_k8s_v1_cluster_service_proto_msgTypes[22].OneofWrappers = []any{
 		(*MasterSpec_ZonalMasterSpec)(nil),

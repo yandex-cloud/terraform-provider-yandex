@@ -4,8 +4,8 @@ package samlsdk
 import (
 	"context"
 
-	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/saml"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/saml"
 )
 
 type applicationResolver struct {

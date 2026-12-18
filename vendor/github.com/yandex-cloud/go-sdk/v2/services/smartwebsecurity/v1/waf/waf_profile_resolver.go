@@ -4,8 +4,8 @@ package wafsdk
 import (
 	"context"
 
-	waf "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/waf"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	waf "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/waf"
 )
 
 type wafProfileResolver struct {

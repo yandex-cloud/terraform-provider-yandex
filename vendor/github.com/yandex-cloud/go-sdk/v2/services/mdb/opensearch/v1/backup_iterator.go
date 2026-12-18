@@ -4,8 +4,8 @@ package opensearchsdk
 import (
 	"context"
 
-	opensearch "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	opensearch "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type BackupClientIterator interface {
 }
 
 type backupServiceListInternal struct {
-	ListBackupsResponse *opensearch.ListBackupsResponse
+	*opensearch.ListBackupsResponse
 }
 
 func (r backupServiceListInternal) Items() []*opensearch.Backup { return r.ListBackupsResponse.Backups }
-func (r backupServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupsResponse.GetNextPageToken()
-}
 
 func (c backupClient) Iterator(ctx context.Context, req *opensearch.ListBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*opensearch.ListBackupsRequest, *opensearch.Backup] {
 	return iterator.NewIterator[*opensearch.ListBackupsRequest, *opensearch.Backup](ctx, req,
@@ -30,5 +27,5 @@ func (c backupClient) Iterator(ctx context.Context, req *opensearch.ListBackupsR
 				return nil, err
 			}
 			return backupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

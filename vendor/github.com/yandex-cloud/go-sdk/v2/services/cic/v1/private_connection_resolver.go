@@ -4,8 +4,8 @@ package cicsdk
 import (
 	"context"
 
-	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 )
 
 type privateConnectionResolver struct {

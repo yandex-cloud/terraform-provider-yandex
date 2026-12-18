@@ -4,9 +4,9 @@ package vpcsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,13 +19,10 @@ type NetworkClientIterator interface {
 }
 
 type networkServiceListInternal struct {
-	ListNetworksResponse *vpc.ListNetworksResponse
+	*vpc.ListNetworksResponse
 }
 
 func (r networkServiceListInternal) Items() []*vpc.Network { return r.ListNetworksResponse.Networks }
-func (r networkServiceListInternal) GetNextPageToken() string {
-	return r.ListNetworksResponse.GetNextPageToken()
-}
 
 func (c networkClient) Iterator(ctx context.Context, req *vpc.ListNetworksRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListNetworksRequest, *vpc.Network] {
 	return iterator.NewIterator[*vpc.ListNetworksRequest, *vpc.Network](ctx, req,
@@ -35,18 +32,15 @@ func (c networkClient) Iterator(ctx context.Context, req *vpc.ListNetworksReques
 				return nil, err
 			}
 			return networkServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type networkServiceListSubnetsInternal struct {
-	ListNetworkSubnetsResponse *vpc.ListNetworkSubnetsResponse
+	*vpc.ListNetworkSubnetsResponse
 }
 
 func (r networkServiceListSubnetsInternal) Items() []*vpc.Subnet {
 	return r.ListNetworkSubnetsResponse.Subnets
-}
-func (r networkServiceListSubnetsInternal) GetNextPageToken() string {
-	return r.ListNetworkSubnetsResponse.GetNextPageToken()
 }
 
 func (c networkClient) SubnetsIterator(ctx context.Context, req *vpc.ListNetworkSubnetsRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListNetworkSubnetsRequest, *vpc.Subnet] {
@@ -57,18 +51,15 @@ func (c networkClient) SubnetsIterator(ctx context.Context, req *vpc.ListNetwork
 				return nil, err
 			}
 			return networkServiceListSubnetsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type networkServiceListSecurityGroupsInternal struct {
-	ListNetworkSecurityGroupsResponse *vpc.ListNetworkSecurityGroupsResponse
+	*vpc.ListNetworkSecurityGroupsResponse
 }
 
 func (r networkServiceListSecurityGroupsInternal) Items() []*vpc.SecurityGroup {
 	return r.ListNetworkSecurityGroupsResponse.SecurityGroups
-}
-func (r networkServiceListSecurityGroupsInternal) GetNextPageToken() string {
-	return r.ListNetworkSecurityGroupsResponse.GetNextPageToken()
 }
 
 func (c networkClient) SecurityGroupsIterator(ctx context.Context, req *vpc.ListNetworkSecurityGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListNetworkSecurityGroupsRequest, *vpc.SecurityGroup] {
@@ -79,18 +70,15 @@ func (c networkClient) SecurityGroupsIterator(ctx context.Context, req *vpc.List
 				return nil, err
 			}
 			return networkServiceListSecurityGroupsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type networkServiceListRouteTablesInternal struct {
-	ListNetworkRouteTablesResponse *vpc.ListNetworkRouteTablesResponse
+	*vpc.ListNetworkRouteTablesResponse
 }
 
 func (r networkServiceListRouteTablesInternal) Items() []*vpc.RouteTable {
 	return r.ListNetworkRouteTablesResponse.RouteTables
-}
-func (r networkServiceListRouteTablesInternal) GetNextPageToken() string {
-	return r.ListNetworkRouteTablesResponse.GetNextPageToken()
 }
 
 func (c networkClient) RouteTablesIterator(ctx context.Context, req *vpc.ListNetworkRouteTablesRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListNetworkRouteTablesRequest, *vpc.RouteTable] {
@@ -101,18 +89,15 @@ func (c networkClient) RouteTablesIterator(ctx context.Context, req *vpc.ListNet
 				return nil, err
 			}
 			return networkServiceListRouteTablesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type networkServiceListOperationsInternal struct {
-	ListNetworkOperationsResponse *vpc.ListNetworkOperationsResponse
+	*vpc.ListNetworkOperationsResponse
 }
 
 func (r networkServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListNetworkOperationsResponse.Operations
-}
-func (r networkServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListNetworkOperationsResponse.GetNextPageToken()
 }
 
 func (c networkClient) OperationsIterator(ctx context.Context, req *vpc.ListNetworkOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListNetworkOperationsRequest, *operation.Operation] {
@@ -123,5 +108,5 @@ func (c networkClient) OperationsIterator(ctx context.Context, req *vpc.ListNetw
 				return nil, err
 			}
 			return networkServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,10 +4,10 @@ package vpcsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -62,7 +62,8 @@ type RouteTableCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RouteTableCreateOperation) Metadata() *vpc.CreateRouteTableMetadata {
-	return o.Operation.Metadata().(*vpc.CreateRouteTableMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.CreateRouteTableMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -98,7 +99,8 @@ func (c routeTableClient) Create(ctx context.Context, in *vpc.CreateRouteTableRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.CreateRouteTableMetadata).GetRouteTableId()
+			typed, _ := metadata.(*vpc.CreateRouteTableMetadata)
+			return typed.GetRouteTableId()
 		},
 		MetadataType: (*vpc.CreateRouteTableMetadata)(nil),
 		ResponseType: (*vpc.RouteTable)(nil),
@@ -116,7 +118,8 @@ type RouteTableUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RouteTableUpdateOperation) Metadata() *vpc.UpdateRouteTableMetadata {
-	return o.Operation.Metadata().(*vpc.UpdateRouteTableMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.UpdateRouteTableMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -152,7 +155,8 @@ func (c routeTableClient) Update(ctx context.Context, in *vpc.UpdateRouteTableRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.UpdateRouteTableMetadata).GetRouteTableId()
+			typed, _ := metadata.(*vpc.UpdateRouteTableMetadata)
+			return typed.GetRouteTableId()
 		},
 		MetadataType: (*vpc.UpdateRouteTableMetadata)(nil),
 		ResponseType: (*vpc.RouteTable)(nil),
@@ -170,7 +174,8 @@ type RouteTableDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RouteTableDeleteOperation) Metadata() *vpc.DeleteRouteTableMetadata {
-	return o.Operation.Metadata().(*vpc.DeleteRouteTableMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.DeleteRouteTableMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -206,7 +211,8 @@ func (c routeTableClient) Delete(ctx context.Context, in *vpc.DeleteRouteTableRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.DeleteRouteTableMetadata).GetRouteTableId()
+			typed, _ := metadata.(*vpc.DeleteRouteTableMetadata)
+			return typed.GetRouteTableId()
 		},
 		MetadataType: (*vpc.DeleteRouteTableMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -233,7 +239,8 @@ type RouteTableMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RouteTableMoveOperation) Metadata() *vpc.MoveRouteTableMetadata {
-	return o.Operation.Metadata().(*vpc.MoveRouteTableMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.MoveRouteTableMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -269,7 +276,8 @@ func (c routeTableClient) Move(ctx context.Context, in *vpc.MoveRouteTableReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.MoveRouteTableMetadata).GetRouteTableId()
+			typed, _ := metadata.(*vpc.MoveRouteTableMetadata)
+			return typed.GetRouteTableId()
 		},
 		MetadataType: (*vpc.MoveRouteTableMetadata)(nil),
 		ResponseType: (*vpc.RouteTable)(nil),

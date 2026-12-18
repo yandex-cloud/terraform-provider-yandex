@@ -4,10 +4,10 @@ package samlsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/saml"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -20,14 +20,11 @@ type ApplicationClientIterator interface {
 }
 
 type applicationServiceListInternal struct {
-	ListApplicationsResponse *saml.ListApplicationsResponse
+	*saml.ListApplicationsResponse
 }
 
 func (r applicationServiceListInternal) Items() []*saml.Application {
 	return r.ListApplicationsResponse.Applications
-}
-func (r applicationServiceListInternal) GetNextPageToken() string {
-	return r.ListApplicationsResponse.GetNextPageToken()
 }
 
 func (c applicationClient) Iterator(ctx context.Context, req *saml.ListApplicationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*saml.ListApplicationsRequest, *saml.Application] {
@@ -38,11 +35,11 @@ func (c applicationClient) Iterator(ctx context.Context, req *saml.ListApplicati
 				return nil, err
 			}
 			return applicationServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type applicationServiceListSupportedAttributeValuesInternal struct {
-	ListSupportedAttributeValuesResponse *saml.ListSupportedAttributeValuesResponse
+	*saml.ListSupportedAttributeValuesResponse
 }
 
 func (r applicationServiceListSupportedAttributeValuesInternal) Items() []*saml.SupportedAttributeValue {
@@ -57,18 +54,15 @@ func (c applicationClient) SupportedAttributeValuesIterator(ctx context.Context,
 				return nil, err
 			}
 			return applicationServiceListSupportedAttributeValuesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type applicationServiceListOperationsInternal struct {
-	ListApplicationOperationsResponse *saml.ListApplicationOperationsResponse
+	*saml.ListApplicationOperationsResponse
 }
 
 func (r applicationServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListApplicationOperationsResponse.Operations
-}
-func (r applicationServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListApplicationOperationsResponse.GetNextPageToken()
 }
 
 func (c applicationClient) OperationsIterator(ctx context.Context, req *saml.ListApplicationOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*saml.ListApplicationOperationsRequest, *operation.Operation] {
@@ -79,18 +73,15 @@ func (c applicationClient) OperationsIterator(ctx context.Context, req *saml.Lis
 				return nil, err
 			}
 			return applicationServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type applicationServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r applicationServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r applicationServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c applicationClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -101,18 +92,15 @@ func (c applicationClient) AccessBindingsIterator(ctx context.Context, req *acce
 				return nil, err
 			}
 			return applicationServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type applicationServiceListAssignmentsInternal struct {
-	ListAssignmentsResponse *saml.ListAssignmentsResponse
+	*saml.ListAssignmentsResponse
 }
 
 func (r applicationServiceListAssignmentsInternal) Items() []*saml.Assignment {
 	return r.ListAssignmentsResponse.Assignments
-}
-func (r applicationServiceListAssignmentsInternal) GetNextPageToken() string {
-	return r.ListAssignmentsResponse.GetNextPageToken()
 }
 
 func (c applicationClient) AssignmentsIterator(ctx context.Context, req *saml.ListAssignmentsRequest, opts ...grpc.CallOption) *iterator.Iterator[*saml.ListAssignmentsRequest, *saml.Assignment] {
@@ -123,5 +111,5 @@ func (c applicationClient) AssignmentsIterator(ctx context.Context, req *saml.Li
 				return nil, err
 			}
 			return applicationServiceListAssignmentsInternal{resp}, nil
-		}, opts...)
+		})
 }

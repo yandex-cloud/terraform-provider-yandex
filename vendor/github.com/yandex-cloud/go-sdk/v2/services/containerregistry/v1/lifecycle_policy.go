@@ -4,10 +4,10 @@ package containerregistrysdk
 import (
 	"context"
 
-	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -64,7 +64,8 @@ type LifecyclePolicyCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LifecyclePolicyCreateOperation) Metadata() *containerregistry.CreateLifecyclePolicyMetadata {
-	return o.Operation.Metadata().(*containerregistry.CreateLifecyclePolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*containerregistry.CreateLifecyclePolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -100,7 +101,8 @@ func (c lifecyclePolicyClient) Create(ctx context.Context, in *containerregistry
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*containerregistry.CreateLifecyclePolicyMetadata).GetLifecyclePolicyId()
+			typed, _ := metadata.(*containerregistry.CreateLifecyclePolicyMetadata)
+			return typed.GetLifecyclePolicyId()
 		},
 		MetadataType: (*containerregistry.CreateLifecyclePolicyMetadata)(nil),
 		ResponseType: (*containerregistry.LifecyclePolicy)(nil),
@@ -118,7 +120,8 @@ type LifecyclePolicyUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LifecyclePolicyUpdateOperation) Metadata() *containerregistry.UpdateLifecyclePolicyMetadata {
-	return o.Operation.Metadata().(*containerregistry.UpdateLifecyclePolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*containerregistry.UpdateLifecyclePolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -154,7 +157,8 @@ func (c lifecyclePolicyClient) Update(ctx context.Context, in *containerregistry
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*containerregistry.UpdateLifecyclePolicyMetadata).GetLifecyclePolicyId()
+			typed, _ := metadata.(*containerregistry.UpdateLifecyclePolicyMetadata)
+			return typed.GetLifecyclePolicyId()
 		},
 		MetadataType: (*containerregistry.UpdateLifecyclePolicyMetadata)(nil),
 		ResponseType: (*containerregistry.LifecyclePolicy)(nil),
@@ -172,7 +176,8 @@ type LifecyclePolicyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LifecyclePolicyDeleteOperation) Metadata() *containerregistry.DeleteLifecyclePolicyMetadata {
-	return o.Operation.Metadata().(*containerregistry.DeleteLifecyclePolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*containerregistry.DeleteLifecyclePolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -208,7 +213,8 @@ func (c lifecyclePolicyClient) Delete(ctx context.Context, in *containerregistry
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*containerregistry.DeleteLifecyclePolicyMetadata).GetLifecyclePolicyId()
+			typed, _ := metadata.(*containerregistry.DeleteLifecyclePolicyMetadata)
+			return typed.GetLifecyclePolicyId()
 		},
 		MetadataType: (*containerregistry.DeleteLifecyclePolicyMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -226,7 +232,8 @@ type LifecyclePolicyDryRunOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LifecyclePolicyDryRunOperation) Metadata() *containerregistry.DryRunLifecyclePolicyMetadata {
-	return o.Operation.Metadata().(*containerregistry.DryRunLifecyclePolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*containerregistry.DryRunLifecyclePolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -262,7 +269,8 @@ func (c lifecyclePolicyClient) DryRun(ctx context.Context, in *containerregistry
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*containerregistry.DryRunLifecyclePolicyMetadata).GetLifecyclePolicyId()
+			typed, _ := metadata.(*containerregistry.DryRunLifecyclePolicyMetadata)
+			return typed.GetLifecyclePolicyId()
 		},
 		MetadataType: (*containerregistry.DryRunLifecyclePolicyMetadata)(nil),
 		ResponseType: (*containerregistry.DryRunLifecyclePolicyResult)(nil),

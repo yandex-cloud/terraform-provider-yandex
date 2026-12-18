@@ -688,6 +688,10 @@ func (m *PrimaryAddressSpec) SetDnsRecordSpecs(v []*DnsRecordSpec) {
 	m.DnsRecordSpecs = v
 }
 
+func (m *PrimaryAddressSpec) SetDelegatedPrefixSpecs(v []*IpamCidrSpec) {
+	m.DelegatedPrefixSpecs = v
+}
+
 func (m *OneToOneNatSpec) SetIpVersion(v IpVersion) {
 	m.IpVersion = v
 }
@@ -714,6 +718,32 @@ func (m *DnsRecordSpec) SetTtl(v int64) {
 
 func (m *DnsRecordSpec) SetPtr(v bool) {
 	m.Ptr = v
+}
+
+type IpamCidrSpec_CidrSpec = isIpamCidrSpec_CidrSpec
+
+func (m *IpamCidrSpec) SetCidrSpec(v IpamCidrSpec_CidrSpec) {
+	m.CidrSpec = v
+}
+
+func (m *IpamCidrSpec) SetIpamCidrId(v string) {
+	m.CidrSpec = &IpamCidrSpec_IpamCidrId{
+		IpamCidrId: v,
+	}
+}
+
+func (m *IpamCidrSpec) SetPrefixLenSpec(v *IpamCidrSpec_PrefixLenSpec) {
+	m.CidrSpec = &IpamCidrSpec_PrefixLenSpec_{
+		PrefixLenSpec: v,
+	}
+}
+
+func (m *IpamCidrSpec_PrefixLenSpec) SetSourceIpamCidrId(v string) {
+	m.SourceIpamCidrId = v
+}
+
+func (m *IpamCidrSpec_PrefixLenSpec) SetPrefixLength(v int64) {
+	m.PrefixLength = v
 }
 
 func (m *MoveInstanceRequest) SetInstanceId(v string) {

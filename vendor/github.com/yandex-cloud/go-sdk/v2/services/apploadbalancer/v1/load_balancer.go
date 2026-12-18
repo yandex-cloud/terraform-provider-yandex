@@ -4,10 +4,10 @@ package apploadbalancersdk
 import (
 	"context"
 
-	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -74,7 +74,8 @@ type LoadBalancerCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerCreateOperation) Metadata() *apploadbalancer.CreateLoadBalancerMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.CreateLoadBalancerMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.CreateLoadBalancerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -110,7 +111,8 @@ func (c loadBalancerClient) Create(ctx context.Context, in *apploadbalancer.Crea
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.CreateLoadBalancerMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.CreateLoadBalancerMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.CreateLoadBalancerMetadata)(nil),
 		ResponseType: (*apploadbalancer.LoadBalancer)(nil),
@@ -128,7 +130,8 @@ type LoadBalancerUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerUpdateOperation) Metadata() *apploadbalancer.UpdateLoadBalancerMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.UpdateLoadBalancerMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.UpdateLoadBalancerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -164,7 +167,8 @@ func (c loadBalancerClient) Update(ctx context.Context, in *apploadbalancer.Upda
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.UpdateLoadBalancerMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.UpdateLoadBalancerMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.UpdateLoadBalancerMetadata)(nil),
 		ResponseType: (*apploadbalancer.LoadBalancer)(nil),
@@ -182,7 +186,8 @@ type LoadBalancerDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerDeleteOperation) Metadata() *apploadbalancer.DeleteLoadBalancerMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.DeleteLoadBalancerMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.DeleteLoadBalancerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -218,7 +223,8 @@ func (c loadBalancerClient) Delete(ctx context.Context, in *apploadbalancer.Dele
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.DeleteLoadBalancerMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.DeleteLoadBalancerMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.DeleteLoadBalancerMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -236,7 +242,8 @@ type LoadBalancerStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerStartOperation) Metadata() *apploadbalancer.StartLoadBalancerMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.StartLoadBalancerMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.StartLoadBalancerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -272,7 +279,8 @@ func (c loadBalancerClient) Start(ctx context.Context, in *apploadbalancer.Start
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.StartLoadBalancerMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.StartLoadBalancerMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.StartLoadBalancerMetadata)(nil),
 		ResponseType: (*apploadbalancer.LoadBalancer)(nil),
@@ -290,7 +298,8 @@ type LoadBalancerStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerStopOperation) Metadata() *apploadbalancer.StopLoadBalancerMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.StopLoadBalancerMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.StopLoadBalancerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -326,7 +335,8 @@ func (c loadBalancerClient) Stop(ctx context.Context, in *apploadbalancer.StopLo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.StopLoadBalancerMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.StopLoadBalancerMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.StopLoadBalancerMetadata)(nil),
 		ResponseType: (*apploadbalancer.LoadBalancer)(nil),
@@ -344,7 +354,8 @@ type LoadBalancerAddListenerOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerAddListenerOperation) Metadata() *apploadbalancer.AddListenerMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.AddListenerMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.AddListenerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -380,7 +391,8 @@ func (c loadBalancerClient) AddListener(ctx context.Context, in *apploadbalancer
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.AddListenerMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.AddListenerMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.AddListenerMetadata)(nil),
 		ResponseType: (*apploadbalancer.LoadBalancer)(nil),
@@ -398,7 +410,8 @@ type LoadBalancerRemoveListenerOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerRemoveListenerOperation) Metadata() *apploadbalancer.RemoveListenerMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.RemoveListenerMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.RemoveListenerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -434,7 +447,8 @@ func (c loadBalancerClient) RemoveListener(ctx context.Context, in *apploadbalan
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.RemoveListenerMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.RemoveListenerMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.RemoveListenerMetadata)(nil),
 		ResponseType: (*apploadbalancer.LoadBalancer)(nil),
@@ -452,7 +466,8 @@ type LoadBalancerUpdateListenerOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerUpdateListenerOperation) Metadata() *apploadbalancer.UpdateListenerMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.UpdateListenerMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.UpdateListenerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -488,7 +503,8 @@ func (c loadBalancerClient) UpdateListener(ctx context.Context, in *apploadbalan
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.UpdateListenerMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.UpdateListenerMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.UpdateListenerMetadata)(nil),
 		ResponseType: (*apploadbalancer.LoadBalancer)(nil),
@@ -506,7 +522,8 @@ type LoadBalancerAddSniMatchOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerAddSniMatchOperation) Metadata() *apploadbalancer.AddSniMatchMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.AddSniMatchMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.AddSniMatchMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -542,7 +559,8 @@ func (c loadBalancerClient) AddSniMatch(ctx context.Context, in *apploadbalancer
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.AddSniMatchMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.AddSniMatchMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.AddSniMatchMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -560,7 +578,8 @@ type LoadBalancerUpdateSniMatchOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerUpdateSniMatchOperation) Metadata() *apploadbalancer.UpdateSniMatchMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.UpdateSniMatchMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.UpdateSniMatchMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -596,7 +615,8 @@ func (c loadBalancerClient) UpdateSniMatch(ctx context.Context, in *apploadbalan
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.UpdateSniMatchMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.UpdateSniMatchMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.UpdateSniMatchMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -614,7 +634,8 @@ type LoadBalancerRemoveSniMatchOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerRemoveSniMatchOperation) Metadata() *apploadbalancer.RemoveSniMatchMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.RemoveSniMatchMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.RemoveSniMatchMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -650,7 +671,8 @@ func (c loadBalancerClient) RemoveSniMatch(ctx context.Context, in *apploadbalan
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.RemoveSniMatchMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.RemoveSniMatchMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.RemoveSniMatchMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -686,7 +708,8 @@ type LoadBalancerStartZonalShiftOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerStartZonalShiftOperation) Metadata() *apploadbalancer.StartZonalShiftMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.StartZonalShiftMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.StartZonalShiftMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -722,7 +745,8 @@ func (c loadBalancerClient) StartZonalShift(ctx context.Context, in *apploadbala
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.StartZonalShiftMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.StartZonalShiftMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.StartZonalShiftMetadata)(nil),
 		ResponseType: (*apploadbalancer.LoadBalancer)(nil),
@@ -740,7 +764,8 @@ type LoadBalancerCancelZonalShiftOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerCancelZonalShiftOperation) Metadata() *apploadbalancer.CancelZonalShiftMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.CancelZonalShiftMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.CancelZonalShiftMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -776,7 +801,8 @@ func (c loadBalancerClient) CancelZonalShift(ctx context.Context, in *apploadbal
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.CancelZonalShiftMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.CancelZonalShiftMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.CancelZonalShiftMetadata)(nil),
 		ResponseType: (*apploadbalancer.LoadBalancer)(nil),
@@ -794,7 +820,8 @@ type LoadBalancerDisableZonesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerDisableZonesOperation) Metadata() *apploadbalancer.DisableZonesMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.DisableZonesMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.DisableZonesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -830,7 +857,8 @@ func (c loadBalancerClient) DisableZones(ctx context.Context, in *apploadbalance
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.DisableZonesMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.DisableZonesMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.DisableZonesMetadata)(nil),
 		ResponseType: (*apploadbalancer.LoadBalancer)(nil),
@@ -848,7 +876,8 @@ type LoadBalancerEnableZonesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LoadBalancerEnableZonesOperation) Metadata() *apploadbalancer.EnableZonesMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.EnableZonesMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.EnableZonesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -884,7 +913,8 @@ func (c loadBalancerClient) EnableZones(ctx context.Context, in *apploadbalancer
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.EnableZonesMetadata).GetLoadBalancerId()
+			typed, _ := metadata.(*apploadbalancer.EnableZonesMetadata)
+			return typed.GetLoadBalancerId()
 		},
 		MetadataType: (*apploadbalancer.EnableZonesMetadata)(nil),
 		ResponseType: (*apploadbalancer.LoadBalancer)(nil),

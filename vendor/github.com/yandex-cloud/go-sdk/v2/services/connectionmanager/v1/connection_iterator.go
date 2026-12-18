@@ -4,9 +4,9 @@ package connectionmanagersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	connectionmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/connectionmanager/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type ConnectionClientIterator interface {
 }
 
 type connectionServiceListInternal struct {
-	ListConnectionResponse *connectionmanager.ListConnectionResponse
+	*connectionmanager.ListConnectionResponse
 }
 
 func (r connectionServiceListInternal) Items() []*connectionmanager.Connection {
 	return r.ListConnectionResponse.Connection
-}
-func (r connectionServiceListInternal) GetNextPageToken() string {
-	return r.ListConnectionResponse.GetNextPageToken()
 }
 
 func (c connectionClient) Iterator(ctx context.Context, req *connectionmanager.ListConnectionRequest, opts ...grpc.CallOption) *iterator.Iterator[*connectionmanager.ListConnectionRequest, *connectionmanager.Connection] {
@@ -34,18 +31,15 @@ func (c connectionClient) Iterator(ctx context.Context, req *connectionmanager.L
 				return nil, err
 			}
 			return connectionServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type connectionServiceListOperationsInternal struct {
-	ListOperationsResponse *connectionmanager.ListOperationsResponse
+	*connectionmanager.ListOperationsResponse
 }
 
 func (r connectionServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListOperationsResponse.Operations
-}
-func (r connectionServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListOperationsResponse.GetNextPageToken()
 }
 
 func (c connectionClient) OperationsIterator(ctx context.Context, req *connectionmanager.ListOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*connectionmanager.ListOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c connectionClient) OperationsIterator(ctx context.Context, req *connectio
 				return nil, err
 			}
 			return connectionServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

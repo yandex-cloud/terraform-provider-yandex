@@ -4,8 +4,8 @@ package redissdk
 import (
 	"context"
 
-	redis "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	redis "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type UserClientIterator interface {
 }
 
 type userServiceListInternal struct {
-	ListUsersResponse *redis.ListUsersResponse
+	*redis.ListUsersResponse
 }
 
 func (r userServiceListInternal) Items() []*redis.User { return r.ListUsersResponse.Users }
-func (r userServiceListInternal) GetNextPageToken() string {
-	return r.ListUsersResponse.GetNextPageToken()
-}
 
 func (c userClient) Iterator(ctx context.Context, req *redis.ListUsersRequest, opts ...grpc.CallOption) *iterator.Iterator[*redis.ListUsersRequest, *redis.User] {
 	return iterator.NewIterator[*redis.ListUsersRequest, *redis.User](ctx, req,
@@ -30,5 +27,5 @@ func (c userClient) Iterator(ctx context.Context, req *redis.ListUsersRequest, o
 				return nil, err
 			}
 			return userServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

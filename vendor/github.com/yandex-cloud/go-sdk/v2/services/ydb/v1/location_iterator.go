@@ -4,8 +4,8 @@ package ydbsdk
 import (
 	"context"
 
-	ydb "github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	ydb "github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type LocationClientIterator interface {
 }
 
 type locationServiceListInternal struct {
-	ListLocationsResponse *ydb.ListLocationsResponse
+	*ydb.ListLocationsResponse
 }
 
 func (r locationServiceListInternal) Items() []*ydb.Location {
 	return r.ListLocationsResponse.Locations
-}
-func (r locationServiceListInternal) GetNextPageToken() string {
-	return r.ListLocationsResponse.GetNextPageToken()
 }
 
 func (c locationClient) Iterator(ctx context.Context, req *ydb.ListLocationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*ydb.ListLocationsRequest, *ydb.Location] {
@@ -32,5 +29,5 @@ func (c locationClient) Iterator(ctx context.Context, req *ydb.ListLocationsRequ
 				return nil, err
 			}
 			return locationServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

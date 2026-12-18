@@ -4,8 +4,8 @@ package clickhousesdk
 import (
 	"context"
 
-	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ClusterExtensionClientIterator interface {
 }
 
 type clusterExtensionServiceListInternal struct {
-	ListClusterExtensionsResponse *clickhouse.ListClusterExtensionsResponse
+	*clickhouse.ListClusterExtensionsResponse
 }
 
 func (r clusterExtensionServiceListInternal) Items() []*clickhouse.ClusterExtension {
 	return r.ListClusterExtensionsResponse.Extensions
-}
-func (r clusterExtensionServiceListInternal) GetNextPageToken() string {
-	return r.ListClusterExtensionsResponse.GetNextPageToken()
 }
 
 func (c clusterExtensionClient) Iterator(ctx context.Context, req *clickhouse.ListClusterExtensionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListClusterExtensionsRequest, *clickhouse.ClusterExtension] {
@@ -32,5 +29,5 @@ func (c clusterExtensionClient) Iterator(ctx context.Context, req *clickhouse.Li
 				return nil, err
 			}
 			return clusterExtensionServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

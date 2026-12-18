@@ -4,11 +4,11 @@ package certificatemanagersdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	certificatemanager "github.com/yandex-cloud/go-genproto/yandex/cloud/certificatemanager/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -76,7 +76,8 @@ type CertificateCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CertificateCreateOperation) Metadata() *certificatemanager.CreateCertificateMetadata {
-	return o.Operation.Metadata().(*certificatemanager.CreateCertificateMetadata)
+	metadata, _ := o.Operation.Metadata().(*certificatemanager.CreateCertificateMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -112,7 +113,8 @@ func (c certificateClient) Create(ctx context.Context, in *certificatemanager.Cr
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*certificatemanager.CreateCertificateMetadata).GetCertificateId()
+			typed, _ := metadata.(*certificatemanager.CreateCertificateMetadata)
+			return typed.GetCertificateId()
 		},
 		MetadataType: (*certificatemanager.CreateCertificateMetadata)(nil),
 		ResponseType: (*certificatemanager.Certificate)(nil),
@@ -130,7 +132,8 @@ type CertificateUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CertificateUpdateOperation) Metadata() *certificatemanager.UpdateCertificateMetadata {
-	return o.Operation.Metadata().(*certificatemanager.UpdateCertificateMetadata)
+	metadata, _ := o.Operation.Metadata().(*certificatemanager.UpdateCertificateMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -166,7 +169,8 @@ func (c certificateClient) Update(ctx context.Context, in *certificatemanager.Up
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*certificatemanager.UpdateCertificateMetadata).GetCertificateId()
+			typed, _ := metadata.(*certificatemanager.UpdateCertificateMetadata)
+			return typed.GetCertificateId()
 		},
 		MetadataType: (*certificatemanager.UpdateCertificateMetadata)(nil),
 		ResponseType: (*certificatemanager.Certificate)(nil),
@@ -184,7 +188,8 @@ type CertificateDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CertificateDeleteOperation) Metadata() *certificatemanager.DeleteCertificateMetadata {
-	return o.Operation.Metadata().(*certificatemanager.DeleteCertificateMetadata)
+	metadata, _ := o.Operation.Metadata().(*certificatemanager.DeleteCertificateMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -220,7 +225,8 @@ func (c certificateClient) Delete(ctx context.Context, in *certificatemanager.De
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*certificatemanager.DeleteCertificateMetadata).GetCertificateId()
+			typed, _ := metadata.(*certificatemanager.DeleteCertificateMetadata)
+			return typed.GetCertificateId()
 		},
 		MetadataType: (*certificatemanager.DeleteCertificateMetadata)(nil),
 		ResponseType: (*certificatemanager.Certificate)(nil),
@@ -238,7 +244,8 @@ type CertificateRequestNewOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CertificateRequestNewOperation) Metadata() *certificatemanager.RequestNewCertificateMetadata {
-	return o.Operation.Metadata().(*certificatemanager.RequestNewCertificateMetadata)
+	metadata, _ := o.Operation.Metadata().(*certificatemanager.RequestNewCertificateMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -274,7 +281,8 @@ func (c certificateClient) RequestNew(ctx context.Context, in *certificatemanage
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*certificatemanager.RequestNewCertificateMetadata).GetCertificateId()
+			typed, _ := metadata.(*certificatemanager.RequestNewCertificateMetadata)
+			return typed.GetCertificateId()
 		},
 		MetadataType: (*certificatemanager.RequestNewCertificateMetadata)(nil),
 		ResponseType: (*certificatemanager.Certificate)(nil),
@@ -310,7 +318,8 @@ type CertificateSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CertificateSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -344,7 +353,11 @@ func (c certificateClient) SetAccessBindings(ctx context.Context, in *access.Set
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -361,7 +374,8 @@ type CertificateUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CertificateUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -395,7 +409,11 @@ func (c certificateClient) UpdateAccessBindings(ctx context.Context, in *access.
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

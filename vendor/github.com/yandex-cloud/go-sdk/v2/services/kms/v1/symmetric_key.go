@@ -4,12 +4,13 @@ package kmssdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	kms "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
+	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
@@ -51,7 +52,8 @@ type SymmetricKeyCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SymmetricKeyCreateOperation) Metadata() *kms.CreateSymmetricKeyMetadata {
-	return o.Operation.Metadata().(*kms.CreateSymmetricKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*kms.CreateSymmetricKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -129,7 +131,8 @@ type SymmetricKeyUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SymmetricKeyUpdateOperation) Metadata() *kms.UpdateSymmetricKeyMetadata {
-	return o.Operation.Metadata().(*kms.UpdateSymmetricKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*kms.UpdateSymmetricKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -180,7 +183,8 @@ type SymmetricKeyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SymmetricKeyDeleteOperation) Metadata() *kms.DeleteSymmetricKeyMetadata {
-	return o.Operation.Metadata().(*kms.DeleteSymmetricKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*kms.DeleteSymmetricKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -231,7 +235,8 @@ type SymmetricKeySetPrimaryVersionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SymmetricKeySetPrimaryVersionOperation) Metadata() *kms.SetPrimarySymmetricKeyVersionMetadata {
-	return o.Operation.Metadata().(*kms.SetPrimarySymmetricKeyVersionMetadata)
+	metadata, _ := o.Operation.Metadata().(*kms.SetPrimarySymmetricKeyVersionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -282,7 +287,8 @@ type SymmetricKeyScheduleVersionDestructionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SymmetricKeyScheduleVersionDestructionOperation) Metadata() *kms.ScheduleSymmetricKeyVersionDestructionMetadata {
-	return o.Operation.Metadata().(*kms.ScheduleSymmetricKeyVersionDestructionMetadata)
+	metadata, _ := o.Operation.Metadata().(*kms.ScheduleSymmetricKeyVersionDestructionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -333,7 +339,8 @@ type SymmetricKeyCancelVersionDestructionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SymmetricKeyCancelVersionDestructionOperation) Metadata() *kms.CancelSymmetricKeyVersionDestructionMetadata {
-	return o.Operation.Metadata().(*kms.CancelSymmetricKeyVersionDestructionMetadata)
+	metadata, _ := o.Operation.Metadata().(*kms.CancelSymmetricKeyVersionDestructionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -384,7 +391,8 @@ type SymmetricKeyRotateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SymmetricKeyRotateOperation) Metadata() *kms.RotateSymmetricKeyMetadata {
-	return o.Operation.Metadata().(*kms.RotateSymmetricKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*kms.RotateSymmetricKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -453,7 +461,8 @@ type SymmetricKeySetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SymmetricKeySetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -487,7 +496,11 @@ func (c symmetricKeyClient) SetAccessBindings(ctx context.Context, in *access.Se
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -504,7 +517,8 @@ type SymmetricKeyUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SymmetricKeyUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -538,7 +552,11 @@ func (c symmetricKeyClient) UpdateAccessBindings(ctx context.Context, in *access
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

@@ -1,10 +1,11 @@
-package ycsdk
+package sdk
 
 import (
 	"context"
 	"crypto/tls"
 	"fmt"
 	"runtime/debug"
+	"time"
 
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
@@ -12,7 +13,6 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/protobuf/reflect/protoreflect"
 
-	endpointpb "github.com/yandex-cloud/go-genproto/yandex/cloud/endpoint"
 	"github.com/yandex-cloud/go-sdk/v2/credentials"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/authentication"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/endpoints"
@@ -22,8 +22,8 @@ import (
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	transportgrpc "github.com/yandex-cloud/go-sdk/v2/pkg/transport/grpc"
 	transportauth "github.com/yandex-cloud/go-sdk/v2/pkg/transport/middleware/authentication"
-	endpointsdk "github.com/yandex-cloud/go-sdk/v2/services/endpoint"
 	endpointssdk "github.com/yandex-cloud/go-sdk/v2/services/endpoints"
+	endpointpb "github.com/yandex-cloud/go-genproto/yandex/cloud/endpoint"
 )
 
 var IamTokenCreateEndpoint = protoreflect.FullName("yandex.cloud.iam.v1.IamTokenService.Create")
@@ -62,7 +62,7 @@ func Build(ctx context.Context, opts ...options.Option) (*SDK, error) {
 
 	var err error
 	if buildOptions.EndpointsResolver == nil {
-		buildOptions.EndpointsResolver, err = buildEndpointsResolver(ctx, buildOptions.DiscoveryEndpoint)
+		buildOptions.EndpointsResolver, err = buildEndpointsResolver(ctx, buildOptions.DiscoveryEndpoint, buildOptions.TlsConfig)
 		if err != nil {
 			return nil, fmt.Errorf("failed to get endpointsResolver: %w", err)
 		}
@@ -173,12 +173,21 @@ func defaultAuthenticator(ctx context.Context, logger *zap.Logger, creds credent
 	return authernticator, nil
 }
 
-// BuildEndpointsResolver creates an EndpointsResolver using a discovery endpoint to dynamically map service prefixes.
-func buildEndpointsResolver(ctx context.Context, discoveryEndpoint string) (endpoints.EndpointsResolver, error) {
-	conn := transport.NewSingleConnector(discoveryEndpoint, grpc.WithTransportCredentials(grpccreds.NewTLS(&tls.Config{})))
-	client := endpointsdk.NewApiEndpointClient(conn)
+func buildEndpointsResolver(ctx context.Context, discoveryEndpoint string, tlsConfig *tls.Config) (endpoints.EndpointsResolver, error) {
+	// Discovery runs before the SDK connection pool exists.
+	conn, err := grpc.NewClient(discoveryEndpoint, grpc.WithTransportCredentials(grpccreds.NewTLS(tlsConfig)))
+	if err != nil {
+		return nil, fmt.Errorf("create discovery client: %w", err)
+	}
+	defer func() { _ = conn.Close() }()
 
-	resp, err := client.List(ctx, &endpointpb.ListApiEndpointsRequest{})
+	if _, ok := ctx.Deadline(); !ok {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, 20*time.Second)
+		defer cancel()
+	}
+
+	resp, err := endpointpb.NewApiEndpointServiceClient(conn).List(ctx, &endpointpb.ListApiEndpointsRequest{})
 	if err != nil {
 		return nil, fmt.Errorf("failed to list endpoints: %w", err)
 	}

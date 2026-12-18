@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -82,7 +82,8 @@ type InstanceCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceCreateOperation) Metadata() *compute.CreateInstanceMetadata {
-	return o.Operation.Metadata().(*compute.CreateInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.CreateInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -118,7 +119,8 @@ func (c instanceClient) Create(ctx context.Context, in *compute.CreateInstanceRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.CreateInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.CreateInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.CreateInstanceMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -136,7 +138,8 @@ type InstanceUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceUpdateOperation) Metadata() *compute.UpdateInstanceMetadata {
-	return o.Operation.Metadata().(*compute.UpdateInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -172,7 +175,8 @@ func (c instanceClient) Update(ctx context.Context, in *compute.UpdateInstanceRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.UpdateInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.UpdateInstanceMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -190,7 +194,8 @@ type InstanceDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceDeleteOperation) Metadata() *compute.DeleteInstanceMetadata {
-	return o.Operation.Metadata().(*compute.DeleteInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DeleteInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -226,7 +231,8 @@ func (c instanceClient) Delete(ctx context.Context, in *compute.DeleteInstanceRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DeleteInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.DeleteInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.DeleteInstanceMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -244,7 +250,8 @@ type InstanceUpdateMetadataOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceUpdateMetadataOperation) Metadata() *compute.UpdateInstanceMetadataMetadata {
-	return o.Operation.Metadata().(*compute.UpdateInstanceMetadataMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateInstanceMetadataMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -280,7 +287,8 @@ func (c instanceClient) UpdateMetadata(ctx context.Context, in *compute.UpdateIn
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateInstanceMetadataMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.UpdateInstanceMetadataMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.UpdateInstanceMetadataMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -307,7 +315,8 @@ type InstanceStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceStopOperation) Metadata() *compute.StopInstanceMetadata {
-	return o.Operation.Metadata().(*compute.StopInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.StopInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -343,7 +352,8 @@ func (c instanceClient) Stop(ctx context.Context, in *compute.StopInstanceReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.StopInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.StopInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.StopInstanceMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -361,7 +371,8 @@ type InstanceStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceStartOperation) Metadata() *compute.StartInstanceMetadata {
-	return o.Operation.Metadata().(*compute.StartInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.StartInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -397,7 +408,8 @@ func (c instanceClient) Start(ctx context.Context, in *compute.StartInstanceRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.StartInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.StartInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.StartInstanceMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -415,7 +427,8 @@ type InstanceRestartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceRestartOperation) Metadata() *compute.RestartInstanceMetadata {
-	return o.Operation.Metadata().(*compute.RestartInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.RestartInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -451,7 +464,8 @@ func (c instanceClient) Restart(ctx context.Context, in *compute.RestartInstance
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.RestartInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.RestartInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.RestartInstanceMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -469,7 +483,8 @@ type InstanceAttachDiskOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceAttachDiskOperation) Metadata() *compute.AttachInstanceDiskMetadata {
-	return o.Operation.Metadata().(*compute.AttachInstanceDiskMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.AttachInstanceDiskMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -505,7 +520,8 @@ func (c instanceClient) AttachDisk(ctx context.Context, in *compute.AttachInstan
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.AttachInstanceDiskMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.AttachInstanceDiskMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.AttachInstanceDiskMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -523,7 +539,8 @@ type InstanceDetachDiskOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceDetachDiskOperation) Metadata() *compute.DetachInstanceDiskMetadata {
-	return o.Operation.Metadata().(*compute.DetachInstanceDiskMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DetachInstanceDiskMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -559,7 +576,8 @@ func (c instanceClient) DetachDisk(ctx context.Context, in *compute.DetachInstan
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DetachInstanceDiskMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.DetachInstanceDiskMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.DetachInstanceDiskMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -577,7 +595,8 @@ type InstanceAttachFilesystemOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceAttachFilesystemOperation) Metadata() *compute.AttachInstanceFilesystemMetadata {
-	return o.Operation.Metadata().(*compute.AttachInstanceFilesystemMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.AttachInstanceFilesystemMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -613,7 +632,8 @@ func (c instanceClient) AttachFilesystem(ctx context.Context, in *compute.Attach
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.AttachInstanceFilesystemMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.AttachInstanceFilesystemMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.AttachInstanceFilesystemMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -631,7 +651,8 @@ type InstanceDetachFilesystemOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceDetachFilesystemOperation) Metadata() *compute.DetachInstanceFilesystemMetadata {
-	return o.Operation.Metadata().(*compute.DetachInstanceFilesystemMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DetachInstanceFilesystemMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -667,7 +688,8 @@ func (c instanceClient) DetachFilesystem(ctx context.Context, in *compute.Detach
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DetachInstanceFilesystemMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.DetachInstanceFilesystemMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.DetachInstanceFilesystemMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -685,7 +707,8 @@ type InstanceAddOneToOneNatOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceAddOneToOneNatOperation) Metadata() *compute.AddInstanceOneToOneNatMetadata {
-	return o.Operation.Metadata().(*compute.AddInstanceOneToOneNatMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.AddInstanceOneToOneNatMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -721,7 +744,8 @@ func (c instanceClient) AddOneToOneNat(ctx context.Context, in *compute.AddInsta
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.AddInstanceOneToOneNatMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.AddInstanceOneToOneNatMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.AddInstanceOneToOneNatMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -739,7 +763,8 @@ type InstanceRemoveOneToOneNatOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceRemoveOneToOneNatOperation) Metadata() *compute.RemoveInstanceOneToOneNatMetadata {
-	return o.Operation.Metadata().(*compute.RemoveInstanceOneToOneNatMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.RemoveInstanceOneToOneNatMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -775,7 +800,8 @@ func (c instanceClient) RemoveOneToOneNat(ctx context.Context, in *compute.Remov
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.RemoveInstanceOneToOneNatMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.RemoveInstanceOneToOneNatMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.RemoveInstanceOneToOneNatMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -793,7 +819,8 @@ type InstanceUpdateNetworkInterfaceOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceUpdateNetworkInterfaceOperation) Metadata() *compute.UpdateInstanceNetworkInterfaceMetadata {
-	return o.Operation.Metadata().(*compute.UpdateInstanceNetworkInterfaceMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateInstanceNetworkInterfaceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -829,7 +856,8 @@ func (c instanceClient) UpdateNetworkInterface(ctx context.Context, in *compute.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateInstanceNetworkInterfaceMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.UpdateInstanceNetworkInterfaceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.UpdateInstanceNetworkInterfaceMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -847,7 +875,8 @@ type InstanceAttachNetworkInterfaceOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceAttachNetworkInterfaceOperation) Metadata() *compute.AttachInstanceNetworkInterfaceMetadata {
-	return o.Operation.Metadata().(*compute.AttachInstanceNetworkInterfaceMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.AttachInstanceNetworkInterfaceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -883,7 +912,8 @@ func (c instanceClient) AttachNetworkInterface(ctx context.Context, in *compute.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.AttachInstanceNetworkInterfaceMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.AttachInstanceNetworkInterfaceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.AttachInstanceNetworkInterfaceMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -901,7 +931,8 @@ type InstanceDetachNetworkInterfaceOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceDetachNetworkInterfaceOperation) Metadata() *compute.DetachInstanceNetworkInterfaceMetadata {
-	return o.Operation.Metadata().(*compute.DetachInstanceNetworkInterfaceMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DetachInstanceNetworkInterfaceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -937,7 +968,8 @@ func (c instanceClient) DetachNetworkInterface(ctx context.Context, in *compute.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DetachInstanceNetworkInterfaceMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.DetachInstanceNetworkInterfaceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.DetachInstanceNetworkInterfaceMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -964,7 +996,8 @@ type InstanceSimulateMaintenanceEventOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceSimulateMaintenanceEventOperation) Metadata() *compute.SimulateInstanceMaintenanceEventMetadata {
-	return o.Operation.Metadata().(*compute.SimulateInstanceMaintenanceEventMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.SimulateInstanceMaintenanceEventMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1000,7 +1033,8 @@ func (c instanceClient) SimulateMaintenanceEvent(ctx context.Context, in *comput
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.SimulateInstanceMaintenanceEventMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.SimulateInstanceMaintenanceEventMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.SimulateInstanceMaintenanceEventMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -1018,7 +1052,8 @@ type InstanceMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceMoveOperation) Metadata() *compute.MoveInstanceMetadata {
-	return o.Operation.Metadata().(*compute.MoveInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.MoveInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1054,7 +1089,8 @@ func (c instanceClient) Move(ctx context.Context, in *compute.MoveInstanceReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.MoveInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.MoveInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.MoveInstanceMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -1072,7 +1108,8 @@ type InstanceRelocateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceRelocateOperation) Metadata() *compute.RelocateInstanceMetadata {
-	return o.Operation.Metadata().(*compute.RelocateInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.RelocateInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1108,7 +1145,8 @@ func (c instanceClient) Relocate(ctx context.Context, in *compute.RelocateInstan
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.RelocateInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*compute.RelocateInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*compute.RelocateInstanceMetadata)(nil),
 		ResponseType: (*compute.Instance)(nil),
@@ -1135,7 +1173,8 @@ type InstanceSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1169,7 +1208,11 @@ func (c instanceClient) SetAccessBindings(ctx context.Context, in *access.SetAcc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -1186,7 +1229,8 @@ type InstanceUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1220,7 +1264,11 @@ func (c instanceClient) UpdateAccessBindings(ctx context.Context, in *access.Upd
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

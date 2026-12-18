@@ -4,10 +4,10 @@ package kafkasdk
 import (
 	"context"
 
-	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -59,7 +59,8 @@ type TopicCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TopicCreateOperation) Metadata() *kafka.CreateTopicMetadata {
-	return o.Operation.Metadata().(*kafka.CreateTopicMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.CreateTopicMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -110,7 +111,8 @@ type TopicUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TopicUpdateOperation) Metadata() *kafka.UpdateTopicMetadata {
-	return o.Operation.Metadata().(*kafka.UpdateTopicMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.UpdateTopicMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +163,8 @@ type TopicDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TopicDeleteOperation) Metadata() *kafka.DeleteTopicMetadata {
-	return o.Operation.Metadata().(*kafka.DeleteTopicMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.DeleteTopicMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

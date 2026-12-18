@@ -4,8 +4,8 @@ package certificatemanagersdk
 import (
 	"context"
 
-	certificatemanager "github.com/yandex-cloud/go-genproto/yandex/cloud/certificatemanager/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	certificatemanager "github.com/yandex-cloud/go-genproto/yandex/cloud/certificatemanager/v1"
 )
 
 type certificateResolver struct {

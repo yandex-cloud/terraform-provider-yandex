@@ -4,10 +4,10 @@ package dataspheresdk
 import (
 	"context"
 
-	datasphere "github.com/yandex-cloud/go-genproto/yandex/cloud/datasphere/v2"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	datasphere "github.com/yandex-cloud/go-genproto/yandex/cloud/datasphere/v2"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"

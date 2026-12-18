@@ -4,10 +4,10 @@ package organizationmanagersdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
@@ -46,7 +46,8 @@ type UserDeleteMembershipOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserDeleteMembershipOperation) Metadata() *organizationmanager.DeleteMembershipMetadata {
-	return o.Operation.Metadata().(*organizationmanager.DeleteMembershipMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.DeleteMembershipMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

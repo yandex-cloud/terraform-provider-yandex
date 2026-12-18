@@ -4,9 +4,9 @@ package storagesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	storage "github.com/yandex-cloud/go-genproto/yandex/cloud/storage/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,13 +16,10 @@ type BucketClientIterator interface {
 }
 
 type bucketServiceListInternal struct {
-	ListBucketsResponse *storage.ListBucketsResponse
+	*storage.ListBucketsResponse
 }
 
 func (r bucketServiceListInternal) Items() []*storage.Bucket { return r.ListBucketsResponse.Buckets }
-func (r bucketServiceListInternal) GetNextPageToken() string {
-	return r.ListBucketsResponse.GetNextPageToken()
-}
 
 func (c bucketClient) Iterator(ctx context.Context, req *storage.ListBucketsRequest, opts ...grpc.CallOption) *iterator.Iterator[*storage.ListBucketsRequest, *storage.Bucket] {
 	return iterator.NewIterator[*storage.ListBucketsRequest, *storage.Bucket](ctx, req,
@@ -32,18 +29,15 @@ func (c bucketClient) Iterator(ctx context.Context, req *storage.ListBucketsRequ
 				return nil, err
 			}
 			return bucketServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type bucketServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r bucketServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r bucketServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c bucketClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -54,5 +48,5 @@ func (c bucketClient) AccessBindingsIterator(ctx context.Context, req *access.Li
 				return nil, err
 			}
 			return bucketServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

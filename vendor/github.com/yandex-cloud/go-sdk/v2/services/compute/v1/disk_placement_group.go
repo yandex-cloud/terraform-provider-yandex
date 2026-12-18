@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -66,7 +66,8 @@ type DiskPlacementGroupCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskPlacementGroupCreateOperation) Metadata() *compute.CreateDiskPlacementGroupMetadata {
-	return o.Operation.Metadata().(*compute.CreateDiskPlacementGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.CreateDiskPlacementGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -102,7 +103,8 @@ func (c diskPlacementGroupClient) Create(ctx context.Context, in *compute.Create
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.CreateDiskPlacementGroupMetadata).GetDiskPlacementGroupId()
+			typed, _ := metadata.(*compute.CreateDiskPlacementGroupMetadata)
+			return typed.GetDiskPlacementGroupId()
 		},
 		MetadataType: (*compute.CreateDiskPlacementGroupMetadata)(nil),
 		ResponseType: (*compute.DiskPlacementGroup)(nil),
@@ -120,7 +122,8 @@ type DiskPlacementGroupUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskPlacementGroupUpdateOperation) Metadata() *compute.UpdateDiskPlacementGroupMetadata {
-	return o.Operation.Metadata().(*compute.UpdateDiskPlacementGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateDiskPlacementGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -156,7 +159,8 @@ func (c diskPlacementGroupClient) Update(ctx context.Context, in *compute.Update
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateDiskPlacementGroupMetadata).GetDiskPlacementGroupId()
+			typed, _ := metadata.(*compute.UpdateDiskPlacementGroupMetadata)
+			return typed.GetDiskPlacementGroupId()
 		},
 		MetadataType: (*compute.UpdateDiskPlacementGroupMetadata)(nil),
 		ResponseType: (*compute.DiskPlacementGroup)(nil),
@@ -174,7 +178,8 @@ type DiskPlacementGroupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskPlacementGroupDeleteOperation) Metadata() *compute.DeleteDiskPlacementGroupMetadata {
-	return o.Operation.Metadata().(*compute.DeleteDiskPlacementGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DeleteDiskPlacementGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -210,7 +215,8 @@ func (c diskPlacementGroupClient) Delete(ctx context.Context, in *compute.Delete
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DeleteDiskPlacementGroupMetadata).GetDiskPlacementGroupId()
+			typed, _ := metadata.(*compute.DeleteDiskPlacementGroupMetadata)
+			return typed.GetDiskPlacementGroupId()
 		},
 		MetadataType: (*compute.DeleteDiskPlacementGroupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -255,7 +261,8 @@ type DiskPlacementGroupSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskPlacementGroupSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -289,7 +296,11 @@ func (c diskPlacementGroupClient) SetAccessBindings(ctx context.Context, in *acc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -306,7 +317,8 @@ type DiskPlacementGroupUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskPlacementGroupUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -340,7 +352,11 @@ func (c diskPlacementGroupClient) UpdateAccessBindings(ctx context.Context, in *
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

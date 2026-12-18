@@ -4,8 +4,8 @@ package wafsdk
 import (
 	"context"
 
-	waf "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/waf"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	waf "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/waf"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )

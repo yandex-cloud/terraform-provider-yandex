@@ -4,8 +4,8 @@ package postgresqlsdk
 import (
 	"context"
 
-	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type UserClientIterator interface {
 }
 
 type userServiceListInternal struct {
-	ListUsersResponse *postgresql.ListUsersResponse
+	*postgresql.ListUsersResponse
 }
 
 func (r userServiceListInternal) Items() []*postgresql.User { return r.ListUsersResponse.Users }
-func (r userServiceListInternal) GetNextPageToken() string {
-	return r.ListUsersResponse.GetNextPageToken()
-}
 
 func (c userClient) Iterator(ctx context.Context, req *postgresql.ListUsersRequest, opts ...grpc.CallOption) *iterator.Iterator[*postgresql.ListUsersRequest, *postgresql.User] {
 	return iterator.NewIterator[*postgresql.ListUsersRequest, *postgresql.User](ctx, req,
@@ -30,5 +27,5 @@ func (c userClient) Iterator(ctx context.Context, req *postgresql.ListUsersReque
 				return nil, err
 			}
 			return userServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

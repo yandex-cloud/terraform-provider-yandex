@@ -4,10 +4,10 @@ package oauthsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	oauth "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/oauth"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,14 +19,11 @@ type ApplicationClientIterator interface {
 }
 
 type applicationServiceListInternal struct {
-	ListApplicationsResponse *oauth.ListApplicationsResponse
+	*oauth.ListApplicationsResponse
 }
 
 func (r applicationServiceListInternal) Items() []*oauth.Application {
 	return r.ListApplicationsResponse.Applications
-}
-func (r applicationServiceListInternal) GetNextPageToken() string {
-	return r.ListApplicationsResponse.GetNextPageToken()
 }
 
 func (c applicationClient) Iterator(ctx context.Context, req *oauth.ListApplicationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*oauth.ListApplicationsRequest, *oauth.Application] {
@@ -37,18 +34,15 @@ func (c applicationClient) Iterator(ctx context.Context, req *oauth.ListApplicat
 				return nil, err
 			}
 			return applicationServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type applicationServiceListOperationsInternal struct {
-	ListApplicationOperationsResponse *oauth.ListApplicationOperationsResponse
+	*oauth.ListApplicationOperationsResponse
 }
 
 func (r applicationServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListApplicationOperationsResponse.Operations
-}
-func (r applicationServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListApplicationOperationsResponse.GetNextPageToken()
 }
 
 func (c applicationClient) OperationsIterator(ctx context.Context, req *oauth.ListApplicationOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*oauth.ListApplicationOperationsRequest, *operation.Operation] {
@@ -59,18 +53,15 @@ func (c applicationClient) OperationsIterator(ctx context.Context, req *oauth.Li
 				return nil, err
 			}
 			return applicationServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type applicationServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r applicationServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r applicationServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c applicationClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -81,18 +72,15 @@ func (c applicationClient) AccessBindingsIterator(ctx context.Context, req *acce
 				return nil, err
 			}
 			return applicationServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type applicationServiceListAssignmentsInternal struct {
-	ListAssignmentsResponse *oauth.ListAssignmentsResponse
+	*oauth.ListAssignmentsResponse
 }
 
 func (r applicationServiceListAssignmentsInternal) Items() []*oauth.Assignment {
 	return r.ListAssignmentsResponse.Assignments
-}
-func (r applicationServiceListAssignmentsInternal) GetNextPageToken() string {
-	return r.ListAssignmentsResponse.GetNextPageToken()
 }
 
 func (c applicationClient) AssignmentsIterator(ctx context.Context, req *oauth.ListAssignmentsRequest, opts ...grpc.CallOption) *iterator.Iterator[*oauth.ListAssignmentsRequest, *oauth.Assignment] {
@@ -103,5 +91,5 @@ func (c applicationClient) AssignmentsIterator(ctx context.Context, req *oauth.L
 				return nil, err
 			}
 			return applicationServiceListAssignmentsInternal{resp}, nil
-		}, opts...)
+		})
 }

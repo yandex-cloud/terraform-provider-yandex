@@ -4,8 +4,8 @@ package greenplumsdk
 import (
 	"context"
 
-	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 )
 
 type pxfDatasourceResolver struct {

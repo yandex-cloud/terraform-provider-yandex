@@ -4,11 +4,11 @@ package dataspheresdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	datasphere "github.com/yandex-cloud/go-genproto/yandex/cloud/datasphere/v2"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -51,7 +51,8 @@ type CommunityCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CommunityCreateOperation) Metadata() *datasphere.CreateCommunityMetadata {
-	return o.Operation.Metadata().(*datasphere.CreateCommunityMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.CreateCommunityMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -87,7 +88,8 @@ func (c communityClient) Create(ctx context.Context, in *datasphere.CreateCommun
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.CreateCommunityMetadata).GetCommunityId()
+			typed, _ := metadata.(*datasphere.CreateCommunityMetadata)
+			return typed.GetCommunityId()
 		},
 		MetadataType: (*datasphere.CreateCommunityMetadata)(nil),
 		ResponseType: (*datasphere.Community)(nil),
@@ -114,7 +116,8 @@ type CommunityUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CommunityUpdateOperation) Metadata() *datasphere.UpdateCommunityMetadata {
-	return o.Operation.Metadata().(*datasphere.UpdateCommunityMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.UpdateCommunityMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c communityClient) Update(ctx context.Context, in *datasphere.UpdateCommun
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.UpdateCommunityMetadata).GetCommunityId()
+			typed, _ := metadata.(*datasphere.UpdateCommunityMetadata)
+			return typed.GetCommunityId()
 		},
 		MetadataType: (*datasphere.UpdateCommunityMetadata)(nil),
 		ResponseType: (*datasphere.Community)(nil),
@@ -168,7 +172,8 @@ type CommunityDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CommunityDeleteOperation) Metadata() *datasphere.DeleteCommunityMetadata {
-	return o.Operation.Metadata().(*datasphere.DeleteCommunityMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.DeleteCommunityMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c communityClient) Delete(ctx context.Context, in *datasphere.DeleteCommun
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.DeleteCommunityMetadata).GetCommunityId()
+			typed, _ := metadata.(*datasphere.DeleteCommunityMetadata)
+			return typed.GetCommunityId()
 		},
 		MetadataType: (*datasphere.DeleteCommunityMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -240,7 +246,8 @@ type CommunitySetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CommunitySetAccessBindingsOperation) Metadata() *datasphere.SetCommunityAccessBindingsMetadata {
-	return o.Operation.Metadata().(*datasphere.SetCommunityAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.SetCommunityAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -276,7 +283,8 @@ func (c communityClient) SetAccessBindings(ctx context.Context, in *access.SetAc
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.SetCommunityAccessBindingsMetadata).GetCommunityId()
+			typed, _ := metadata.(*datasphere.SetCommunityAccessBindingsMetadata)
+			return typed.GetCommunityId()
 		},
 		MetadataType: (*datasphere.SetCommunityAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -294,7 +302,8 @@ type CommunityUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CommunityUpdateAccessBindingsOperation) Metadata() *datasphere.UpdateCommunityAccessBindingsMetadata {
-	return o.Operation.Metadata().(*datasphere.UpdateCommunityAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.UpdateCommunityAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -330,7 +339,8 @@ func (c communityClient) UpdateAccessBindings(ctx context.Context, in *access.Up
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.UpdateCommunityAccessBindingsMetadata).GetCommunityId()
+			typed, _ := metadata.(*datasphere.UpdateCommunityAccessBindingsMetadata)
+			return typed.GetCommunityId()
 		},
 		MetadataType: (*datasphere.UpdateCommunityAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

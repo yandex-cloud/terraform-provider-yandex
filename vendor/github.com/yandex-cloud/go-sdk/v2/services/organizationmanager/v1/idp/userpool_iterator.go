@@ -4,10 +4,10 @@ package idpsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,14 +19,11 @@ type UserpoolClientIterator interface {
 }
 
 type userpoolServiceListInternal struct {
-	ListUserpoolsResponse *idp.ListUserpoolsResponse
+	*idp.ListUserpoolsResponse
 }
 
 func (r userpoolServiceListInternal) Items() []*idp.Userpool {
 	return r.ListUserpoolsResponse.Userpools
-}
-func (r userpoolServiceListInternal) GetNextPageToken() string {
-	return r.ListUserpoolsResponse.GetNextPageToken()
 }
 
 func (c userpoolClient) Iterator(ctx context.Context, req *idp.ListUserpoolsRequest, opts ...grpc.CallOption) *iterator.Iterator[*idp.ListUserpoolsRequest, *idp.Userpool] {
@@ -37,18 +34,15 @@ func (c userpoolClient) Iterator(ctx context.Context, req *idp.ListUserpoolsRequ
 				return nil, err
 			}
 			return userpoolServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type userpoolServiceListDomainsInternal struct {
-	ListUserpoolDomainsResponse *idp.ListUserpoolDomainsResponse
+	*idp.ListUserpoolDomainsResponse
 }
 
 func (r userpoolServiceListDomainsInternal) Items() []*idp.Domain {
 	return r.ListUserpoolDomainsResponse.Domains
-}
-func (r userpoolServiceListDomainsInternal) GetNextPageToken() string {
-	return r.ListUserpoolDomainsResponse.GetNextPageToken()
 }
 
 func (c userpoolClient) DomainsIterator(ctx context.Context, req *idp.ListUserpoolDomainsRequest, opts ...grpc.CallOption) *iterator.Iterator[*idp.ListUserpoolDomainsRequest, *idp.Domain] {
@@ -59,18 +53,15 @@ func (c userpoolClient) DomainsIterator(ctx context.Context, req *idp.ListUserpo
 				return nil, err
 			}
 			return userpoolServiceListDomainsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type userpoolServiceListOperationsInternal struct {
-	ListUserpoolOperationsResponse *idp.ListUserpoolOperationsResponse
+	*idp.ListUserpoolOperationsResponse
 }
 
 func (r userpoolServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListUserpoolOperationsResponse.Operations
-}
-func (r userpoolServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListUserpoolOperationsResponse.GetNextPageToken()
 }
 
 func (c userpoolClient) OperationsIterator(ctx context.Context, req *idp.ListUserpoolOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*idp.ListUserpoolOperationsRequest, *operation.Operation] {
@@ -81,18 +72,15 @@ func (c userpoolClient) OperationsIterator(ctx context.Context, req *idp.ListUse
 				return nil, err
 			}
 			return userpoolServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type userpoolServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r userpoolServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r userpoolServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c userpoolClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -103,5 +91,5 @@ func (c userpoolClient) AccessBindingsIterator(ctx context.Context, req *access.
 				return nil, err
 			}
 			return userpoolServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

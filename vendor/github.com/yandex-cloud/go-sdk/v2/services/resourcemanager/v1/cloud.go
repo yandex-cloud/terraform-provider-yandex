@@ -4,11 +4,11 @@ package resourcemanagersdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	resourcemanager "github.com/yandex-cloud/go-genproto/yandex/cloud/resourcemanager/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -69,7 +69,8 @@ type CloudCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CloudCreateOperation) Metadata() *resourcemanager.CreateCloudMetadata {
-	return o.Operation.Metadata().(*resourcemanager.CreateCloudMetadata)
+	metadata, _ := o.Operation.Metadata().(*resourcemanager.CreateCloudMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -105,7 +106,8 @@ func (c cloudClient) Create(ctx context.Context, in *resourcemanager.CreateCloud
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*resourcemanager.CreateCloudMetadata).GetCloudId()
+			typed, _ := metadata.(*resourcemanager.CreateCloudMetadata)
+			return typed.GetCloudId()
 		},
 		MetadataType: (*resourcemanager.CreateCloudMetadata)(nil),
 		ResponseType: (*resourcemanager.Cloud)(nil),
@@ -123,7 +125,8 @@ type CloudUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CloudUpdateOperation) Metadata() *resourcemanager.UpdateCloudMetadata {
-	return o.Operation.Metadata().(*resourcemanager.UpdateCloudMetadata)
+	metadata, _ := o.Operation.Metadata().(*resourcemanager.UpdateCloudMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -159,7 +162,8 @@ func (c cloudClient) Update(ctx context.Context, in *resourcemanager.UpdateCloud
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*resourcemanager.UpdateCloudMetadata).GetCloudId()
+			typed, _ := metadata.(*resourcemanager.UpdateCloudMetadata)
+			return typed.GetCloudId()
 		},
 		MetadataType: (*resourcemanager.UpdateCloudMetadata)(nil),
 		ResponseType: (*resourcemanager.Cloud)(nil),
@@ -177,7 +181,8 @@ type CloudDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CloudDeleteOperation) Metadata() *resourcemanager.DeleteCloudMetadata {
-	return o.Operation.Metadata().(*resourcemanager.DeleteCloudMetadata)
+	metadata, _ := o.Operation.Metadata().(*resourcemanager.DeleteCloudMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -213,7 +218,8 @@ func (c cloudClient) Delete(ctx context.Context, in *resourcemanager.DeleteCloud
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*resourcemanager.DeleteCloudMetadata).GetCloudId()
+			typed, _ := metadata.(*resourcemanager.DeleteCloudMetadata)
+			return typed.GetCloudId()
 		},
 		MetadataType: (*resourcemanager.DeleteCloudMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -249,7 +255,8 @@ type CloudSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CloudSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -283,7 +290,11 @@ func (c cloudClient) SetAccessBindings(ctx context.Context, in *access.SetAccess
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -300,7 +311,8 @@ type CloudUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CloudUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -334,7 +346,11 @@ func (c cloudClient) UpdateAccessBindings(ctx context.Context, in *access.Update
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -360,7 +376,8 @@ type CloudBindAccessPolicyOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CloudBindAccessPolicyOperation) Metadata() *access.BindAccessPolicyMetadata {
-	return o.Operation.Metadata().(*access.BindAccessPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.BindAccessPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -394,7 +411,11 @@ func (c cloudClient) BindAccessPolicy(ctx context.Context, in *access.BindAccess
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.BindAccessPolicyMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.BindAccessPolicyMetadata)(nil),
 		ResponseType: (*access.BindAccessPolicyResponse)(nil),
 	})
@@ -411,7 +432,8 @@ type CloudUnbindAccessPolicyOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CloudUnbindAccessPolicyOperation) Metadata() *access.UnbindAccessPolicyMetadata {
-	return o.Operation.Metadata().(*access.UnbindAccessPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UnbindAccessPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -445,7 +467,11 @@ func (c cloudClient) UnbindAccessPolicy(ctx context.Context, in *access.UnbindAc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UnbindAccessPolicyMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UnbindAccessPolicyMetadata)(nil),
 		ResponseType: (*access.UnbindAccessPolicyResponse)(nil),
 	})
@@ -462,7 +488,8 @@ type CloudUpdateAccessPolicyBindingParametersOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CloudUpdateAccessPolicyBindingParametersOperation) Metadata() *access.UpdateAccessPolicyBindingParametersMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessPolicyBindingParametersMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessPolicyBindingParametersMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -496,7 +523,11 @@ func (c cloudClient) UpdateAccessPolicyBindingParameters(ctx context.Context, in
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessPolicyBindingParametersMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessPolicyBindingParametersMetadata)(nil),
 		ResponseType: (*access.UpdateAccessPolicyBindingParametersResponse)(nil),
 	})

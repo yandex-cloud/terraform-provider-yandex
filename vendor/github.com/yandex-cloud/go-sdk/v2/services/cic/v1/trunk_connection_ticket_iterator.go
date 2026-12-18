@@ -4,8 +4,8 @@ package cicsdk
 import (
 	"context"
 
-	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type TrunkConnectionTicketClientIterator interface {
 }
 
 type trunkConnectionTicketServiceListInternal struct {
-	ListTrunkConnectionTicketsResponse *cic.ListTrunkConnectionTicketsResponse
+	*cic.ListTrunkConnectionTicketsResponse
 }
 
 func (r trunkConnectionTicketServiceListInternal) Items() []*cic.TrunkConnectionTicket {
 	return r.ListTrunkConnectionTicketsResponse.TrunkConnectionTickets
-}
-func (r trunkConnectionTicketServiceListInternal) GetNextPageToken() string {
-	return r.ListTrunkConnectionTicketsResponse.GetNextPageToken()
 }
 
 func (c trunkConnectionTicketClient) Iterator(ctx context.Context, req *cic.ListTrunkConnectionTicketsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cic.ListTrunkConnectionTicketsRequest, *cic.TrunkConnectionTicket] {
@@ -32,5 +29,5 @@ func (c trunkConnectionTicketClient) Iterator(ctx context.Context, req *cic.List
 				return nil, err
 			}
 			return trunkConnectionTicketServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

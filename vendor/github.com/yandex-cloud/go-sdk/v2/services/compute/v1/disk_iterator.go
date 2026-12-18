@@ -4,10 +4,10 @@ package computesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,13 +19,10 @@ type DiskClientIterator interface {
 }
 
 type diskServiceListInternal struct {
-	ListDisksResponse *compute.ListDisksResponse
+	*compute.ListDisksResponse
 }
 
 func (r diskServiceListInternal) Items() []*compute.Disk { return r.ListDisksResponse.Disks }
-func (r diskServiceListInternal) GetNextPageToken() string {
-	return r.ListDisksResponse.GetNextPageToken()
-}
 
 func (c diskClient) Iterator(ctx context.Context, req *compute.ListDisksRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListDisksRequest, *compute.Disk] {
 	return iterator.NewIterator[*compute.ListDisksRequest, *compute.Disk](ctx, req,
@@ -35,18 +32,15 @@ func (c diskClient) Iterator(ctx context.Context, req *compute.ListDisksRequest,
 				return nil, err
 			}
 			return diskServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type diskServiceListOperationsInternal struct {
-	ListDiskOperationsResponse *compute.ListDiskOperationsResponse
+	*compute.ListDiskOperationsResponse
 }
 
 func (r diskServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListDiskOperationsResponse.Operations
-}
-func (r diskServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListDiskOperationsResponse.GetNextPageToken()
 }
 
 func (c diskClient) OperationsIterator(ctx context.Context, req *compute.ListDiskOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListDiskOperationsRequest, *operation.Operation] {
@@ -57,18 +51,15 @@ func (c diskClient) OperationsIterator(ctx context.Context, req *compute.ListDis
 				return nil, err
 			}
 			return diskServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type diskServiceListSnapshotSchedulesInternal struct {
-	ListDiskSnapshotSchedulesResponse *compute.ListDiskSnapshotSchedulesResponse
+	*compute.ListDiskSnapshotSchedulesResponse
 }
 
 func (r diskServiceListSnapshotSchedulesInternal) Items() []*compute.SnapshotSchedule {
 	return r.ListDiskSnapshotSchedulesResponse.SnapshotSchedules
-}
-func (r diskServiceListSnapshotSchedulesInternal) GetNextPageToken() string {
-	return r.ListDiskSnapshotSchedulesResponse.GetNextPageToken()
 }
 
 func (c diskClient) SnapshotSchedulesIterator(ctx context.Context, req *compute.ListDiskSnapshotSchedulesRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListDiskSnapshotSchedulesRequest, *compute.SnapshotSchedule] {
@@ -79,18 +70,15 @@ func (c diskClient) SnapshotSchedulesIterator(ctx context.Context, req *compute.
 				return nil, err
 			}
 			return diskServiceListSnapshotSchedulesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type diskServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r diskServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r diskServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c diskClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -101,5 +89,5 @@ func (c diskClient) AccessBindingsIterator(ctx context.Context, req *access.List
 				return nil, err
 			}
 			return diskServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

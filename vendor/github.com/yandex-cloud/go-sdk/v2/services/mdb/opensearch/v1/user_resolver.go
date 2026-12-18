@@ -4,8 +4,8 @@ package opensearchsdk
 import (
 	"context"
 
-	opensearch "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	opensearch "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
 )
 
 type userResolver struct {

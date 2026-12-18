@@ -4,8 +4,8 @@ package computesdk
 import (
 	"context"
 
-	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type HostTypeClientIterator interface {
 }
 
 type hostTypeServiceListInternal struct {
-	ListHostTypesResponse *compute.ListHostTypesResponse
+	*compute.ListHostTypesResponse
 }
 
 func (r hostTypeServiceListInternal) Items() []*compute.HostType {
 	return r.ListHostTypesResponse.HostTypes
-}
-func (r hostTypeServiceListInternal) GetNextPageToken() string {
-	return r.ListHostTypesResponse.GetNextPageToken()
 }
 
 func (c hostTypeClient) Iterator(ctx context.Context, req *compute.ListHostTypesRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListHostTypesRequest, *compute.HostType] {
@@ -32,5 +29,5 @@ func (c hostTypeClient) Iterator(ctx context.Context, req *compute.ListHostTypes
 				return nil, err
 			}
 			return hostTypeServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

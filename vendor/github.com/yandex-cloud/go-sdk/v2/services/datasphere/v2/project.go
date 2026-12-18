@@ -4,11 +4,11 @@ package dataspheresdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	datasphere "github.com/yandex-cloud/go-genproto/yandex/cloud/datasphere/v2"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -56,7 +56,8 @@ type ProjectCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ProjectCreateOperation) Metadata() *datasphere.CreateProjectMetadata {
-	return o.Operation.Metadata().(*datasphere.CreateProjectMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.CreateProjectMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -92,7 +93,8 @@ func (c projectClient) Create(ctx context.Context, in *datasphere.CreateProjectR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.CreateProjectMetadata).GetProjectId()
+			typed, _ := metadata.(*datasphere.CreateProjectMetadata)
+			return typed.GetProjectId()
 		},
 		MetadataType: (*datasphere.CreateProjectMetadata)(nil),
 		ResponseType: (*datasphere.Project)(nil),
@@ -110,7 +112,8 @@ type ProjectUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ProjectUpdateOperation) Metadata() *datasphere.UpdateProjectMetadata {
-	return o.Operation.Metadata().(*datasphere.UpdateProjectMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.UpdateProjectMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -146,7 +149,8 @@ func (c projectClient) Update(ctx context.Context, in *datasphere.UpdateProjectR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.UpdateProjectMetadata).GetProjectId()
+			typed, _ := metadata.(*datasphere.UpdateProjectMetadata)
+			return typed.GetProjectId()
 		},
 		MetadataType: (*datasphere.UpdateProjectMetadata)(nil),
 		ResponseType: (*datasphere.Project)(nil),
@@ -164,7 +168,8 @@ type ProjectDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ProjectDeleteOperation) Metadata() *datasphere.DeleteProjectMetadata {
-	return o.Operation.Metadata().(*datasphere.DeleteProjectMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.DeleteProjectMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -200,7 +205,8 @@ func (c projectClient) Delete(ctx context.Context, in *datasphere.DeleteProjectR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.DeleteProjectMetadata).GetProjectId()
+			typed, _ := metadata.(*datasphere.DeleteProjectMetadata)
+			return typed.GetProjectId()
 		},
 		MetadataType: (*datasphere.DeleteProjectMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -218,7 +224,8 @@ type ProjectOpenOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ProjectOpenOperation) Metadata() *datasphere.OpenProjectMetadata {
-	return o.Operation.Metadata().(*datasphere.OpenProjectMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.OpenProjectMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -254,7 +261,8 @@ func (c projectClient) Open(ctx context.Context, in *datasphere.OpenProjectReque
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.OpenProjectMetadata).GetProjectId()
+			typed, _ := metadata.(*datasphere.OpenProjectMetadata)
+			return typed.GetProjectId()
 		},
 		MetadataType: (*datasphere.OpenProjectMetadata)(nil),
 		ResponseType: (*datasphere.OpenProjectResponse)(nil),
@@ -299,7 +307,8 @@ type ProjectSetUnitBalanceOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ProjectSetUnitBalanceOperation) Metadata() *datasphere.SetUnitBalanceMetadata {
-	return o.Operation.Metadata().(*datasphere.SetUnitBalanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.SetUnitBalanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -335,7 +344,8 @@ func (c projectClient) SetUnitBalance(ctx context.Context, in *datasphere.SetUni
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.SetUnitBalanceMetadata).GetProjectId()
+			typed, _ := metadata.(*datasphere.SetUnitBalanceMetadata)
+			return typed.GetProjectId()
 		},
 		MetadataType: (*datasphere.SetUnitBalanceMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -353,7 +363,8 @@ type ProjectExecuteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ProjectExecuteOperation) Metadata() *datasphere.ProjectExecutionMetadata {
-	return o.Operation.Metadata().(*datasphere.ProjectExecutionMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.ProjectExecutionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -389,7 +400,8 @@ func (c projectClient) Execute(ctx context.Context, in *datasphere.ProjectExecut
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.ProjectExecutionMetadata).GetProjectId()
+			typed, _ := metadata.(*datasphere.ProjectExecutionMetadata)
+			return typed.GetProjectId()
 		},
 		MetadataType: (*datasphere.ProjectExecutionMetadata)(nil),
 		ResponseType: (*datasphere.ProjectExecutionResponse)(nil),
@@ -416,7 +428,8 @@ type ProjectSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ProjectSetAccessBindingsOperation) Metadata() *datasphere.SetProjectAccessBindingsMetadata {
-	return o.Operation.Metadata().(*datasphere.SetProjectAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.SetProjectAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -452,7 +465,8 @@ func (c projectClient) SetAccessBindings(ctx context.Context, in *access.SetAcce
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.SetProjectAccessBindingsMetadata).GetProjectId()
+			typed, _ := metadata.(*datasphere.SetProjectAccessBindingsMetadata)
+			return typed.GetProjectId()
 		},
 		MetadataType: (*datasphere.SetProjectAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -470,7 +484,8 @@ type ProjectUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ProjectUpdateAccessBindingsOperation) Metadata() *datasphere.UpdateProjectAccessBindingsMetadata {
-	return o.Operation.Metadata().(*datasphere.UpdateProjectAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.UpdateProjectAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -506,7 +521,8 @@ func (c projectClient) UpdateAccessBindings(ctx context.Context, in *access.Upda
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.UpdateProjectAccessBindingsMetadata).GetProjectId()
+			typed, _ := metadata.(*datasphere.UpdateProjectAccessBindingsMetadata)
+			return typed.GetProjectId()
 		},
 		MetadataType: (*datasphere.UpdateProjectAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -616,7 +632,8 @@ type ProjectResizeDiskOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ProjectResizeDiskOperation) Metadata() *datasphere.ResizeProjectDiskMetadata {
-	return o.Operation.Metadata().(*datasphere.ResizeProjectDiskMetadata)
+	metadata, _ := o.Operation.Metadata().(*datasphere.ResizeProjectDiskMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -652,7 +669,8 @@ func (c projectClient) ResizeDisk(ctx context.Context, in *datasphere.ResizeProj
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datasphere.ResizeProjectDiskMetadata).GetProjectId()
+			typed, _ := metadata.(*datasphere.ResizeProjectDiskMetadata)
+			return typed.GetProjectId()
 		},
 		MetadataType: (*datasphere.ResizeProjectDiskMetadata)(nil),
 		ResponseType: (*datasphere.DiskInfo)(nil),

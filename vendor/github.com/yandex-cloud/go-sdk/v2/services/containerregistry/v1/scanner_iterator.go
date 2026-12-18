@@ -4,8 +4,8 @@ package containerregistrysdk
 import (
 	"context"
 
-	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
 	"google.golang.org/grpc"
 )
 
@@ -15,14 +15,11 @@ type ScannerClientIterator interface {
 }
 
 type scannerServiceListInternal struct {
-	ListScanResultsResponse *containerregistry.ListScanResultsResponse
+	*containerregistry.ListScanResultsResponse
 }
 
 func (r scannerServiceListInternal) Items() []*containerregistry.ScanResult {
 	return r.ListScanResultsResponse.ScanResults
-}
-func (r scannerServiceListInternal) GetNextPageToken() string {
-	return r.ListScanResultsResponse.GetNextPageToken()
 }
 
 func (c scannerClient) Iterator(ctx context.Context, req *containerregistry.ListScanResultsRequest, opts ...grpc.CallOption) *iterator.Iterator[*containerregistry.ListScanResultsRequest, *containerregistry.ScanResult] {
@@ -33,18 +30,15 @@ func (c scannerClient) Iterator(ctx context.Context, req *containerregistry.List
 				return nil, err
 			}
 			return scannerServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type scannerServiceListVulnerabilitiesInternal struct {
-	ListVulnerabilitiesResponse *containerregistry.ListVulnerabilitiesResponse
+	*containerregistry.ListVulnerabilitiesResponse
 }
 
 func (r scannerServiceListVulnerabilitiesInternal) Items() []*containerregistry.Vulnerability {
 	return r.ListVulnerabilitiesResponse.Vulnerabilities
-}
-func (r scannerServiceListVulnerabilitiesInternal) GetNextPageToken() string {
-	return r.ListVulnerabilitiesResponse.GetNextPageToken()
 }
 
 func (c scannerClient) VulnerabilitiesIterator(ctx context.Context, req *containerregistry.ListVulnerabilitiesRequest, opts ...grpc.CallOption) *iterator.Iterator[*containerregistry.ListVulnerabilitiesRequest, *containerregistry.Vulnerability] {
@@ -55,5 +49,5 @@ func (c scannerClient) VulnerabilitiesIterator(ctx context.Context, req *contain
 				return nil, err
 			}
 			return scannerServiceListVulnerabilitiesInternal{resp}, nil
-		}, opts...)
+		})
 }

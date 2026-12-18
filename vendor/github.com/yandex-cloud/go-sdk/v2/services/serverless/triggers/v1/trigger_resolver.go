@@ -4,8 +4,8 @@ package triggerssdk
 import (
 	"context"
 
-	triggers "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/triggers/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	triggers "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/triggers/v1"
 )
 
 type triggerResolver struct {

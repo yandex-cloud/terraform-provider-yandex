@@ -4,10 +4,10 @@ package monitoringsdk
 import (
 	"context"
 
-	monitoring "github.com/yandex-cloud/go-genproto/yandex/cloud/monitoring/v3"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	monitoring "github.com/yandex-cloud/go-genproto/yandex/cloud/monitoring/v3"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -61,7 +61,8 @@ type DashboardCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DashboardCreateOperation) Metadata() *monitoring.CreateDashboardMetadata {
-	return o.Operation.Metadata().(*monitoring.CreateDashboardMetadata)
+	metadata, _ := o.Operation.Metadata().(*monitoring.CreateDashboardMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -97,7 +98,8 @@ func (c dashboardClient) Create(ctx context.Context, in *monitoring.CreateDashbo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*monitoring.CreateDashboardMetadata).GetDashboardId()
+			typed, _ := metadata.(*monitoring.CreateDashboardMetadata)
+			return typed.GetDashboardId()
 		},
 		MetadataType: (*monitoring.CreateDashboardMetadata)(nil),
 		ResponseType: (*monitoring.Dashboard)(nil),
@@ -115,7 +117,8 @@ type DashboardUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DashboardUpdateOperation) Metadata() *monitoring.UpdateDashboardMetadata {
-	return o.Operation.Metadata().(*monitoring.UpdateDashboardMetadata)
+	metadata, _ := o.Operation.Metadata().(*monitoring.UpdateDashboardMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -151,7 +154,8 @@ func (c dashboardClient) Update(ctx context.Context, in *monitoring.UpdateDashbo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*monitoring.UpdateDashboardMetadata).GetDashboardId()
+			typed, _ := metadata.(*monitoring.UpdateDashboardMetadata)
+			return typed.GetDashboardId()
 		},
 		MetadataType: (*monitoring.UpdateDashboardMetadata)(nil),
 		ResponseType: (*monitoring.Dashboard)(nil),
@@ -169,7 +173,8 @@ type DashboardDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DashboardDeleteOperation) Metadata() *monitoring.DeleteDashboardMetadata {
-	return o.Operation.Metadata().(*monitoring.DeleteDashboardMetadata)
+	metadata, _ := o.Operation.Metadata().(*monitoring.DeleteDashboardMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -205,7 +210,8 @@ func (c dashboardClient) Delete(ctx context.Context, in *monitoring.DeleteDashbo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*monitoring.DeleteDashboardMetadata).GetDashboardId()
+			typed, _ := metadata.(*monitoring.DeleteDashboardMetadata)
+			return typed.GetDashboardId()
 		},
 		MetadataType: (*monitoring.DeleteDashboardMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

@@ -4,10 +4,10 @@ package iamsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type ServiceAccountClientIterator interface {
 }
 
 type serviceAccountServiceListInternal struct {
-	ListServiceAccountsResponse *iam.ListServiceAccountsResponse
+	*iam.ListServiceAccountsResponse
 }
 
 func (r serviceAccountServiceListInternal) Items() []*iam.ServiceAccount {
 	return r.ListServiceAccountsResponse.ServiceAccounts
-}
-func (r serviceAccountServiceListInternal) GetNextPageToken() string {
-	return r.ListServiceAccountsResponse.GetNextPageToken()
 }
 
 func (c serviceAccountClient) Iterator(ctx context.Context, req *iam.ListServiceAccountsRequest, opts ...grpc.CallOption) *iterator.Iterator[*iam.ListServiceAccountsRequest, *iam.ServiceAccount] {
@@ -36,18 +33,15 @@ func (c serviceAccountClient) Iterator(ctx context.Context, req *iam.ListService
 				return nil, err
 			}
 			return serviceAccountServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type serviceAccountServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r serviceAccountServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r serviceAccountServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c serviceAccountClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -58,18 +52,15 @@ func (c serviceAccountClient) AccessBindingsIterator(ctx context.Context, req *a
 				return nil, err
 			}
 			return serviceAccountServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type serviceAccountServiceListOperationsInternal struct {
-	ListServiceAccountOperationsResponse *iam.ListServiceAccountOperationsResponse
+	*iam.ListServiceAccountOperationsResponse
 }
 
 func (r serviceAccountServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListServiceAccountOperationsResponse.Operations
-}
-func (r serviceAccountServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListServiceAccountOperationsResponse.GetNextPageToken()
 }
 
 func (c serviceAccountClient) OperationsIterator(ctx context.Context, req *iam.ListServiceAccountOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*iam.ListServiceAccountOperationsRequest, *operation.Operation] {
@@ -80,5 +71,5 @@ func (c serviceAccountClient) OperationsIterator(ctx context.Context, req *iam.L
 				return nil, err
 			}
 			return serviceAccountServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

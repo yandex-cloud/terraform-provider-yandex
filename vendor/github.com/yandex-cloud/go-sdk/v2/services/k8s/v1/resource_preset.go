@@ -4,8 +4,8 @@ package k8ssdk
 import (
 	"context"
 
-	k8s "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	k8s "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )

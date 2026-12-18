@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -68,7 +68,8 @@ type HostGroupCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HostGroupCreateOperation) Metadata() *compute.CreateHostGroupMetadata {
-	return o.Operation.Metadata().(*compute.CreateHostGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.CreateHostGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -104,7 +105,8 @@ func (c hostGroupClient) Create(ctx context.Context, in *compute.CreateHostGroup
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.CreateHostGroupMetadata).GetHostGroupId()
+			typed, _ := metadata.(*compute.CreateHostGroupMetadata)
+			return typed.GetHostGroupId()
 		},
 		MetadataType: (*compute.CreateHostGroupMetadata)(nil),
 		ResponseType: (*compute.HostGroup)(nil),
@@ -122,7 +124,8 @@ type HostGroupUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HostGroupUpdateOperation) Metadata() *compute.UpdateHostGroupMetadata {
-	return o.Operation.Metadata().(*compute.UpdateHostGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateHostGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -158,7 +161,8 @@ func (c hostGroupClient) Update(ctx context.Context, in *compute.UpdateHostGroup
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateHostGroupMetadata).GetHostGroupId()
+			typed, _ := metadata.(*compute.UpdateHostGroupMetadata)
+			return typed.GetHostGroupId()
 		},
 		MetadataType: (*compute.UpdateHostGroupMetadata)(nil),
 		ResponseType: (*compute.HostGroup)(nil),
@@ -176,7 +180,8 @@ type HostGroupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HostGroupDeleteOperation) Metadata() *compute.DeleteHostGroupMetadata {
-	return o.Operation.Metadata().(*compute.DeleteHostGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DeleteHostGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -212,7 +217,8 @@ func (c hostGroupClient) Delete(ctx context.Context, in *compute.DeleteHostGroup
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DeleteHostGroupMetadata).GetHostGroupId()
+			typed, _ := metadata.(*compute.DeleteHostGroupMetadata)
+			return typed.GetHostGroupId()
 		},
 		MetadataType: (*compute.DeleteHostGroupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -257,7 +263,8 @@ type HostGroupUpdateHostOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HostGroupUpdateHostOperation) Metadata() *compute.UpdateHostGroupHostMetadata {
-	return o.Operation.Metadata().(*compute.UpdateHostGroupHostMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateHostGroupHostMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -293,7 +300,8 @@ func (c hostGroupClient) UpdateHost(ctx context.Context, in *compute.UpdateHostG
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateHostGroupHostMetadata).GetHostGroupId()
+			typed, _ := metadata.(*compute.UpdateHostGroupHostMetadata)
+			return typed.GetHostGroupId()
 		},
 		MetadataType: (*compute.UpdateHostGroupHostMetadata)(nil),
 		ResponseType: (*compute.Host)(nil),
@@ -320,7 +328,8 @@ type HostGroupSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HostGroupSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -354,7 +363,11 @@ func (c hostGroupClient) SetAccessBindings(ctx context.Context, in *access.SetAc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -371,7 +384,8 @@ type HostGroupUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HostGroupUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -405,7 +419,11 @@ func (c hostGroupClient) UpdateAccessBindings(ctx context.Context, in *access.Up
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

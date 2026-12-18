@@ -4,8 +4,8 @@ package k8ssdk
 import (
 	"context"
 
-	k8s "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	k8s "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ResourcePresetClientIterator interface {
 }
 
 type resourcePresetServiceListInternal struct {
-	ListResourcePresetsResponse *k8s.ListResourcePresetsResponse
+	*k8s.ListResourcePresetsResponse
 }
 
 func (r resourcePresetServiceListInternal) Items() []*k8s.ResourcePreset {
 	return r.ListResourcePresetsResponse.ResourcePresets
-}
-func (r resourcePresetServiceListInternal) GetNextPageToken() string {
-	return r.ListResourcePresetsResponse.GetNextPageToken()
 }
 
 func (c resourcePresetClient) Iterator(ctx context.Context, req *k8s.ListResourcePresetsRequest, opts ...grpc.CallOption) *iterator.Iterator[*k8s.ListResourcePresetsRequest, *k8s.ResourcePreset] {
@@ -32,5 +29,5 @@ func (c resourcePresetClient) Iterator(ctx context.Context, req *k8s.ListResourc
 				return nil, err
 			}
 			return resourcePresetServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

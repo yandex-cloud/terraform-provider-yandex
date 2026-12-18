@@ -4,8 +4,8 @@ package clickhousesdk
 import (
 	"context"
 
-	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 )
 
 type backupResolver struct {

@@ -4,10 +4,10 @@ package computesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -20,14 +20,11 @@ type SnapshotScheduleClientIterator interface {
 }
 
 type snapshotScheduleServiceListInternal struct {
-	ListSnapshotSchedulesResponse *compute.ListSnapshotSchedulesResponse
+	*compute.ListSnapshotSchedulesResponse
 }
 
 func (r snapshotScheduleServiceListInternal) Items() []*compute.SnapshotSchedule {
 	return r.ListSnapshotSchedulesResponse.SnapshotSchedules
-}
-func (r snapshotScheduleServiceListInternal) GetNextPageToken() string {
-	return r.ListSnapshotSchedulesResponse.GetNextPageToken()
 }
 
 func (c snapshotScheduleClient) Iterator(ctx context.Context, req *compute.ListSnapshotSchedulesRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListSnapshotSchedulesRequest, *compute.SnapshotSchedule] {
@@ -38,18 +35,15 @@ func (c snapshotScheduleClient) Iterator(ctx context.Context, req *compute.ListS
 				return nil, err
 			}
 			return snapshotScheduleServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type snapshotScheduleServiceListOperationsInternal struct {
-	ListSnapshotScheduleOperationsResponse *compute.ListSnapshotScheduleOperationsResponse
+	*compute.ListSnapshotScheduleOperationsResponse
 }
 
 func (r snapshotScheduleServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListSnapshotScheduleOperationsResponse.Operations
-}
-func (r snapshotScheduleServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListSnapshotScheduleOperationsResponse.GetNextPageToken()
 }
 
 func (c snapshotScheduleClient) OperationsIterator(ctx context.Context, req *compute.ListSnapshotScheduleOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListSnapshotScheduleOperationsRequest, *operation.Operation] {
@@ -60,18 +54,15 @@ func (c snapshotScheduleClient) OperationsIterator(ctx context.Context, req *com
 				return nil, err
 			}
 			return snapshotScheduleServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type snapshotScheduleServiceListSnapshotsInternal struct {
-	ListSnapshotScheduleSnapshotsResponse *compute.ListSnapshotScheduleSnapshotsResponse
+	*compute.ListSnapshotScheduleSnapshotsResponse
 }
 
 func (r snapshotScheduleServiceListSnapshotsInternal) Items() []*compute.Snapshot {
 	return r.ListSnapshotScheduleSnapshotsResponse.Snapshots
-}
-func (r snapshotScheduleServiceListSnapshotsInternal) GetNextPageToken() string {
-	return r.ListSnapshotScheduleSnapshotsResponse.GetNextPageToken()
 }
 
 func (c snapshotScheduleClient) SnapshotsIterator(ctx context.Context, req *compute.ListSnapshotScheduleSnapshotsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListSnapshotScheduleSnapshotsRequest, *compute.Snapshot] {
@@ -82,18 +73,15 @@ func (c snapshotScheduleClient) SnapshotsIterator(ctx context.Context, req *comp
 				return nil, err
 			}
 			return snapshotScheduleServiceListSnapshotsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type snapshotScheduleServiceListDisksInternal struct {
-	ListSnapshotScheduleDisksResponse *compute.ListSnapshotScheduleDisksResponse
+	*compute.ListSnapshotScheduleDisksResponse
 }
 
 func (r snapshotScheduleServiceListDisksInternal) Items() []*compute.Disk {
 	return r.ListSnapshotScheduleDisksResponse.Disks
-}
-func (r snapshotScheduleServiceListDisksInternal) GetNextPageToken() string {
-	return r.ListSnapshotScheduleDisksResponse.GetNextPageToken()
 }
 
 func (c snapshotScheduleClient) DisksIterator(ctx context.Context, req *compute.ListSnapshotScheduleDisksRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListSnapshotScheduleDisksRequest, *compute.Disk] {
@@ -104,18 +92,15 @@ func (c snapshotScheduleClient) DisksIterator(ctx context.Context, req *compute.
 				return nil, err
 			}
 			return snapshotScheduleServiceListDisksInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type snapshotScheduleServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r snapshotScheduleServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r snapshotScheduleServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c snapshotScheduleClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -126,5 +111,5 @@ func (c snapshotScheduleClient) AccessBindingsIterator(ctx context.Context, req 
 				return nil, err
 			}
 			return snapshotScheduleServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

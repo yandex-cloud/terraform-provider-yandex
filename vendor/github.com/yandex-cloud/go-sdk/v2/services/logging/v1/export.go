@@ -4,11 +4,11 @@ package loggingsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	logging "github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -66,7 +66,8 @@ type ExportCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ExportCreateOperation) Metadata() *logging.CreateExportMetadata {
-	return o.Operation.Metadata().(*logging.CreateExportMetadata)
+	metadata, _ := o.Operation.Metadata().(*logging.CreateExportMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -102,7 +103,8 @@ func (c exportClient) Create(ctx context.Context, in *logging.CreateExportReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*logging.CreateExportMetadata).GetExportId()
+			typed, _ := metadata.(*logging.CreateExportMetadata)
+			return typed.GetExportId()
 		},
 		MetadataType: (*logging.CreateExportMetadata)(nil),
 		ResponseType: (*logging.Export)(nil),
@@ -120,7 +122,8 @@ type ExportUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ExportUpdateOperation) Metadata() *logging.UpdateExportMetadata {
-	return o.Operation.Metadata().(*logging.UpdateExportMetadata)
+	metadata, _ := o.Operation.Metadata().(*logging.UpdateExportMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -156,7 +159,8 @@ func (c exportClient) Update(ctx context.Context, in *logging.UpdateExportReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*logging.UpdateExportMetadata).GetExportId()
+			typed, _ := metadata.(*logging.UpdateExportMetadata)
+			return typed.GetExportId()
 		},
 		MetadataType: (*logging.UpdateExportMetadata)(nil),
 		ResponseType: (*logging.Export)(nil),
@@ -174,7 +178,8 @@ type ExportDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ExportDeleteOperation) Metadata() *logging.DeleteExportMetadata {
-	return o.Operation.Metadata().(*logging.DeleteExportMetadata)
+	metadata, _ := o.Operation.Metadata().(*logging.DeleteExportMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -210,7 +215,8 @@ func (c exportClient) Delete(ctx context.Context, in *logging.DeleteExportReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*logging.DeleteExportMetadata).GetExportId()
+			typed, _ := metadata.(*logging.DeleteExportMetadata)
+			return typed.GetExportId()
 		},
 		MetadataType: (*logging.DeleteExportMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -228,7 +234,8 @@ type ExportRunOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ExportRunOperation) Metadata() *logging.RunExportMetadata {
-	return o.Operation.Metadata().(*logging.RunExportMetadata)
+	metadata, _ := o.Operation.Metadata().(*logging.RunExportMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -297,7 +304,8 @@ type ExportSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ExportSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -331,7 +339,11 @@ func (c exportClient) SetAccessBindings(ctx context.Context, in *access.SetAcces
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -348,7 +360,8 @@ type ExportUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ExportUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -382,7 +395,11 @@ func (c exportClient) UpdateAccessBindings(ctx context.Context, in *access.Updat
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

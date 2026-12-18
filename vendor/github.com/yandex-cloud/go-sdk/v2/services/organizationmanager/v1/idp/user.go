@@ -4,10 +4,10 @@ package idpsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -73,7 +73,8 @@ type UserCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserCreateOperation) Metadata() *idp.CreateUserMetadata {
-	return o.Operation.Metadata().(*idp.CreateUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.CreateUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -109,7 +110,8 @@ func (c userClient) Create(ctx context.Context, in *idp.CreateUserRequest, opts 
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.CreateUserMetadata).GetUserId()
+			typed, _ := metadata.(*idp.CreateUserMetadata)
+			return typed.GetUserId()
 		},
 		MetadataType: (*idp.CreateUserMetadata)(nil),
 		ResponseType: (*idp.User)(nil),
@@ -127,7 +129,8 @@ type UserUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserUpdateOperation) Metadata() *idp.UpdateUserMetadata {
-	return o.Operation.Metadata().(*idp.UpdateUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.UpdateUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -163,7 +166,8 @@ func (c userClient) Update(ctx context.Context, in *idp.UpdateUserRequest, opts 
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.UpdateUserMetadata).GetUserId()
+			typed, _ := metadata.(*idp.UpdateUserMetadata)
+			return typed.GetUserId()
 		},
 		MetadataType: (*idp.UpdateUserMetadata)(nil),
 		ResponseType: (*idp.User)(nil),
@@ -181,7 +185,8 @@ type UserDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserDeleteOperation) Metadata() *idp.DeleteUserMetadata {
-	return o.Operation.Metadata().(*idp.DeleteUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.DeleteUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -217,7 +222,8 @@ func (c userClient) Delete(ctx context.Context, in *idp.DeleteUserRequest, opts 
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.DeleteUserMetadata).GetUserId()
+			typed, _ := metadata.(*idp.DeleteUserMetadata)
+			return typed.GetUserId()
 		},
 		MetadataType: (*idp.DeleteUserMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -235,7 +241,8 @@ type UserSetOwnPasswordOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserSetOwnPasswordOperation) Metadata() *idp.SetOwnPasswordMetadata {
-	return o.Operation.Metadata().(*idp.SetOwnPasswordMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.SetOwnPasswordMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -271,7 +278,8 @@ func (c userClient) SetOwnPassword(ctx context.Context, in *idp.SetOwnPasswordRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.SetOwnPasswordMetadata).GetUserId()
+			typed, _ := metadata.(*idp.SetOwnPasswordMetadata)
+			return typed.GetUserId()
 		},
 		MetadataType: (*idp.SetOwnPasswordMetadata)(nil),
 		ResponseType: (*idp.SetOwnPasswordResponse)(nil),
@@ -289,7 +297,8 @@ type UserSetOthersPasswordOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserSetOthersPasswordOperation) Metadata() *idp.SetOthersPasswordMetadata {
-	return o.Operation.Metadata().(*idp.SetOthersPasswordMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.SetOthersPasswordMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -325,7 +334,8 @@ func (c userClient) SetOthersPassword(ctx context.Context, in *idp.SetOthersPass
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.SetOthersPasswordMetadata).GetUserId()
+			typed, _ := metadata.(*idp.SetOthersPasswordMetadata)
+			return typed.GetUserId()
 		},
 		MetadataType: (*idp.SetOthersPasswordMetadata)(nil),
 		ResponseType: (*idp.SetOthersPasswordResponse)(nil),
@@ -343,7 +353,8 @@ type UserSuspendOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserSuspendOperation) Metadata() *idp.SuspendUserMetadata {
-	return o.Operation.Metadata().(*idp.SuspendUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.SuspendUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -379,7 +390,8 @@ func (c userClient) Suspend(ctx context.Context, in *idp.SuspendUserRequest, opt
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.SuspendUserMetadata).GetUserId()
+			typed, _ := metadata.(*idp.SuspendUserMetadata)
+			return typed.GetUserId()
 		},
 		MetadataType: (*idp.SuspendUserMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -397,7 +409,8 @@ type UserReactivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserReactivateOperation) Metadata() *idp.ReactivateUserMetadata {
-	return o.Operation.Metadata().(*idp.ReactivateUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.ReactivateUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -433,7 +446,8 @@ func (c userClient) Reactivate(ctx context.Context, in *idp.ReactivateUserReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.ReactivateUserMetadata).GetUserId()
+			typed, _ := metadata.(*idp.ReactivateUserMetadata)
+			return typed.GetUserId()
 		},
 		MetadataType: (*idp.ReactivateUserMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -469,7 +483,8 @@ type UserConvertToExternalOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserConvertToExternalOperation) Metadata() *idp.ConvertToExternalUserMetadata {
-	return o.Operation.Metadata().(*idp.ConvertToExternalUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.ConvertToExternalUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -505,7 +520,8 @@ func (c userClient) ConvertToExternal(ctx context.Context, in *idp.ConvertToExte
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.ConvertToExternalUserMetadata).GetUserId()
+			typed, _ := metadata.(*idp.ConvertToExternalUserMetadata)
+			return typed.GetUserId()
 		},
 		MetadataType: (*idp.ConvertToExternalUserMetadata)(nil),
 		ResponseType: (*idp.User)(nil),
@@ -523,7 +539,8 @@ type UserSetPasswordHashOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserSetPasswordHashOperation) Metadata() *idp.SetPasswordHashMetadata {
-	return o.Operation.Metadata().(*idp.SetPasswordHashMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.SetPasswordHashMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -559,7 +576,8 @@ func (c userClient) SetPasswordHash(ctx context.Context, in *idp.SetPasswordHash
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.SetPasswordHashMetadata).GetUserId()
+			typed, _ := metadata.(*idp.SetPasswordHashMetadata)
+			return typed.GetUserId()
 		},
 		MetadataType: (*idp.SetPasswordHashMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -595,7 +613,8 @@ type UserRemoveUserBlockOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserRemoveUserBlockOperation) Metadata() *idp.RemoveUserBlockMetadata {
-	return o.Operation.Metadata().(*idp.RemoveUserBlockMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.RemoveUserBlockMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -631,7 +650,8 @@ func (c userClient) RemoveUserBlock(ctx context.Context, in *idp.RemoveUserBlock
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*idp.RemoveUserBlockMetadata).GetUserId()
+			typed, _ := metadata.(*idp.RemoveUserBlockMetadata)
+			return typed.GetUserId()
 		},
 		MetadataType: (*idp.RemoveUserBlockMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -658,7 +678,8 @@ type UserCommitPasswordOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserCommitPasswordOperation) Metadata() *idp.CommitPasswordMetadata {
-	return o.Operation.Metadata().(*idp.CommitPasswordMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.CommitPasswordMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

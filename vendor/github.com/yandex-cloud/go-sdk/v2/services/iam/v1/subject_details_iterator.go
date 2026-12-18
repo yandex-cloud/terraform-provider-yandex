@@ -4,9 +4,9 @@ package iamsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam"
 	iam_ "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -15,14 +15,11 @@ type SubjectDetailsClientIterator interface {
 }
 
 type subjectDetailsServiceListInternal struct {
-	ListSubjectsResponse *iam_.ListSubjectsResponse
+	*iam_.ListSubjectsResponse
 }
 
 func (r subjectDetailsServiceListInternal) Items() []*iam.Subject {
 	return r.ListSubjectsResponse.Subjects
-}
-func (r subjectDetailsServiceListInternal) GetNextPageToken() string {
-	return r.ListSubjectsResponse.GetNextPageToken()
 }
 
 func (c subjectDetailsClient) Iterator(ctx context.Context, req *iam_.ListSubjectsRequest, opts ...grpc.CallOption) *iterator.Iterator[*iam_.ListSubjectsRequest, *iam.Subject] {
@@ -33,5 +30,5 @@ func (c subjectDetailsClient) Iterator(ctx context.Context, req *iam_.ListSubjec
 				return nil, err
 			}
 			return subjectDetailsServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

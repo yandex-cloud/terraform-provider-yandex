@@ -4,10 +4,10 @@ package spqrsdk
 import (
 	"context"
 
-	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -58,7 +58,8 @@ type DatabaseCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseCreateOperation) Metadata() *spqr.CreateDatabaseMetadata {
-	return o.Operation.Metadata().(*spqr.CreateDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*spqr.CreateDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -109,7 +110,8 @@ type DatabaseDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseDeleteOperation) Metadata() *spqr.DeleteDatabaseMetadata {
-	return o.Operation.Metadata().(*spqr.DeleteDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*spqr.DeleteDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

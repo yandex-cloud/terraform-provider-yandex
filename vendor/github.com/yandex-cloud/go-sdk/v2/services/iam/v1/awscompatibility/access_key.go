@@ -4,10 +4,10 @@ package awscompatibilitysdk
 import (
 	"context"
 
-	awscompatibility "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/awscompatibility"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	awscompatibility "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/awscompatibility"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -70,7 +70,8 @@ type AccessKeyUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AccessKeyUpdateOperation) Metadata() *awscompatibility.UpdateAccessKeyMetadata {
-	return o.Operation.Metadata().(*awscompatibility.UpdateAccessKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*awscompatibility.UpdateAccessKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -106,7 +107,8 @@ func (c accessKeyClient) Update(ctx context.Context, in *awscompatibility.Update
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*awscompatibility.UpdateAccessKeyMetadata).GetAccessKeyId()
+			typed, _ := metadata.(*awscompatibility.UpdateAccessKeyMetadata)
+			return typed.GetAccessKeyId()
 		},
 		MetadataType: (*awscompatibility.UpdateAccessKeyMetadata)(nil),
 		ResponseType: (*awscompatibility.AccessKey)(nil),
@@ -124,7 +126,8 @@ type AccessKeyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AccessKeyDeleteOperation) Metadata() *awscompatibility.DeleteAccessKeyMetadata {
-	return o.Operation.Metadata().(*awscompatibility.DeleteAccessKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*awscompatibility.DeleteAccessKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -160,7 +163,8 @@ func (c accessKeyClient) Delete(ctx context.Context, in *awscompatibility.Delete
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*awscompatibility.DeleteAccessKeyMetadata).GetAccessKeyId()
+			typed, _ := metadata.(*awscompatibility.DeleteAccessKeyMetadata)
+			return typed.GetAccessKeyId()
 		},
 		MetadataType: (*awscompatibility.DeleteAccessKeyMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

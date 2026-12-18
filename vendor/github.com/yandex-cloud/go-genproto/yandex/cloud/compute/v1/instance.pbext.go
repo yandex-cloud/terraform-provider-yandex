@@ -235,6 +235,10 @@ func (m *PrimaryAddress) SetDnsRecords(v []*DnsRecord) {
 	m.DnsRecords = v
 }
 
+func (m *PrimaryAddress) SetDelegatedPrefixes(v []*IpamCidr) {
+	m.DelegatedPrefixes = v
+}
+
 func (m *OneToOneNat) SetAddress(v string) {
 	m.Address = v
 }
@@ -261,6 +265,14 @@ func (m *DnsRecord) SetTtl(v int64) {
 
 func (m *DnsRecord) SetPtr(v bool) {
 	m.Ptr = v
+}
+
+func (m *IpamCidr) SetIpamCidrId(v string) {
+	m.IpamCidrId = v
+}
+
+func (m *IpamCidr) SetPrefix(v string) {
+	m.Prefix = v
 }
 
 func (m *SchedulingPolicy) SetPreemptible(v bool) {

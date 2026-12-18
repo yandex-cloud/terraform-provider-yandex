@@ -4,10 +4,10 @@ package instancegroupsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	instancegroup "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1/instancegroup"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -20,14 +20,11 @@ type InstanceGroupClientIterator interface {
 }
 
 type instanceGroupServiceListInternal struct {
-	ListInstanceGroupsResponse *instancegroup.ListInstanceGroupsResponse
+	*instancegroup.ListInstanceGroupsResponse
 }
 
 func (r instanceGroupServiceListInternal) Items() []*instancegroup.InstanceGroup {
 	return r.ListInstanceGroupsResponse.InstanceGroups
-}
-func (r instanceGroupServiceListInternal) GetNextPageToken() string {
-	return r.ListInstanceGroupsResponse.GetNextPageToken()
 }
 
 func (c instanceGroupClient) Iterator(ctx context.Context, req *instancegroup.ListInstanceGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*instancegroup.ListInstanceGroupsRequest, *instancegroup.InstanceGroup] {
@@ -38,18 +35,15 @@ func (c instanceGroupClient) Iterator(ctx context.Context, req *instancegroup.Li
 				return nil, err
 			}
 			return instanceGroupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type instanceGroupServiceListInstancesInternal struct {
-	ListInstanceGroupInstancesResponse *instancegroup.ListInstanceGroupInstancesResponse
+	*instancegroup.ListInstanceGroupInstancesResponse
 }
 
 func (r instanceGroupServiceListInstancesInternal) Items() []*instancegroup.ManagedInstance {
 	return r.ListInstanceGroupInstancesResponse.Instances
-}
-func (r instanceGroupServiceListInstancesInternal) GetNextPageToken() string {
-	return r.ListInstanceGroupInstancesResponse.GetNextPageToken()
 }
 
 func (c instanceGroupClient) InstancesIterator(ctx context.Context, req *instancegroup.ListInstanceGroupInstancesRequest, opts ...grpc.CallOption) *iterator.Iterator[*instancegroup.ListInstanceGroupInstancesRequest, *instancegroup.ManagedInstance] {
@@ -60,18 +54,15 @@ func (c instanceGroupClient) InstancesIterator(ctx context.Context, req *instanc
 				return nil, err
 			}
 			return instanceGroupServiceListInstancesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type instanceGroupServiceListOperationsInternal struct {
-	ListInstanceGroupOperationsResponse *instancegroup.ListInstanceGroupOperationsResponse
+	*instancegroup.ListInstanceGroupOperationsResponse
 }
 
 func (r instanceGroupServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListInstanceGroupOperationsResponse.Operations
-}
-func (r instanceGroupServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListInstanceGroupOperationsResponse.GetNextPageToken()
 }
 
 func (c instanceGroupClient) OperationsIterator(ctx context.Context, req *instancegroup.ListInstanceGroupOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*instancegroup.ListInstanceGroupOperationsRequest, *operation.Operation] {
@@ -82,18 +73,15 @@ func (c instanceGroupClient) OperationsIterator(ctx context.Context, req *instan
 				return nil, err
 			}
 			return instanceGroupServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type instanceGroupServiceListLogRecordsInternal struct {
-	ListInstanceGroupLogRecordsResponse *instancegroup.ListInstanceGroupLogRecordsResponse
+	*instancegroup.ListInstanceGroupLogRecordsResponse
 }
 
 func (r instanceGroupServiceListLogRecordsInternal) Items() []*instancegroup.LogRecord {
 	return r.ListInstanceGroupLogRecordsResponse.LogRecords
-}
-func (r instanceGroupServiceListLogRecordsInternal) GetNextPageToken() string {
-	return r.ListInstanceGroupLogRecordsResponse.GetNextPageToken()
 }
 
 func (c instanceGroupClient) LogRecordsIterator(ctx context.Context, req *instancegroup.ListInstanceGroupLogRecordsRequest, opts ...grpc.CallOption) *iterator.Iterator[*instancegroup.ListInstanceGroupLogRecordsRequest, *instancegroup.LogRecord] {
@@ -104,18 +92,15 @@ func (c instanceGroupClient) LogRecordsIterator(ctx context.Context, req *instan
 				return nil, err
 			}
 			return instanceGroupServiceListLogRecordsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type instanceGroupServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r instanceGroupServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r instanceGroupServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c instanceGroupClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -126,5 +111,5 @@ func (c instanceGroupClient) AccessBindingsIterator(ctx context.Context, req *ac
 				return nil, err
 			}
 			return instanceGroupServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

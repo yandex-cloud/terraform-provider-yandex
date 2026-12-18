@@ -4,11 +4,11 @@ package postgresqlsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	maintenance "github.com/yandex-cloud/go-genproto/yandex/cloud/maintenance/v2"
 	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
@@ -57,7 +57,8 @@ type MaintenanceRescheduleOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MaintenanceRescheduleOperation) Metadata() *postgresql.RescheduleMaintenanceV2Metadata {
-	return o.Operation.Metadata().(*postgresql.RescheduleMaintenanceV2Metadata)
+	metadata, _ := o.Operation.Metadata().(*postgresql.RescheduleMaintenanceV2Metadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

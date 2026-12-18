@@ -4,8 +4,8 @@ package resourcemanagersdk
 import (
 	"context"
 
-	resourcemanager "github.com/yandex-cloud/go-genproto/yandex/cloud/resourcemanager/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	resourcemanager "github.com/yandex-cloud/go-genproto/yandex/cloud/resourcemanager/v1"
 )
 
 type cloudResolver struct {

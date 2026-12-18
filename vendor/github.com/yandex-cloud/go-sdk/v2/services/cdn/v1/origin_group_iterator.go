@@ -4,8 +4,8 @@ package cdnsdk
 import (
 	"context"
 
-	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type OriginGroupClientIterator interface {
 }
 
 type originGroupServiceListInternal struct {
-	ListOriginGroupsResponse *cdn.ListOriginGroupsResponse
+	*cdn.ListOriginGroupsResponse
 }
 
 func (r originGroupServiceListInternal) Items() []*cdn.OriginGroup {
 	return r.ListOriginGroupsResponse.OriginGroups
-}
-func (r originGroupServiceListInternal) GetNextPageToken() string {
-	return r.ListOriginGroupsResponse.GetNextPageToken()
 }
 
 func (c originGroupClient) Iterator(ctx context.Context, req *cdn.ListOriginGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cdn.ListOriginGroupsRequest, *cdn.OriginGroup] {
@@ -32,5 +29,5 @@ func (c originGroupClient) Iterator(ctx context.Context, req *cdn.ListOriginGrou
 				return nil, err
 			}
 			return originGroupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

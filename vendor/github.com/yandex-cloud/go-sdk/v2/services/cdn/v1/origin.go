@@ -4,10 +4,10 @@ package cdnsdk
 import (
 	"context"
 
-	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -59,7 +59,8 @@ type OriginCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OriginCreateOperation) Metadata() *cdn.CreateOriginMetadata {
-	return o.Operation.Metadata().(*cdn.CreateOriginMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.CreateOriginMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -110,7 +111,8 @@ type OriginUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OriginUpdateOperation) Metadata() *cdn.UpdateOriginMetadata {
-	return o.Operation.Metadata().(*cdn.UpdateOriginMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.UpdateOriginMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +163,8 @@ type OriginDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OriginDeleteOperation) Metadata() *cdn.DeleteOriginMetadata {
-	return o.Operation.Metadata().(*cdn.DeleteOriginMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.DeleteOriginMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

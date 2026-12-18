@@ -4,8 +4,8 @@ package containerregistrysdk
 import (
 	"context"
 
-	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ImageClientIterator interface {
 }
 
 type imageServiceListInternal struct {
-	ListImagesResponse *containerregistry.ListImagesResponse
+	*containerregistry.ListImagesResponse
 }
 
 func (r imageServiceListInternal) Items() []*containerregistry.Image {
 	return r.ListImagesResponse.Images
-}
-func (r imageServiceListInternal) GetNextPageToken() string {
-	return r.ListImagesResponse.GetNextPageToken()
 }
 
 func (c imageClient) Iterator(ctx context.Context, req *containerregistry.ListImagesRequest, opts ...grpc.CallOption) *iterator.Iterator[*containerregistry.ListImagesRequest, *containerregistry.Image] {
@@ -32,5 +29,5 @@ func (c imageClient) Iterator(ctx context.Context, req *containerregistry.ListIm
 				return nil, err
 			}
 			return imageServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

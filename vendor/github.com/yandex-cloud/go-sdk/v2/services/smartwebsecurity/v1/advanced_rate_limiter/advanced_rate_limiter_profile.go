@@ -4,10 +4,10 @@ package advancedratelimitersdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	advanced_rate_limiter "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/advanced_rate_limiter"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	advanced_rate_limiter "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/advanced_rate_limiter"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type AdvancedRateLimiterProfileCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AdvancedRateLimiterProfileCreateOperation) Metadata() *advanced_rate_limiter.CreateAdvancedRateLimiterProfileMetadata {
-	return o.Operation.Metadata().(*advanced_rate_limiter.CreateAdvancedRateLimiterProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*advanced_rate_limiter.CreateAdvancedRateLimiterProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -96,7 +97,8 @@ func (c advancedRateLimiterProfileClient) Create(ctx context.Context, in *advanc
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*advanced_rate_limiter.CreateAdvancedRateLimiterProfileMetadata).GetAdvancedRateLimiterProfileId()
+			typed, _ := metadata.(*advanced_rate_limiter.CreateAdvancedRateLimiterProfileMetadata)
+			return typed.GetAdvancedRateLimiterProfileId()
 		},
 		MetadataType: (*advanced_rate_limiter.CreateAdvancedRateLimiterProfileMetadata)(nil),
 		ResponseType: (*advanced_rate_limiter.AdvancedRateLimiterProfile)(nil),
@@ -114,7 +116,8 @@ type AdvancedRateLimiterProfileUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AdvancedRateLimiterProfileUpdateOperation) Metadata() *advanced_rate_limiter.UpdateAdvancedRateLimiterProfileMetadata {
-	return o.Operation.Metadata().(*advanced_rate_limiter.UpdateAdvancedRateLimiterProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*advanced_rate_limiter.UpdateAdvancedRateLimiterProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c advancedRateLimiterProfileClient) Update(ctx context.Context, in *advanc
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*advanced_rate_limiter.UpdateAdvancedRateLimiterProfileMetadata).GetAdvancedRateLimiterProfileId()
+			typed, _ := metadata.(*advanced_rate_limiter.UpdateAdvancedRateLimiterProfileMetadata)
+			return typed.GetAdvancedRateLimiterProfileId()
 		},
 		MetadataType: (*advanced_rate_limiter.UpdateAdvancedRateLimiterProfileMetadata)(nil),
 		ResponseType: (*advanced_rate_limiter.AdvancedRateLimiterProfile)(nil),
@@ -168,7 +172,8 @@ type AdvancedRateLimiterProfileDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AdvancedRateLimiterProfileDeleteOperation) Metadata() *advanced_rate_limiter.DeleteAdvancedRateLimiterProfileMetadata {
-	return o.Operation.Metadata().(*advanced_rate_limiter.DeleteAdvancedRateLimiterProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*advanced_rate_limiter.DeleteAdvancedRateLimiterProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c advancedRateLimiterProfileClient) Delete(ctx context.Context, in *advanc
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*advanced_rate_limiter.DeleteAdvancedRateLimiterProfileMetadata).GetAdvancedRateLimiterProfileId()
+			typed, _ := metadata.(*advanced_rate_limiter.DeleteAdvancedRateLimiterProfileMetadata)
+			return typed.GetAdvancedRateLimiterProfileId()
 		},
 		MetadataType: (*advanced_rate_limiter.DeleteAdvancedRateLimiterProfileMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

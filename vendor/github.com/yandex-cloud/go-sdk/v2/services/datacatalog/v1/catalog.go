@@ -4,10 +4,10 @@ package datacatalogsdk
 import (
 	"context"
 
-	datacatalog "github.com/yandex-cloud/go-genproto/yandex/cloud/datacatalog/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	datacatalog "github.com/yandex-cloud/go-genproto/yandex/cloud/datacatalog/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type CatalogCreateCatalogOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CatalogCreateCatalogOperation) Metadata() *datacatalog.CreateCatalogMetadata {
-	return o.Operation.Metadata().(*datacatalog.CreateCatalogMetadata)
+	metadata, _ := o.Operation.Metadata().(*datacatalog.CreateCatalogMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -96,7 +97,8 @@ func (c catalogClient) CreateCatalog(ctx context.Context, in *datacatalog.Create
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datacatalog.CreateCatalogMetadata).GetCatalogId()
+			typed, _ := metadata.(*datacatalog.CreateCatalogMetadata)
+			return typed.GetCatalogId()
 		},
 		MetadataType: (*datacatalog.CreateCatalogMetadata)(nil),
 		ResponseType: (*datacatalog.Catalog)(nil),
@@ -114,7 +116,8 @@ type CatalogDeleteCatalogOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CatalogDeleteCatalogOperation) Metadata() *datacatalog.DeleteCatalogMetadata {
-	return o.Operation.Metadata().(*datacatalog.DeleteCatalogMetadata)
+	metadata, _ := o.Operation.Metadata().(*datacatalog.DeleteCatalogMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c catalogClient) DeleteCatalog(ctx context.Context, in *datacatalog.Delete
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datacatalog.DeleteCatalogMetadata).GetCatalogId()
+			typed, _ := metadata.(*datacatalog.DeleteCatalogMetadata)
+			return typed.GetCatalogId()
 		},
 		MetadataType: (*datacatalog.DeleteCatalogMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -168,7 +172,8 @@ type CatalogUpdateCatalogOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CatalogUpdateCatalogOperation) Metadata() *datacatalog.UpdateCatalogMetadata {
-	return o.Operation.Metadata().(*datacatalog.UpdateCatalogMetadata)
+	metadata, _ := o.Operation.Metadata().(*datacatalog.UpdateCatalogMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c catalogClient) UpdateCatalog(ctx context.Context, in *datacatalog.Update
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datacatalog.UpdateCatalogMetadata).GetCatalogId()
+			typed, _ := metadata.(*datacatalog.UpdateCatalogMetadata)
+			return typed.GetCatalogId()
 		},
 		MetadataType: (*datacatalog.UpdateCatalogMetadata)(nil),
 		ResponseType: (*datacatalog.Catalog)(nil),

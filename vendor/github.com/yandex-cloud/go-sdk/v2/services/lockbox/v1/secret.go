@@ -4,11 +4,11 @@ package lockboxsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	lockbox "github.com/yandex-cloud/go-genproto/yandex/cloud/lockbox/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -72,7 +72,8 @@ type SecretCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecretCreateOperation) Metadata() *lockbox.CreateSecretMetadata {
-	return o.Operation.Metadata().(*lockbox.CreateSecretMetadata)
+	metadata, _ := o.Operation.Metadata().(*lockbox.CreateSecretMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -108,7 +109,8 @@ func (c secretClient) Create(ctx context.Context, in *lockbox.CreateSecretReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*lockbox.CreateSecretMetadata).GetSecretId()
+			typed, _ := metadata.(*lockbox.CreateSecretMetadata)
+			return typed.GetSecretId()
 		},
 		MetadataType: (*lockbox.CreateSecretMetadata)(nil),
 		ResponseType: (*lockbox.Secret)(nil),
@@ -126,7 +128,8 @@ type SecretUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecretUpdateOperation) Metadata() *lockbox.UpdateSecretMetadata {
-	return o.Operation.Metadata().(*lockbox.UpdateSecretMetadata)
+	metadata, _ := o.Operation.Metadata().(*lockbox.UpdateSecretMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -162,7 +165,8 @@ func (c secretClient) Update(ctx context.Context, in *lockbox.UpdateSecretReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*lockbox.UpdateSecretMetadata).GetSecretId()
+			typed, _ := metadata.(*lockbox.UpdateSecretMetadata)
+			return typed.GetSecretId()
 		},
 		MetadataType: (*lockbox.UpdateSecretMetadata)(nil),
 		ResponseType: (*lockbox.Secret)(nil),
@@ -180,7 +184,8 @@ type SecretDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecretDeleteOperation) Metadata() *lockbox.DeleteSecretMetadata {
-	return o.Operation.Metadata().(*lockbox.DeleteSecretMetadata)
+	metadata, _ := o.Operation.Metadata().(*lockbox.DeleteSecretMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -216,7 +221,8 @@ func (c secretClient) Delete(ctx context.Context, in *lockbox.DeleteSecretReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*lockbox.DeleteSecretMetadata).GetSecretId()
+			typed, _ := metadata.(*lockbox.DeleteSecretMetadata)
+			return typed.GetSecretId()
 		},
 		MetadataType: (*lockbox.DeleteSecretMetadata)(nil),
 		ResponseType: (*lockbox.Secret)(nil),
@@ -234,7 +240,8 @@ type SecretActivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecretActivateOperation) Metadata() *lockbox.ActivateSecretMetadata {
-	return o.Operation.Metadata().(*lockbox.ActivateSecretMetadata)
+	metadata, _ := o.Operation.Metadata().(*lockbox.ActivateSecretMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -270,7 +277,8 @@ func (c secretClient) Activate(ctx context.Context, in *lockbox.ActivateSecretRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*lockbox.ActivateSecretMetadata).GetSecretId()
+			typed, _ := metadata.(*lockbox.ActivateSecretMetadata)
+			return typed.GetSecretId()
 		},
 		MetadataType: (*lockbox.ActivateSecretMetadata)(nil),
 		ResponseType: (*lockbox.Secret)(nil),
@@ -288,7 +296,8 @@ type SecretDeactivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecretDeactivateOperation) Metadata() *lockbox.DeactivateSecretMetadata {
-	return o.Operation.Metadata().(*lockbox.DeactivateSecretMetadata)
+	metadata, _ := o.Operation.Metadata().(*lockbox.DeactivateSecretMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -324,7 +333,8 @@ func (c secretClient) Deactivate(ctx context.Context, in *lockbox.DeactivateSecr
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*lockbox.DeactivateSecretMetadata).GetSecretId()
+			typed, _ := metadata.(*lockbox.DeactivateSecretMetadata)
+			return typed.GetSecretId()
 		},
 		MetadataType: (*lockbox.DeactivateSecretMetadata)(nil),
 		ResponseType: (*lockbox.Secret)(nil),
@@ -351,7 +361,8 @@ type SecretAddVersionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecretAddVersionOperation) Metadata() *lockbox.AddVersionMetadata {
-	return o.Operation.Metadata().(*lockbox.AddVersionMetadata)
+	metadata, _ := o.Operation.Metadata().(*lockbox.AddVersionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -387,7 +398,8 @@ func (c secretClient) AddVersion(ctx context.Context, in *lockbox.AddVersionRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*lockbox.AddVersionMetadata).GetSecretId()
+			typed, _ := metadata.(*lockbox.AddVersionMetadata)
+			return typed.GetSecretId()
 		},
 		MetadataType: (*lockbox.AddVersionMetadata)(nil),
 		ResponseType: (*lockbox.Version)(nil),
@@ -405,7 +417,8 @@ type SecretSetCurrentVersionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecretSetCurrentVersionOperation) Metadata() *lockbox.SetCurrentVersionMetadata {
-	return o.Operation.Metadata().(*lockbox.SetCurrentVersionMetadata)
+	metadata, _ := o.Operation.Metadata().(*lockbox.SetCurrentVersionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -441,7 +454,8 @@ func (c secretClient) SetCurrentVersion(ctx context.Context, in *lockbox.SetCurr
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*lockbox.SetCurrentVersionMetadata).GetSecretId()
+			typed, _ := metadata.(*lockbox.SetCurrentVersionMetadata)
+			return typed.GetSecretId()
 		},
 		MetadataType: (*lockbox.SetCurrentVersionMetadata)(nil),
 		ResponseType: (*lockbox.Version)(nil),
@@ -459,7 +473,8 @@ type SecretScheduleVersionDestructionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecretScheduleVersionDestructionOperation) Metadata() *lockbox.ScheduleVersionDestructionMetadata {
-	return o.Operation.Metadata().(*lockbox.ScheduleVersionDestructionMetadata)
+	metadata, _ := o.Operation.Metadata().(*lockbox.ScheduleVersionDestructionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -495,7 +510,8 @@ func (c secretClient) ScheduleVersionDestruction(ctx context.Context, in *lockbo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*lockbox.ScheduleVersionDestructionMetadata).GetSecretId()
+			typed, _ := metadata.(*lockbox.ScheduleVersionDestructionMetadata)
+			return typed.GetSecretId()
 		},
 		MetadataType: (*lockbox.ScheduleVersionDestructionMetadata)(nil),
 		ResponseType: (*lockbox.Version)(nil),
@@ -513,7 +529,8 @@ type SecretCancelVersionDestructionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecretCancelVersionDestructionOperation) Metadata() *lockbox.CancelVersionDestructionMetadata {
-	return o.Operation.Metadata().(*lockbox.CancelVersionDestructionMetadata)
+	metadata, _ := o.Operation.Metadata().(*lockbox.CancelVersionDestructionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -549,7 +566,8 @@ func (c secretClient) CancelVersionDestruction(ctx context.Context, in *lockbox.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*lockbox.CancelVersionDestructionMetadata).GetSecretId()
+			typed, _ := metadata.(*lockbox.CancelVersionDestructionMetadata)
+			return typed.GetSecretId()
 		},
 		MetadataType: (*lockbox.CancelVersionDestructionMetadata)(nil),
 		ResponseType: (*lockbox.Version)(nil),
@@ -585,7 +603,8 @@ type SecretSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecretSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -619,7 +638,11 @@ func (c secretClient) SetAccessBindings(ctx context.Context, in *access.SetAcces
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -636,7 +659,8 @@ type SecretUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecretUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -670,7 +694,11 @@ func (c secretClient) UpdateAccessBindings(ctx context.Context, in *access.Updat
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

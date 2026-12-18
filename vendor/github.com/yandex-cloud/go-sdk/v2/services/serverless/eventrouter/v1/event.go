@@ -4,8 +4,8 @@ package eventroutersdk
 import (
 	"context"
 
-	eventrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	eventrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"

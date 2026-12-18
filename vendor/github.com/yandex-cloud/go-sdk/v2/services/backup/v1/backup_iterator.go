@@ -4,8 +4,8 @@ package backupsdk
 import (
 	"context"
 
-	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
 	"google.golang.org/grpc"
 )
 
@@ -16,7 +16,7 @@ type BackupClientIterator interface {
 }
 
 type backupServiceListArchivesInternal struct {
-	ListArchivesResponse *backup.ListArchivesResponse
+	*backup.ListArchivesResponse
 }
 
 func (r backupServiceListArchivesInternal) Items() []*backup.Archive {
@@ -31,17 +31,14 @@ func (c backupClient) ArchivesIterator(ctx context.Context, req *backup.ListArch
 				return nil, err
 			}
 			return backupServiceListArchivesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type backupServiceListInternal struct {
-	ListBackupsResponse *backup.ListBackupsResponse
+	*backup.ListBackupsResponse
 }
 
 func (r backupServiceListInternal) Items() []*backup.Backup { return r.ListBackupsResponse.Backups }
-func (r backupServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupsResponse.GetNextPageToken()
-}
 
 func (c backupClient) Iterator(ctx context.Context, req *backup.ListBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*backup.ListBackupsRequest, *backup.Backup] {
 	return iterator.NewIterator[*backup.ListBackupsRequest, *backup.Backup](ctx, req,
@@ -51,11 +48,11 @@ func (c backupClient) Iterator(ctx context.Context, req *backup.ListBackupsReque
 				return nil, err
 			}
 			return backupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type backupServiceListFilesInternal struct {
-	ListFilesResponse *backup.ListFilesResponse
+	*backup.ListFilesResponse
 }
 
 func (r backupServiceListFilesInternal) Items() []*backup.BackupFile {
@@ -70,5 +67,5 @@ func (c backupClient) FilesIterator(ctx context.Context, req *backup.ListFilesRe
 				return nil, err
 			}
 			return backupServiceListFilesInternal{resp}, nil
-		}, opts...)
+		})
 }

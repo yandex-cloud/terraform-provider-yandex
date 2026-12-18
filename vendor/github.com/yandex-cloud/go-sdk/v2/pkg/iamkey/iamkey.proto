@@ -5,7 +5,7 @@ package yandex.cloud.sdk.v2;
 import "google/protobuf/timestamp.proto";
 import "yandex/cloud/iam/v1/key.proto";
 
-option go_package = "sdk/v2/iamkey";
+option go_package = "a.yandex-team.ru/cloudia/cloud/go-sdk/pkg/iamkey;iamkey";
 
 // Key is resource managed by IAM Key Service.
 // Can be issued for User or Service Account, but key authorization is supported only for Service Accounts.

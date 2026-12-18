@@ -4,10 +4,10 @@ package vpcsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -66,7 +66,8 @@ type SubnetCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SubnetCreateOperation) Metadata() *vpc.CreateSubnetMetadata {
-	return o.Operation.Metadata().(*vpc.CreateSubnetMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.CreateSubnetMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -102,7 +103,8 @@ func (c subnetClient) Create(ctx context.Context, in *vpc.CreateSubnetRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.CreateSubnetMetadata).GetSubnetId()
+			typed, _ := metadata.(*vpc.CreateSubnetMetadata)
+			return typed.GetSubnetId()
 		},
 		MetadataType: (*vpc.CreateSubnetMetadata)(nil),
 		ResponseType: (*vpc.Subnet)(nil),
@@ -120,7 +122,8 @@ type SubnetUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SubnetUpdateOperation) Metadata() *vpc.UpdateSubnetMetadata {
-	return o.Operation.Metadata().(*vpc.UpdateSubnetMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.UpdateSubnetMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -156,7 +159,8 @@ func (c subnetClient) Update(ctx context.Context, in *vpc.UpdateSubnetRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.UpdateSubnetMetadata).GetSubnetId()
+			typed, _ := metadata.(*vpc.UpdateSubnetMetadata)
+			return typed.GetSubnetId()
 		},
 		MetadataType: (*vpc.UpdateSubnetMetadata)(nil),
 		ResponseType: (*vpc.Subnet)(nil),
@@ -174,7 +178,8 @@ type SubnetAddCidrBlocksOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SubnetAddCidrBlocksOperation) Metadata() *vpc.UpdateSubnetMetadata {
-	return o.Operation.Metadata().(*vpc.UpdateSubnetMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.UpdateSubnetMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -210,7 +215,8 @@ func (c subnetClient) AddCidrBlocks(ctx context.Context, in *vpc.AddSubnetCidrBl
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.UpdateSubnetMetadata).GetSubnetId()
+			typed, _ := metadata.(*vpc.UpdateSubnetMetadata)
+			return typed.GetSubnetId()
 		},
 		MetadataType: (*vpc.UpdateSubnetMetadata)(nil),
 		ResponseType: (*vpc.Subnet)(nil),
@@ -228,7 +234,8 @@ type SubnetRemoveCidrBlocksOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SubnetRemoveCidrBlocksOperation) Metadata() *vpc.UpdateSubnetMetadata {
-	return o.Operation.Metadata().(*vpc.UpdateSubnetMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.UpdateSubnetMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -264,7 +271,8 @@ func (c subnetClient) RemoveCidrBlocks(ctx context.Context, in *vpc.RemoveSubnet
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.UpdateSubnetMetadata).GetSubnetId()
+			typed, _ := metadata.(*vpc.UpdateSubnetMetadata)
+			return typed.GetSubnetId()
 		},
 		MetadataType: (*vpc.UpdateSubnetMetadata)(nil),
 		ResponseType: (*vpc.Subnet)(nil),
@@ -282,7 +290,8 @@ type SubnetRelocateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SubnetRelocateOperation) Metadata() *vpc.RelocateSubnetMetadata {
-	return o.Operation.Metadata().(*vpc.RelocateSubnetMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.RelocateSubnetMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -318,7 +327,8 @@ func (c subnetClient) Relocate(ctx context.Context, in *vpc.RelocateSubnetReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.RelocateSubnetMetadata).GetSubnetId()
+			typed, _ := metadata.(*vpc.RelocateSubnetMetadata)
+			return typed.GetSubnetId()
 		},
 		MetadataType: (*vpc.RelocateSubnetMetadata)(nil),
 		ResponseType: (*vpc.Subnet)(nil),
@@ -336,7 +346,8 @@ type SubnetDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SubnetDeleteOperation) Metadata() *vpc.DeleteSubnetMetadata {
-	return o.Operation.Metadata().(*vpc.DeleteSubnetMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.DeleteSubnetMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -372,7 +383,8 @@ func (c subnetClient) Delete(ctx context.Context, in *vpc.DeleteSubnetRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.DeleteSubnetMetadata).GetSubnetId()
+			typed, _ := metadata.(*vpc.DeleteSubnetMetadata)
+			return typed.GetSubnetId()
 		},
 		MetadataType: (*vpc.DeleteSubnetMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -399,7 +411,8 @@ type SubnetMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SubnetMoveOperation) Metadata() *vpc.MoveSubnetMetadata {
-	return o.Operation.Metadata().(*vpc.MoveSubnetMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.MoveSubnetMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -435,7 +448,8 @@ func (c subnetClient) Move(ctx context.Context, in *vpc.MoveSubnetRequest, opts 
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.MoveSubnetMetadata).GetSubnetId()
+			typed, _ := metadata.(*vpc.MoveSubnetMetadata)
+			return typed.GetSubnetId()
 		},
 		MetadataType: (*vpc.MoveSubnetMetadata)(nil),
 		ResponseType: (*vpc.Subnet)(nil),

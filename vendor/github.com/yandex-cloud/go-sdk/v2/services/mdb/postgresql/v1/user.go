@@ -4,10 +4,10 @@ package postgresqlsdk
 import (
 	"context"
 
-	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -61,7 +61,8 @@ type UserCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserCreateOperation) Metadata() *postgresql.CreateUserMetadata {
-	return o.Operation.Metadata().(*postgresql.CreateUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*postgresql.CreateUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -112,7 +113,8 @@ type UserUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserUpdateOperation) Metadata() *postgresql.UpdateUserMetadata {
-	return o.Operation.Metadata().(*postgresql.UpdateUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*postgresql.UpdateUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -163,7 +165,8 @@ type UserDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserDeleteOperation) Metadata() *postgresql.DeleteUserMetadata {
-	return o.Operation.Metadata().(*postgresql.DeleteUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*postgresql.DeleteUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -214,7 +217,8 @@ type UserGrantPermissionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserGrantPermissionOperation) Metadata() *postgresql.GrantUserPermissionMetadata {
-	return o.Operation.Metadata().(*postgresql.GrantUserPermissionMetadata)
+	metadata, _ := o.Operation.Metadata().(*postgresql.GrantUserPermissionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -265,7 +269,8 @@ type UserRevokePermissionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserRevokePermissionOperation) Metadata() *postgresql.RevokeUserPermissionMetadata {
-	return o.Operation.Metadata().(*postgresql.RevokeUserPermissionMetadata)
+	metadata, _ := o.Operation.Metadata().(*postgresql.RevokeUserPermissionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

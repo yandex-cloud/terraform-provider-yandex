@@ -4,8 +4,8 @@ package greenplumsdk
 import (
 	"context"
 
-	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type ResourceGroupClientIterator interface {
 }
 
 type resourceGroupServiceListInternal struct {
-	ListResourceGroupsResponse *greenplum.ListResourceGroupsResponse
+	*greenplum.ListResourceGroupsResponse
 }
 
 func (r resourceGroupServiceListInternal) Items() []*greenplum.ResourceGroup {
@@ -29,5 +29,5 @@ func (c resourceGroupClient) Iterator(ctx context.Context, req *greenplum.ListRe
 				return nil, err
 			}
 			return resourceGroupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

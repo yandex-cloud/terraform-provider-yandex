@@ -4,11 +4,11 @@ package organizationmanagersdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -91,7 +91,8 @@ type GroupCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupCreateOperation) Metadata() *organizationmanager.CreateGroupMetadata {
-	return o.Operation.Metadata().(*organizationmanager.CreateGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.CreateGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -127,7 +128,8 @@ func (c groupClient) Create(ctx context.Context, in *organizationmanager.CreateG
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.CreateGroupMetadata).GetGroupId()
+			typed, _ := metadata.(*organizationmanager.CreateGroupMetadata)
+			return typed.GetGroupId()
 		},
 		MetadataType: (*organizationmanager.CreateGroupMetadata)(nil),
 		ResponseType: (*organizationmanager.Group)(nil),
@@ -145,7 +147,8 @@ type GroupCreateExternalOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupCreateExternalOperation) Metadata() *organizationmanager.CreateExternalGroupMetadata {
-	return o.Operation.Metadata().(*organizationmanager.CreateExternalGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.CreateExternalGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -181,7 +184,8 @@ func (c groupClient) CreateExternal(ctx context.Context, in *organizationmanager
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.CreateExternalGroupMetadata).GetGroupId()
+			typed, _ := metadata.(*organizationmanager.CreateExternalGroupMetadata)
+			return typed.GetGroupId()
 		},
 		MetadataType: (*organizationmanager.CreateExternalGroupMetadata)(nil),
 		ResponseType: (*organizationmanager.Group)(nil),
@@ -199,7 +203,8 @@ type GroupUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupUpdateOperation) Metadata() *organizationmanager.UpdateGroupMetadata {
-	return o.Operation.Metadata().(*organizationmanager.UpdateGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.UpdateGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -235,7 +240,8 @@ func (c groupClient) Update(ctx context.Context, in *organizationmanager.UpdateG
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.UpdateGroupMetadata).GetGroupId()
+			typed, _ := metadata.(*organizationmanager.UpdateGroupMetadata)
+			return typed.GetGroupId()
 		},
 		MetadataType: (*organizationmanager.UpdateGroupMetadata)(nil),
 		ResponseType: (*organizationmanager.Group)(nil),
@@ -253,7 +259,8 @@ type GroupConvertToExternalOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupConvertToExternalOperation) Metadata() *organizationmanager.ConvertToExternalGroupMetadata {
-	return o.Operation.Metadata().(*organizationmanager.ConvertToExternalGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.ConvertToExternalGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -289,7 +296,8 @@ func (c groupClient) ConvertToExternal(ctx context.Context, in *organizationmana
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.ConvertToExternalGroupMetadata).GetGroupId()
+			typed, _ := metadata.(*organizationmanager.ConvertToExternalGroupMetadata)
+			return typed.GetGroupId()
 		},
 		MetadataType: (*organizationmanager.ConvertToExternalGroupMetadata)(nil),
 		ResponseType: (*organizationmanager.Group)(nil),
@@ -307,7 +315,8 @@ type GroupConvertAllToBasicOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupConvertAllToBasicOperation) Metadata() *organizationmanager.ConvertAllToBasicGroupsMetadata {
-	return o.Operation.Metadata().(*organizationmanager.ConvertAllToBasicGroupsMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.ConvertAllToBasicGroupsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -358,7 +367,8 @@ type GroupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupDeleteOperation) Metadata() *organizationmanager.DeleteGroupMetadata {
-	return o.Operation.Metadata().(*organizationmanager.DeleteGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.DeleteGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -394,7 +404,8 @@ func (c groupClient) Delete(ctx context.Context, in *organizationmanager.DeleteG
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.DeleteGroupMetadata).GetGroupId()
+			typed, _ := metadata.(*organizationmanager.DeleteGroupMetadata)
+			return typed.GetGroupId()
 		},
 		MetadataType: (*organizationmanager.DeleteGroupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -430,7 +441,8 @@ type GroupUpdateMembersOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupUpdateMembersOperation) Metadata() *organizationmanager.UpdateGroupMembersMetadata {
-	return o.Operation.Metadata().(*organizationmanager.UpdateGroupMembersMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.UpdateGroupMembersMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -466,7 +478,8 @@ func (c groupClient) UpdateMembers(ctx context.Context, in *organizationmanager.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.UpdateGroupMembersMetadata).GetGroupId()
+			typed, _ := metadata.(*organizationmanager.UpdateGroupMembersMetadata)
+			return typed.GetGroupId()
 		},
 		MetadataType: (*organizationmanager.UpdateGroupMembersMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -493,7 +506,8 @@ type GroupSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -527,7 +541,11 @@ func (c groupClient) SetAccessBindings(ctx context.Context, in *access.SetAccess
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -544,7 +562,8 @@ type GroupUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -578,7 +597,11 @@ func (c groupClient) UpdateAccessBindings(ctx context.Context, in *access.Update
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

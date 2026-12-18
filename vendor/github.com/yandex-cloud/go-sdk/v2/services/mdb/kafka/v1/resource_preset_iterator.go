@@ -4,8 +4,8 @@ package kafkasdk
 import (
 	"context"
 
-	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ResourcePresetClientIterator interface {
 }
 
 type resourcePresetServiceListInternal struct {
-	ListResourcePresetsResponse *kafka.ListResourcePresetsResponse
+	*kafka.ListResourcePresetsResponse
 }
 
 func (r resourcePresetServiceListInternal) Items() []*kafka.ResourcePreset {
 	return r.ListResourcePresetsResponse.ResourcePresets
-}
-func (r resourcePresetServiceListInternal) GetNextPageToken() string {
-	return r.ListResourcePresetsResponse.GetNextPageToken()
 }
 
 func (c resourcePresetClient) Iterator(ctx context.Context, req *kafka.ListResourcePresetsRequest, opts ...grpc.CallOption) *iterator.Iterator[*kafka.ListResourcePresetsRequest, *kafka.ResourcePreset] {
@@ -32,5 +29,5 @@ func (c resourcePresetClient) Iterator(ctx context.Context, req *kafka.ListResou
 				return nil, err
 			}
 			return resourcePresetServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

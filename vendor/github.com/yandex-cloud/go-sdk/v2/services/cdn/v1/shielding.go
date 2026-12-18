@@ -4,11 +4,12 @@ package cdnsdk
 import (
 	"context"
 
-	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
+	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
@@ -41,7 +42,8 @@ type ShieldingActivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ShieldingActivateOperation) Metadata() *cdn.ActivateShieldingMetadata {
-	return o.Operation.Metadata().(*cdn.ActivateShieldingMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.ActivateShieldingMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -75,7 +77,11 @@ func (c shieldingClient) Activate(ctx context.Context, in *cdn.ActivateShielding
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*cdn.ActivateShieldingMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*cdn.ActivateShieldingMetadata)(nil),
 		ResponseType: (*cdn.ShieldingDetails)(nil),
 	})
@@ -92,7 +98,8 @@ type ShieldingDeactivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ShieldingDeactivateOperation) Metadata() *cdn.DeactivateShieldingMetadata {
-	return o.Operation.Metadata().(*cdn.DeactivateShieldingMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.DeactivateShieldingMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -126,7 +133,11 @@ func (c shieldingClient) Deactivate(ctx context.Context, in *cdn.DeactivateShiel
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*cdn.DeactivateShieldingMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*cdn.DeactivateShieldingMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -152,7 +163,8 @@ type ShieldingUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ShieldingUpdateOperation) Metadata() *cdn.UpdateShieldingMetadata {
-	return o.Operation.Metadata().(*cdn.UpdateShieldingMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.UpdateShieldingMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -186,7 +198,11 @@ func (c shieldingClient) Update(ctx context.Context, in *cdn.UpdateShieldingRequ
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*cdn.UpdateShieldingMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*cdn.UpdateShieldingMetadata)(nil),
 		ResponseType: (*cdn.ShieldingDetails)(nil),
 	})

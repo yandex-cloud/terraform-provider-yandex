@@ -4,10 +4,10 @@ package smartcaptchasdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	smartcaptcha "github.com/yandex-cloud/go-genproto/yandex/cloud/smartcaptcha/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	smartcaptcha "github.com/yandex-cloud/go-genproto/yandex/cloud/smartcaptcha/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -70,7 +70,8 @@ type CaptchaCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CaptchaCreateOperation) Metadata() *smartcaptcha.CreateCaptchaMetadata {
-	return o.Operation.Metadata().(*smartcaptcha.CreateCaptchaMetadata)
+	metadata, _ := o.Operation.Metadata().(*smartcaptcha.CreateCaptchaMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -106,7 +107,8 @@ func (c captchaClient) Create(ctx context.Context, in *smartcaptcha.CreateCaptch
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*smartcaptcha.CreateCaptchaMetadata).GetCaptchaId()
+			typed, _ := metadata.(*smartcaptcha.CreateCaptchaMetadata)
+			return typed.GetCaptchaId()
 		},
 		MetadataType: (*smartcaptcha.CreateCaptchaMetadata)(nil),
 		ResponseType: (*smartcaptcha.Captcha)(nil),
@@ -124,7 +126,8 @@ type CaptchaDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CaptchaDeleteOperation) Metadata() *smartcaptcha.DeleteCaptchaMetadata {
-	return o.Operation.Metadata().(*smartcaptcha.DeleteCaptchaMetadata)
+	metadata, _ := o.Operation.Metadata().(*smartcaptcha.DeleteCaptchaMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -160,7 +163,8 @@ func (c captchaClient) Delete(ctx context.Context, in *smartcaptcha.DeleteCaptch
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*smartcaptcha.DeleteCaptchaMetadata).GetCaptchaId()
+			typed, _ := metadata.(*smartcaptcha.DeleteCaptchaMetadata)
+			return typed.GetCaptchaId()
 		},
 		MetadataType: (*smartcaptcha.DeleteCaptchaMetadata)(nil),
 		ResponseType: (*smartcaptcha.Captcha)(nil),
@@ -178,7 +182,8 @@ type CaptchaUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CaptchaUpdateOperation) Metadata() *smartcaptcha.UpdateCaptchaMetadata {
-	return o.Operation.Metadata().(*smartcaptcha.UpdateCaptchaMetadata)
+	metadata, _ := o.Operation.Metadata().(*smartcaptcha.UpdateCaptchaMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -214,7 +219,8 @@ func (c captchaClient) Update(ctx context.Context, in *smartcaptcha.UpdateCaptch
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*smartcaptcha.UpdateCaptchaMetadata).GetCaptchaId()
+			typed, _ := metadata.(*smartcaptcha.UpdateCaptchaMetadata)
+			return typed.GetCaptchaId()
 		},
 		MetadataType: (*smartcaptcha.UpdateCaptchaMetadata)(nil),
 		ResponseType: (*smartcaptcha.Captcha)(nil),

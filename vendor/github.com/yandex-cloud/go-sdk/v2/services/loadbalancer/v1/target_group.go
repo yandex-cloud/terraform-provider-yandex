@@ -4,10 +4,10 @@ package loadbalancersdk
 import (
 	"context"
 
-	loadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/loadbalancer/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	loadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/loadbalancer/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -63,7 +63,8 @@ type TargetGroupCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TargetGroupCreateOperation) Metadata() *loadbalancer.CreateTargetGroupMetadata {
-	return o.Operation.Metadata().(*loadbalancer.CreateTargetGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.CreateTargetGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -99,7 +100,8 @@ func (c targetGroupClient) Create(ctx context.Context, in *loadbalancer.CreateTa
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.CreateTargetGroupMetadata).GetTargetGroupId()
+			typed, _ := metadata.(*loadbalancer.CreateTargetGroupMetadata)
+			return typed.GetTargetGroupId()
 		},
 		MetadataType: (*loadbalancer.CreateTargetGroupMetadata)(nil),
 		ResponseType: (*loadbalancer.TargetGroup)(nil),
@@ -117,7 +119,8 @@ type TargetGroupUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TargetGroupUpdateOperation) Metadata() *loadbalancer.UpdateTargetGroupMetadata {
-	return o.Operation.Metadata().(*loadbalancer.UpdateTargetGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.UpdateTargetGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -153,7 +156,8 @@ func (c targetGroupClient) Update(ctx context.Context, in *loadbalancer.UpdateTa
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.UpdateTargetGroupMetadata).GetTargetGroupId()
+			typed, _ := metadata.(*loadbalancer.UpdateTargetGroupMetadata)
+			return typed.GetTargetGroupId()
 		},
 		MetadataType: (*loadbalancer.UpdateTargetGroupMetadata)(nil),
 		ResponseType: (*loadbalancer.TargetGroup)(nil),
@@ -171,7 +175,8 @@ type TargetGroupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TargetGroupDeleteOperation) Metadata() *loadbalancer.DeleteTargetGroupMetadata {
-	return o.Operation.Metadata().(*loadbalancer.DeleteTargetGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.DeleteTargetGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -207,7 +212,8 @@ func (c targetGroupClient) Delete(ctx context.Context, in *loadbalancer.DeleteTa
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.DeleteTargetGroupMetadata).GetTargetGroupId()
+			typed, _ := metadata.(*loadbalancer.DeleteTargetGroupMetadata)
+			return typed.GetTargetGroupId()
 		},
 		MetadataType: (*loadbalancer.DeleteTargetGroupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -225,7 +231,8 @@ type TargetGroupAddTargetsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TargetGroupAddTargetsOperation) Metadata() *loadbalancer.AddTargetsMetadata {
-	return o.Operation.Metadata().(*loadbalancer.AddTargetsMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.AddTargetsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -261,7 +268,8 @@ func (c targetGroupClient) AddTargets(ctx context.Context, in *loadbalancer.AddT
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.AddTargetsMetadata).GetTargetGroupId()
+			typed, _ := metadata.(*loadbalancer.AddTargetsMetadata)
+			return typed.GetTargetGroupId()
 		},
 		MetadataType: (*loadbalancer.AddTargetsMetadata)(nil),
 		ResponseType: (*loadbalancer.TargetGroup)(nil),
@@ -279,7 +287,8 @@ type TargetGroupRemoveTargetsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TargetGroupRemoveTargetsOperation) Metadata() *loadbalancer.RemoveTargetsMetadata {
-	return o.Operation.Metadata().(*loadbalancer.RemoveTargetsMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.RemoveTargetsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -315,7 +324,8 @@ func (c targetGroupClient) RemoveTargets(ctx context.Context, in *loadbalancer.R
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.RemoveTargetsMetadata).GetTargetGroupId()
+			typed, _ := metadata.(*loadbalancer.RemoveTargetsMetadata)
+			return typed.GetTargetGroupId()
 		},
 		MetadataType: (*loadbalancer.RemoveTargetsMetadata)(nil),
 		ResponseType: (*loadbalancer.TargetGroup)(nil),

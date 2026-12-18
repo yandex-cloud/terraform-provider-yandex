@@ -4,10 +4,10 @@ package gitlabsdk
 import (
 	"context"
 
-	gitlab "github.com/yandex-cloud/go-genproto/yandex/cloud/gitlab/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	gitlab "github.com/yandex-cloud/go-genproto/yandex/cloud/gitlab/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -65,7 +65,8 @@ type InstanceCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceCreateOperation) Metadata() *gitlab.CreateInstanceMetadata {
-	return o.Operation.Metadata().(*gitlab.CreateInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*gitlab.CreateInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -101,7 +102,8 @@ func (c instanceClient) Create(ctx context.Context, in *gitlab.CreateInstanceReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*gitlab.CreateInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*gitlab.CreateInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*gitlab.CreateInstanceMetadata)(nil),
 		ResponseType: (*gitlab.Instance)(nil),
@@ -119,7 +121,8 @@ type InstancePrepareBackupUploadOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstancePrepareBackupUploadOperation) Metadata() *gitlab.PrepareBackupUploadMetadata {
-	return o.Operation.Metadata().(*gitlab.PrepareBackupUploadMetadata)
+	metadata, _ := o.Operation.Metadata().(*gitlab.PrepareBackupUploadMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -155,7 +158,8 @@ func (c instanceClient) PrepareBackupUpload(ctx context.Context, in *gitlab.Prep
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*gitlab.PrepareBackupUploadMetadata).GetInstanceId()
+			typed, _ := metadata.(*gitlab.PrepareBackupUploadMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*gitlab.PrepareBackupUploadMetadata)(nil),
 		ResponseType: (*gitlab.PrepareBackupUploadResponse)(nil),
@@ -173,7 +177,8 @@ type InstanceUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceUpdateOperation) Metadata() *gitlab.UpdateInstanceMetadata {
-	return o.Operation.Metadata().(*gitlab.UpdateInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*gitlab.UpdateInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -209,7 +214,8 @@ func (c instanceClient) Update(ctx context.Context, in *gitlab.UpdateInstanceReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*gitlab.UpdateInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*gitlab.UpdateInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*gitlab.UpdateInstanceMetadata)(nil),
 		ResponseType: (*gitlab.Instance)(nil),
@@ -227,7 +233,8 @@ type InstanceDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceDeleteOperation) Metadata() *gitlab.DeleteInstanceMetadata {
-	return o.Operation.Metadata().(*gitlab.DeleteInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*gitlab.DeleteInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -263,7 +270,8 @@ func (c instanceClient) Delete(ctx context.Context, in *gitlab.DeleteInstanceReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*gitlab.DeleteInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*gitlab.DeleteInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*gitlab.DeleteInstanceMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -281,7 +289,8 @@ type InstanceStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceStartOperation) Metadata() *gitlab.StartInstanceMetadata {
-	return o.Operation.Metadata().(*gitlab.StartInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*gitlab.StartInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -317,7 +326,8 @@ func (c instanceClient) Start(ctx context.Context, in *gitlab.StartInstanceReque
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*gitlab.StartInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*gitlab.StartInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*gitlab.StartInstanceMetadata)(nil),
 		ResponseType: (*gitlab.Instance)(nil),
@@ -335,7 +345,8 @@ type InstanceStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceStopOperation) Metadata() *gitlab.StopInstanceMetadata {
-	return o.Operation.Metadata().(*gitlab.StopInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*gitlab.StopInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -371,7 +382,8 @@ func (c instanceClient) Stop(ctx context.Context, in *gitlab.StopInstanceRequest
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*gitlab.StopInstanceMetadata).GetInstanceId()
+			typed, _ := metadata.(*gitlab.StopInstanceMetadata)
+			return typed.GetInstanceId()
 		},
 		MetadataType: (*gitlab.StopInstanceMetadata)(nil),
 		ResponseType: (*gitlab.Instance)(nil),

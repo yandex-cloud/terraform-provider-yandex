@@ -4,8 +4,8 @@ package organizationmanagersdk
 import (
 	"context"
 
-	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type UserSshKeyClientIterator interface {
 }
 
 type userSshKeyServiceListInternal struct {
-	ListUserSshKeysResponse *organizationmanager.ListUserSshKeysResponse
+	*organizationmanager.ListUserSshKeysResponse
 }
 
 func (r userSshKeyServiceListInternal) Items() []*organizationmanager.UserSshKey {
 	return r.ListUserSshKeysResponse.SshKeys
-}
-func (r userSshKeyServiceListInternal) GetNextPageToken() string {
-	return r.ListUserSshKeysResponse.GetNextPageToken()
 }
 
 func (c userSshKeyClient) Iterator(ctx context.Context, req *organizationmanager.ListUserSshKeysRequest, opts ...grpc.CallOption) *iterator.Iterator[*organizationmanager.ListUserSshKeysRequest, *organizationmanager.UserSshKey] {
@@ -32,5 +29,5 @@ func (c userSshKeyClient) Iterator(ctx context.Context, req *organizationmanager
 				return nil, err
 			}
 			return userSshKeyServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

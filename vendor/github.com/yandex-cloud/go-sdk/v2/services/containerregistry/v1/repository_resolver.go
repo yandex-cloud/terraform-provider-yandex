@@ -4,8 +4,8 @@ package containerregistrysdk
 import (
 	"context"
 
-	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
 )
 
 type repositoryResolver struct {

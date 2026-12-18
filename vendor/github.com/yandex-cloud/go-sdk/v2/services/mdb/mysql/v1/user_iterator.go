@@ -4,8 +4,8 @@ package mysqlsdk
 import (
 	"context"
 
-	mysql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	mysql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type UserClientIterator interface {
 }
 
 type userServiceListInternal struct {
-	ListUsersResponse *mysql.ListUsersResponse
+	*mysql.ListUsersResponse
 }
 
 func (r userServiceListInternal) Items() []*mysql.User { return r.ListUsersResponse.Users }
-func (r userServiceListInternal) GetNextPageToken() string {
-	return r.ListUsersResponse.GetNextPageToken()
-}
 
 func (c userClient) Iterator(ctx context.Context, req *mysql.ListUsersRequest, opts ...grpc.CallOption) *iterator.Iterator[*mysql.ListUsersRequest, *mysql.User] {
 	return iterator.NewIterator[*mysql.ListUsersRequest, *mysql.User](ctx, req,
@@ -30,5 +27,5 @@ func (c userClient) Iterator(ctx context.Context, req *mysql.ListUsersRequest, o
 				return nil, err
 			}
 			return userServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

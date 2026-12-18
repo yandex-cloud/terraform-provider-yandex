@@ -4,8 +4,8 @@ package cicsdk
 import (
 	"context"
 
-	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type PartnerClientIterator interface {
 }
 
 type partnerServiceListInternal struct {
-	ListPartnersResponse *cic.ListPartnersResponse
+	*cic.ListPartnersResponse
 }
 
 func (r partnerServiceListInternal) Items() []*cic.Partner { return r.ListPartnersResponse.Partners }
-func (r partnerServiceListInternal) GetNextPageToken() string {
-	return r.ListPartnersResponse.GetNextPageToken()
-}
 
 func (c partnerClient) Iterator(ctx context.Context, req *cic.ListPartnersRequest, opts ...grpc.CallOption) *iterator.Iterator[*cic.ListPartnersRequest, *cic.Partner] {
 	return iterator.NewIterator[*cic.ListPartnersRequest, *cic.Partner](ctx, req,
@@ -30,5 +27,5 @@ func (c partnerClient) Iterator(ctx context.Context, req *cic.ListPartnersReques
 				return nil, err
 			}
 			return partnerServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

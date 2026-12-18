@@ -4,10 +4,10 @@ package iamsdk
 import (
 	"context"
 
-	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -70,7 +70,8 @@ type KeyUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *KeyUpdateOperation) Metadata() *iam.UpdateKeyMetadata {
-	return o.Operation.Metadata().(*iam.UpdateKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*iam.UpdateKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -106,7 +107,8 @@ func (c keyClient) Update(ctx context.Context, in *iam.UpdateKeyRequest, opts ..
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*iam.UpdateKeyMetadata).GetKeyId()
+			typed, _ := metadata.(*iam.UpdateKeyMetadata)
+			return typed.GetKeyId()
 		},
 		MetadataType: (*iam.UpdateKeyMetadata)(nil),
 		ResponseType: (*iam.Key)(nil),
@@ -124,7 +126,8 @@ type KeyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *KeyDeleteOperation) Metadata() *iam.DeleteKeyMetadata {
-	return o.Operation.Metadata().(*iam.DeleteKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*iam.DeleteKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -160,7 +163,8 @@ func (c keyClient) Delete(ctx context.Context, in *iam.DeleteKeyRequest, opts ..
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*iam.DeleteKeyMetadata).GetKeyId()
+			typed, _ := metadata.(*iam.DeleteKeyMetadata)
+			return typed.GetKeyId()
 		},
 		MetadataType: (*iam.DeleteKeyMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

@@ -4,9 +4,9 @@ package cicsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type PrivateConnectionClientIterator interface {
 }
 
 type privateConnectionServiceListInternal struct {
-	ListPrivateConnectionsResponse *cic.ListPrivateConnectionsResponse
+	*cic.ListPrivateConnectionsResponse
 }
 
 func (r privateConnectionServiceListInternal) Items() []*cic.PrivateConnection {
 	return r.ListPrivateConnectionsResponse.PrivateConnections
-}
-func (r privateConnectionServiceListInternal) GetNextPageToken() string {
-	return r.ListPrivateConnectionsResponse.GetNextPageToken()
 }
 
 func (c privateConnectionClient) Iterator(ctx context.Context, req *cic.ListPrivateConnectionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cic.ListPrivateConnectionsRequest, *cic.PrivateConnection] {
@@ -34,18 +31,15 @@ func (c privateConnectionClient) Iterator(ctx context.Context, req *cic.ListPriv
 				return nil, err
 			}
 			return privateConnectionServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type privateConnectionServiceListOperationsInternal struct {
-	ListPrivateConnectionOperationsResponse *cic.ListPrivateConnectionOperationsResponse
+	*cic.ListPrivateConnectionOperationsResponse
 }
 
 func (r privateConnectionServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListPrivateConnectionOperationsResponse.Operations
-}
-func (r privateConnectionServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListPrivateConnectionOperationsResponse.GetNextPageToken()
 }
 
 func (c privateConnectionClient) OperationsIterator(ctx context.Context, req *cic.ListPrivateConnectionOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cic.ListPrivateConnectionOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c privateConnectionClient) OperationsIterator(ctx context.Context, req *ci
 				return nil, err
 			}
 			return privateConnectionServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

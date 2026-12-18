@@ -4,11 +4,11 @@ package loggingsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	logging "github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -65,7 +65,8 @@ type SinkCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SinkCreateOperation) Metadata() *logging.CreateSinkMetadata {
-	return o.Operation.Metadata().(*logging.CreateSinkMetadata)
+	metadata, _ := o.Operation.Metadata().(*logging.CreateSinkMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -101,7 +102,8 @@ func (c sinkClient) Create(ctx context.Context, in *logging.CreateSinkRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*logging.CreateSinkMetadata).GetSinkId()
+			typed, _ := metadata.(*logging.CreateSinkMetadata)
+			return typed.GetSinkId()
 		},
 		MetadataType: (*logging.CreateSinkMetadata)(nil),
 		ResponseType: (*logging.Sink)(nil),
@@ -119,7 +121,8 @@ type SinkUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SinkUpdateOperation) Metadata() *logging.UpdateSinkMetadata {
-	return o.Operation.Metadata().(*logging.UpdateSinkMetadata)
+	metadata, _ := o.Operation.Metadata().(*logging.UpdateSinkMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -155,7 +158,8 @@ func (c sinkClient) Update(ctx context.Context, in *logging.UpdateSinkRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*logging.UpdateSinkMetadata).GetSinkId()
+			typed, _ := metadata.(*logging.UpdateSinkMetadata)
+			return typed.GetSinkId()
 		},
 		MetadataType: (*logging.UpdateSinkMetadata)(nil),
 		ResponseType: (*logging.Sink)(nil),
@@ -173,7 +177,8 @@ type SinkDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SinkDeleteOperation) Metadata() *logging.DeleteSinkMetadata {
-	return o.Operation.Metadata().(*logging.DeleteSinkMetadata)
+	metadata, _ := o.Operation.Metadata().(*logging.DeleteSinkMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -209,7 +214,8 @@ func (c sinkClient) Delete(ctx context.Context, in *logging.DeleteSinkRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*logging.DeleteSinkMetadata).GetSinkId()
+			typed, _ := metadata.(*logging.DeleteSinkMetadata)
+			return typed.GetSinkId()
 		},
 		MetadataType: (*logging.DeleteSinkMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -245,7 +251,8 @@ type SinkSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SinkSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -279,7 +286,11 @@ func (c sinkClient) SetAccessBindings(ctx context.Context, in *access.SetAccessB
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -296,7 +307,8 @@ type SinkUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SinkUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -330,7 +342,11 @@ func (c sinkClient) UpdateAccessBindings(ctx context.Context, in *access.UpdateA
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

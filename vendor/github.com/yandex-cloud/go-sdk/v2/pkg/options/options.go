@@ -1,6 +1,7 @@
 package options
 
 import (
+	"cmp"
 	"crypto/tls"
 	"time"
 
@@ -85,10 +86,10 @@ func WithEndpointsResolver(resolver endpoints.EndpointsResolver) Option {
 	}
 }
 
-// WithDiscoveryEndpoint sets a custom discovery endpoint URL for resolving service endpoints in the SDK configuration.
+// WithDiscoveryEndpoint sets the address used for endpoint discovery. An empty address selects the default endpoint.
 func WithDiscoveryEndpoint(endpoint string) Option {
 	return func(o *Options) {
-		o.DiscoveryEndpoint = endpoint
+		o.DiscoveryEndpoint = cmp.Or(endpoint, defaultEndpoint)
 	}
 }
 
@@ -99,7 +100,7 @@ func WithAuthenticator(auth authentication.Authenticator) Option {
 	}
 }
 
-// WithTLSConfig sets a custom TLS configuration for gRPC connections by assigning it to the Options struct.
+// WithTLSConfig sets the TLS configuration for endpoint discovery and service connections.
 func WithTLSConfig(config *tls.Config) Option {
 	return func(o *Options) {
 		o.TlsConfig = config

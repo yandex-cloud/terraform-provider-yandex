@@ -4,10 +4,10 @@ package vpcsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -65,7 +65,8 @@ type NetworkCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkCreateOperation) Metadata() *vpc.CreateNetworkMetadata {
-	return o.Operation.Metadata().(*vpc.CreateNetworkMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.CreateNetworkMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -101,7 +102,8 @@ func (c networkClient) Create(ctx context.Context, in *vpc.CreateNetworkRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.CreateNetworkMetadata).GetNetworkId()
+			typed, _ := metadata.(*vpc.CreateNetworkMetadata)
+			return typed.GetNetworkId()
 		},
 		MetadataType: (*vpc.CreateNetworkMetadata)(nil),
 		ResponseType: (*vpc.Network)(nil),
@@ -119,7 +121,8 @@ type NetworkUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkUpdateOperation) Metadata() *vpc.UpdateNetworkMetadata {
-	return o.Operation.Metadata().(*vpc.UpdateNetworkMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.UpdateNetworkMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -155,7 +158,8 @@ func (c networkClient) Update(ctx context.Context, in *vpc.UpdateNetworkRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.UpdateNetworkMetadata).GetNetworkId()
+			typed, _ := metadata.(*vpc.UpdateNetworkMetadata)
+			return typed.GetNetworkId()
 		},
 		MetadataType: (*vpc.UpdateNetworkMetadata)(nil),
 		ResponseType: (*vpc.Network)(nil),
@@ -173,7 +177,8 @@ type NetworkDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkDeleteOperation) Metadata() *vpc.DeleteNetworkMetadata {
-	return o.Operation.Metadata().(*vpc.DeleteNetworkMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.DeleteNetworkMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -209,7 +214,8 @@ func (c networkClient) Delete(ctx context.Context, in *vpc.DeleteNetworkRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.DeleteNetworkMetadata).GetNetworkId()
+			typed, _ := metadata.(*vpc.DeleteNetworkMetadata)
+			return typed.GetNetworkId()
 		},
 		MetadataType: (*vpc.DeleteNetworkMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -263,7 +269,8 @@ type NetworkMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkMoveOperation) Metadata() *vpc.MoveNetworkMetadata {
-	return o.Operation.Metadata().(*vpc.MoveNetworkMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.MoveNetworkMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -299,7 +306,8 @@ func (c networkClient) Move(ctx context.Context, in *vpc.MoveNetworkRequest, opt
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.MoveNetworkMetadata).GetNetworkId()
+			typed, _ := metadata.(*vpc.MoveNetworkMetadata)
+			return typed.GetNetworkId()
 		},
 		MetadataType: (*vpc.MoveNetworkMetadata)(nil),
 		ResponseType: (*vpc.Network)(nil),

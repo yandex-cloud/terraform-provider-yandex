@@ -4,10 +4,10 @@ package privatelinksdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	privatelink "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1/privatelink"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	privatelink "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1/privatelink"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -71,7 +71,8 @@ type PrivateEndpointCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PrivateEndpointCreateOperation) Metadata() *privatelink.CreatePrivateEndpointMetadata {
-	return o.Operation.Metadata().(*privatelink.CreatePrivateEndpointMetadata)
+	metadata, _ := o.Operation.Metadata().(*privatelink.CreatePrivateEndpointMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -107,7 +108,8 @@ func (c privateEndpointClient) Create(ctx context.Context, in *privatelink.Creat
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*privatelink.CreatePrivateEndpointMetadata).GetPrivateEndpointId()
+			typed, _ := metadata.(*privatelink.CreatePrivateEndpointMetadata)
+			return typed.GetPrivateEndpointId()
 		},
 		MetadataType: (*privatelink.CreatePrivateEndpointMetadata)(nil),
 		ResponseType: (*privatelink.PrivateEndpoint)(nil),
@@ -125,7 +127,8 @@ type PrivateEndpointUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PrivateEndpointUpdateOperation) Metadata() *privatelink.UpdatePrivateEndpointMetadata {
-	return o.Operation.Metadata().(*privatelink.UpdatePrivateEndpointMetadata)
+	metadata, _ := o.Operation.Metadata().(*privatelink.UpdatePrivateEndpointMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +164,8 @@ func (c privateEndpointClient) Update(ctx context.Context, in *privatelink.Updat
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*privatelink.UpdatePrivateEndpointMetadata).GetPrivateEndpointId()
+			typed, _ := metadata.(*privatelink.UpdatePrivateEndpointMetadata)
+			return typed.GetPrivateEndpointId()
 		},
 		MetadataType: (*privatelink.UpdatePrivateEndpointMetadata)(nil),
 		ResponseType: (*privatelink.PrivateEndpoint)(nil),
@@ -179,7 +183,8 @@ type PrivateEndpointDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PrivateEndpointDeleteOperation) Metadata() *privatelink.DeletePrivateEndpointMetadata {
-	return o.Operation.Metadata().(*privatelink.DeletePrivateEndpointMetadata)
+	metadata, _ := o.Operation.Metadata().(*privatelink.DeletePrivateEndpointMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -215,7 +220,8 @@ func (c privateEndpointClient) Delete(ctx context.Context, in *privatelink.Delet
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*privatelink.DeletePrivateEndpointMetadata).GetPrivateEndpointId()
+			typed, _ := metadata.(*privatelink.DeletePrivateEndpointMetadata)
+			return typed.GetPrivateEndpointId()
 		},
 		MetadataType: (*privatelink.DeletePrivateEndpointMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

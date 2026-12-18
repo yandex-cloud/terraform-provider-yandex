@@ -4,8 +4,8 @@ package smartwebsecuritysdk
 import (
 	"context"
 
-	smartwebsecurity "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	smartwebsecurity "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1"
 )
 
 type securityProfileResolver struct {

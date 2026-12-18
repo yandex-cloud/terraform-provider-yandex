@@ -4,10 +4,10 @@ package loggingsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	logging "github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,13 +18,10 @@ type SinkClientIterator interface {
 }
 
 type sinkServiceListInternal struct {
-	ListSinksResponse *logging.ListSinksResponse
+	*logging.ListSinksResponse
 }
 
 func (r sinkServiceListInternal) Items() []*logging.Sink { return r.ListSinksResponse.Sinks }
-func (r sinkServiceListInternal) GetNextPageToken() string {
-	return r.ListSinksResponse.GetNextPageToken()
-}
 
 func (c sinkClient) Iterator(ctx context.Context, req *logging.ListSinksRequest, opts ...grpc.CallOption) *iterator.Iterator[*logging.ListSinksRequest, *logging.Sink] {
 	return iterator.NewIterator[*logging.ListSinksRequest, *logging.Sink](ctx, req,
@@ -34,18 +31,15 @@ func (c sinkClient) Iterator(ctx context.Context, req *logging.ListSinksRequest,
 				return nil, err
 			}
 			return sinkServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type sinkServiceListOperationsInternal struct {
-	ListSinkOperationsResponse *logging.ListSinkOperationsResponse
+	*logging.ListSinkOperationsResponse
 }
 
 func (r sinkServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListSinkOperationsResponse.Operations
-}
-func (r sinkServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListSinkOperationsResponse.GetNextPageToken()
 }
 
 func (c sinkClient) OperationsIterator(ctx context.Context, req *logging.ListSinkOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*logging.ListSinkOperationsRequest, *operation.Operation] {
@@ -56,18 +50,15 @@ func (c sinkClient) OperationsIterator(ctx context.Context, req *logging.ListSin
 				return nil, err
 			}
 			return sinkServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type sinkServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r sinkServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r sinkServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c sinkClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -78,5 +69,5 @@ func (c sinkClient) AccessBindingsIterator(ctx context.Context, req *access.List
 				return nil, err
 			}
 			return sinkServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

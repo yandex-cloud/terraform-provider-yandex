@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -65,7 +65,8 @@ type FilesystemCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FilesystemCreateOperation) Metadata() *compute.CreateFilesystemMetadata {
-	return o.Operation.Metadata().(*compute.CreateFilesystemMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.CreateFilesystemMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -101,7 +102,8 @@ func (c filesystemClient) Create(ctx context.Context, in *compute.CreateFilesyst
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.CreateFilesystemMetadata).GetFilesystemId()
+			typed, _ := metadata.(*compute.CreateFilesystemMetadata)
+			return typed.GetFilesystemId()
 		},
 		MetadataType: (*compute.CreateFilesystemMetadata)(nil),
 		ResponseType: (*compute.Filesystem)(nil),
@@ -119,7 +121,8 @@ type FilesystemUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FilesystemUpdateOperation) Metadata() *compute.UpdateFilesystemMetadata {
-	return o.Operation.Metadata().(*compute.UpdateFilesystemMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateFilesystemMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -155,7 +158,8 @@ func (c filesystemClient) Update(ctx context.Context, in *compute.UpdateFilesyst
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateFilesystemMetadata).GetFilesystemId()
+			typed, _ := metadata.(*compute.UpdateFilesystemMetadata)
+			return typed.GetFilesystemId()
 		},
 		MetadataType: (*compute.UpdateFilesystemMetadata)(nil),
 		ResponseType: (*compute.Filesystem)(nil),
@@ -173,7 +177,8 @@ type FilesystemDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FilesystemDeleteOperation) Metadata() *compute.DeleteFilesystemMetadata {
-	return o.Operation.Metadata().(*compute.DeleteFilesystemMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DeleteFilesystemMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -209,7 +214,8 @@ func (c filesystemClient) Delete(ctx context.Context, in *compute.DeleteFilesyst
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DeleteFilesystemMetadata).GetFilesystemId()
+			typed, _ := metadata.(*compute.DeleteFilesystemMetadata)
+			return typed.GetFilesystemId()
 		},
 		MetadataType: (*compute.DeleteFilesystemMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -245,7 +251,8 @@ type FilesystemSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FilesystemSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -279,7 +286,11 @@ func (c filesystemClient) SetAccessBindings(ctx context.Context, in *access.SetA
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -296,7 +307,8 @@ type FilesystemUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FilesystemUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -330,7 +342,11 @@ func (c filesystemClient) UpdateAccessBindings(ctx context.Context, in *access.U
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

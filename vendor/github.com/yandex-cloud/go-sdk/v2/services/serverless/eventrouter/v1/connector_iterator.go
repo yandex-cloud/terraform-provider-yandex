@@ -4,10 +4,10 @@ package eventroutersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	eventrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type ConnectorClientIterator interface {
 }
 
 type connectorServiceListInternal struct {
-	ListConnectorsResponse *eventrouter.ListConnectorsResponse
+	*eventrouter.ListConnectorsResponse
 }
 
 func (r connectorServiceListInternal) Items() []*eventrouter.Connector {
 	return r.ListConnectorsResponse.Connectors
-}
-func (r connectorServiceListInternal) GetNextPageToken() string {
-	return r.ListConnectorsResponse.GetNextPageToken()
 }
 
 func (c connectorClient) Iterator(ctx context.Context, req *eventrouter.ListConnectorsRequest, opts ...grpc.CallOption) *iterator.Iterator[*eventrouter.ListConnectorsRequest, *eventrouter.Connector] {
@@ -36,18 +33,15 @@ func (c connectorClient) Iterator(ctx context.Context, req *eventrouter.ListConn
 				return nil, err
 			}
 			return connectorServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type connectorServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r connectorServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r connectorServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c connectorClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -58,18 +52,15 @@ func (c connectorClient) AccessBindingsIterator(ctx context.Context, req *access
 				return nil, err
 			}
 			return connectorServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type connectorServiceListOperationsInternal struct {
-	ListConnectorOperationsResponse *eventrouter.ListConnectorOperationsResponse
+	*eventrouter.ListConnectorOperationsResponse
 }
 
 func (r connectorServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListConnectorOperationsResponse.Operations
-}
-func (r connectorServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListConnectorOperationsResponse.GetNextPageToken()
 }
 
 func (c connectorClient) OperationsIterator(ctx context.Context, req *eventrouter.ListConnectorOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*eventrouter.ListConnectorOperationsRequest, *operation.Operation] {
@@ -80,5 +71,5 @@ func (c connectorClient) OperationsIterator(ctx context.Context, req *eventroute
 				return nil, err
 			}
 			return connectorServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

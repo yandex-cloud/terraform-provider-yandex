@@ -4,8 +4,8 @@ package oauthsdk
 import (
 	"context"
 
-	oauth "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/oauth"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	oauth "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/oauth"
 )
 
 type applicationResolver struct {

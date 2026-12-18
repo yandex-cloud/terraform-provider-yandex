@@ -4,10 +4,10 @@ package triggerssdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	triggers "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/triggers/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	triggers "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/triggers/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -63,7 +63,8 @@ type TriggerCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TriggerCreateOperation) Metadata() *triggers.CreateTriggerMetadata {
-	return o.Operation.Metadata().(*triggers.CreateTriggerMetadata)
+	metadata, _ := o.Operation.Metadata().(*triggers.CreateTriggerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -99,7 +100,8 @@ func (c triggerClient) Create(ctx context.Context, in *triggers.CreateTriggerReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*triggers.CreateTriggerMetadata).GetTriggerId()
+			typed, _ := metadata.(*triggers.CreateTriggerMetadata)
+			return typed.GetTriggerId()
 		},
 		MetadataType: (*triggers.CreateTriggerMetadata)(nil),
 		ResponseType: (*triggers.Trigger)(nil),
@@ -117,7 +119,8 @@ type TriggerUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TriggerUpdateOperation) Metadata() *triggers.UpdateTriggerMetadata {
-	return o.Operation.Metadata().(*triggers.UpdateTriggerMetadata)
+	metadata, _ := o.Operation.Metadata().(*triggers.UpdateTriggerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -153,7 +156,8 @@ func (c triggerClient) Update(ctx context.Context, in *triggers.UpdateTriggerReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*triggers.UpdateTriggerMetadata).GetTriggerId()
+			typed, _ := metadata.(*triggers.UpdateTriggerMetadata)
+			return typed.GetTriggerId()
 		},
 		MetadataType: (*triggers.UpdateTriggerMetadata)(nil),
 		ResponseType: (*triggers.Trigger)(nil),
@@ -171,7 +175,8 @@ type TriggerDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TriggerDeleteOperation) Metadata() *triggers.DeleteTriggerMetadata {
-	return o.Operation.Metadata().(*triggers.DeleteTriggerMetadata)
+	metadata, _ := o.Operation.Metadata().(*triggers.DeleteTriggerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -207,7 +212,8 @@ func (c triggerClient) Delete(ctx context.Context, in *triggers.DeleteTriggerReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*triggers.DeleteTriggerMetadata).GetTriggerId()
+			typed, _ := metadata.(*triggers.DeleteTriggerMetadata)
+			return typed.GetTriggerId()
 		},
 		MetadataType: (*triggers.DeleteTriggerMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -225,7 +231,8 @@ type TriggerPauseOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TriggerPauseOperation) Metadata() *triggers.PauseTriggerMetadata {
-	return o.Operation.Metadata().(*triggers.PauseTriggerMetadata)
+	metadata, _ := o.Operation.Metadata().(*triggers.PauseTriggerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -261,7 +268,8 @@ func (c triggerClient) Pause(ctx context.Context, in *triggers.PauseTriggerReque
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*triggers.PauseTriggerMetadata).GetTriggerId()
+			typed, _ := metadata.(*triggers.PauseTriggerMetadata)
+			return typed.GetTriggerId()
 		},
 		MetadataType: (*triggers.PauseTriggerMetadata)(nil),
 		ResponseType: (*triggers.Trigger)(nil),
@@ -279,7 +287,8 @@ type TriggerResumeOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TriggerResumeOperation) Metadata() *triggers.ResumeTriggerMetadata {
-	return o.Operation.Metadata().(*triggers.ResumeTriggerMetadata)
+	metadata, _ := o.Operation.Metadata().(*triggers.ResumeTriggerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -315,7 +324,8 @@ func (c triggerClient) Resume(ctx context.Context, in *triggers.ResumeTriggerReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*triggers.ResumeTriggerMetadata).GetTriggerId()
+			typed, _ := metadata.(*triggers.ResumeTriggerMetadata)
+			return typed.GetTriggerId()
 		},
 		MetadataType: (*triggers.ResumeTriggerMetadata)(nil),
 		ResponseType: (*triggers.Trigger)(nil),

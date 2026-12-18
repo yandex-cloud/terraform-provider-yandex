@@ -4,8 +4,8 @@ package greenplumsdk
 import (
 	"context"
 
-	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type PXFDatasourceClientIterator interface {
 }
 
 type pxfDatasourceServiceListInternal struct {
-	ListPXFDatasourcesResponse *greenplum.ListPXFDatasourcesResponse
+	*greenplum.ListPXFDatasourcesResponse
 }
 
 func (r pxfDatasourceServiceListInternal) Items() []*greenplum.PXFDatasource {
@@ -29,5 +29,5 @@ func (c pxfDatasourceClient) Iterator(ctx context.Context, req *greenplum.ListPX
 				return nil, err
 			}
 			return pxfDatasourceServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

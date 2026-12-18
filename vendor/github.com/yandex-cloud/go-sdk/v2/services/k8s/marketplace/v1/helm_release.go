@@ -4,10 +4,10 @@ package marketplacesdk
 import (
 	"context"
 
-	marketplace "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/marketplace/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	marketplace "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/marketplace/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type HelmReleaseInstallOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HelmReleaseInstallOperation) Metadata() *marketplace.InstallHelmReleaseMetadata {
-	return o.Operation.Metadata().(*marketplace.InstallHelmReleaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*marketplace.InstallHelmReleaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -96,7 +97,8 @@ func (c helmReleaseClient) Install(ctx context.Context, in *marketplace.InstallH
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*marketplace.InstallHelmReleaseMetadata).GetHelmReleaseId()
+			typed, _ := metadata.(*marketplace.InstallHelmReleaseMetadata)
+			return typed.GetHelmReleaseId()
 		},
 		MetadataType: (*marketplace.InstallHelmReleaseMetadata)(nil),
 		ResponseType: (*marketplace.HelmRelease)(nil),
@@ -114,7 +116,8 @@ type HelmReleaseUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HelmReleaseUpdateOperation) Metadata() *marketplace.UpdateHelmReleaseMetadata {
-	return o.Operation.Metadata().(*marketplace.UpdateHelmReleaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*marketplace.UpdateHelmReleaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c helmReleaseClient) Update(ctx context.Context, in *marketplace.UpdateHel
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*marketplace.UpdateHelmReleaseMetadata).GetHelmReleaseId()
+			typed, _ := metadata.(*marketplace.UpdateHelmReleaseMetadata)
+			return typed.GetHelmReleaseId()
 		},
 		MetadataType: (*marketplace.UpdateHelmReleaseMetadata)(nil),
 		ResponseType: (*marketplace.HelmRelease)(nil),
@@ -168,7 +172,8 @@ type HelmReleaseUninstallOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HelmReleaseUninstallOperation) Metadata() *marketplace.UninstallHelmReleaseMetadata {
-	return o.Operation.Metadata().(*marketplace.UninstallHelmReleaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*marketplace.UninstallHelmReleaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c helmReleaseClient) Uninstall(ctx context.Context, in *marketplace.Uninst
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*marketplace.UninstallHelmReleaseMetadata).GetHelmReleaseId()
+			typed, _ := metadata.(*marketplace.UninstallHelmReleaseMetadata)
+			return typed.GetHelmReleaseId()
 		},
 		MetadataType: (*marketplace.UninstallHelmReleaseMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

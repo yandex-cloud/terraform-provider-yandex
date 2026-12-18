@@ -4,8 +4,8 @@ package oidcsdk
 import (
 	"context"
 
-	oidc "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload/oidc"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	oidc "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload/oidc"
 )
 
 type federationResolver struct {

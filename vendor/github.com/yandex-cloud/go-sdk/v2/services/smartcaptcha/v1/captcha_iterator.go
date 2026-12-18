@@ -4,8 +4,8 @@ package smartcaptchasdk
 import (
 	"context"
 
-	smartcaptcha "github.com/yandex-cloud/go-genproto/yandex/cloud/smartcaptcha/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	smartcaptcha "github.com/yandex-cloud/go-genproto/yandex/cloud/smartcaptcha/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type CaptchaClientIterator interface {
 }
 
 type captchaServiceListInternal struct {
-	ListCaptchasResponse *smartcaptcha.ListCaptchasResponse
+	*smartcaptcha.ListCaptchasResponse
 }
 
 func (r captchaServiceListInternal) Items() []*smartcaptcha.Captcha {
@@ -29,5 +29,5 @@ func (c captchaClient) Iterator(ctx context.Context, req *smartcaptcha.ListCaptc
 				return nil, err
 			}
 			return captchaServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,10 +4,10 @@ package greenplumsdk
 import (
 	"context"
 
-	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -49,7 +49,8 @@ type PXFDatasourceCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PXFDatasourceCreateOperation) Metadata() *greenplum.CreatePXFDatasourceMetadata {
-	return o.Operation.Metadata().(*greenplum.CreatePXFDatasourceMetadata)
+	metadata, _ := o.Operation.Metadata().(*greenplum.CreatePXFDatasourceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -100,7 +101,8 @@ type PXFDatasourceUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PXFDatasourceUpdateOperation) Metadata() *greenplum.UpdatePXFDatasourceMetadata {
-	return o.Operation.Metadata().(*greenplum.UpdatePXFDatasourceMetadata)
+	metadata, _ := o.Operation.Metadata().(*greenplum.UpdatePXFDatasourceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -151,7 +153,8 @@ type PXFDatasourceDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PXFDatasourceDeleteOperation) Metadata() *greenplum.DeletePXFDatasourceMetadata {
-	return o.Operation.Metadata().(*greenplum.DeletePXFDatasourceMetadata)
+	metadata, _ := o.Operation.Metadata().(*greenplum.DeletePXFDatasourceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

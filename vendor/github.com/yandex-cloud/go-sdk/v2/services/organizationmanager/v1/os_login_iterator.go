@@ -4,8 +4,8 @@ package organizationmanagersdk
 import (
 	"context"
 
-	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type OsLoginClientIterator interface {
 }
 
 type osLoginServiceListProfilesInternal struct {
-	ListOsLoginProfilesResponse *organizationmanager.ListOsLoginProfilesResponse
+	*organizationmanager.ListOsLoginProfilesResponse
 }
 
 func (r osLoginServiceListProfilesInternal) Items() []*organizationmanager.OsLoginProfile {
 	return r.ListOsLoginProfilesResponse.Profiles
-}
-func (r osLoginServiceListProfilesInternal) GetNextPageToken() string {
-	return r.ListOsLoginProfilesResponse.GetNextPageToken()
 }
 
 func (c osLoginClient) ProfilesIterator(ctx context.Context, req *organizationmanager.ListOsLoginProfilesRequest, opts ...grpc.CallOption) *iterator.Iterator[*organizationmanager.ListOsLoginProfilesRequest, *organizationmanager.OsLoginProfile] {
@@ -32,5 +29,5 @@ func (c osLoginClient) ProfilesIterator(ctx context.Context, req *organizationma
 				return nil, err
 			}
 			return osLoginServiceListProfilesInternal{resp}, nil
-		}, opts...)
+		})
 }

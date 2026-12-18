@@ -4,10 +4,10 @@ package redissdk
 import (
 	"context"
 
-	redis "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	redis "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -59,7 +59,8 @@ type UserCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserCreateOperation) Metadata() *redis.CreateUserMetadata {
-	return o.Operation.Metadata().(*redis.CreateUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*redis.CreateUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -110,7 +111,8 @@ type UserUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserUpdateOperation) Metadata() *redis.UpdateUserMetadata {
-	return o.Operation.Metadata().(*redis.UpdateUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*redis.UpdateUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +163,8 @@ type UserDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserDeleteOperation) Metadata() *redis.DeleteUserMetadata {
-	return o.Operation.Metadata().(*redis.DeleteUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*redis.DeleteUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

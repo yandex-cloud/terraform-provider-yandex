@@ -4,10 +4,10 @@ package idpsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -44,7 +44,8 @@ type SynchronizationSetReplicationTokenOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SynchronizationSetReplicationTokenOperation) Metadata() *idp.SetReplicationTokenMetadata {
-	return o.Operation.Metadata().(*idp.SetReplicationTokenMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.SetReplicationTokenMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -95,7 +96,8 @@ type SynchronizationResetReplicationTokenOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SynchronizationResetReplicationTokenOperation) Metadata() *idp.ResetReplicationTokenMetadata {
-	return o.Operation.Metadata().(*idp.ResetReplicationTokenMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.ResetReplicationTokenMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -155,7 +157,8 @@ type SynchronizationCreateSynchronizationSettingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SynchronizationCreateSynchronizationSettingsOperation) Metadata() *idp.CreateSynchronizationSettingsMetadata {
-	return o.Operation.Metadata().(*idp.CreateSynchronizationSettingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.CreateSynchronizationSettingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -206,7 +209,8 @@ type SynchronizationUpdateSynchronizationSettingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SynchronizationUpdateSynchronizationSettingsOperation) Metadata() *idp.UpdateSynchronizationSettingsMetadata {
-	return o.Operation.Metadata().(*idp.UpdateSynchronizationSettingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.UpdateSynchronizationSettingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -257,7 +261,8 @@ type SynchronizationDeleteSynchronizationSettingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SynchronizationDeleteSynchronizationSettingsOperation) Metadata() *idp.DeleteSynchronizationSettingsMetadata {
-	return o.Operation.Metadata().(*idp.DeleteSynchronizationSettingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.DeleteSynchronizationSettingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -68,7 +68,8 @@ type DiskCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskCreateOperation) Metadata() *compute.CreateDiskMetadata {
-	return o.Operation.Metadata().(*compute.CreateDiskMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.CreateDiskMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -104,7 +105,8 @@ func (c diskClient) Create(ctx context.Context, in *compute.CreateDiskRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.CreateDiskMetadata).GetDiskId()
+			typed, _ := metadata.(*compute.CreateDiskMetadata)
+			return typed.GetDiskId()
 		},
 		MetadataType: (*compute.CreateDiskMetadata)(nil),
 		ResponseType: (*compute.Disk)(nil),
@@ -122,7 +124,8 @@ type DiskUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskUpdateOperation) Metadata() *compute.UpdateDiskMetadata {
-	return o.Operation.Metadata().(*compute.UpdateDiskMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateDiskMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -158,7 +161,8 @@ func (c diskClient) Update(ctx context.Context, in *compute.UpdateDiskRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateDiskMetadata).GetDiskId()
+			typed, _ := metadata.(*compute.UpdateDiskMetadata)
+			return typed.GetDiskId()
 		},
 		MetadataType: (*compute.UpdateDiskMetadata)(nil),
 		ResponseType: (*compute.Disk)(nil),
@@ -176,7 +180,8 @@ type DiskDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskDeleteOperation) Metadata() *compute.DeleteDiskMetadata {
-	return o.Operation.Metadata().(*compute.DeleteDiskMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DeleteDiskMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -212,7 +217,8 @@ func (c diskClient) Delete(ctx context.Context, in *compute.DeleteDiskRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DeleteDiskMetadata).GetDiskId()
+			typed, _ := metadata.(*compute.DeleteDiskMetadata)
+			return typed.GetDiskId()
 		},
 		MetadataType: (*compute.DeleteDiskMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -239,7 +245,8 @@ type DiskMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskMoveOperation) Metadata() *compute.MoveDiskMetadata {
-	return o.Operation.Metadata().(*compute.MoveDiskMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.MoveDiskMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -275,7 +282,8 @@ func (c diskClient) Move(ctx context.Context, in *compute.MoveDiskRequest, opts 
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.MoveDiskMetadata).GetDiskId()
+			typed, _ := metadata.(*compute.MoveDiskMetadata)
+			return typed.GetDiskId()
 		},
 		MetadataType: (*compute.MoveDiskMetadata)(nil),
 		ResponseType: (*compute.Disk)(nil),
@@ -293,7 +301,8 @@ type DiskRelocateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskRelocateOperation) Metadata() *compute.RelocateDiskMetadata {
-	return o.Operation.Metadata().(*compute.RelocateDiskMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.RelocateDiskMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -329,7 +338,8 @@ func (c diskClient) Relocate(ctx context.Context, in *compute.RelocateDiskReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.RelocateDiskMetadata).GetDiskId()
+			typed, _ := metadata.(*compute.RelocateDiskMetadata)
+			return typed.GetDiskId()
 		},
 		MetadataType: (*compute.RelocateDiskMetadata)(nil),
 		ResponseType: (*compute.Disk)(nil),
@@ -365,7 +375,8 @@ type DiskSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -399,7 +410,11 @@ func (c diskClient) SetAccessBindings(ctx context.Context, in *access.SetAccessB
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -416,7 +431,8 @@ type DiskUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DiskUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -450,7 +466,11 @@ func (c diskClient) UpdateAccessBindings(ctx context.Context, in *access.UpdateA
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

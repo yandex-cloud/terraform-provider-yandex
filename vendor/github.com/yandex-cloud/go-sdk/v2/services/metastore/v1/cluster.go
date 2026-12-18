@@ -4,11 +4,11 @@ package metastoresdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	metastore "github.com/yandex-cloud/go-genproto/yandex/cloud/metastore/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -69,7 +69,8 @@ type ClusterCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterCreateOperation) Metadata() *metastore.CreateClusterMetadata {
-	return o.Operation.Metadata().(*metastore.CreateClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*metastore.CreateClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -105,7 +106,8 @@ func (c clusterClient) Create(ctx context.Context, in *metastore.CreateClusterRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*metastore.CreateClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*metastore.CreateClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*metastore.CreateClusterMetadata)(nil),
 		ResponseType: (*metastore.Cluster)(nil),
@@ -123,7 +125,8 @@ type ClusterUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateOperation) Metadata() *metastore.UpdateClusterMetadata {
-	return o.Operation.Metadata().(*metastore.UpdateClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*metastore.UpdateClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -159,7 +162,8 @@ func (c clusterClient) Update(ctx context.Context, in *metastore.UpdateClusterRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*metastore.UpdateClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*metastore.UpdateClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*metastore.UpdateClusterMetadata)(nil),
 		ResponseType: (*metastore.Cluster)(nil),
@@ -177,7 +181,8 @@ type ClusterDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterDeleteOperation) Metadata() *metastore.DeleteClusterMetadata {
-	return o.Operation.Metadata().(*metastore.DeleteClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*metastore.DeleteClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -213,7 +218,8 @@ func (c clusterClient) Delete(ctx context.Context, in *metastore.DeleteClusterRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*metastore.DeleteClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*metastore.DeleteClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*metastore.DeleteClusterMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -231,7 +237,8 @@ type ClusterStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterStartOperation) Metadata() *metastore.StartClusterMetadata {
-	return o.Operation.Metadata().(*metastore.StartClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*metastore.StartClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -267,7 +274,8 @@ func (c clusterClient) Start(ctx context.Context, in *metastore.StartClusterRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*metastore.StartClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*metastore.StartClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*metastore.StartClusterMetadata)(nil),
 		ResponseType: (*metastore.Cluster)(nil),
@@ -285,7 +293,8 @@ type ClusterStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterStopOperation) Metadata() *metastore.StopClusterMetadata {
-	return o.Operation.Metadata().(*metastore.StopClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*metastore.StopClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -321,7 +330,8 @@ func (c clusterClient) Stop(ctx context.Context, in *metastore.StopClusterReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*metastore.StopClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*metastore.StopClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*metastore.StopClusterMetadata)(nil),
 		ResponseType: (*metastore.Cluster)(nil),
@@ -339,7 +349,8 @@ type ClusterImportDataOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterImportDataOperation) Metadata() *metastore.ImportDataMetadata {
-	return o.Operation.Metadata().(*metastore.ImportDataMetadata)
+	metadata, _ := o.Operation.Metadata().(*metastore.ImportDataMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -375,7 +386,8 @@ func (c clusterClient) ImportData(ctx context.Context, in *metastore.ImportDataR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*metastore.ImportDataMetadata).GetClusterId()
+			typed, _ := metadata.(*metastore.ImportDataMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*metastore.ImportDataMetadata)(nil),
 		ResponseType: (*metastore.Cluster)(nil),
@@ -393,7 +405,8 @@ type ClusterExportDataOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterExportDataOperation) Metadata() *metastore.ExportDataMetadata {
-	return o.Operation.Metadata().(*metastore.ExportDataMetadata)
+	metadata, _ := o.Operation.Metadata().(*metastore.ExportDataMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -429,7 +442,8 @@ func (c clusterClient) ExportData(ctx context.Context, in *metastore.ExportDataR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*metastore.ExportDataMetadata).GetClusterId()
+			typed, _ := metadata.(*metastore.ExportDataMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*metastore.ExportDataMetadata)(nil),
 		ResponseType: (*metastore.Cluster)(nil),
@@ -465,7 +479,8 @@ type ClusterSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -499,7 +514,11 @@ func (c clusterClient) SetAccessBindings(ctx context.Context, in *access.SetAcce
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -516,7 +535,8 @@ type ClusterUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -550,7 +570,11 @@ func (c clusterClient) UpdateAccessBindings(ctx context.Context, in *access.Upda
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

@@ -4,8 +4,8 @@ package marketplacesdk
 import (
 	"context"
 
-	marketplace "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/marketplace/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	marketplace "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/marketplace/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type HelmReleaseClientIterator interface {
 }
 
 type helmReleaseServiceListInternal struct {
-	ListHelmReleasesResponse *marketplace.ListHelmReleasesResponse
+	*marketplace.ListHelmReleasesResponse
 }
 
 func (r helmReleaseServiceListInternal) Items() []*marketplace.HelmRelease {
 	return r.ListHelmReleasesResponse.HelmReleases
-}
-func (r helmReleaseServiceListInternal) GetNextPageToken() string {
-	return r.ListHelmReleasesResponse.GetNextPageToken()
 }
 
 func (c helmReleaseClient) Iterator(ctx context.Context, req *marketplace.ListHelmReleasesRequest, opts ...grpc.CallOption) *iterator.Iterator[*marketplace.ListHelmReleasesRequest, *marketplace.HelmRelease] {
@@ -32,5 +29,5 @@ func (c helmReleaseClient) Iterator(ctx context.Context, req *marketplace.ListHe
 				return nil, err
 			}
 			return helmReleaseServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

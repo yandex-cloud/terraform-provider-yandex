@@ -4,11 +4,12 @@ package cdnsdk
 import (
 	"context"
 
-	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
+	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
@@ -50,7 +51,8 @@ type ResourceRulesCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ResourceRulesCreateOperation) Metadata() *cdn.CreateResourceRuleMetadata {
-	return o.Operation.Metadata().(*cdn.CreateResourceRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.CreateResourceRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -84,7 +86,11 @@ func (c resourceRulesClient) Create(ctx context.Context, in *cdn.CreateResourceR
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*cdn.CreateResourceRuleMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*cdn.CreateResourceRuleMetadata)(nil),
 		ResponseType: (*cdn.Rule)(nil),
 	})
@@ -110,7 +116,8 @@ type ResourceRulesUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ResourceRulesUpdateOperation) Metadata() *cdn.UpdateResourceRuleMetadata {
-	return o.Operation.Metadata().(*cdn.UpdateResourceRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.UpdateResourceRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -144,7 +151,11 @@ func (c resourceRulesClient) Update(ctx context.Context, in *cdn.UpdateResourceR
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*cdn.UpdateResourceRuleMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*cdn.UpdateResourceRuleMetadata)(nil),
 		ResponseType: (*cdn.Rule)(nil),
 	})
@@ -161,7 +172,8 @@ type ResourceRulesDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ResourceRulesDeleteOperation) Metadata() *cdn.DeleteResourceRuleMetadata {
-	return o.Operation.Metadata().(*cdn.DeleteResourceRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.DeleteResourceRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -195,7 +207,11 @@ func (c resourceRulesClient) Delete(ctx context.Context, in *cdn.DeleteResourceR
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*cdn.DeleteResourceRuleMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*cdn.DeleteResourceRuleMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

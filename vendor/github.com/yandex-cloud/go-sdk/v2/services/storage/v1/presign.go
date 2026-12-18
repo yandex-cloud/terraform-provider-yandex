@@ -4,8 +4,8 @@ package storagesdk
 import (
 	"context"
 
-	storage "github.com/yandex-cloud/go-genproto/yandex/cloud/storage/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	storage "github.com/yandex-cloud/go-genproto/yandex/cloud/storage/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )

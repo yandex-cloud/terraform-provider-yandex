@@ -4,8 +4,8 @@ package gitlabsdk
 import (
 	"context"
 
-	gitlab "github.com/yandex-cloud/go-genproto/yandex/cloud/gitlab/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	gitlab "github.com/yandex-cloud/go-genproto/yandex/cloud/gitlab/v1"
 	"google.golang.org/grpc"
 )
 
@@ -15,14 +15,11 @@ type InstanceClientIterator interface {
 }
 
 type instanceServiceListInternal struct {
-	ListInstancesResponse *gitlab.ListInstancesResponse
+	*gitlab.ListInstancesResponse
 }
 
 func (r instanceServiceListInternal) Items() []*gitlab.Instance {
 	return r.ListInstancesResponse.Instances
-}
-func (r instanceServiceListInternal) GetNextPageToken() string {
-	return r.ListInstancesResponse.GetNextPageToken()
 }
 
 func (c instanceClient) Iterator(ctx context.Context, req *gitlab.ListInstancesRequest, opts ...grpc.CallOption) *iterator.Iterator[*gitlab.ListInstancesRequest, *gitlab.Instance] {
@@ -33,18 +30,15 @@ func (c instanceClient) Iterator(ctx context.Context, req *gitlab.ListInstancesR
 				return nil, err
 			}
 			return instanceServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type instanceServiceListBackupsInternal struct {
-	ListInstanceBackupsResponse *gitlab.ListInstanceBackupsResponse
+	*gitlab.ListInstanceBackupsResponse
 }
 
 func (r instanceServiceListBackupsInternal) Items() []*gitlab.Backup {
 	return r.ListInstanceBackupsResponse.Backups
-}
-func (r instanceServiceListBackupsInternal) GetNextPageToken() string {
-	return r.ListInstanceBackupsResponse.GetNextPageToken()
 }
 
 func (c instanceClient) BackupsIterator(ctx context.Context, req *gitlab.ListInstanceBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*gitlab.ListInstanceBackupsRequest, *gitlab.Backup] {
@@ -55,5 +49,5 @@ func (c instanceClient) BackupsIterator(ctx context.Context, req *gitlab.ListIns
 				return nil, err
 			}
 			return instanceServiceListBackupsInternal{resp}, nil
-		}, opts...)
+		})
 }

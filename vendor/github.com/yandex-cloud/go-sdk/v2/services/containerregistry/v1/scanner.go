@@ -4,10 +4,10 @@ package containerregistrysdk
 import (
 	"context"
 
-	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
@@ -40,7 +40,8 @@ type ScannerScanOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ScannerScanOperation) Metadata() *containerregistry.ScanMetadata {
-	return o.Operation.Metadata().(*containerregistry.ScanMetadata)
+	metadata, _ := o.Operation.Metadata().(*containerregistry.ScanMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

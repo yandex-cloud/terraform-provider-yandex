@@ -4,8 +4,8 @@ package cdnsdk
 import (
 	"context"
 
-	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ResourceClientIterator interface {
 }
 
 type resourceServiceListInternal struct {
-	ListResourcesResponse *cdn.ListResourcesResponse
+	*cdn.ListResourcesResponse
 }
 
 func (r resourceServiceListInternal) Items() []*cdn.Resource {
 	return r.ListResourcesResponse.Resources
-}
-func (r resourceServiceListInternal) GetNextPageToken() string {
-	return r.ListResourcesResponse.GetNextPageToken()
 }
 
 func (c resourceClient) Iterator(ctx context.Context, req *cdn.ListResourcesRequest, opts ...grpc.CallOption) *iterator.Iterator[*cdn.ListResourcesRequest, *cdn.Resource] {
@@ -32,5 +29,5 @@ func (c resourceClient) Iterator(ctx context.Context, req *cdn.ListResourcesRequ
 				return nil, err
 			}
 			return resourceServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,11 +4,11 @@ package loggingsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	logging "github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -76,7 +76,8 @@ type LogGroupCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LogGroupCreateOperation) Metadata() *logging.CreateLogGroupMetadata {
-	return o.Operation.Metadata().(*logging.CreateLogGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*logging.CreateLogGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -112,7 +113,8 @@ func (c logGroupClient) Create(ctx context.Context, in *logging.CreateLogGroupRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*logging.CreateLogGroupMetadata).GetLogGroupId()
+			typed, _ := metadata.(*logging.CreateLogGroupMetadata)
+			return typed.GetLogGroupId()
 		},
 		MetadataType: (*logging.CreateLogGroupMetadata)(nil),
 		ResponseType: (*logging.LogGroup)(nil),
@@ -130,7 +132,8 @@ type LogGroupUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LogGroupUpdateOperation) Metadata() *logging.UpdateLogGroupMetadata {
-	return o.Operation.Metadata().(*logging.UpdateLogGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*logging.UpdateLogGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -166,7 +169,8 @@ func (c logGroupClient) Update(ctx context.Context, in *logging.UpdateLogGroupRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*logging.UpdateLogGroupMetadata).GetLogGroupId()
+			typed, _ := metadata.(*logging.UpdateLogGroupMetadata)
+			return typed.GetLogGroupId()
 		},
 		MetadataType: (*logging.UpdateLogGroupMetadata)(nil),
 		ResponseType: (*logging.LogGroup)(nil),
@@ -184,7 +188,8 @@ type LogGroupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LogGroupDeleteOperation) Metadata() *logging.DeleteLogGroupMetadata {
-	return o.Operation.Metadata().(*logging.DeleteLogGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*logging.DeleteLogGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -220,7 +225,8 @@ func (c logGroupClient) Delete(ctx context.Context, in *logging.DeleteLogGroupRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*logging.DeleteLogGroupMetadata).GetLogGroupId()
+			typed, _ := metadata.(*logging.DeleteLogGroupMetadata)
+			return typed.GetLogGroupId()
 		},
 		MetadataType: (*logging.DeleteLogGroupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -265,7 +271,8 @@ type LogGroupSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LogGroupSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -299,7 +306,11 @@ func (c logGroupClient) SetAccessBindings(ctx context.Context, in *access.SetAcc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -316,7 +327,8 @@ type LogGroupUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LogGroupUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -350,7 +362,11 @@ func (c logGroupClient) UpdateAccessBindings(ctx context.Context, in *access.Upd
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

@@ -4,8 +4,8 @@ package cloudregistrysdk
 import (
 	"context"
 
-	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 )
 
 type artifactResolver struct {

@@ -4,10 +4,10 @@ package computesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -20,14 +20,11 @@ type HostGroupClientIterator interface {
 }
 
 type hostGroupServiceListInternal struct {
-	ListHostGroupsResponse *compute.ListHostGroupsResponse
+	*compute.ListHostGroupsResponse
 }
 
 func (r hostGroupServiceListInternal) Items() []*compute.HostGroup {
 	return r.ListHostGroupsResponse.HostGroups
-}
-func (r hostGroupServiceListInternal) GetNextPageToken() string {
-	return r.ListHostGroupsResponse.GetNextPageToken()
 }
 
 func (c hostGroupClient) Iterator(ctx context.Context, req *compute.ListHostGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListHostGroupsRequest, *compute.HostGroup] {
@@ -38,18 +35,15 @@ func (c hostGroupClient) Iterator(ctx context.Context, req *compute.ListHostGrou
 				return nil, err
 			}
 			return hostGroupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type hostGroupServiceListOperationsInternal struct {
-	ListHostGroupOperationsResponse *compute.ListHostGroupOperationsResponse
+	*compute.ListHostGroupOperationsResponse
 }
 
 func (r hostGroupServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListHostGroupOperationsResponse.Operations
-}
-func (r hostGroupServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListHostGroupOperationsResponse.GetNextPageToken()
 }
 
 func (c hostGroupClient) OperationsIterator(ctx context.Context, req *compute.ListHostGroupOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListHostGroupOperationsRequest, *operation.Operation] {
@@ -60,18 +54,15 @@ func (c hostGroupClient) OperationsIterator(ctx context.Context, req *compute.Li
 				return nil, err
 			}
 			return hostGroupServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type hostGroupServiceListInstancesInternal struct {
-	ListHostGroupInstancesResponse *compute.ListHostGroupInstancesResponse
+	*compute.ListHostGroupInstancesResponse
 }
 
 func (r hostGroupServiceListInstancesInternal) Items() []*compute.Instance {
 	return r.ListHostGroupInstancesResponse.Instances
-}
-func (r hostGroupServiceListInstancesInternal) GetNextPageToken() string {
-	return r.ListHostGroupInstancesResponse.GetNextPageToken()
 }
 
 func (c hostGroupClient) InstancesIterator(ctx context.Context, req *compute.ListHostGroupInstancesRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListHostGroupInstancesRequest, *compute.Instance] {
@@ -82,18 +73,15 @@ func (c hostGroupClient) InstancesIterator(ctx context.Context, req *compute.Lis
 				return nil, err
 			}
 			return hostGroupServiceListInstancesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type hostGroupServiceListHostsInternal struct {
-	ListHostGroupHostsResponse *compute.ListHostGroupHostsResponse
+	*compute.ListHostGroupHostsResponse
 }
 
 func (r hostGroupServiceListHostsInternal) Items() []*compute.Host {
 	return r.ListHostGroupHostsResponse.Hosts
-}
-func (r hostGroupServiceListHostsInternal) GetNextPageToken() string {
-	return r.ListHostGroupHostsResponse.GetNextPageToken()
 }
 
 func (c hostGroupClient) HostsIterator(ctx context.Context, req *compute.ListHostGroupHostsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListHostGroupHostsRequest, *compute.Host] {
@@ -104,18 +92,15 @@ func (c hostGroupClient) HostsIterator(ctx context.Context, req *compute.ListHos
 				return nil, err
 			}
 			return hostGroupServiceListHostsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type hostGroupServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r hostGroupServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r hostGroupServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c hostGroupClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -126,5 +111,5 @@ func (c hostGroupClient) AccessBindingsIterator(ctx context.Context, req *access
 				return nil, err
 			}
 			return hostGroupServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

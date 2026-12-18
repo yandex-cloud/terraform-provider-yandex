@@ -4,12 +4,13 @@ package storagesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	storage "github.com/yandex-cloud/go-genproto/yandex/cloud/storage/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
+	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
@@ -71,7 +72,8 @@ type BucketCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BucketCreateOperation) Metadata() *storage.CreateBucketMetadata {
-	return o.Operation.Metadata().(*storage.CreateBucketMetadata)
+	metadata, _ := o.Operation.Metadata().(*storage.CreateBucketMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -122,7 +124,8 @@ type BucketUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BucketUpdateOperation) Metadata() *storage.UpdateBucketMetadata {
-	return o.Operation.Metadata().(*storage.UpdateBucketMetadata)
+	metadata, _ := o.Operation.Metadata().(*storage.UpdateBucketMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -173,7 +176,8 @@ type BucketDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BucketDeleteOperation) Metadata() *storage.DeleteBucketMetadata {
-	return o.Operation.Metadata().(*storage.DeleteBucketMetadata)
+	metadata, _ := o.Operation.Metadata().(*storage.DeleteBucketMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -242,7 +246,8 @@ type BucketSetHTTPSConfigOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BucketSetHTTPSConfigOperation) Metadata() *storage.SetBucketHTTPSConfigMetadata {
-	return o.Operation.Metadata().(*storage.SetBucketHTTPSConfigMetadata)
+	metadata, _ := o.Operation.Metadata().(*storage.SetBucketHTTPSConfigMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -293,7 +298,8 @@ type BucketDeleteHTTPSConfigOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BucketDeleteHTTPSConfigOperation) Metadata() *storage.DeleteBucketHTTPSConfigMetadata {
-	return o.Operation.Metadata().(*storage.DeleteBucketHTTPSConfigMetadata)
+	metadata, _ := o.Operation.Metadata().(*storage.DeleteBucketHTTPSConfigMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -344,7 +350,8 @@ type BucketSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BucketSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -378,7 +385,11 @@ func (c bucketClient) SetAccessBindings(ctx context.Context, in *access.SetAcces
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -395,7 +406,8 @@ type BucketUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BucketUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -429,7 +441,11 @@ func (c bucketClient) UpdateAccessBindings(ctx context.Context, in *access.Updat
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -455,7 +471,8 @@ type BucketCreateInventoryConfigurationOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BucketCreateInventoryConfigurationOperation) Metadata() *storage.CreateBucketInventoryConfigurationMetadata {
-	return o.Operation.Metadata().(*storage.CreateBucketInventoryConfigurationMetadata)
+	metadata, _ := o.Operation.Metadata().(*storage.CreateBucketInventoryConfigurationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -515,7 +532,8 @@ type BucketDeleteInventoryConfigurationOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BucketDeleteInventoryConfigurationOperation) Metadata() *storage.DeleteBucketInventoryConfigurationMetadata {
-	return o.Operation.Metadata().(*storage.DeleteBucketInventoryConfigurationMetadata)
+	metadata, _ := o.Operation.Metadata().(*storage.DeleteBucketInventoryConfigurationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

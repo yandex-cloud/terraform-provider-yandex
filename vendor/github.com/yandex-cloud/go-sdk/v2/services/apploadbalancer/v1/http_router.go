@@ -4,10 +4,10 @@ package apploadbalancersdk
 import (
 	"context"
 
-	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -61,7 +61,8 @@ type HttpRouterCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HttpRouterCreateOperation) Metadata() *apploadbalancer.CreateHttpRouterMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.CreateHttpRouterMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.CreateHttpRouterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -97,7 +98,8 @@ func (c httpRouterClient) Create(ctx context.Context, in *apploadbalancer.Create
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.CreateHttpRouterMetadata).GetHttpRouterId()
+			typed, _ := metadata.(*apploadbalancer.CreateHttpRouterMetadata)
+			return typed.GetHttpRouterId()
 		},
 		MetadataType: (*apploadbalancer.CreateHttpRouterMetadata)(nil),
 		ResponseType: (*apploadbalancer.HttpRouter)(nil),
@@ -115,7 +117,8 @@ type HttpRouterUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HttpRouterUpdateOperation) Metadata() *apploadbalancer.UpdateHttpRouterMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.UpdateHttpRouterMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.UpdateHttpRouterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -151,7 +154,8 @@ func (c httpRouterClient) Update(ctx context.Context, in *apploadbalancer.Update
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.UpdateHttpRouterMetadata).GetHttpRouterId()
+			typed, _ := metadata.(*apploadbalancer.UpdateHttpRouterMetadata)
+			return typed.GetHttpRouterId()
 		},
 		MetadataType: (*apploadbalancer.UpdateHttpRouterMetadata)(nil),
 		ResponseType: (*apploadbalancer.HttpRouter)(nil),
@@ -169,7 +173,8 @@ type HttpRouterDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HttpRouterDeleteOperation) Metadata() *apploadbalancer.DeleteHttpRouterMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.DeleteHttpRouterMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.DeleteHttpRouterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -205,7 +210,8 @@ func (c httpRouterClient) Delete(ctx context.Context, in *apploadbalancer.Delete
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apploadbalancer.DeleteHttpRouterMetadata).GetHttpRouterId()
+			typed, _ := metadata.(*apploadbalancer.DeleteHttpRouterMetadata)
+			return typed.GetHttpRouterId()
 		},
 		MetadataType: (*apploadbalancer.DeleteHttpRouterMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

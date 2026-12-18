@@ -4,8 +4,8 @@ package spqrsdk
 import (
 	"context"
 
-	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type BackupClientIterator interface {
 }
 
 type backupServiceListInternal struct {
-	ListBackupsResponse *spqr.ListBackupsResponse
+	*spqr.ListBackupsResponse
 }
 
 func (r backupServiceListInternal) Items() []*spqr.Backup { return r.ListBackupsResponse.Backups }
-func (r backupServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupsResponse.GetNextPageToken()
-}
 
 func (c backupClient) Iterator(ctx context.Context, req *spqr.ListBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*spqr.ListBackupsRequest, *spqr.Backup] {
 	return iterator.NewIterator[*spqr.ListBackupsRequest, *spqr.Backup](ctx, req,
@@ -30,5 +27,5 @@ func (c backupClient) Iterator(ctx context.Context, req *spqr.ListBackupsRequest
 				return nil, err
 			}
 			return backupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

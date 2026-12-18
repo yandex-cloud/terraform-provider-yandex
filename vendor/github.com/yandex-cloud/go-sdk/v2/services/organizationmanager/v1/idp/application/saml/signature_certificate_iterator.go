@@ -4,8 +4,8 @@ package samlsdk
 import (
 	"context"
 
-	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/saml"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/saml"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type SignatureCertificateClientIterator interface {
 }
 
 type signatureCertificateServiceListInternal struct {
-	ListSignatureCertificatesResponse *saml.ListSignatureCertificatesResponse
+	*saml.ListSignatureCertificatesResponse
 }
 
 func (r signatureCertificateServiceListInternal) Items() []*saml.SignatureCertificate {
 	return r.ListSignatureCertificatesResponse.SignatureCertificates
-}
-func (r signatureCertificateServiceListInternal) GetNextPageToken() string {
-	return r.ListSignatureCertificatesResponse.GetNextPageToken()
 }
 
 func (c signatureCertificateClient) Iterator(ctx context.Context, req *saml.ListSignatureCertificatesRequest, opts ...grpc.CallOption) *iterator.Iterator[*saml.ListSignatureCertificatesRequest, *saml.SignatureCertificate] {
@@ -32,5 +29,5 @@ func (c signatureCertificateClient) Iterator(ctx context.Context, req *saml.List
 				return nil, err
 			}
 			return signatureCertificateServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

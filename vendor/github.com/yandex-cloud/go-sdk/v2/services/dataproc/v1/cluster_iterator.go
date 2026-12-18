@@ -4,10 +4,10 @@ package dataprocsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	dataproc "github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -20,14 +20,11 @@ type ClusterClientIterator interface {
 }
 
 type clusterServiceListInternal struct {
-	ListClustersResponse *dataproc.ListClustersResponse
+	*dataproc.ListClustersResponse
 }
 
 func (r clusterServiceListInternal) Items() []*dataproc.Cluster {
 	return r.ListClustersResponse.Clusters
-}
-func (r clusterServiceListInternal) GetNextPageToken() string {
-	return r.ListClustersResponse.GetNextPageToken()
 }
 
 func (c clusterClient) Iterator(ctx context.Context, req *dataproc.ListClustersRequest, opts ...grpc.CallOption) *iterator.Iterator[*dataproc.ListClustersRequest, *dataproc.Cluster] {
@@ -38,18 +35,15 @@ func (c clusterClient) Iterator(ctx context.Context, req *dataproc.ListClustersR
 				return nil, err
 			}
 			return clusterServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListOperationsInternal struct {
-	ListClusterOperationsResponse *dataproc.ListClusterOperationsResponse
+	*dataproc.ListClusterOperationsResponse
 }
 
 func (r clusterServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListClusterOperationsResponse.Operations
-}
-func (r clusterServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListClusterOperationsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) OperationsIterator(ctx context.Context, req *dataproc.ListClusterOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*dataproc.ListClusterOperationsRequest, *operation.Operation] {
@@ -60,18 +54,15 @@ func (c clusterClient) OperationsIterator(ctx context.Context, req *dataproc.Lis
 				return nil, err
 			}
 			return clusterServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListHostsInternal struct {
-	ListClusterHostsResponse *dataproc.ListClusterHostsResponse
+	*dataproc.ListClusterHostsResponse
 }
 
 func (r clusterServiceListHostsInternal) Items() []*dataproc.Host {
 	return r.ListClusterHostsResponse.Hosts
-}
-func (r clusterServiceListHostsInternal) GetNextPageToken() string {
-	return r.ListClusterHostsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) HostsIterator(ctx context.Context, req *dataproc.ListClusterHostsRequest, opts ...grpc.CallOption) *iterator.Iterator[*dataproc.ListClusterHostsRequest, *dataproc.Host] {
@@ -82,11 +73,11 @@ func (c clusterClient) HostsIterator(ctx context.Context, req *dataproc.ListClus
 				return nil, err
 			}
 			return clusterServiceListHostsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListUILinksInternal struct {
-	ListUILinksResponse *dataproc.ListUILinksResponse
+	*dataproc.ListUILinksResponse
 }
 
 func (r clusterServiceListUILinksInternal) Items() []*dataproc.UILink {
@@ -101,18 +92,15 @@ func (c clusterClient) UILinksIterator(ctx context.Context, req *dataproc.ListUI
 				return nil, err
 			}
 			return clusterServiceListUILinksInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r clusterServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r clusterServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -123,5 +111,5 @@ func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.L
 				return nil, err
 			}
 			return clusterServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

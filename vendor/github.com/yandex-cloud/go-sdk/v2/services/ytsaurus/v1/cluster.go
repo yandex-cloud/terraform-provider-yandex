@@ -4,10 +4,10 @@ package ytsaurussdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	ytsaurus "github.com/yandex-cloud/go-genproto/yandex/cloud/ytsaurus/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	ytsaurus "github.com/yandex-cloud/go-genproto/yandex/cloud/ytsaurus/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -62,7 +62,8 @@ type ClusterCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterCreateOperation) Metadata() *ytsaurus.CreateClusterMetadata {
-	return o.Operation.Metadata().(*ytsaurus.CreateClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*ytsaurus.CreateClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -98,7 +99,8 @@ func (c clusterClient) Create(ctx context.Context, in *ytsaurus.CreateClusterReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ytsaurus.CreateClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*ytsaurus.CreateClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*ytsaurus.CreateClusterMetadata)(nil),
 		ResponseType: (*ytsaurus.Cluster)(nil),
@@ -116,7 +118,8 @@ type ClusterUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateOperation) Metadata() *ytsaurus.UpdateClusterMetadata {
-	return o.Operation.Metadata().(*ytsaurus.UpdateClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*ytsaurus.UpdateClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -152,7 +155,8 @@ func (c clusterClient) Update(ctx context.Context, in *ytsaurus.UpdateClusterReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ytsaurus.UpdateClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*ytsaurus.UpdateClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*ytsaurus.UpdateClusterMetadata)(nil),
 		ResponseType: (*ytsaurus.Cluster)(nil),
@@ -170,7 +174,8 @@ type ClusterDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterDeleteOperation) Metadata() *ytsaurus.DeleteClusterMetadata {
-	return o.Operation.Metadata().(*ytsaurus.DeleteClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*ytsaurus.DeleteClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -206,7 +211,8 @@ func (c clusterClient) Delete(ctx context.Context, in *ytsaurus.DeleteClusterReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ytsaurus.DeleteClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*ytsaurus.DeleteClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*ytsaurus.DeleteClusterMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -224,7 +230,8 @@ type ClusterStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterStartOperation) Metadata() *ytsaurus.StartClusterMetadata {
-	return o.Operation.Metadata().(*ytsaurus.StartClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*ytsaurus.StartClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -260,7 +267,8 @@ func (c clusterClient) Start(ctx context.Context, in *ytsaurus.StartClusterReque
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ytsaurus.StartClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*ytsaurus.StartClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*ytsaurus.StartClusterMetadata)(nil),
 		ResponseType: (*ytsaurus.Cluster)(nil),
@@ -278,7 +286,8 @@ type ClusterStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterStopOperation) Metadata() *ytsaurus.StopClusterMetadata {
-	return o.Operation.Metadata().(*ytsaurus.StopClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*ytsaurus.StopClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -314,7 +323,8 @@ func (c clusterClient) Stop(ctx context.Context, in *ytsaurus.StopClusterRequest
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ytsaurus.StopClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*ytsaurus.StopClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*ytsaurus.StopClusterMetadata)(nil),
 		ResponseType: (*ytsaurus.Cluster)(nil),

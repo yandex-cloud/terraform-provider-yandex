@@ -4,8 +4,8 @@ package clickhousesdk
 import (
 	"context"
 
-	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type BackupClientIterator interface {
 }
 
 type backupServiceListInternal struct {
-	ListBackupsResponse *clickhouse.ListBackupsResponse
+	*clickhouse.ListBackupsResponse
 }
 
 func (r backupServiceListInternal) Items() []*clickhouse.Backup { return r.ListBackupsResponse.Backups }
-func (r backupServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupsResponse.GetNextPageToken()
-}
 
 func (c backupClient) Iterator(ctx context.Context, req *clickhouse.ListBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListBackupsRequest, *clickhouse.Backup] {
 	return iterator.NewIterator[*clickhouse.ListBackupsRequest, *clickhouse.Backup](ctx, req,
@@ -30,5 +27,5 @@ func (c backupClient) Iterator(ctx context.Context, req *clickhouse.ListBackupsR
 				return nil, err
 			}
 			return backupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

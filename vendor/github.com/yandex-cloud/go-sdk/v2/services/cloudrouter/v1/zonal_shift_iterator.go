@@ -4,8 +4,8 @@ package cloudroutersdk
 import (
 	"context"
 
-	cloudrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudrouter/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	cloudrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudrouter/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ZonalShiftClientIterator interface {
 }
 
 type zonalShiftServiceListDisabledRoutingInstancesInternal struct {
-	ListDisabledRoutingInstancesResponse *cloudrouter.ListDisabledRoutingInstancesResponse
+	*cloudrouter.ListDisabledRoutingInstancesResponse
 }
 
 func (r zonalShiftServiceListDisabledRoutingInstancesInternal) Items() []*cloudrouter.RoutingInstanceZonalShiftInfo {
 	return r.ListDisabledRoutingInstancesResponse.RoutingInstanceInfo
-}
-func (r zonalShiftServiceListDisabledRoutingInstancesInternal) GetNextPageToken() string {
-	return r.ListDisabledRoutingInstancesResponse.GetNextPageToken()
 }
 
 func (c zonalShiftClient) DisabledRoutingInstancesIterator(ctx context.Context, req *cloudrouter.ListDisabledRoutingInstancesRequest, opts ...grpc.CallOption) *iterator.Iterator[*cloudrouter.ListDisabledRoutingInstancesRequest, *cloudrouter.RoutingInstanceZonalShiftInfo] {
@@ -32,5 +29,5 @@ func (c zonalShiftClient) DisabledRoutingInstancesIterator(ctx context.Context, 
 				return nil, err
 			}
 			return zonalShiftServiceListDisabledRoutingInstancesInternal{resp}, nil
-		}, opts...)
+		})
 }

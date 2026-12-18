@@ -4,10 +4,10 @@ package loadbalancersdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	load_balancer "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/load_balancer"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	load_balancer "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/load_balancer"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -59,7 +59,8 @@ type DomainCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DomainCreateOperation) Metadata() *load_balancer.CreateDomainMetadata {
-	return o.Operation.Metadata().(*load_balancer.CreateDomainMetadata)
+	metadata, _ := o.Operation.Metadata().(*load_balancer.CreateDomainMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -110,7 +111,8 @@ type DomainUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DomainUpdateOperation) Metadata() *load_balancer.UpdateDomainMetadata {
-	return o.Operation.Metadata().(*load_balancer.UpdateDomainMetadata)
+	metadata, _ := o.Operation.Metadata().(*load_balancer.UpdateDomainMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +163,8 @@ type DomainDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DomainDeleteOperation) Metadata() *load_balancer.DeleteDomainMetadata {
-	return o.Operation.Metadata().(*load_balancer.DeleteDomainMetadata)
+	metadata, _ := o.Operation.Metadata().(*load_balancer.DeleteDomainMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

@@ -4,11 +4,11 @@ package ydbsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	ydb "github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -69,7 +69,8 @@ type DatabaseCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseCreateOperation) Metadata() *ydb.CreateDatabaseMetadata {
-	return o.Operation.Metadata().(*ydb.CreateDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*ydb.CreateDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -105,7 +106,8 @@ func (c databaseClient) Create(ctx context.Context, in *ydb.CreateDatabaseReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ydb.CreateDatabaseMetadata).GetDatabaseId()
+			typed, _ := metadata.(*ydb.CreateDatabaseMetadata)
+			return typed.GetDatabaseId()
 		},
 		MetadataType: (*ydb.CreateDatabaseMetadata)(nil),
 		ResponseType: (*ydb.Database)(nil),
@@ -123,7 +125,8 @@ type DatabaseUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseUpdateOperation) Metadata() *ydb.UpdateDatabaseMetadata {
-	return o.Operation.Metadata().(*ydb.UpdateDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*ydb.UpdateDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -159,7 +162,8 @@ func (c databaseClient) Update(ctx context.Context, in *ydb.UpdateDatabaseReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ydb.UpdateDatabaseMetadata).GetDatabaseId()
+			typed, _ := metadata.(*ydb.UpdateDatabaseMetadata)
+			return typed.GetDatabaseId()
 		},
 		MetadataType: (*ydb.UpdateDatabaseMetadata)(nil),
 		ResponseType: (*ydb.Database)(nil),
@@ -177,7 +181,8 @@ type DatabaseStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseStartOperation) Metadata() *ydb.StartDatabaseMetadata {
-	return o.Operation.Metadata().(*ydb.StartDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*ydb.StartDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -213,7 +218,8 @@ func (c databaseClient) Start(ctx context.Context, in *ydb.StartDatabaseRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ydb.StartDatabaseMetadata).GetDatabaseId()
+			typed, _ := metadata.(*ydb.StartDatabaseMetadata)
+			return typed.GetDatabaseId()
 		},
 		MetadataType: (*ydb.StartDatabaseMetadata)(nil),
 		ResponseType: (*ydb.Database)(nil),
@@ -231,7 +237,8 @@ type DatabaseStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseStopOperation) Metadata() *ydb.StopDatabaseMetadata {
-	return o.Operation.Metadata().(*ydb.StopDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*ydb.StopDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -267,7 +274,8 @@ func (c databaseClient) Stop(ctx context.Context, in *ydb.StopDatabaseRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ydb.StopDatabaseMetadata).GetDatabaseId()
+			typed, _ := metadata.(*ydb.StopDatabaseMetadata)
+			return typed.GetDatabaseId()
 		},
 		MetadataType: (*ydb.StopDatabaseMetadata)(nil),
 		ResponseType: (*ydb.Database)(nil),
@@ -285,7 +293,8 @@ type DatabaseDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseDeleteOperation) Metadata() *ydb.DeleteDatabaseMetadata {
-	return o.Operation.Metadata().(*ydb.DeleteDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*ydb.DeleteDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -321,7 +330,8 @@ func (c databaseClient) Delete(ctx context.Context, in *ydb.DeleteDatabaseReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ydb.DeleteDatabaseMetadata).GetDatabaseId()
+			typed, _ := metadata.(*ydb.DeleteDatabaseMetadata)
+			return typed.GetDatabaseId()
 		},
 		MetadataType: (*ydb.DeleteDatabaseMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -339,7 +349,8 @@ type DatabaseRestoreOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseRestoreOperation) Metadata() *ydb.RestoreBackupMetadata {
-	return o.Operation.Metadata().(*ydb.RestoreBackupMetadata)
+	metadata, _ := o.Operation.Metadata().(*ydb.RestoreBackupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -375,7 +386,8 @@ func (c databaseClient) Restore(ctx context.Context, in *ydb.RestoreBackupReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ydb.RestoreBackupMetadata).GetDatabaseId()
+			typed, _ := metadata.(*ydb.RestoreBackupMetadata)
+			return typed.GetDatabaseId()
 		},
 		MetadataType: (*ydb.RestoreBackupMetadata)(nil),
 		ResponseType: (*ydb.Database)(nil),
@@ -393,7 +405,8 @@ type DatabaseBackupOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseBackupOperation) Metadata() *ydb.BackupDatabaseMetadata {
-	return o.Operation.Metadata().(*ydb.BackupDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*ydb.BackupDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -429,7 +442,8 @@ func (c databaseClient) Backup(ctx context.Context, in *ydb.BackupDatabaseReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ydb.BackupDatabaseMetadata).GetDatabaseId()
+			typed, _ := metadata.(*ydb.BackupDatabaseMetadata)
+			return typed.GetDatabaseId()
 		},
 		MetadataType: (*ydb.BackupDatabaseMetadata)(nil),
 		ResponseType: (*ydb.Database)(nil),
@@ -447,7 +461,8 @@ type DatabaseMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseMoveOperation) Metadata() *ydb.MoveDatabaseMetadata {
-	return o.Operation.Metadata().(*ydb.MoveDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*ydb.MoveDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -483,7 +498,8 @@ func (c databaseClient) Move(ctx context.Context, in *ydb.MoveDatabaseRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ydb.MoveDatabaseMetadata).GetDatabaseId()
+			typed, _ := metadata.(*ydb.MoveDatabaseMetadata)
+			return typed.GetDatabaseId()
 		},
 		MetadataType: (*ydb.MoveDatabaseMetadata)(nil),
 		ResponseType: (*ydb.Database)(nil),
@@ -510,7 +526,8 @@ type DatabaseSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -544,7 +561,11 @@ func (c databaseClient) SetAccessBindings(ctx context.Context, in *access.SetAcc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -561,7 +582,8 @@ type DatabaseUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -595,7 +617,11 @@ func (c databaseClient) UpdateAccessBindings(ctx context.Context, in *access.Upd
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

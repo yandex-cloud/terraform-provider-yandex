@@ -339,6 +339,10 @@ type Cluster struct {
 	// Types that are valid to be assigned to NetworkImplementation:
 	//
 	//	*Cluster_Cilium
+	//	*Cluster_NativeNetworking
+	//	*Cluster_Calico
+	//	*Cluster_ManageNetworkRoutes
+	//	*Cluster_UnmanagedNetworking
 	NetworkImplementation      isCluster_NetworkImplementation `protobuf_oneof:"network_implementation"`
 	ScheduledMaintenance       *ScheduledMaintenance           `protobuf:"bytes,20,opt,name=scheduled_maintenance,json=scheduledMaintenance,proto3" json:"scheduled_maintenance,omitempty"`
 	WorkloadIdentityFederation *WorkloadIdentityFederation     `protobuf:"bytes,21,opt,name=workload_identity_federation,json=workloadIdentityFederation,proto3" json:"workload_identity_federation,omitempty"`
@@ -527,6 +531,42 @@ func (x *Cluster) GetCilium() *Cilium {
 	return nil
 }
 
+func (x *Cluster) GetNativeNetworking() *NativeNetworking {
+	if x != nil {
+		if x, ok := x.NetworkImplementation.(*Cluster_NativeNetworking); ok {
+			return x.NativeNetworking
+		}
+	}
+	return nil
+}
+
+func (x *Cluster) GetCalico() *Calico {
+	if x != nil {
+		if x, ok := x.NetworkImplementation.(*Cluster_Calico); ok {
+			return x.Calico
+		}
+	}
+	return nil
+}
+
+func (x *Cluster) GetManageNetworkRoutes() *ManageNetworkRoutes {
+	if x != nil {
+		if x, ok := x.NetworkImplementation.(*Cluster_ManageNetworkRoutes); ok {
+			return x.ManageNetworkRoutes
+		}
+	}
+	return nil
+}
+
+func (x *Cluster) GetUnmanagedNetworking() *UnmanagedNetworking {
+	if x != nil {
+		if x, ok := x.NetworkImplementation.(*Cluster_UnmanagedNetworking); ok {
+			return x.UnmanagedNetworking
+		}
+	}
+	return nil
+}
+
 func (x *Cluster) GetScheduledMaintenance() *ScheduledMaintenance {
 	if x != nil {
 		return x.ScheduledMaintenance
@@ -560,7 +600,35 @@ type Cluster_Cilium struct {
 	Cilium *Cilium `protobuf:"bytes,19,opt,name=cilium,proto3,oneof"`
 }
 
+type Cluster_NativeNetworking struct {
+	// Managed networking in the cluster including VPC native routing (default on create when network_implementation is unset and network_policy.provider is not CALICO).
+	NativeNetworking *NativeNetworking `protobuf:"bytes,23,opt,name=native_networking,json=nativeNetworking,proto3,oneof"`
+}
+
+type Cluster_Calico struct {
+	// Managed Calico CNI.
+	Calico *Calico `protobuf:"bytes,24,opt,name=calico,proto3,oneof"`
+}
+
+type Cluster_ManageNetworkRoutes struct {
+	// Bring-your-own CNI - service manages VPC routes to direct traffic to pod IPs to the nodes the pods are deployed on.
+	ManageNetworkRoutes *ManageNetworkRoutes `protobuf:"bytes,25,opt,name=manage_network_routes,json=manageNetworkRoutes,proto3,oneof"`
+}
+
+type Cluster_UnmanagedNetworking struct {
+	// Bring-your-own CNI - service does not manage VPC routes.
+	UnmanagedNetworking *UnmanagedNetworking `protobuf:"bytes,26,opt,name=unmanaged_networking,json=unmanagedNetworking,proto3,oneof"`
+}
+
 func (*Cluster_Cilium) isCluster_NetworkImplementation() {}
+
+func (*Cluster_NativeNetworking) isCluster_NetworkImplementation() {}
+
+func (*Cluster_Calico) isCluster_NetworkImplementation() {}
+
+func (*Cluster_ManageNetworkRoutes) isCluster_NetworkImplementation() {}
+
+func (*Cluster_UnmanagedNetworking) isCluster_NetworkImplementation() {}
 
 type Master struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1625,6 +1693,154 @@ func (x *Cilium) GetRoutingMode() Cilium_RoutingMode {
 	return Cilium_ROUTING_MODE_UNSPECIFIED
 }
 
+// Managed networking in the cluster including VPC native routing (default on create when network_implementation is unset and network_policy.provider is not CALICO).
+type NativeNetworking struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NativeNetworking) Reset() {
+	*x = NativeNetworking{}
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NativeNetworking) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NativeNetworking) ProtoMessage() {}
+
+func (x *NativeNetworking) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NativeNetworking.ProtoReflect.Descriptor instead.
+func (*NativeNetworking) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_k8s_v1_cluster_proto_rawDescGZIP(), []int{15}
+}
+
+// Managed Calico CNI.
+type Calico struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Calico) Reset() {
+	*x = Calico{}
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Calico) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Calico) ProtoMessage() {}
+
+func (x *Calico) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Calico.ProtoReflect.Descriptor instead.
+func (*Calico) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_k8s_v1_cluster_proto_rawDescGZIP(), []int{16}
+}
+
+// Bring-your-own CNI - service manages VPC routes to direct traffic to pod IPs to the nodes the pods are deployed on.
+type ManageNetworkRoutes struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ManageNetworkRoutes) Reset() {
+	*x = ManageNetworkRoutes{}
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ManageNetworkRoutes) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ManageNetworkRoutes) ProtoMessage() {}
+
+func (x *ManageNetworkRoutes) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ManageNetworkRoutes.ProtoReflect.Descriptor instead.
+func (*ManageNetworkRoutes) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_k8s_v1_cluster_proto_rawDescGZIP(), []int{17}
+}
+
+// Bring-your-own CNI - service does not manage VPC routes.
+type UnmanagedNetworking struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnmanagedNetworking) Reset() {
+	*x = UnmanagedNetworking{}
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnmanagedNetworking) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnmanagedNetworking) ProtoMessage() {}
+
+func (x *UnmanagedNetworking) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnmanagedNetworking.ProtoReflect.Descriptor instead.
+func (*UnmanagedNetworking) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_k8s_v1_cluster_proto_rawDescGZIP(), []int{18}
+}
+
 // WorkloadIdentityFederation contains configuration for workload identity federation.
 type WorkloadIdentityFederation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1640,7 +1856,7 @@ type WorkloadIdentityFederation struct {
 
 func (x *WorkloadIdentityFederation) Reset() {
 	*x = WorkloadIdentityFederation{}
-	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[15]
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1652,7 +1868,7 @@ func (x *WorkloadIdentityFederation) String() string {
 func (*WorkloadIdentityFederation) ProtoMessage() {}
 
 func (x *WorkloadIdentityFederation) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[15]
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1665,7 +1881,7 @@ func (x *WorkloadIdentityFederation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadIdentityFederation.ProtoReflect.Descriptor instead.
 func (*WorkloadIdentityFederation) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_k8s_v1_cluster_proto_rawDescGZIP(), []int{15}
+	return file_yandex_cloud_k8s_v1_cluster_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *WorkloadIdentityFederation) GetEnabled() bool {
@@ -1700,7 +1916,7 @@ type MasterScalePolicy_FixedScale struct {
 
 func (x *MasterScalePolicy_FixedScale) Reset() {
 	*x = MasterScalePolicy_FixedScale{}
-	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[17]
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1712,7 +1928,7 @@ func (x *MasterScalePolicy_FixedScale) String() string {
 func (*MasterScalePolicy_FixedScale) ProtoMessage() {}
 
 func (x *MasterScalePolicy_FixedScale) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[17]
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1746,7 +1962,7 @@ type MasterScalePolicy_AutoScale struct {
 
 func (x *MasterScalePolicy_AutoScale) Reset() {
 	*x = MasterScalePolicy_AutoScale{}
-	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[18]
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1758,7 +1974,7 @@ func (x *MasterScalePolicy_AutoScale) String() string {
 func (*MasterScalePolicy_AutoScale) ProtoMessage() {}
 
 func (x *MasterScalePolicy_AutoScale) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[18]
+	mi := &file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1785,7 +2001,7 @@ var File_yandex_cloud_k8s_v1_cluster_proto protoreflect.FileDescriptor
 
 const file_yandex_cloud_k8s_v1_cluster_proto_rawDesc = "" +
 	"\n" +
-	"!yandex/cloud/k8s/v1/cluster.proto\x12\x13yandex.cloud.k8s.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a%yandex/cloud/k8s/v1/maintenance.proto\x1a!yandex/cloud/k8s/v1/version.proto\x1a\x1dyandex/cloud/validation.proto\"\xf0\v\n" +
+	"!yandex/cloud/k8s/v1/cluster.proto\x12\x13yandex.cloud.k8s.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a%yandex/cloud/k8s/v1/maintenance.proto\x1a!yandex/cloud/k8s/v1/version.proto\x1a\x1dyandex/cloud/validation.proto\"\xc2\x0e\n" +
 	"\aCluster\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tfolder_id\x18\x02 \x01(\tR\bfolderId\x129\n" +
@@ -1809,7 +2025,11 @@ const file_yandex_cloud_k8s_v1_cluster_proto_rawDesc = "" +
 	"\fkms_provider\x18\x11 \x01(\v2 .yandex.cloud.k8s.v1.KMSProviderR\vkmsProvider\x12 \n" +
 	"\flog_group_id\x18\x12 \x01(\tR\n" +
 	"logGroupId\x125\n" +
-	"\x06cilium\x18\x13 \x01(\v2\x1b.yandex.cloud.k8s.v1.CiliumH\x01R\x06cilium\x12^\n" +
+	"\x06cilium\x18\x13 \x01(\v2\x1b.yandex.cloud.k8s.v1.CiliumH\x01R\x06cilium\x12T\n" +
+	"\x11native_networking\x18\x17 \x01(\v2%.yandex.cloud.k8s.v1.NativeNetworkingH\x01R\x10nativeNetworking\x125\n" +
+	"\x06calico\x18\x18 \x01(\v2\x1b.yandex.cloud.k8s.v1.CalicoH\x01R\x06calico\x12^\n" +
+	"\x15manage_network_routes\x18\x19 \x01(\v2(.yandex.cloud.k8s.v1.ManageNetworkRoutesH\x01R\x13manageNetworkRoutes\x12]\n" +
+	"\x14unmanaged_networking\x18\x1a \x01(\v2(.yandex.cloud.k8s.v1.UnmanagedNetworkingH\x01R\x13unmanagedNetworking\x12^\n" +
 	"\x15scheduled_maintenance\x18\x14 \x01(\v2).yandex.cloud.k8s.v1.ScheduledMaintenanceR\x14scheduledMaintenance\x12q\n" +
 	"\x1cworkload_identity_federation\x18\x15 \x01(\v2/.yandex.cloud.k8s.v1.WorkloadIdentityFederationR\x1aworkloadIdentityFederation\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
@@ -1829,7 +2049,7 @@ const file_yandex_cloud_k8s_v1_cluster_proto_rawDesc = "" +
 	"\aHEALTHY\x10\x01\x12\r\n" +
 	"\tUNHEALTHY\x10\x02B\x12\n" +
 	"\x10internet_gatewayB\x18\n" +
-	"\x16network_implementation\"\xe1\x06\n" +
+	"\x16network_implementationJ\x04\b\x16\x10\x17\"\xe1\x06\n" +
 	"\x06Master\x12E\n" +
 	"\fzonal_master\x18\x01 \x01(\v2 .yandex.cloud.k8s.v1.ZonalMasterH\x00R\vzonalMaster\x12N\n" +
 	"\x0fregional_master\x18\a \x01(\v2#.yandex.cloud.k8s.v1.RegionalMasterH\x00R\x0eregionalMaster\x12;\n" +
@@ -1918,7 +2138,11 @@ const file_yandex_cloud_k8s_v1_cluster_proto_rawDesc = "" +
 	"\vRoutingMode\x12\x1c\n" +
 	"\x18ROUTING_MODE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
-	"\x06TUNNEL\x10\x01\"i\n" +
+	"\x06TUNNEL\x10\x01\"\x12\n" +
+	"\x10NativeNetworking\"\b\n" +
+	"\x06Calico\"\x15\n" +
+	"\x13ManageNetworkRoutes\"\x15\n" +
+	"\x13UnmanagedNetworking\"i\n" +
 	"\x1aWorkloadIdentityFederation\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x16\n" +
 	"\x06issuer\x18\x02 \x01(\tR\x06issuer\x12\x19\n" +
@@ -1944,7 +2168,7 @@ func file_yandex_cloud_k8s_v1_cluster_proto_rawDescGZIP() []byte {
 }
 
 var file_yandex_cloud_k8s_v1_cluster_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_yandex_cloud_k8s_v1_cluster_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_yandex_cloud_k8s_v1_cluster_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_yandex_cloud_k8s_v1_cluster_proto_goTypes = []any{
 	(ReleaseChannel)(0),                  // 0: yandex.cloud.k8s.v1.ReleaseChannel
 	(Cluster_Status)(0),                  // 1: yandex.cloud.k8s.v1.Cluster.Status
@@ -1966,18 +2190,22 @@ var file_yandex_cloud_k8s_v1_cluster_proto_goTypes = []any{
 	(*NetworkPolicy)(nil),                // 17: yandex.cloud.k8s.v1.NetworkPolicy
 	(*KMSProvider)(nil),                  // 18: yandex.cloud.k8s.v1.KMSProvider
 	(*Cilium)(nil),                       // 19: yandex.cloud.k8s.v1.Cilium
-	(*WorkloadIdentityFederation)(nil),   // 20: yandex.cloud.k8s.v1.WorkloadIdentityFederation
-	nil,                                  // 21: yandex.cloud.k8s.v1.Cluster.LabelsEntry
-	(*MasterScalePolicy_FixedScale)(nil), // 22: yandex.cloud.k8s.v1.MasterScalePolicy.FixedScale
-	(*MasterScalePolicy_AutoScale)(nil),  // 23: yandex.cloud.k8s.v1.MasterScalePolicy.AutoScale
-	(*timestamppb.Timestamp)(nil),        // 24: google.protobuf.Timestamp
-	(*ScheduledMaintenance)(nil),         // 25: yandex.cloud.k8s.v1.ScheduledMaintenance
-	(*VersionInfo)(nil),                  // 26: yandex.cloud.k8s.v1.VersionInfo
-	(*MaintenanceWindow)(nil),            // 27: yandex.cloud.k8s.v1.MaintenanceWindow
+	(*NativeNetworking)(nil),             // 20: yandex.cloud.k8s.v1.NativeNetworking
+	(*Calico)(nil),                       // 21: yandex.cloud.k8s.v1.Calico
+	(*ManageNetworkRoutes)(nil),          // 22: yandex.cloud.k8s.v1.ManageNetworkRoutes
+	(*UnmanagedNetworking)(nil),          // 23: yandex.cloud.k8s.v1.UnmanagedNetworking
+	(*WorkloadIdentityFederation)(nil),   // 24: yandex.cloud.k8s.v1.WorkloadIdentityFederation
+	nil,                                  // 25: yandex.cloud.k8s.v1.Cluster.LabelsEntry
+	(*MasterScalePolicy_FixedScale)(nil), // 26: yandex.cloud.k8s.v1.MasterScalePolicy.FixedScale
+	(*MasterScalePolicy_AutoScale)(nil),  // 27: yandex.cloud.k8s.v1.MasterScalePolicy.AutoScale
+	(*timestamppb.Timestamp)(nil),        // 28: google.protobuf.Timestamp
+	(*ScheduledMaintenance)(nil),         // 29: yandex.cloud.k8s.v1.ScheduledMaintenance
+	(*VersionInfo)(nil),                  // 30: yandex.cloud.k8s.v1.VersionInfo
+	(*MaintenanceWindow)(nil),            // 31: yandex.cloud.k8s.v1.MaintenanceWindow
 }
 var file_yandex_cloud_k8s_v1_cluster_proto_depIdxs = []int32{
-	24, // 0: yandex.cloud.k8s.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
-	21, // 1: yandex.cloud.k8s.v1.Cluster.labels:type_name -> yandex.cloud.k8s.v1.Cluster.LabelsEntry
+	28, // 0: yandex.cloud.k8s.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
+	25, // 1: yandex.cloud.k8s.v1.Cluster.labels:type_name -> yandex.cloud.k8s.v1.Cluster.LabelsEntry
 	1,  // 2: yandex.cloud.k8s.v1.Cluster.status:type_name -> yandex.cloud.k8s.v1.Cluster.Status
 	2,  // 3: yandex.cloud.k8s.v1.Cluster.health:type_name -> yandex.cloud.k8s.v1.Cluster.Health
 	6,  // 4: yandex.cloud.k8s.v1.Cluster.master:type_name -> yandex.cloud.k8s.v1.Master
@@ -1986,28 +2214,32 @@ var file_yandex_cloud_k8s_v1_cluster_proto_depIdxs = []int32{
 	17, // 7: yandex.cloud.k8s.v1.Cluster.network_policy:type_name -> yandex.cloud.k8s.v1.NetworkPolicy
 	18, // 8: yandex.cloud.k8s.v1.Cluster.kms_provider:type_name -> yandex.cloud.k8s.v1.KMSProvider
 	19, // 9: yandex.cloud.k8s.v1.Cluster.cilium:type_name -> yandex.cloud.k8s.v1.Cilium
-	25, // 10: yandex.cloud.k8s.v1.Cluster.scheduled_maintenance:type_name -> yandex.cloud.k8s.v1.ScheduledMaintenance
-	20, // 11: yandex.cloud.k8s.v1.Cluster.workload_identity_federation:type_name -> yandex.cloud.k8s.v1.WorkloadIdentityFederation
-	11, // 12: yandex.cloud.k8s.v1.Master.zonal_master:type_name -> yandex.cloud.k8s.v1.ZonalMaster
-	12, // 13: yandex.cloud.k8s.v1.Master.regional_master:type_name -> yandex.cloud.k8s.v1.RegionalMaster
-	13, // 14: yandex.cloud.k8s.v1.Master.locations:type_name -> yandex.cloud.k8s.v1.Location
-	14, // 15: yandex.cloud.k8s.v1.Master.endpoints:type_name -> yandex.cloud.k8s.v1.MasterEndpoints
-	9,  // 16: yandex.cloud.k8s.v1.Master.master_auth:type_name -> yandex.cloud.k8s.v1.MasterAuth
-	26, // 17: yandex.cloud.k8s.v1.Master.version_info:type_name -> yandex.cloud.k8s.v1.VersionInfo
-	16, // 18: yandex.cloud.k8s.v1.Master.maintenance_policy:type_name -> yandex.cloud.k8s.v1.MasterMaintenancePolicy
-	10, // 19: yandex.cloud.k8s.v1.Master.master_logging:type_name -> yandex.cloud.k8s.v1.MasterLogging
-	7,  // 20: yandex.cloud.k8s.v1.Master.resources:type_name -> yandex.cloud.k8s.v1.MasterResources
-	8,  // 21: yandex.cloud.k8s.v1.Master.scale_policy:type_name -> yandex.cloud.k8s.v1.MasterScalePolicy
-	22, // 22: yandex.cloud.k8s.v1.MasterScalePolicy.fixed_scale:type_name -> yandex.cloud.k8s.v1.MasterScalePolicy.FixedScale
-	23, // 23: yandex.cloud.k8s.v1.MasterScalePolicy.auto_scale:type_name -> yandex.cloud.k8s.v1.MasterScalePolicy.AutoScale
-	27, // 24: yandex.cloud.k8s.v1.MasterMaintenancePolicy.maintenance_window:type_name -> yandex.cloud.k8s.v1.MaintenanceWindow
-	3,  // 25: yandex.cloud.k8s.v1.NetworkPolicy.provider:type_name -> yandex.cloud.k8s.v1.NetworkPolicy.Provider
-	4,  // 26: yandex.cloud.k8s.v1.Cilium.routing_mode:type_name -> yandex.cloud.k8s.v1.Cilium.RoutingMode
-	27, // [27:27] is the sub-list for method output_type
-	27, // [27:27] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	20, // 10: yandex.cloud.k8s.v1.Cluster.native_networking:type_name -> yandex.cloud.k8s.v1.NativeNetworking
+	21, // 11: yandex.cloud.k8s.v1.Cluster.calico:type_name -> yandex.cloud.k8s.v1.Calico
+	22, // 12: yandex.cloud.k8s.v1.Cluster.manage_network_routes:type_name -> yandex.cloud.k8s.v1.ManageNetworkRoutes
+	23, // 13: yandex.cloud.k8s.v1.Cluster.unmanaged_networking:type_name -> yandex.cloud.k8s.v1.UnmanagedNetworking
+	29, // 14: yandex.cloud.k8s.v1.Cluster.scheduled_maintenance:type_name -> yandex.cloud.k8s.v1.ScheduledMaintenance
+	24, // 15: yandex.cloud.k8s.v1.Cluster.workload_identity_federation:type_name -> yandex.cloud.k8s.v1.WorkloadIdentityFederation
+	11, // 16: yandex.cloud.k8s.v1.Master.zonal_master:type_name -> yandex.cloud.k8s.v1.ZonalMaster
+	12, // 17: yandex.cloud.k8s.v1.Master.regional_master:type_name -> yandex.cloud.k8s.v1.RegionalMaster
+	13, // 18: yandex.cloud.k8s.v1.Master.locations:type_name -> yandex.cloud.k8s.v1.Location
+	14, // 19: yandex.cloud.k8s.v1.Master.endpoints:type_name -> yandex.cloud.k8s.v1.MasterEndpoints
+	9,  // 20: yandex.cloud.k8s.v1.Master.master_auth:type_name -> yandex.cloud.k8s.v1.MasterAuth
+	30, // 21: yandex.cloud.k8s.v1.Master.version_info:type_name -> yandex.cloud.k8s.v1.VersionInfo
+	16, // 22: yandex.cloud.k8s.v1.Master.maintenance_policy:type_name -> yandex.cloud.k8s.v1.MasterMaintenancePolicy
+	10, // 23: yandex.cloud.k8s.v1.Master.master_logging:type_name -> yandex.cloud.k8s.v1.MasterLogging
+	7,  // 24: yandex.cloud.k8s.v1.Master.resources:type_name -> yandex.cloud.k8s.v1.MasterResources
+	8,  // 25: yandex.cloud.k8s.v1.Master.scale_policy:type_name -> yandex.cloud.k8s.v1.MasterScalePolicy
+	26, // 26: yandex.cloud.k8s.v1.MasterScalePolicy.fixed_scale:type_name -> yandex.cloud.k8s.v1.MasterScalePolicy.FixedScale
+	27, // 27: yandex.cloud.k8s.v1.MasterScalePolicy.auto_scale:type_name -> yandex.cloud.k8s.v1.MasterScalePolicy.AutoScale
+	31, // 28: yandex.cloud.k8s.v1.MasterMaintenancePolicy.maintenance_window:type_name -> yandex.cloud.k8s.v1.MaintenanceWindow
+	3,  // 29: yandex.cloud.k8s.v1.NetworkPolicy.provider:type_name -> yandex.cloud.k8s.v1.NetworkPolicy.Provider
+	4,  // 30: yandex.cloud.k8s.v1.Cilium.routing_mode:type_name -> yandex.cloud.k8s.v1.Cilium.RoutingMode
+	31, // [31:31] is the sub-list for method output_type
+	31, // [31:31] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_k8s_v1_cluster_proto_init() }
@@ -2020,6 +2252,10 @@ func file_yandex_cloud_k8s_v1_cluster_proto_init() {
 	file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[0].OneofWrappers = []any{
 		(*Cluster_GatewayIpv4Address)(nil),
 		(*Cluster_Cilium)(nil),
+		(*Cluster_NativeNetworking)(nil),
+		(*Cluster_Calico)(nil),
+		(*Cluster_ManageNetworkRoutes)(nil),
+		(*Cluster_UnmanagedNetworking)(nil),
 	}
 	file_yandex_cloud_k8s_v1_cluster_proto_msgTypes[1].OneofWrappers = []any{
 		(*Master_ZonalMaster)(nil),
@@ -2039,7 +2275,7 @@ func file_yandex_cloud_k8s_v1_cluster_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_k8s_v1_cluster_proto_rawDesc), len(file_yandex_cloud_k8s_v1_cluster_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   19,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

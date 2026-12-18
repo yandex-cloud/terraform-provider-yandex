@@ -4,9 +4,9 @@ package postgresqlsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -15,14 +15,11 @@ type BackupRetentionPolicyClientIterator interface {
 }
 
 type backupRetentionPolicyServiceListInternal struct {
-	ListBackupRetentionPoliciesResponse *postgresql.ListBackupRetentionPoliciesResponse
+	*postgresql.ListBackupRetentionPoliciesResponse
 }
 
 func (r backupRetentionPolicyServiceListInternal) Items() []*mdb.BackupRetentionPolicy {
 	return r.ListBackupRetentionPoliciesResponse.Policies
-}
-func (r backupRetentionPolicyServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupRetentionPoliciesResponse.GetNextPageToken()
 }
 
 func (c backupRetentionPolicyClient) Iterator(ctx context.Context, req *postgresql.ListBackupRetentionPoliciesRequest, opts ...grpc.CallOption) *iterator.Iterator[*postgresql.ListBackupRetentionPoliciesRequest, *mdb.BackupRetentionPolicy] {
@@ -33,5 +30,5 @@ func (c backupRetentionPolicyClient) Iterator(ctx context.Context, req *postgres
 				return nil, err
 			}
 			return backupRetentionPolicyServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -362,7 +362,7 @@ func (x NetworkSettings_Type) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use NetworkSettings_Type.Descriptor instead.
 func (NetworkSettings_Type) EnumDescriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{11, 0}
+	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{12, 0}
 }
 
 type PlacementPolicy_HostAffinityRule_Operator int32
@@ -413,7 +413,7 @@ func (x PlacementPolicy_HostAffinityRule_Operator) Number() protoreflect.EnumNum
 
 // Deprecated: Use PlacementPolicy_HostAffinityRule_Operator.Descriptor instead.
 func (PlacementPolicy_HostAffinityRule_Operator) EnumDescriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{12, 0, 0}
+	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{13, 0, 0}
 }
 
 type SerialPortSettings_SSHAuthorization int32
@@ -464,7 +464,7 @@ func (x SerialPortSettings_SSHAuthorization) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SerialPortSettings_SSHAuthorization.Descriptor instead.
 func (SerialPortSettings_SSHAuthorization) EnumDescriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{15, 0}
+	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{16, 0}
 }
 
 // An Instance resource. For more information, see [Instances](/docs/compute/concepts/vm).
@@ -1230,9 +1230,11 @@ type PrimaryAddress struct {
 	// One-to-one NAT configuration. If missing, NAT has not been set up.
 	OneToOneNat *OneToOneNat `protobuf:"bytes,2,opt,name=one_to_one_nat,json=oneToOneNat,proto3" json:"one_to_one_nat,omitempty"`
 	// Internal DNS configuration
-	DnsRecords    []*DnsRecord `protobuf:"bytes,3,rep,name=dns_records,json=dnsRecords,proto3" json:"dns_records,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	DnsRecords []*DnsRecord `protobuf:"bytes,3,rep,name=dns_records,json=dnsRecords,proto3" json:"dns_records,omitempty"`
+	// IP prefixes delegated to the instance through this address.
+	DelegatedPrefixes []*IpamCidr `protobuf:"bytes,4,rep,name=delegated_prefixes,json=delegatedPrefixes,proto3" json:"delegated_prefixes,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *PrimaryAddress) Reset() {
@@ -1282,6 +1284,13 @@ func (x *PrimaryAddress) GetOneToOneNat() *OneToOneNat {
 func (x *PrimaryAddress) GetDnsRecords() []*DnsRecord {
 	if x != nil {
 		return x.DnsRecords
+	}
+	return nil
+}
+
+func (x *PrimaryAddress) GetDelegatedPrefixes() []*IpamCidr {
+	if x != nil {
+		return x.DelegatedPrefixes
 	}
 	return nil
 }
@@ -1422,6 +1431,61 @@ func (x *DnsRecord) GetPtr() bool {
 	return false
 }
 
+// An IPAM CIDR delegated to the instance.
+type IpamCidr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the delegated IPAM CIDR.
+	IpamCidrId string `protobuf:"bytes,1,opt,name=ipam_cidr_id,json=ipamCidrId,proto3" json:"ipam_cidr_id,omitempty"`
+	// Delegated IP prefix in CIDR notation.
+	Prefix        string `protobuf:"bytes,2,opt,name=prefix,proto3" json:"prefix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IpamCidr) Reset() {
+	*x = IpamCidr{}
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IpamCidr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IpamCidr) ProtoMessage() {}
+
+func (x *IpamCidr) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IpamCidr.ProtoReflect.Descriptor instead.
+func (*IpamCidr) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *IpamCidr) GetIpamCidrId() string {
+	if x != nil {
+		return x.IpamCidrId
+	}
+	return ""
+}
+
+func (x *IpamCidr) GetPrefix() string {
+	if x != nil {
+		return x.Prefix
+	}
+	return ""
+}
+
 type SchedulingPolicy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// True for short-lived compute instances. For more information, see [Preemptible VMs](/docs/compute/concepts/preemptible-vm).
@@ -1432,7 +1496,7 @@ type SchedulingPolicy struct {
 
 func (x *SchedulingPolicy) Reset() {
 	*x = SchedulingPolicy{}
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[10]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1444,7 +1508,7 @@ func (x *SchedulingPolicy) String() string {
 func (*SchedulingPolicy) ProtoMessage() {}
 
 func (x *SchedulingPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[10]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1457,7 +1521,7 @@ func (x *SchedulingPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SchedulingPolicy.ProtoReflect.Descriptor instead.
 func (*SchedulingPolicy) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{10}
+	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SchedulingPolicy) GetPreemptible() bool {
@@ -1477,7 +1541,7 @@ type NetworkSettings struct {
 
 func (x *NetworkSettings) Reset() {
 	*x = NetworkSettings{}
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[11]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1489,7 +1553,7 @@ func (x *NetworkSettings) String() string {
 func (*NetworkSettings) ProtoMessage() {}
 
 func (x *NetworkSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[11]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1502,7 +1566,7 @@ func (x *NetworkSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkSettings.ProtoReflect.Descriptor instead.
 func (*NetworkSettings) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{11}
+	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *NetworkSettings) GetType() NetworkSettings_Type {
@@ -1526,7 +1590,7 @@ type PlacementPolicy struct {
 
 func (x *PlacementPolicy) Reset() {
 	*x = PlacementPolicy{}
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[12]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1538,7 +1602,7 @@ func (x *PlacementPolicy) String() string {
 func (*PlacementPolicy) ProtoMessage() {}
 
 func (x *PlacementPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[12]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1551,7 +1615,7 @@ func (x *PlacementPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlacementPolicy.ProtoReflect.Descriptor instead.
 func (*PlacementPolicy) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{12}
+	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *PlacementPolicy) GetPlacementGroupId() string {
@@ -1585,7 +1649,7 @@ type GpuSettings struct {
 
 func (x *GpuSettings) Reset() {
 	*x = GpuSettings{}
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[13]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1597,7 +1661,7 @@ func (x *GpuSettings) String() string {
 func (*GpuSettings) ProtoMessage() {}
 
 func (x *GpuSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[13]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1610,7 +1674,7 @@ func (x *GpuSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GpuSettings.ProtoReflect.Descriptor instead.
 func (*GpuSettings) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{13}
+	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GpuSettings) GetGpuClusterId() string {
@@ -1640,7 +1704,7 @@ type MetadataOptions struct {
 
 func (x *MetadataOptions) Reset() {
 	*x = MetadataOptions{}
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[14]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1652,7 +1716,7 @@ func (x *MetadataOptions) String() string {
 func (*MetadataOptions) ProtoMessage() {}
 
 func (x *MetadataOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[14]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1665,7 +1729,7 @@ func (x *MetadataOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetadataOptions.ProtoReflect.Descriptor instead.
 func (*MetadataOptions) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{14}
+	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *MetadataOptions) GetGceHttpEndpoint() MetadataOption {
@@ -1720,7 +1784,7 @@ type SerialPortSettings struct {
 
 func (x *SerialPortSettings) Reset() {
 	*x = SerialPortSettings{}
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[15]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1732,7 +1796,7 @@ func (x *SerialPortSettings) String() string {
 func (*SerialPortSettings) ProtoMessage() {}
 
 func (x *SerialPortSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[15]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1745,7 +1809,7 @@ func (x *SerialPortSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SerialPortSettings.ProtoReflect.Descriptor instead.
 func (*SerialPortSettings) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{15}
+	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SerialPortSettings) GetSshAuthorization() SerialPortSettings_SSHAuthorization {
@@ -1770,7 +1834,7 @@ type PlacementPolicy_HostAffinityRule struct {
 
 func (x *PlacementPolicy_HostAffinityRule) Reset() {
 	*x = PlacementPolicy_HostAffinityRule{}
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[18]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1782,7 +1846,7 @@ func (x *PlacementPolicy_HostAffinityRule) String() string {
 func (*PlacementPolicy_HostAffinityRule) ProtoMessage() {}
 
 func (x *PlacementPolicy_HostAffinityRule) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[18]
+	mi := &file_yandex_cloud_compute_v1_instance_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1795,7 +1859,7 @@ func (x *PlacementPolicy_HostAffinityRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlacementPolicy_HostAffinityRule.ProtoReflect.Descriptor instead.
 func (*PlacementPolicy_HostAffinityRule) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{12, 0}
+	return file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP(), []int{13, 0}
 }
 
 func (x *PlacementPolicy_HostAffinityRule) GetKey() string {
@@ -1922,12 +1986,13 @@ const file_yandex_cloud_compute_v1_instance_proto_rawDesc = "" +
 	"\tsubnet_id\x18\x03 \x01(\tR\bsubnetId\x12U\n" +
 	"\x12primary_v4_address\x18\x04 \x01(\v2'.yandex.cloud.compute.v1.PrimaryAddressR\x10primaryV4Address\x12U\n" +
 	"\x12primary_v6_address\x18\x05 \x01(\v2'.yandex.cloud.compute.v1.PrimaryAddressR\x10primaryV6Address\x12,\n" +
-	"\x12security_group_ids\x18\x06 \x03(\tR\x10securityGroupIds\"\xba\x01\n" +
+	"\x12security_group_ids\x18\x06 \x03(\tR\x10securityGroupIds\"\x8c\x02\n" +
 	"\x0ePrimaryAddress\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12I\n" +
 	"\x0eone_to_one_nat\x18\x02 \x01(\v2$.yandex.cloud.compute.v1.OneToOneNatR\voneToOneNat\x12C\n" +
 	"\vdns_records\x18\x03 \x03(\v2\".yandex.cloud.compute.v1.DnsRecordR\n" +
-	"dnsRecords\"\xaf\x01\n" +
+	"dnsRecords\x12P\n" +
+	"\x12delegated_prefixes\x18\x04 \x03(\v2!.yandex.cloud.compute.v1.IpamCidrR\x11delegatedPrefixes\"\xaf\x01\n" +
 	"\vOneToOneNat\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12A\n" +
 	"\n" +
@@ -1938,7 +2003,11 @@ const file_yandex_cloud_compute_v1_instance_proto_rawDesc = "" +
 	"\x04fqdn\x18\x01 \x01(\tR\x04fqdn\x12\x1e\n" +
 	"\vdns_zone_id\x18\x02 \x01(\tR\tdnsZoneId\x12\x10\n" +
 	"\x03ttl\x18\x03 \x01(\x03R\x03ttl\x12\x10\n" +
-	"\x03ptr\x18\x04 \x01(\bR\x03ptr\"4\n" +
+	"\x03ptr\x18\x04 \x01(\bR\x03ptr\"D\n" +
+	"\bIpamCidr\x12 \n" +
+	"\fipam_cidr_id\x18\x01 \x01(\tR\n" +
+	"ipamCidrId\x12\x16\n" +
+	"\x06prefix\x18\x02 \x01(\tR\x06prefix\"4\n" +
 	"\x10SchedulingPolicy\x12 \n" +
 	"\vpreemptible\x18\x01 \x01(\bR\vpreemptible\"\xb4\x01\n" +
 	"\x0fNetworkSettings\x12A\n" +
@@ -1999,7 +2068,7 @@ func file_yandex_cloud_compute_v1_instance_proto_rawDescGZIP() []byte {
 }
 
 var file_yandex_cloud_compute_v1_instance_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_yandex_cloud_compute_v1_instance_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_yandex_cloud_compute_v1_instance_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_yandex_cloud_compute_v1_instance_proto_goTypes = []any{
 	(IpVersion)(0),                                 // 0: yandex.cloud.compute.v1.IpVersion
 	(MetadataOption)(0),                            // 1: yandex.cloud.compute.v1.MetadataOption
@@ -2019,68 +2088,70 @@ var file_yandex_cloud_compute_v1_instance_proto_goTypes = []any{
 	(*PrimaryAddress)(nil),                         // 15: yandex.cloud.compute.v1.PrimaryAddress
 	(*OneToOneNat)(nil),                            // 16: yandex.cloud.compute.v1.OneToOneNat
 	(*DnsRecord)(nil),                              // 17: yandex.cloud.compute.v1.DnsRecord
-	(*SchedulingPolicy)(nil),                       // 18: yandex.cloud.compute.v1.SchedulingPolicy
-	(*NetworkSettings)(nil),                        // 19: yandex.cloud.compute.v1.NetworkSettings
-	(*PlacementPolicy)(nil),                        // 20: yandex.cloud.compute.v1.PlacementPolicy
-	(*GpuSettings)(nil),                            // 21: yandex.cloud.compute.v1.GpuSettings
-	(*MetadataOptions)(nil),                        // 22: yandex.cloud.compute.v1.MetadataOptions
-	(*SerialPortSettings)(nil),                     // 23: yandex.cloud.compute.v1.SerialPortSettings
-	nil,                                            // 24: yandex.cloud.compute.v1.Instance.LabelsEntry
-	nil,                                            // 25: yandex.cloud.compute.v1.Instance.MetadataEntry
-	(*PlacementPolicy_HostAffinityRule)(nil),       // 26: yandex.cloud.compute.v1.PlacementPolicy.HostAffinityRule
-	(*timestamppb.Timestamp)(nil),                  // 27: google.protobuf.Timestamp
-	(MaintenancePolicy)(0),                         // 28: yandex.cloud.compute.v1.MaintenancePolicy
-	(*durationpb.Duration)(nil),                    // 29: google.protobuf.Duration
-	(*HardwareGeneration)(nil),                     // 30: yandex.cloud.compute.v1.HardwareGeneration
-	(*Application)(nil),                            // 31: yandex.cloud.compute.v1.Application
-	(*KMSKey)(nil),                                 // 32: yandex.cloud.compute.v1.KMSKey
+	(*IpamCidr)(nil),                               // 18: yandex.cloud.compute.v1.IpamCidr
+	(*SchedulingPolicy)(nil),                       // 19: yandex.cloud.compute.v1.SchedulingPolicy
+	(*NetworkSettings)(nil),                        // 20: yandex.cloud.compute.v1.NetworkSettings
+	(*PlacementPolicy)(nil),                        // 21: yandex.cloud.compute.v1.PlacementPolicy
+	(*GpuSettings)(nil),                            // 22: yandex.cloud.compute.v1.GpuSettings
+	(*MetadataOptions)(nil),                        // 23: yandex.cloud.compute.v1.MetadataOptions
+	(*SerialPortSettings)(nil),                     // 24: yandex.cloud.compute.v1.SerialPortSettings
+	nil,                                            // 25: yandex.cloud.compute.v1.Instance.LabelsEntry
+	nil,                                            // 26: yandex.cloud.compute.v1.Instance.MetadataEntry
+	(*PlacementPolicy_HostAffinityRule)(nil),       // 27: yandex.cloud.compute.v1.PlacementPolicy.HostAffinityRule
+	(*timestamppb.Timestamp)(nil),                  // 28: google.protobuf.Timestamp
+	(MaintenancePolicy)(0),                         // 29: yandex.cloud.compute.v1.MaintenancePolicy
+	(*durationpb.Duration)(nil),                    // 30: google.protobuf.Duration
+	(*HardwareGeneration)(nil),                     // 31: yandex.cloud.compute.v1.HardwareGeneration
+	(*Application)(nil),                            // 32: yandex.cloud.compute.v1.Application
+	(*KMSKey)(nil),                                 // 33: yandex.cloud.compute.v1.KMSKey
 }
 var file_yandex_cloud_compute_v1_instance_proto_depIdxs = []int32{
-	27, // 0: yandex.cloud.compute.v1.Instance.created_at:type_name -> google.protobuf.Timestamp
-	24, // 1: yandex.cloud.compute.v1.Instance.labels:type_name -> yandex.cloud.compute.v1.Instance.LabelsEntry
+	28, // 0: yandex.cloud.compute.v1.Instance.created_at:type_name -> google.protobuf.Timestamp
+	25, // 1: yandex.cloud.compute.v1.Instance.labels:type_name -> yandex.cloud.compute.v1.Instance.LabelsEntry
 	9,  // 2: yandex.cloud.compute.v1.Instance.resources:type_name -> yandex.cloud.compute.v1.Resources
 	2,  // 3: yandex.cloud.compute.v1.Instance.status:type_name -> yandex.cloud.compute.v1.Instance.Status
-	25, // 4: yandex.cloud.compute.v1.Instance.metadata:type_name -> yandex.cloud.compute.v1.Instance.MetadataEntry
+	26, // 4: yandex.cloud.compute.v1.Instance.metadata:type_name -> yandex.cloud.compute.v1.Instance.MetadataEntry
 	10, // 5: yandex.cloud.compute.v1.Instance.boot_disk:type_name -> yandex.cloud.compute.v1.AttachedDisk
 	10, // 6: yandex.cloud.compute.v1.Instance.secondary_disks:type_name -> yandex.cloud.compute.v1.AttachedDisk
 	14, // 7: yandex.cloud.compute.v1.Instance.network_interfaces:type_name -> yandex.cloud.compute.v1.NetworkInterface
-	18, // 8: yandex.cloud.compute.v1.Instance.scheduling_policy:type_name -> yandex.cloud.compute.v1.SchedulingPolicy
-	19, // 9: yandex.cloud.compute.v1.Instance.network_settings:type_name -> yandex.cloud.compute.v1.NetworkSettings
-	20, // 10: yandex.cloud.compute.v1.Instance.placement_policy:type_name -> yandex.cloud.compute.v1.PlacementPolicy
+	19, // 8: yandex.cloud.compute.v1.Instance.scheduling_policy:type_name -> yandex.cloud.compute.v1.SchedulingPolicy
+	20, // 9: yandex.cloud.compute.v1.Instance.network_settings:type_name -> yandex.cloud.compute.v1.NetworkSettings
+	21, // 10: yandex.cloud.compute.v1.Instance.placement_policy:type_name -> yandex.cloud.compute.v1.PlacementPolicy
 	13, // 11: yandex.cloud.compute.v1.Instance.filesystems:type_name -> yandex.cloud.compute.v1.AttachedFilesystem
 	11, // 12: yandex.cloud.compute.v1.Instance.local_disks:type_name -> yandex.cloud.compute.v1.AttachedLocalDisk
-	21, // 13: yandex.cloud.compute.v1.Instance.gpu_settings:type_name -> yandex.cloud.compute.v1.GpuSettings
-	28, // 14: yandex.cloud.compute.v1.Instance.maintenance_policy:type_name -> yandex.cloud.compute.v1.MaintenancePolicy
-	29, // 15: yandex.cloud.compute.v1.Instance.maintenance_grace_period:type_name -> google.protobuf.Duration
-	22, // 16: yandex.cloud.compute.v1.Instance.metadata_options:type_name -> yandex.cloud.compute.v1.MetadataOptions
-	23, // 17: yandex.cloud.compute.v1.Instance.serial_port_settings:type_name -> yandex.cloud.compute.v1.SerialPortSettings
-	30, // 18: yandex.cloud.compute.v1.Instance.hardware_generation:type_name -> yandex.cloud.compute.v1.HardwareGeneration
-	31, // 19: yandex.cloud.compute.v1.Instance.application:type_name -> yandex.cloud.compute.v1.Application
+	22, // 13: yandex.cloud.compute.v1.Instance.gpu_settings:type_name -> yandex.cloud.compute.v1.GpuSettings
+	29, // 14: yandex.cloud.compute.v1.Instance.maintenance_policy:type_name -> yandex.cloud.compute.v1.MaintenancePolicy
+	30, // 15: yandex.cloud.compute.v1.Instance.maintenance_grace_period:type_name -> google.protobuf.Duration
+	23, // 16: yandex.cloud.compute.v1.Instance.metadata_options:type_name -> yandex.cloud.compute.v1.MetadataOptions
+	24, // 17: yandex.cloud.compute.v1.Instance.serial_port_settings:type_name -> yandex.cloud.compute.v1.SerialPortSettings
+	31, // 18: yandex.cloud.compute.v1.Instance.hardware_generation:type_name -> yandex.cloud.compute.v1.HardwareGeneration
+	32, // 19: yandex.cloud.compute.v1.Instance.application:type_name -> yandex.cloud.compute.v1.Application
 	3,  // 20: yandex.cloud.compute.v1.AttachedDisk.mode:type_name -> yandex.cloud.compute.v1.AttachedDisk.Mode
 	12, // 21: yandex.cloud.compute.v1.AttachedLocalDisk.physical_local_disk:type_name -> yandex.cloud.compute.v1.PhysicalLocalDisk
-	32, // 22: yandex.cloud.compute.v1.PhysicalLocalDisk.kms_key:type_name -> yandex.cloud.compute.v1.KMSKey
+	33, // 22: yandex.cloud.compute.v1.PhysicalLocalDisk.kms_key:type_name -> yandex.cloud.compute.v1.KMSKey
 	4,  // 23: yandex.cloud.compute.v1.AttachedFilesystem.mode:type_name -> yandex.cloud.compute.v1.AttachedFilesystem.Mode
 	15, // 24: yandex.cloud.compute.v1.NetworkInterface.primary_v4_address:type_name -> yandex.cloud.compute.v1.PrimaryAddress
 	15, // 25: yandex.cloud.compute.v1.NetworkInterface.primary_v6_address:type_name -> yandex.cloud.compute.v1.PrimaryAddress
 	16, // 26: yandex.cloud.compute.v1.PrimaryAddress.one_to_one_nat:type_name -> yandex.cloud.compute.v1.OneToOneNat
 	17, // 27: yandex.cloud.compute.v1.PrimaryAddress.dns_records:type_name -> yandex.cloud.compute.v1.DnsRecord
-	0,  // 28: yandex.cloud.compute.v1.OneToOneNat.ip_version:type_name -> yandex.cloud.compute.v1.IpVersion
-	17, // 29: yandex.cloud.compute.v1.OneToOneNat.dns_records:type_name -> yandex.cloud.compute.v1.DnsRecord
-	5,  // 30: yandex.cloud.compute.v1.NetworkSettings.type:type_name -> yandex.cloud.compute.v1.NetworkSettings.Type
-	26, // 31: yandex.cloud.compute.v1.PlacementPolicy.host_affinity_rules:type_name -> yandex.cloud.compute.v1.PlacementPolicy.HostAffinityRule
-	1,  // 32: yandex.cloud.compute.v1.MetadataOptions.gce_http_endpoint:type_name -> yandex.cloud.compute.v1.MetadataOption
-	1,  // 33: yandex.cloud.compute.v1.MetadataOptions.aws_v1_http_endpoint:type_name -> yandex.cloud.compute.v1.MetadataOption
-	1,  // 34: yandex.cloud.compute.v1.MetadataOptions.gce_http_token:type_name -> yandex.cloud.compute.v1.MetadataOption
-	1,  // 35: yandex.cloud.compute.v1.MetadataOptions.aws_v1_http_token:type_name -> yandex.cloud.compute.v1.MetadataOption
-	1,  // 36: yandex.cloud.compute.v1.MetadataOptions.aws_v2_http_endpoint:type_name -> yandex.cloud.compute.v1.MetadataOption
-	1,  // 37: yandex.cloud.compute.v1.MetadataOptions.aws_v2_http_token:type_name -> yandex.cloud.compute.v1.MetadataOption
-	7,  // 38: yandex.cloud.compute.v1.SerialPortSettings.ssh_authorization:type_name -> yandex.cloud.compute.v1.SerialPortSettings.SSHAuthorization
-	6,  // 39: yandex.cloud.compute.v1.PlacementPolicy.HostAffinityRule.op:type_name -> yandex.cloud.compute.v1.PlacementPolicy.HostAffinityRule.Operator
-	40, // [40:40] is the sub-list for method output_type
-	40, // [40:40] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	18, // 28: yandex.cloud.compute.v1.PrimaryAddress.delegated_prefixes:type_name -> yandex.cloud.compute.v1.IpamCidr
+	0,  // 29: yandex.cloud.compute.v1.OneToOneNat.ip_version:type_name -> yandex.cloud.compute.v1.IpVersion
+	17, // 30: yandex.cloud.compute.v1.OneToOneNat.dns_records:type_name -> yandex.cloud.compute.v1.DnsRecord
+	5,  // 31: yandex.cloud.compute.v1.NetworkSettings.type:type_name -> yandex.cloud.compute.v1.NetworkSettings.Type
+	27, // 32: yandex.cloud.compute.v1.PlacementPolicy.host_affinity_rules:type_name -> yandex.cloud.compute.v1.PlacementPolicy.HostAffinityRule
+	1,  // 33: yandex.cloud.compute.v1.MetadataOptions.gce_http_endpoint:type_name -> yandex.cloud.compute.v1.MetadataOption
+	1,  // 34: yandex.cloud.compute.v1.MetadataOptions.aws_v1_http_endpoint:type_name -> yandex.cloud.compute.v1.MetadataOption
+	1,  // 35: yandex.cloud.compute.v1.MetadataOptions.gce_http_token:type_name -> yandex.cloud.compute.v1.MetadataOption
+	1,  // 36: yandex.cloud.compute.v1.MetadataOptions.aws_v1_http_token:type_name -> yandex.cloud.compute.v1.MetadataOption
+	1,  // 37: yandex.cloud.compute.v1.MetadataOptions.aws_v2_http_endpoint:type_name -> yandex.cloud.compute.v1.MetadataOption
+	1,  // 38: yandex.cloud.compute.v1.MetadataOptions.aws_v2_http_token:type_name -> yandex.cloud.compute.v1.MetadataOption
+	7,  // 39: yandex.cloud.compute.v1.SerialPortSettings.ssh_authorization:type_name -> yandex.cloud.compute.v1.SerialPortSettings.SSHAuthorization
+	6,  // 40: yandex.cloud.compute.v1.PlacementPolicy.HostAffinityRule.op:type_name -> yandex.cloud.compute.v1.PlacementPolicy.HostAffinityRule.Operator
+	41, // [41:41] is the sub-list for method output_type
+	41, // [41:41] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_compute_v1_instance_proto_init() }
@@ -2101,7 +2172,7 @@ func file_yandex_cloud_compute_v1_instance_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_compute_v1_instance_proto_rawDesc), len(file_yandex_cloud_compute_v1_instance_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   19,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

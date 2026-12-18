@@ -4,8 +4,8 @@ package clickhousesdk
 import (
 	"context"
 
-	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type MlModelClientIterator interface {
 }
 
 type mlModelServiceListInternal struct {
-	ListMlModelsResponse *clickhouse.ListMlModelsResponse
+	*clickhouse.ListMlModelsResponse
 }
 
 func (r mlModelServiceListInternal) Items() []*clickhouse.MlModel {
 	return r.ListMlModelsResponse.MlModels
-}
-func (r mlModelServiceListInternal) GetNextPageToken() string {
-	return r.ListMlModelsResponse.GetNextPageToken()
 }
 
 func (c mlModelClient) Iterator(ctx context.Context, req *clickhouse.ListMlModelsRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListMlModelsRequest, *clickhouse.MlModel] {
@@ -32,5 +29,5 @@ func (c mlModelClient) Iterator(ctx context.Context, req *clickhouse.ListMlModel
 				return nil, err
 			}
 			return mlModelServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

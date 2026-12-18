@@ -4,8 +4,8 @@ package workflowssdk
 import (
 	"context"
 
-	workflows "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/workflows/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	workflows "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/workflows/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )

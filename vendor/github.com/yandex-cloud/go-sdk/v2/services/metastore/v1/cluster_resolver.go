@@ -4,8 +4,8 @@ package metastoresdk
 import (
 	"context"
 
-	metastore "github.com/yandex-cloud/go-genproto/yandex/cloud/metastore/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	metastore "github.com/yandex-cloud/go-genproto/yandex/cloud/metastore/v1"
 )
 
 type clusterResolver struct {

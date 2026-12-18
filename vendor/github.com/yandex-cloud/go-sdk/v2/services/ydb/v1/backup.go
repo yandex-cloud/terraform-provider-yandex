@@ -4,11 +4,11 @@ package ydbsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	ydb "github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -72,7 +72,8 @@ type BackupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupDeleteOperation) Metadata() *ydb.DeleteBackupMetadata {
-	return o.Operation.Metadata().(*ydb.DeleteBackupMetadata)
+	metadata, _ := o.Operation.Metadata().(*ydb.DeleteBackupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -108,7 +109,8 @@ func (c backupClient) Delete(ctx context.Context, in *ydb.DeleteBackupRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*ydb.DeleteBackupMetadata).GetBackupId()
+			typed, _ := metadata.(*ydb.DeleteBackupMetadata)
+			return typed.GetBackupId()
 		},
 		MetadataType: (*ydb.DeleteBackupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -135,7 +137,8 @@ type BackupSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -169,7 +172,11 @@ func (c backupClient) SetAccessBindings(ctx context.Context, in *access.SetAcces
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -186,7 +193,8 @@ type BackupUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -220,7 +228,11 @@ func (c backupClient) UpdateAccessBindings(ctx context.Context, in *access.Updat
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

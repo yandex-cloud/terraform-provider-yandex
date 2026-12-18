@@ -4,10 +4,10 @@ package cloudregistrysdk
 import (
 	"context"
 
-	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -46,7 +46,8 @@ type LifecyclePolicyCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LifecyclePolicyCreateOperation) Metadata() *cloudregistry.CreateLifecyclePolicyMetadata {
-	return o.Operation.Metadata().(*cloudregistry.CreateLifecyclePolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.CreateLifecyclePolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -97,7 +98,8 @@ type LifecyclePolicyUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LifecyclePolicyUpdateOperation) Metadata() *cloudregistry.UpdateLifecyclePolicyMetadata {
-	return o.Operation.Metadata().(*cloudregistry.UpdateLifecyclePolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.UpdateLifecyclePolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -148,7 +150,8 @@ type LifecyclePolicyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LifecyclePolicyDeleteOperation) Metadata() *cloudregistry.DeleteLifecyclePolicyMetadata {
-	return o.Operation.Metadata().(*cloudregistry.DeleteLifecyclePolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.DeleteLifecyclePolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -226,7 +229,8 @@ type LifecyclePolicyDryRunOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *LifecyclePolicyDryRunOperation) Metadata() *cloudregistry.DryRunLifecyclePolicyMetadata {
-	return o.Operation.Metadata().(*cloudregistry.DryRunLifecyclePolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.DryRunLifecyclePolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

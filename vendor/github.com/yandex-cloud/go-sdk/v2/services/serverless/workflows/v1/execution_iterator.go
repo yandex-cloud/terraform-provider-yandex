@@ -4,8 +4,8 @@ package workflowssdk
 import (
 	"context"
 
-	workflows "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/workflows/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	workflows "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/workflows/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ExecutionClientIterator interface {
 }
 
 type executionServiceListInternal struct {
-	ListExecutionsResponse *workflows.ListExecutionsResponse
+	*workflows.ListExecutionsResponse
 }
 
 func (r executionServiceListInternal) Items() []*workflows.ExecutionPreview {
 	return r.ListExecutionsResponse.Executions
-}
-func (r executionServiceListInternal) GetNextPageToken() string {
-	return r.ListExecutionsResponse.GetNextPageToken()
 }
 
 func (c executionClient) Iterator(ctx context.Context, req *workflows.ListExecutionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*workflows.ListExecutionsRequest, *workflows.ExecutionPreview] {
@@ -32,5 +29,5 @@ func (c executionClient) Iterator(ctx context.Context, req *workflows.ListExecut
 				return nil, err
 			}
 			return executionServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

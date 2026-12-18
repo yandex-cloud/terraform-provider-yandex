@@ -4,8 +4,8 @@ package iamsdk
 import (
 	"context"
 
-	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 )
 
 type oAuthClientResolver struct {

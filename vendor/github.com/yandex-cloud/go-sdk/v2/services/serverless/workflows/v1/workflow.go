@@ -4,11 +4,11 @@ package workflowssdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	workflows "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/workflows/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -47,7 +47,8 @@ type WorkflowCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *WorkflowCreateOperation) Metadata() *workflows.CreateWorkflowMetadata {
-	return o.Operation.Metadata().(*workflows.CreateWorkflowMetadata)
+	metadata, _ := o.Operation.Metadata().(*workflows.CreateWorkflowMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -83,7 +84,8 @@ func (c workflowClient) Create(ctx context.Context, in *workflows.CreateWorkflow
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*workflows.CreateWorkflowMetadata).GetWorkflowId()
+			typed, _ := metadata.(*workflows.CreateWorkflowMetadata)
+			return typed.GetWorkflowId()
 		},
 		MetadataType: (*workflows.CreateWorkflowMetadata)(nil),
 		ResponseType: (*workflows.Workflow)(nil),
@@ -101,7 +103,8 @@ type WorkflowUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *WorkflowUpdateOperation) Metadata() *workflows.UpdateWorkflowMetadata {
-	return o.Operation.Metadata().(*workflows.UpdateWorkflowMetadata)
+	metadata, _ := o.Operation.Metadata().(*workflows.UpdateWorkflowMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -137,7 +140,8 @@ func (c workflowClient) Update(ctx context.Context, in *workflows.UpdateWorkflow
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*workflows.UpdateWorkflowMetadata).GetWorkflowId()
+			typed, _ := metadata.(*workflows.UpdateWorkflowMetadata)
+			return typed.GetWorkflowId()
 		},
 		MetadataType: (*workflows.UpdateWorkflowMetadata)(nil),
 		ResponseType: (*workflows.Workflow)(nil),
@@ -164,7 +168,8 @@ type WorkflowDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *WorkflowDeleteOperation) Metadata() *workflows.DeleteWorkflowMetadata {
-	return o.Operation.Metadata().(*workflows.DeleteWorkflowMetadata)
+	metadata, _ := o.Operation.Metadata().(*workflows.DeleteWorkflowMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -200,7 +205,8 @@ func (c workflowClient) Delete(ctx context.Context, in *workflows.DeleteWorkflow
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*workflows.DeleteWorkflowMetadata).GetWorkflowId()
+			typed, _ := metadata.(*workflows.DeleteWorkflowMetadata)
+			return typed.GetWorkflowId()
 		},
 		MetadataType: (*workflows.DeleteWorkflowMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -245,7 +251,8 @@ type WorkflowSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *WorkflowSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -279,7 +286,11 @@ func (c workflowClient) SetAccessBindings(ctx context.Context, in *access.SetAcc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -296,7 +307,8 @@ type WorkflowUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *WorkflowUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -330,7 +342,11 @@ func (c workflowClient) UpdateAccessBindings(ctx context.Context, in *access.Upd
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

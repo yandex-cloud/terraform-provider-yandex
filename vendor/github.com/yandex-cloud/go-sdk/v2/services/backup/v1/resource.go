@@ -4,10 +4,10 @@ package backupsdk
 import (
 	"context"
 
-	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -62,7 +62,8 @@ type ResourceDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ResourceDeleteOperation) Metadata() *backup.DeleteResourceMetadata {
-	return o.Operation.Metadata().(*backup.DeleteResourceMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.DeleteResourceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -131,7 +132,8 @@ type ResourceCreateDirectoryOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ResourceCreateDirectoryOperation) Metadata() *backup.CreateDirectoryMetadata {
-	return o.Operation.Metadata().(*backup.CreateDirectoryMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.CreateDirectoryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

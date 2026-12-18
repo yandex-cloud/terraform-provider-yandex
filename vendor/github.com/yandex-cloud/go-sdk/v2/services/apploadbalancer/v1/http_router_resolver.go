@@ -4,8 +4,8 @@ package apploadbalancersdk
 import (
 	"context"
 
-	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 )
 
 type httpRouterResolver struct {

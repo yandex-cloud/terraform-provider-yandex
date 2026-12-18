@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -76,7 +76,8 @@ type ImageCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ImageCreateOperation) Metadata() *compute.CreateImageMetadata {
-	return o.Operation.Metadata().(*compute.CreateImageMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.CreateImageMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -112,7 +113,8 @@ func (c imageClient) Create(ctx context.Context, in *compute.CreateImageRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.CreateImageMetadata).GetImageId()
+			typed, _ := metadata.(*compute.CreateImageMetadata)
+			return typed.GetImageId()
 		},
 		MetadataType: (*compute.CreateImageMetadata)(nil),
 		ResponseType: (*compute.Image)(nil),
@@ -130,7 +132,8 @@ type ImageUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ImageUpdateOperation) Metadata() *compute.UpdateImageMetadata {
-	return o.Operation.Metadata().(*compute.UpdateImageMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateImageMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -166,7 +169,8 @@ func (c imageClient) Update(ctx context.Context, in *compute.UpdateImageRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateImageMetadata).GetImageId()
+			typed, _ := metadata.(*compute.UpdateImageMetadata)
+			return typed.GetImageId()
 		},
 		MetadataType: (*compute.UpdateImageMetadata)(nil),
 		ResponseType: (*compute.Image)(nil),
@@ -184,7 +188,8 @@ type ImageDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ImageDeleteOperation) Metadata() *compute.DeleteImageMetadata {
-	return o.Operation.Metadata().(*compute.DeleteImageMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DeleteImageMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -220,7 +225,8 @@ func (c imageClient) Delete(ctx context.Context, in *compute.DeleteImageRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DeleteImageMetadata).GetImageId()
+			typed, _ := metadata.(*compute.DeleteImageMetadata)
+			return typed.GetImageId()
 		},
 		MetadataType: (*compute.DeleteImageMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -238,7 +244,8 @@ type ImageExportOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ImageExportOperation) Metadata() *compute.ExportImageMetadata {
-	return o.Operation.Metadata().(*compute.ExportImageMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.ExportImageMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -274,7 +281,8 @@ func (c imageClient) Export(ctx context.Context, in *compute.ExportImageRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.ExportImageMetadata).GetImageId()
+			typed, _ := metadata.(*compute.ExportImageMetadata)
+			return typed.GetImageId()
 		},
 		MetadataType: (*compute.ExportImageMetadata)(nil),
 		ResponseType: (*compute.ExportResponse)(nil),
@@ -310,7 +318,8 @@ type ImageSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ImageSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -344,7 +353,11 @@ func (c imageClient) SetAccessBindings(ctx context.Context, in *access.SetAccess
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -361,7 +374,8 @@ type ImageUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ImageUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -395,7 +409,11 @@ func (c imageClient) UpdateAccessBindings(ctx context.Context, in *access.Update
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

@@ -4,8 +4,8 @@ package clickhousesdk
 import (
 	"context"
 
-	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type UserClientIterator interface {
 }
 
 type userServiceListInternal struct {
-	ListUsersResponse *clickhouse.ListUsersResponse
+	*clickhouse.ListUsersResponse
 }
 
 func (r userServiceListInternal) Items() []*clickhouse.User { return r.ListUsersResponse.Users }
-func (r userServiceListInternal) GetNextPageToken() string {
-	return r.ListUsersResponse.GetNextPageToken()
-}
 
 func (c userClient) Iterator(ctx context.Context, req *clickhouse.ListUsersRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListUsersRequest, *clickhouse.User] {
 	return iterator.NewIterator[*clickhouse.ListUsersRequest, *clickhouse.User](ctx, req,
@@ -30,5 +27,5 @@ func (c userClient) Iterator(ctx context.Context, req *clickhouse.ListUsersReque
 				return nil, err
 			}
 			return userServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

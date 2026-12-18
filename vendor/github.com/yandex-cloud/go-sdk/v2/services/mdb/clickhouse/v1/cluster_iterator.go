@@ -4,11 +4,11 @@ package clickhousesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	config "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1/config"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -25,14 +25,11 @@ type ClusterClientIterator interface {
 }
 
 type clusterServiceListInternal struct {
-	ListClustersResponse *clickhouse.ListClustersResponse
+	*clickhouse.ListClustersResponse
 }
 
 func (r clusterServiceListInternal) Items() []*clickhouse.Cluster {
 	return r.ListClustersResponse.Clusters
-}
-func (r clusterServiceListInternal) GetNextPageToken() string {
-	return r.ListClustersResponse.GetNextPageToken()
 }
 
 func (c clusterClient) Iterator(ctx context.Context, req *clickhouse.ListClustersRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListClustersRequest, *clickhouse.Cluster] {
@@ -43,18 +40,15 @@ func (c clusterClient) Iterator(ctx context.Context, req *clickhouse.ListCluster
 				return nil, err
 			}
 			return clusterServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListLogsInternal struct {
-	ListClusterLogsResponse *clickhouse.ListClusterLogsResponse
+	*clickhouse.ListClusterLogsResponse
 }
 
 func (r clusterServiceListLogsInternal) Items() []*clickhouse.LogRecord {
 	return r.ListClusterLogsResponse.Logs
-}
-func (r clusterServiceListLogsInternal) GetNextPageToken() string {
-	return r.ListClusterLogsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) LogsIterator(ctx context.Context, req *clickhouse.ListClusterLogsRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListClusterLogsRequest, *clickhouse.LogRecord] {
@@ -65,18 +59,15 @@ func (c clusterClient) LogsIterator(ctx context.Context, req *clickhouse.ListClu
 				return nil, err
 			}
 			return clusterServiceListLogsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListOperationsInternal struct {
-	ListClusterOperationsResponse *clickhouse.ListClusterOperationsResponse
+	*clickhouse.ListClusterOperationsResponse
 }
 
 func (r clusterServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListClusterOperationsResponse.Operations
-}
-func (r clusterServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListClusterOperationsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) OperationsIterator(ctx context.Context, req *clickhouse.ListClusterOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListClusterOperationsRequest, *operation.Operation] {
@@ -87,18 +78,15 @@ func (c clusterClient) OperationsIterator(ctx context.Context, req *clickhouse.L
 				return nil, err
 			}
 			return clusterServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListBackupsInternal struct {
-	ListClusterBackupsResponse *clickhouse.ListClusterBackupsResponse
+	*clickhouse.ListClusterBackupsResponse
 }
 
 func (r clusterServiceListBackupsInternal) Items() []*clickhouse.Backup {
 	return r.ListClusterBackupsResponse.Backups
-}
-func (r clusterServiceListBackupsInternal) GetNextPageToken() string {
-	return r.ListClusterBackupsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) BackupsIterator(ctx context.Context, req *clickhouse.ListClusterBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListClusterBackupsRequest, *clickhouse.Backup] {
@@ -109,18 +97,15 @@ func (c clusterClient) BackupsIterator(ctx context.Context, req *clickhouse.List
 				return nil, err
 			}
 			return clusterServiceListBackupsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListHostsInternal struct {
-	ListClusterHostsResponse *clickhouse.ListClusterHostsResponse
+	*clickhouse.ListClusterHostsResponse
 }
 
 func (r clusterServiceListHostsInternal) Items() []*clickhouse.Host {
 	return r.ListClusterHostsResponse.Hosts
-}
-func (r clusterServiceListHostsInternal) GetNextPageToken() string {
-	return r.ListClusterHostsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) HostsIterator(ctx context.Context, req *clickhouse.ListClusterHostsRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListClusterHostsRequest, *clickhouse.Host] {
@@ -131,18 +116,15 @@ func (c clusterClient) HostsIterator(ctx context.Context, req *clickhouse.ListCl
 				return nil, err
 			}
 			return clusterServiceListHostsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListShardsInternal struct {
-	ListClusterShardsResponse *clickhouse.ListClusterShardsResponse
+	*clickhouse.ListClusterShardsResponse
 }
 
 func (r clusterServiceListShardsInternal) Items() []*clickhouse.Shard {
 	return r.ListClusterShardsResponse.Shards
-}
-func (r clusterServiceListShardsInternal) GetNextPageToken() string {
-	return r.ListClusterShardsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) ShardsIterator(ctx context.Context, req *clickhouse.ListClusterShardsRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListClusterShardsRequest, *clickhouse.Shard] {
@@ -153,18 +135,15 @@ func (c clusterClient) ShardsIterator(ctx context.Context, req *clickhouse.ListC
 				return nil, err
 			}
 			return clusterServiceListShardsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListShardGroupsInternal struct {
-	ListClusterShardGroupsResponse *clickhouse.ListClusterShardGroupsResponse
+	*clickhouse.ListClusterShardGroupsResponse
 }
 
 func (r clusterServiceListShardGroupsInternal) Items() []*clickhouse.ShardGroup {
 	return r.ListClusterShardGroupsResponse.ShardGroups
-}
-func (r clusterServiceListShardGroupsInternal) GetNextPageToken() string {
-	return r.ListClusterShardGroupsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) ShardGroupsIterator(ctx context.Context, req *clickhouse.ListClusterShardGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListClusterShardGroupsRequest, *clickhouse.ShardGroup] {
@@ -175,18 +154,15 @@ func (c clusterClient) ShardGroupsIterator(ctx context.Context, req *clickhouse.
 				return nil, err
 			}
 			return clusterServiceListShardGroupsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListExternalDictionariesInternal struct {
-	ListClusterExternalDictionariesResponse *clickhouse.ListClusterExternalDictionariesResponse
+	*clickhouse.ListClusterExternalDictionariesResponse
 }
 
 func (r clusterServiceListExternalDictionariesInternal) Items() []*config.ClickhouseConfig_ExternalDictionary {
 	return r.ListClusterExternalDictionariesResponse.ExternalDictionaries
-}
-func (r clusterServiceListExternalDictionariesInternal) GetNextPageToken() string {
-	return r.ListClusterExternalDictionariesResponse.GetNextPageToken()
 }
 
 func (c clusterClient) ExternalDictionariesIterator(ctx context.Context, req *clickhouse.ListClusterExternalDictionariesRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListClusterExternalDictionariesRequest, *config.ClickhouseConfig_ExternalDictionary] {
@@ -197,18 +173,15 @@ func (c clusterClient) ExternalDictionariesIterator(ctx context.Context, req *cl
 				return nil, err
 			}
 			return clusterServiceListExternalDictionariesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r clusterServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r clusterServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -219,5 +192,5 @@ func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.L
 				return nil, err
 			}
 			return clusterServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

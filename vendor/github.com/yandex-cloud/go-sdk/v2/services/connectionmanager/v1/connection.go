@@ -4,10 +4,10 @@ package connectionmanagersdk
 import (
 	"context"
 
-	connectionmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/connectionmanager/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	connectionmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/connectionmanager/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -71,7 +71,8 @@ type ConnectionCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectionCreateOperation) Metadata() *connectionmanager.CreateConnectionMetadata {
-	return o.Operation.Metadata().(*connectionmanager.CreateConnectionMetadata)
+	metadata, _ := o.Operation.Metadata().(*connectionmanager.CreateConnectionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -107,7 +108,8 @@ func (c connectionClient) Create(ctx context.Context, in *connectionmanager.Crea
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*connectionmanager.CreateConnectionMetadata).GetConnectionId()
+			typed, _ := metadata.(*connectionmanager.CreateConnectionMetadata)
+			return typed.GetConnectionId()
 		},
 		MetadataType: (*connectionmanager.CreateConnectionMetadata)(nil),
 		ResponseType: (*connectionmanager.Connection)(nil),
@@ -125,7 +127,8 @@ type ConnectionUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectionUpdateOperation) Metadata() *connectionmanager.UpdateConnectionMetadata {
-	return o.Operation.Metadata().(*connectionmanager.UpdateConnectionMetadata)
+	metadata, _ := o.Operation.Metadata().(*connectionmanager.UpdateConnectionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +164,8 @@ func (c connectionClient) Update(ctx context.Context, in *connectionmanager.Upda
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*connectionmanager.UpdateConnectionMetadata).GetConnectionId()
+			typed, _ := metadata.(*connectionmanager.UpdateConnectionMetadata)
+			return typed.GetConnectionId()
 		},
 		MetadataType: (*connectionmanager.UpdateConnectionMetadata)(nil),
 		ResponseType: (*connectionmanager.Connection)(nil),
@@ -179,7 +183,8 @@ type ConnectionDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectionDeleteOperation) Metadata() *connectionmanager.DeleteConnectionMetadata {
-	return o.Operation.Metadata().(*connectionmanager.DeleteConnectionMetadata)
+	metadata, _ := o.Operation.Metadata().(*connectionmanager.DeleteConnectionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

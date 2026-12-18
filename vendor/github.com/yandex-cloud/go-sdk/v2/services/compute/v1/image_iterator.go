@@ -4,10 +4,10 @@ package computesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,13 +18,10 @@ type ImageClientIterator interface {
 }
 
 type imageServiceListInternal struct {
-	ListImagesResponse *compute.ListImagesResponse
+	*compute.ListImagesResponse
 }
 
 func (r imageServiceListInternal) Items() []*compute.Image { return r.ListImagesResponse.Images }
-func (r imageServiceListInternal) GetNextPageToken() string {
-	return r.ListImagesResponse.GetNextPageToken()
-}
 
 func (c imageClient) Iterator(ctx context.Context, req *compute.ListImagesRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListImagesRequest, *compute.Image] {
 	return iterator.NewIterator[*compute.ListImagesRequest, *compute.Image](ctx, req,
@@ -34,18 +31,15 @@ func (c imageClient) Iterator(ctx context.Context, req *compute.ListImagesReques
 				return nil, err
 			}
 			return imageServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type imageServiceListOperationsInternal struct {
-	ListImageOperationsResponse *compute.ListImageOperationsResponse
+	*compute.ListImageOperationsResponse
 }
 
 func (r imageServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListImageOperationsResponse.Operations
-}
-func (r imageServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListImageOperationsResponse.GetNextPageToken()
 }
 
 func (c imageClient) OperationsIterator(ctx context.Context, req *compute.ListImageOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListImageOperationsRequest, *operation.Operation] {
@@ -56,18 +50,15 @@ func (c imageClient) OperationsIterator(ctx context.Context, req *compute.ListIm
 				return nil, err
 			}
 			return imageServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type imageServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r imageServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r imageServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c imageClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -78,5 +69,5 @@ func (c imageClient) AccessBindingsIterator(ctx context.Context, req *access.Lis
 				return nil, err
 			}
 			return imageServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

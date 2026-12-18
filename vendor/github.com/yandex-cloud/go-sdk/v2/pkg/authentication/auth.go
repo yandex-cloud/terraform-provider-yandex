@@ -8,7 +8,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 
-	iampb "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"github.com/yandex-cloud/go-sdk/v2/credentials"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/endpoints"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/errors"
@@ -16,6 +15,7 @@ import (
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport/middleware/grpcdebug"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport/middleware/requestid"
 	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
+	iampb "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 )
 
 // Authenticator provides methods for generating IAM tokens for an authenticated entity or service account.

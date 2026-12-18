@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -65,7 +65,8 @@ type ReservedInstancePoolCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ReservedInstancePoolCreateOperation) Metadata() *compute.CreateReservedInstancePoolMetadata {
-	return o.Operation.Metadata().(*compute.CreateReservedInstancePoolMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.CreateReservedInstancePoolMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -101,7 +102,8 @@ func (c reservedInstancePoolClient) Create(ctx context.Context, in *compute.Crea
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.CreateReservedInstancePoolMetadata).GetReservedInstancePoolId()
+			typed, _ := metadata.(*compute.CreateReservedInstancePoolMetadata)
+			return typed.GetReservedInstancePoolId()
 		},
 		MetadataType: (*compute.CreateReservedInstancePoolMetadata)(nil),
 		ResponseType: (*compute.ReservedInstancePool)(nil),
@@ -119,7 +121,8 @@ type ReservedInstancePoolUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ReservedInstancePoolUpdateOperation) Metadata() *compute.UpdateReservedInstancePoolMetadata {
-	return o.Operation.Metadata().(*compute.UpdateReservedInstancePoolMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateReservedInstancePoolMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -155,7 +158,8 @@ func (c reservedInstancePoolClient) Update(ctx context.Context, in *compute.Upda
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateReservedInstancePoolMetadata).GetReservedInstancePoolId()
+			typed, _ := metadata.(*compute.UpdateReservedInstancePoolMetadata)
+			return typed.GetReservedInstancePoolId()
 		},
 		MetadataType: (*compute.UpdateReservedInstancePoolMetadata)(nil),
 		ResponseType: (*compute.ReservedInstancePool)(nil),
@@ -173,7 +177,8 @@ type ReservedInstancePoolDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ReservedInstancePoolDeleteOperation) Metadata() *compute.DeleteReservedInstancePoolMetadata {
-	return o.Operation.Metadata().(*compute.DeleteReservedInstancePoolMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DeleteReservedInstancePoolMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -209,7 +214,8 @@ func (c reservedInstancePoolClient) Delete(ctx context.Context, in *compute.Dele
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DeleteReservedInstancePoolMetadata).GetReservedInstancePoolId()
+			typed, _ := metadata.(*compute.DeleteReservedInstancePoolMetadata)
+			return typed.GetReservedInstancePoolId()
 		},
 		MetadataType: (*compute.DeleteReservedInstancePoolMetadata)(nil),
 		ResponseType: (*compute.DeleteReservedInstancePoolResponse)(nil),
@@ -254,7 +260,8 @@ type ReservedInstancePoolSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ReservedInstancePoolSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -288,7 +295,11 @@ func (c reservedInstancePoolClient) SetAccessBindings(ctx context.Context, in *a
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -305,7 +316,8 @@ type ReservedInstancePoolUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ReservedInstancePoolUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -339,7 +351,11 @@ func (c reservedInstancePoolClient) UpdateAccessBindings(ctx context.Context, in
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

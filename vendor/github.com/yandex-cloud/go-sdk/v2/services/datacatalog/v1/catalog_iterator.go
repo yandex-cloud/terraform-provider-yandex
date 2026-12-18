@@ -4,8 +4,8 @@ package datacatalogsdk
 import (
 	"context"
 
-	datacatalog "github.com/yandex-cloud/go-genproto/yandex/cloud/datacatalog/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	datacatalog "github.com/yandex-cloud/go-genproto/yandex/cloud/datacatalog/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type CatalogClientIterator interface {
 }
 
 type catalogServiceListCatalogsInternal struct {
-	ListCatalogsResponse *datacatalog.ListCatalogsResponse
+	*datacatalog.ListCatalogsResponse
 }
 
 func (r catalogServiceListCatalogsInternal) Items() []*datacatalog.Catalog {
 	return r.ListCatalogsResponse.Catalogs
-}
-func (r catalogServiceListCatalogsInternal) GetNextPageToken() string {
-	return r.ListCatalogsResponse.GetNextPageToken()
 }
 
 func (c catalogClient) CatalogsIterator(ctx context.Context, req *datacatalog.ListCatalogsRequest, opts ...grpc.CallOption) *iterator.Iterator[*datacatalog.ListCatalogsRequest, *datacatalog.Catalog] {
@@ -32,5 +29,5 @@ func (c catalogClient) CatalogsIterator(ctx context.Context, req *datacatalog.Li
 				return nil, err
 			}
 			return catalogServiceListCatalogsInternal{resp}, nil
-		}, opts...)
+		})
 }

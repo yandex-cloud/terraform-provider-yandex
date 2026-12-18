@@ -4,9 +4,9 @@ package apploadbalancersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type TargetGroupClientIterator interface {
 }
 
 type targetGroupServiceListInternal struct {
-	ListTargetGroupsResponse *apploadbalancer.ListTargetGroupsResponse
+	*apploadbalancer.ListTargetGroupsResponse
 }
 
 func (r targetGroupServiceListInternal) Items() []*apploadbalancer.TargetGroup {
 	return r.ListTargetGroupsResponse.TargetGroups
-}
-func (r targetGroupServiceListInternal) GetNextPageToken() string {
-	return r.ListTargetGroupsResponse.GetNextPageToken()
 }
 
 func (c targetGroupClient) Iterator(ctx context.Context, req *apploadbalancer.ListTargetGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*apploadbalancer.ListTargetGroupsRequest, *apploadbalancer.TargetGroup] {
@@ -34,18 +31,15 @@ func (c targetGroupClient) Iterator(ctx context.Context, req *apploadbalancer.Li
 				return nil, err
 			}
 			return targetGroupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type targetGroupServiceListOperationsInternal struct {
-	ListTargetGroupOperationsResponse *apploadbalancer.ListTargetGroupOperationsResponse
+	*apploadbalancer.ListTargetGroupOperationsResponse
 }
 
 func (r targetGroupServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListTargetGroupOperationsResponse.Operations
-}
-func (r targetGroupServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListTargetGroupOperationsResponse.GetNextPageToken()
 }
 
 func (c targetGroupClient) OperationsIterator(ctx context.Context, req *apploadbalancer.ListTargetGroupOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*apploadbalancer.ListTargetGroupOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c targetGroupClient) OperationsIterator(ctx context.Context, req *apploadb
 				return nil, err
 			}
 			return targetGroupServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

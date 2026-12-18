@@ -4,12 +4,13 @@ package asymmetricencryptionsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	asymmetricencryption "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricencryption"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
+	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
@@ -46,7 +47,8 @@ type AsymmetricEncryptionKeyCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AsymmetricEncryptionKeyCreateOperation) Metadata() *asymmetricencryption.CreateAsymmetricEncryptionKeyMetadata {
-	return o.Operation.Metadata().(*asymmetricencryption.CreateAsymmetricEncryptionKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*asymmetricencryption.CreateAsymmetricEncryptionKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -115,7 +117,8 @@ type AsymmetricEncryptionKeyUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AsymmetricEncryptionKeyUpdateOperation) Metadata() *asymmetricencryption.UpdateAsymmetricEncryptionKeyMetadata {
-	return o.Operation.Metadata().(*asymmetricencryption.UpdateAsymmetricEncryptionKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*asymmetricencryption.UpdateAsymmetricEncryptionKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -166,7 +169,8 @@ type AsymmetricEncryptionKeyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AsymmetricEncryptionKeyDeleteOperation) Metadata() *asymmetricencryption.DeleteAsymmetricEncryptionKeyMetadata {
-	return o.Operation.Metadata().(*asymmetricencryption.DeleteAsymmetricEncryptionKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*asymmetricencryption.DeleteAsymmetricEncryptionKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -235,7 +239,8 @@ type AsymmetricEncryptionKeySetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AsymmetricEncryptionKeySetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -269,7 +274,11 @@ func (c asymmetricEncryptionKeyClient) SetAccessBindings(ctx context.Context, in
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -286,7 +295,8 @@ type AsymmetricEncryptionKeyUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AsymmetricEncryptionKeyUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -320,7 +330,11 @@ func (c asymmetricEncryptionKeyClient) UpdateAccessBindings(ctx context.Context,
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

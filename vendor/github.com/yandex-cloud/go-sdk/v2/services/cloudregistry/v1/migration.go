@@ -4,10 +4,10 @@ package cloudregistrysdk
 import (
 	"context"
 
-	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -43,7 +43,8 @@ type MigrationStartCloudOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MigrationStartCloudOperation) Metadata() *cloudregistry.StartCloudMigrationMetadata {
-	return o.Operation.Metadata().(*cloudregistry.StartCloudMigrationMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.StartCloudMigrationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -94,7 +95,8 @@ type MigrationStartFolderOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MigrationStartFolderOperation) Metadata() *cloudregistry.StartFolderMigrationMetadata {
-	return o.Operation.Metadata().(*cloudregistry.StartFolderMigrationMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.StartFolderMigrationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -163,7 +165,8 @@ type MigrationToggleRegistryRedirectsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MigrationToggleRegistryRedirectsOperation) Metadata() *cloudregistry.ToggleRegistryRedirectsMetadata {
-	return o.Operation.Metadata().(*cloudregistry.ToggleRegistryRedirectsMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.ToggleRegistryRedirectsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -214,7 +217,8 @@ type MigrationToggleFolderRedirectsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MigrationToggleFolderRedirectsOperation) Metadata() *cloudregistry.ToggleFolderRedirectsMetadata {
-	return o.Operation.Metadata().(*cloudregistry.ToggleFolderRedirectsMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.ToggleFolderRedirectsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -265,7 +269,8 @@ type MigrationToggleCloudRedirectsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MigrationToggleCloudRedirectsOperation) Metadata() *cloudregistry.ToggleCloudRedirectsMetadata {
-	return o.Operation.Metadata().(*cloudregistry.ToggleCloudRedirectsMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.ToggleCloudRedirectsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

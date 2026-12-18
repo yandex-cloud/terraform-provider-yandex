@@ -1,4 +1,0 @@
-kind: BUG FIXES
-body: 'postgresql: prevent yandex_mdb_postgresql_cluster from requesting failover
-  to the previous master when host_master_name is omitted.'
-time: 2026-12-16T17:15:52.245351+03:00

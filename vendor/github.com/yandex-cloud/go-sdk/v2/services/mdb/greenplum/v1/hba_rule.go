@@ -4,10 +4,10 @@ package greenplumsdk
 import (
 	"context"
 
-	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -60,7 +60,8 @@ type HBARuleCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HBARuleCreateOperation) Metadata() *greenplum.HBARulesMetadata {
-	return o.Operation.Metadata().(*greenplum.HBARulesMetadata)
+	metadata, _ := o.Operation.Metadata().(*greenplum.HBARulesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -111,7 +112,8 @@ type HBARuleUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HBARuleUpdateOperation) Metadata() *greenplum.HBARulesMetadata {
-	return o.Operation.Metadata().(*greenplum.HBARulesMetadata)
+	metadata, _ := o.Operation.Metadata().(*greenplum.HBARulesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -162,7 +164,8 @@ type HBARuleDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HBARuleDeleteOperation) Metadata() *greenplum.HBARulesMetadata {
-	return o.Operation.Metadata().(*greenplum.HBARulesMetadata)
+	metadata, _ := o.Operation.Metadata().(*greenplum.HBARulesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -213,7 +216,8 @@ type HBARuleBatchUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *HBARuleBatchUpdateOperation) Metadata() *greenplum.HBARulesMetadata {
-	return o.Operation.Metadata().(*greenplum.HBARulesMetadata)
+	metadata, _ := o.Operation.Metadata().(*greenplum.HBARulesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

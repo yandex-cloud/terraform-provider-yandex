@@ -4,8 +4,8 @@ package ydbsdk
 import (
 	"context"
 
-	ydb "github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	ydb "github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type StorageTypeClientIterator interface {
 }
 
 type storageTypeServiceListInternal struct {
-	ListStorageTypesResponse *ydb.ListStorageTypesResponse
+	*ydb.ListStorageTypesResponse
 }
 
 func (r storageTypeServiceListInternal) Items() []*ydb.StorageType {
 	return r.ListStorageTypesResponse.StorageTypes
-}
-func (r storageTypeServiceListInternal) GetNextPageToken() string {
-	return r.ListStorageTypesResponse.GetNextPageToken()
 }
 
 func (c storageTypeClient) Iterator(ctx context.Context, req *ydb.ListStorageTypesRequest, opts ...grpc.CallOption) *iterator.Iterator[*ydb.ListStorageTypesRequest, *ydb.StorageType] {
@@ -32,5 +29,5 @@ func (c storageTypeClient) Iterator(ctx context.Context, req *ydb.ListStorageTyp
 				return nil, err
 			}
 			return storageTypeServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

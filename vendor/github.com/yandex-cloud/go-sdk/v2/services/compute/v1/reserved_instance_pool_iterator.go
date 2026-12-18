@@ -4,10 +4,10 @@ package computesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,14 +19,11 @@ type ReservedInstancePoolClientIterator interface {
 }
 
 type reservedInstancePoolServiceListInternal struct {
-	ListReservedInstancePoolsResponse *compute.ListReservedInstancePoolsResponse
+	*compute.ListReservedInstancePoolsResponse
 }
 
 func (r reservedInstancePoolServiceListInternal) Items() []*compute.ReservedInstancePool {
 	return r.ListReservedInstancePoolsResponse.ReservedInstancePools
-}
-func (r reservedInstancePoolServiceListInternal) GetNextPageToken() string {
-	return r.ListReservedInstancePoolsResponse.GetNextPageToken()
 }
 
 func (c reservedInstancePoolClient) Iterator(ctx context.Context, req *compute.ListReservedInstancePoolsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListReservedInstancePoolsRequest, *compute.ReservedInstancePool] {
@@ -37,18 +34,15 @@ func (c reservedInstancePoolClient) Iterator(ctx context.Context, req *compute.L
 				return nil, err
 			}
 			return reservedInstancePoolServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type reservedInstancePoolServiceListOperationsInternal struct {
-	ListReservedInstancePoolOperationsResponse *compute.ListReservedInstancePoolOperationsResponse
+	*compute.ListReservedInstancePoolOperationsResponse
 }
 
 func (r reservedInstancePoolServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListReservedInstancePoolOperationsResponse.Operations
-}
-func (r reservedInstancePoolServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListReservedInstancePoolOperationsResponse.GetNextPageToken()
 }
 
 func (c reservedInstancePoolClient) OperationsIterator(ctx context.Context, req *compute.ListReservedInstancePoolOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListReservedInstancePoolOperationsRequest, *operation.Operation] {
@@ -59,18 +53,15 @@ func (c reservedInstancePoolClient) OperationsIterator(ctx context.Context, req 
 				return nil, err
 			}
 			return reservedInstancePoolServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type reservedInstancePoolServiceListInstancesInternal struct {
-	ListReservedInstancePoolInstancesResponse *compute.ListReservedInstancePoolInstancesResponse
+	*compute.ListReservedInstancePoolInstancesResponse
 }
 
 func (r reservedInstancePoolServiceListInstancesInternal) Items() []*compute.Instance {
 	return r.ListReservedInstancePoolInstancesResponse.Instances
-}
-func (r reservedInstancePoolServiceListInstancesInternal) GetNextPageToken() string {
-	return r.ListReservedInstancePoolInstancesResponse.GetNextPageToken()
 }
 
 func (c reservedInstancePoolClient) InstancesIterator(ctx context.Context, req *compute.ListReservedInstancePoolInstancesRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListReservedInstancePoolInstancesRequest, *compute.Instance] {
@@ -81,18 +72,15 @@ func (c reservedInstancePoolClient) InstancesIterator(ctx context.Context, req *
 				return nil, err
 			}
 			return reservedInstancePoolServiceListInstancesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type reservedInstancePoolServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r reservedInstancePoolServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r reservedInstancePoolServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c reservedInstancePoolClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -103,5 +91,5 @@ func (c reservedInstancePoolClient) AccessBindingsIterator(ctx context.Context, 
 				return nil, err
 			}
 			return reservedInstancePoolServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

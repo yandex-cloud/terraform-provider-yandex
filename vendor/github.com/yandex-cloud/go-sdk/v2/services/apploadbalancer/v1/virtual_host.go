@@ -4,10 +4,10 @@ package apploadbalancersdk
 import (
 	"context"
 
-	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -61,7 +61,8 @@ type VirtualHostCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *VirtualHostCreateOperation) Metadata() *apploadbalancer.CreateVirtualHostMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.CreateVirtualHostMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.CreateVirtualHostMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -112,7 +113,8 @@ type VirtualHostUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *VirtualHostUpdateOperation) Metadata() *apploadbalancer.UpdateVirtualHostMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.UpdateVirtualHostMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.UpdateVirtualHostMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -163,7 +165,8 @@ type VirtualHostDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *VirtualHostDeleteOperation) Metadata() *apploadbalancer.DeleteVirtualHostMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.DeleteVirtualHostMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.DeleteVirtualHostMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -214,7 +217,8 @@ type VirtualHostRemoveRouteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *VirtualHostRemoveRouteOperation) Metadata() *apploadbalancer.RemoveRouteMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.RemoveRouteMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.RemoveRouteMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -265,7 +269,8 @@ type VirtualHostUpdateRouteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *VirtualHostUpdateRouteOperation) Metadata() *apploadbalancer.UpdateRouteMetadata {
-	return o.Operation.Metadata().(*apploadbalancer.UpdateRouteMetadata)
+	metadata, _ := o.Operation.Metadata().(*apploadbalancer.UpdateRouteMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

@@ -4,8 +4,8 @@ package organizationmanagersdk
 import (
 	"context"
 
-	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type GroupMappingClientIterator interface {
 }
 
 type groupMappingServiceListItemsInternal struct {
-	ListGroupMappingItemsResponse *organizationmanager.ListGroupMappingItemsResponse
+	*organizationmanager.ListGroupMappingItemsResponse
 }
 
 func (r groupMappingServiceListItemsInternal) Items() []*organizationmanager.GroupMappingItem {
 	return r.ListGroupMappingItemsResponse.GroupMappingItems
-}
-func (r groupMappingServiceListItemsInternal) GetNextPageToken() string {
-	return r.ListGroupMappingItemsResponse.GetNextPageToken()
 }
 
 func (c groupMappingClient) ItemsIterator(ctx context.Context, req *organizationmanager.ListGroupMappingItemsRequest, opts ...grpc.CallOption) *iterator.Iterator[*organizationmanager.ListGroupMappingItemsRequest, *organizationmanager.GroupMappingItem] {
@@ -32,5 +29,5 @@ func (c groupMappingClient) ItemsIterator(ctx context.Context, req *organization
 				return nil, err
 			}
 			return groupMappingServiceListItemsInternal{resp}, nil
-		}, opts...)
+		})
 }

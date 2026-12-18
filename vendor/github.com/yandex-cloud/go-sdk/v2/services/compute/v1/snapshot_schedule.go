@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -61,7 +61,8 @@ type SnapshotScheduleCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotScheduleCreateOperation) Metadata() *compute.CreateSnapshotScheduleMetadata {
-	return o.Operation.Metadata().(*compute.CreateSnapshotScheduleMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.CreateSnapshotScheduleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -97,7 +98,8 @@ func (c snapshotScheduleClient) Create(ctx context.Context, in *compute.CreateSn
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.CreateSnapshotScheduleMetadata).GetSnapshotScheduleId()
+			typed, _ := metadata.(*compute.CreateSnapshotScheduleMetadata)
+			return typed.GetSnapshotScheduleId()
 		},
 		MetadataType: (*compute.CreateSnapshotScheduleMetadata)(nil),
 		ResponseType: (*compute.SnapshotSchedule)(nil),
@@ -115,7 +117,8 @@ type SnapshotScheduleUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotScheduleUpdateOperation) Metadata() *compute.UpdateSnapshotScheduleMetadata {
-	return o.Operation.Metadata().(*compute.UpdateSnapshotScheduleMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateSnapshotScheduleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -151,7 +154,8 @@ func (c snapshotScheduleClient) Update(ctx context.Context, in *compute.UpdateSn
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateSnapshotScheduleMetadata).GetSnapshotScheduleId()
+			typed, _ := metadata.(*compute.UpdateSnapshotScheduleMetadata)
+			return typed.GetSnapshotScheduleId()
 		},
 		MetadataType: (*compute.UpdateSnapshotScheduleMetadata)(nil),
 		ResponseType: (*compute.SnapshotSchedule)(nil),
@@ -169,7 +173,8 @@ type SnapshotScheduleDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotScheduleDeleteOperation) Metadata() *compute.DeleteSnapshotScheduleMetadata {
-	return o.Operation.Metadata().(*compute.DeleteSnapshotScheduleMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DeleteSnapshotScheduleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -205,7 +210,8 @@ func (c snapshotScheduleClient) Delete(ctx context.Context, in *compute.DeleteSn
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DeleteSnapshotScheduleMetadata).GetSnapshotScheduleId()
+			typed, _ := metadata.(*compute.DeleteSnapshotScheduleMetadata)
+			return typed.GetSnapshotScheduleId()
 		},
 		MetadataType: (*compute.DeleteSnapshotScheduleMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -223,7 +229,8 @@ type SnapshotScheduleUpdateDisksOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotScheduleUpdateDisksOperation) Metadata() *compute.UpdateSnapshotScheduleDisksMetadata {
-	return o.Operation.Metadata().(*compute.UpdateSnapshotScheduleDisksMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateSnapshotScheduleDisksMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -259,7 +266,8 @@ func (c snapshotScheduleClient) UpdateDisks(ctx context.Context, in *compute.Upd
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateSnapshotScheduleDisksMetadata).GetSnapshotScheduleId()
+			typed, _ := metadata.(*compute.UpdateSnapshotScheduleDisksMetadata)
+			return typed.GetSnapshotScheduleId()
 		},
 		MetadataType: (*compute.UpdateSnapshotScheduleDisksMetadata)(nil),
 		ResponseType: (*compute.SnapshotSchedule)(nil),
@@ -277,7 +285,8 @@ type SnapshotScheduleDisableOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotScheduleDisableOperation) Metadata() *compute.DisableSnapshotScheduleMetadata {
-	return o.Operation.Metadata().(*compute.DisableSnapshotScheduleMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DisableSnapshotScheduleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -313,7 +322,8 @@ func (c snapshotScheduleClient) Disable(ctx context.Context, in *compute.Disable
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DisableSnapshotScheduleMetadata).GetSnapshotScheduleId()
+			typed, _ := metadata.(*compute.DisableSnapshotScheduleMetadata)
+			return typed.GetSnapshotScheduleId()
 		},
 		MetadataType: (*compute.DisableSnapshotScheduleMetadata)(nil),
 		ResponseType: (*compute.SnapshotSchedule)(nil),
@@ -331,7 +341,8 @@ type SnapshotScheduleEnableOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotScheduleEnableOperation) Metadata() *compute.EnableSnapshotScheduleMetadata {
-	return o.Operation.Metadata().(*compute.EnableSnapshotScheduleMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.EnableSnapshotScheduleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -367,7 +378,8 @@ func (c snapshotScheduleClient) Enable(ctx context.Context, in *compute.EnableSn
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.EnableSnapshotScheduleMetadata).GetSnapshotScheduleId()
+			typed, _ := metadata.(*compute.EnableSnapshotScheduleMetadata)
+			return typed.GetSnapshotScheduleId()
 		},
 		MetadataType: (*compute.EnableSnapshotScheduleMetadata)(nil),
 		ResponseType: (*compute.SnapshotSchedule)(nil),
@@ -430,7 +442,8 @@ type SnapshotScheduleSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotScheduleSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -464,7 +477,11 @@ func (c snapshotScheduleClient) SetAccessBindings(ctx context.Context, in *acces
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -481,7 +498,8 @@ type SnapshotScheduleUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotScheduleUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -515,7 +533,11 @@ func (c snapshotScheduleClient) UpdateAccessBindings(ctx context.Context, in *ac
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

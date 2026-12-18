@@ -4,11 +4,11 @@ package dnssdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -71,7 +71,8 @@ type DnsZoneCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsZoneCreateOperation) Metadata() *dns.CreateDnsZoneMetadata {
-	return o.Operation.Metadata().(*dns.CreateDnsZoneMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.CreateDnsZoneMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -107,7 +108,8 @@ func (c dnsZoneClient) Create(ctx context.Context, in *dns.CreateDnsZoneRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.CreateDnsZoneMetadata).GetDnsZoneId()
+			typed, _ := metadata.(*dns.CreateDnsZoneMetadata)
+			return typed.GetDnsZoneId()
 		},
 		MetadataType: (*dns.CreateDnsZoneMetadata)(nil),
 		ResponseType: (*dns.DnsZone)(nil),
@@ -125,7 +127,8 @@ type DnsZoneUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsZoneUpdateOperation) Metadata() *dns.UpdateDnsZoneMetadata {
-	return o.Operation.Metadata().(*dns.UpdateDnsZoneMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.UpdateDnsZoneMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +164,8 @@ func (c dnsZoneClient) Update(ctx context.Context, in *dns.UpdateDnsZoneRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.UpdateDnsZoneMetadata).GetDnsZoneId()
+			typed, _ := metadata.(*dns.UpdateDnsZoneMetadata)
+			return typed.GetDnsZoneId()
 		},
 		MetadataType: (*dns.UpdateDnsZoneMetadata)(nil),
 		ResponseType: (*dns.DnsZone)(nil),
@@ -179,7 +183,8 @@ type DnsZoneMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsZoneMoveOperation) Metadata() *dns.MoveDnsZoneMetadata {
-	return o.Operation.Metadata().(*dns.MoveDnsZoneMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.MoveDnsZoneMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -215,7 +220,8 @@ func (c dnsZoneClient) Move(ctx context.Context, in *dns.MoveDnsZoneRequest, opt
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.MoveDnsZoneMetadata).GetDnsZoneId()
+			typed, _ := metadata.(*dns.MoveDnsZoneMetadata)
+			return typed.GetDnsZoneId()
 		},
 		MetadataType: (*dns.MoveDnsZoneMetadata)(nil),
 		ResponseType: (*dns.DnsZone)(nil),
@@ -233,7 +239,8 @@ type DnsZoneDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsZoneDeleteOperation) Metadata() *dns.DeleteDnsZoneMetadata {
-	return o.Operation.Metadata().(*dns.DeleteDnsZoneMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.DeleteDnsZoneMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -269,7 +276,8 @@ func (c dnsZoneClient) Delete(ctx context.Context, in *dns.DeleteDnsZoneRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.DeleteDnsZoneMetadata).GetDnsZoneId()
+			typed, _ := metadata.(*dns.DeleteDnsZoneMetadata)
+			return typed.GetDnsZoneId()
 		},
 		MetadataType: (*dns.DeleteDnsZoneMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -305,7 +313,8 @@ type DnsZoneUpdateRecordSetsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsZoneUpdateRecordSetsOperation) Metadata() *dns.UpdateRecordSetsMetadata {
-	return o.Operation.Metadata().(*dns.UpdateRecordSetsMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.UpdateRecordSetsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -356,7 +365,8 @@ type DnsZoneUpsertRecordSetsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsZoneUpsertRecordSetsOperation) Metadata() *dns.UpsertRecordSetsMetadata {
-	return o.Operation.Metadata().(*dns.UpsertRecordSetsMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.UpsertRecordSetsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -425,7 +435,8 @@ type DnsZoneSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsZoneSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -459,7 +470,11 @@ func (c dnsZoneClient) SetAccessBindings(ctx context.Context, in *access.SetAcce
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -476,7 +491,8 @@ type DnsZoneUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsZoneUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -510,7 +526,11 @@ func (c dnsZoneClient) UpdateAccessBindings(ctx context.Context, in *access.Upda
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -527,7 +547,8 @@ type DnsZoneUpdatePrivateNetworksOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsZoneUpdatePrivateNetworksOperation) Metadata() *dns.UpdateDnsZonePrivateNetworksMetadata {
-	return o.Operation.Metadata().(*dns.UpdateDnsZonePrivateNetworksMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.UpdateDnsZonePrivateNetworksMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -563,7 +584,8 @@ func (c dnsZoneClient) UpdatePrivateNetworks(ctx context.Context, in *dns.Update
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.UpdateDnsZonePrivateNetworksMetadata).GetDnsZoneId()
+			typed, _ := metadata.(*dns.UpdateDnsZonePrivateNetworksMetadata)
+			return typed.GetDnsZoneId()
 		},
 		MetadataType: (*dns.UpdateDnsZonePrivateNetworksMetadata)(nil),
 		ResponseType: (*dns.DnsZone)(nil),

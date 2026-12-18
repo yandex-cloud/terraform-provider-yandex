@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -66,7 +66,8 @@ type PlacementGroupCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PlacementGroupCreateOperation) Metadata() *compute.CreatePlacementGroupMetadata {
-	return o.Operation.Metadata().(*compute.CreatePlacementGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.CreatePlacementGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -102,7 +103,8 @@ func (c placementGroupClient) Create(ctx context.Context, in *compute.CreatePlac
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.CreatePlacementGroupMetadata).GetPlacementGroupId()
+			typed, _ := metadata.(*compute.CreatePlacementGroupMetadata)
+			return typed.GetPlacementGroupId()
 		},
 		MetadataType: (*compute.CreatePlacementGroupMetadata)(nil),
 		ResponseType: (*compute.PlacementGroup)(nil),
@@ -120,7 +122,8 @@ type PlacementGroupUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PlacementGroupUpdateOperation) Metadata() *compute.UpdatePlacementGroupMetadata {
-	return o.Operation.Metadata().(*compute.UpdatePlacementGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdatePlacementGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -156,7 +159,8 @@ func (c placementGroupClient) Update(ctx context.Context, in *compute.UpdatePlac
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdatePlacementGroupMetadata).GetPlacementGroupId()
+			typed, _ := metadata.(*compute.UpdatePlacementGroupMetadata)
+			return typed.GetPlacementGroupId()
 		},
 		MetadataType: (*compute.UpdatePlacementGroupMetadata)(nil),
 		ResponseType: (*compute.PlacementGroup)(nil),
@@ -174,7 +178,8 @@ type PlacementGroupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PlacementGroupDeleteOperation) Metadata() *compute.DeletePlacementGroupMetadata {
-	return o.Operation.Metadata().(*compute.DeletePlacementGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DeletePlacementGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -210,7 +215,8 @@ func (c placementGroupClient) Delete(ctx context.Context, in *compute.DeletePlac
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DeletePlacementGroupMetadata).GetPlacementGroupId()
+			typed, _ := metadata.(*compute.DeletePlacementGroupMetadata)
+			return typed.GetPlacementGroupId()
 		},
 		MetadataType: (*compute.DeletePlacementGroupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -255,7 +261,8 @@ type PlacementGroupSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PlacementGroupSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -289,7 +296,11 @@ func (c placementGroupClient) SetAccessBindings(ctx context.Context, in *access.
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -306,7 +317,8 @@ type PlacementGroupUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PlacementGroupUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -340,7 +352,11 @@ func (c placementGroupClient) UpdateAccessBindings(ctx context.Context, in *acce
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

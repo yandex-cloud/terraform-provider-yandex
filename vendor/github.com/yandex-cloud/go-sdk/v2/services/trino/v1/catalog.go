@@ -4,10 +4,10 @@ package trinosdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	trino "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	trino "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -61,7 +61,8 @@ type CatalogCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CatalogCreateOperation) Metadata() *trino.CreateCatalogMetadata {
-	return o.Operation.Metadata().(*trino.CreateCatalogMetadata)
+	metadata, _ := o.Operation.Metadata().(*trino.CreateCatalogMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -97,7 +98,8 @@ func (c catalogClient) Create(ctx context.Context, in *trino.CreateCatalogReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*trino.CreateCatalogMetadata).GetCatalogId()
+			typed, _ := metadata.(*trino.CreateCatalogMetadata)
+			return typed.GetCatalogId()
 		},
 		MetadataType: (*trino.CreateCatalogMetadata)(nil),
 		ResponseType: (*trino.Catalog)(nil),
@@ -115,7 +117,8 @@ type CatalogUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CatalogUpdateOperation) Metadata() *trino.UpdateCatalogMetadata {
-	return o.Operation.Metadata().(*trino.UpdateCatalogMetadata)
+	metadata, _ := o.Operation.Metadata().(*trino.UpdateCatalogMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -151,7 +154,8 @@ func (c catalogClient) Update(ctx context.Context, in *trino.UpdateCatalogReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*trino.UpdateCatalogMetadata).GetCatalogId()
+			typed, _ := metadata.(*trino.UpdateCatalogMetadata)
+			return typed.GetCatalogId()
 		},
 		MetadataType: (*trino.UpdateCatalogMetadata)(nil),
 		ResponseType: (*trino.Catalog)(nil),
@@ -169,7 +173,8 @@ type CatalogSetOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CatalogSetOperation) Metadata() *trino.SetCatalogsMetadata {
-	return o.Operation.Metadata().(*trino.SetCatalogsMetadata)
+	metadata, _ := o.Operation.Metadata().(*trino.SetCatalogsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -220,7 +225,8 @@ type CatalogDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CatalogDeleteOperation) Metadata() *trino.DeleteCatalogMetadata {
-	return o.Operation.Metadata().(*trino.DeleteCatalogMetadata)
+	metadata, _ := o.Operation.Metadata().(*trino.DeleteCatalogMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -256,7 +262,8 @@ func (c catalogClient) Delete(ctx context.Context, in *trino.DeleteCatalogReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*trino.DeleteCatalogMetadata).GetCatalogId()
+			typed, _ := metadata.(*trino.DeleteCatalogMetadata)
+			return typed.GetCatalogId()
 		},
 		MetadataType: (*trino.DeleteCatalogMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

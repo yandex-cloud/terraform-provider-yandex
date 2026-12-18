@@ -4,8 +4,8 @@ package iamsdk
 import (
 	"context"
 
-	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type RefreshTokenClientIterator interface {
 }
 
 type refreshTokenServiceListInternal struct {
-	ListRefreshTokensResponse *iam.ListRefreshTokensResponse
+	*iam.ListRefreshTokensResponse
 }
 
 func (r refreshTokenServiceListInternal) Items() []*iam.RefreshToken {
 	return r.ListRefreshTokensResponse.RefreshTokens
-}
-func (r refreshTokenServiceListInternal) GetNextPageToken() string {
-	return r.ListRefreshTokensResponse.GetNextPageToken()
 }
 
 func (c refreshTokenClient) Iterator(ctx context.Context, req *iam.ListRefreshTokensRequest, opts ...grpc.CallOption) *iterator.Iterator[*iam.ListRefreshTokensRequest, *iam.RefreshToken] {
@@ -32,5 +29,5 @@ func (c refreshTokenClient) Iterator(ctx context.Context, req *iam.ListRefreshTo
 				return nil, err
 			}
 			return refreshTokenServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

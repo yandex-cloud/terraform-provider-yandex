@@ -4,11 +4,11 @@ package trinosdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	trino "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -67,7 +67,8 @@ type ClusterCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterCreateOperation) Metadata() *trino.CreateClusterMetadata {
-	return o.Operation.Metadata().(*trino.CreateClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*trino.CreateClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -103,7 +104,8 @@ func (c clusterClient) Create(ctx context.Context, in *trino.CreateClusterReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*trino.CreateClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*trino.CreateClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*trino.CreateClusterMetadata)(nil),
 		ResponseType: (*trino.Cluster)(nil),
@@ -121,7 +123,8 @@ type ClusterUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateOperation) Metadata() *trino.UpdateClusterMetadata {
-	return o.Operation.Metadata().(*trino.UpdateClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*trino.UpdateClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -157,7 +160,8 @@ func (c clusterClient) Update(ctx context.Context, in *trino.UpdateClusterReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*trino.UpdateClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*trino.UpdateClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*trino.UpdateClusterMetadata)(nil),
 		ResponseType: (*trino.Cluster)(nil),
@@ -175,7 +179,8 @@ type ClusterDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterDeleteOperation) Metadata() *trino.DeleteClusterMetadata {
-	return o.Operation.Metadata().(*trino.DeleteClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*trino.DeleteClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -211,7 +216,8 @@ func (c clusterClient) Delete(ctx context.Context, in *trino.DeleteClusterReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*trino.DeleteClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*trino.DeleteClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*trino.DeleteClusterMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -229,7 +235,8 @@ type ClusterStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterStartOperation) Metadata() *trino.StartClusterMetadata {
-	return o.Operation.Metadata().(*trino.StartClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*trino.StartClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -265,7 +272,8 @@ func (c clusterClient) Start(ctx context.Context, in *trino.StartClusterRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*trino.StartClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*trino.StartClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*trino.StartClusterMetadata)(nil),
 		ResponseType: (*trino.Cluster)(nil),
@@ -283,7 +291,8 @@ type ClusterStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterStopOperation) Metadata() *trino.StopClusterMetadata {
-	return o.Operation.Metadata().(*trino.StopClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*trino.StopClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -319,7 +328,8 @@ func (c clusterClient) Stop(ctx context.Context, in *trino.StopClusterRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*trino.StopClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*trino.StopClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*trino.StopClusterMetadata)(nil),
 		ResponseType: (*trino.Cluster)(nil),
@@ -355,7 +365,8 @@ type ClusterSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -389,7 +400,11 @@ func (c clusterClient) SetAccessBindings(ctx context.Context, in *access.SetAcce
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -406,7 +421,8 @@ type ClusterUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -440,7 +456,11 @@ func (c clusterClient) UpdateAccessBindings(ctx context.Context, in *access.Upda
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

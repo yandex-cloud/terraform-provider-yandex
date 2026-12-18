@@ -4,10 +4,10 @@ package apigatewaysdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	apigateway "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/apigateway/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type ApiGatewayClientIterator interface {
 }
 
 type apiGatewayServiceListInternal struct {
-	ListApiGatewayResponse *apigateway.ListApiGatewayResponse
+	*apigateway.ListApiGatewayResponse
 }
 
 func (r apiGatewayServiceListInternal) Items() []*apigateway.ApiGateway {
 	return r.ListApiGatewayResponse.ApiGateways
-}
-func (r apiGatewayServiceListInternal) GetNextPageToken() string {
-	return r.ListApiGatewayResponse.GetNextPageToken()
 }
 
 func (c apiGatewayClient) Iterator(ctx context.Context, req *apigateway.ListApiGatewayRequest, opts ...grpc.CallOption) *iterator.Iterator[*apigateway.ListApiGatewayRequest, *apigateway.ApiGateway] {
@@ -36,18 +33,15 @@ func (c apiGatewayClient) Iterator(ctx context.Context, req *apigateway.ListApiG
 				return nil, err
 			}
 			return apiGatewayServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type apiGatewayServiceListOperationsInternal struct {
-	ListOperationsResponse *apigateway.ListOperationsResponse
+	*apigateway.ListOperationsResponse
 }
 
 func (r apiGatewayServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListOperationsResponse.Operations
-}
-func (r apiGatewayServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListOperationsResponse.GetNextPageToken()
 }
 
 func (c apiGatewayClient) OperationsIterator(ctx context.Context, req *apigateway.ListOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*apigateway.ListOperationsRequest, *operation.Operation] {
@@ -58,18 +52,15 @@ func (c apiGatewayClient) OperationsIterator(ctx context.Context, req *apigatewa
 				return nil, err
 			}
 			return apiGatewayServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type apiGatewayServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r apiGatewayServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r apiGatewayServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c apiGatewayClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -80,5 +71,5 @@ func (c apiGatewayClient) AccessBindingsIterator(ctx context.Context, req *acces
 				return nil, err
 			}
 			return apiGatewayServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,10 +4,10 @@ package dataprocsdk
 import (
 	"context"
 
-	dataproc "github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	dataproc "github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type SubclusterCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SubclusterCreateOperation) Metadata() *dataproc.CreateSubclusterMetadata {
-	return o.Operation.Metadata().(*dataproc.CreateSubclusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*dataproc.CreateSubclusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -96,7 +97,8 @@ func (c subclusterClient) Create(ctx context.Context, in *dataproc.CreateSubclus
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dataproc.CreateSubclusterMetadata).GetSubclusterId()
+			typed, _ := metadata.(*dataproc.CreateSubclusterMetadata)
+			return typed.GetSubclusterId()
 		},
 		MetadataType: (*dataproc.CreateSubclusterMetadata)(nil),
 		ResponseType: (*dataproc.Subcluster)(nil),
@@ -114,7 +116,8 @@ type SubclusterUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SubclusterUpdateOperation) Metadata() *dataproc.UpdateSubclusterMetadata {
-	return o.Operation.Metadata().(*dataproc.UpdateSubclusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*dataproc.UpdateSubclusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c subclusterClient) Update(ctx context.Context, in *dataproc.UpdateSubclus
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dataproc.UpdateSubclusterMetadata).GetSubclusterId()
+			typed, _ := metadata.(*dataproc.UpdateSubclusterMetadata)
+			return typed.GetSubclusterId()
 		},
 		MetadataType: (*dataproc.UpdateSubclusterMetadata)(nil),
 		ResponseType: (*dataproc.Subcluster)(nil),
@@ -168,7 +172,8 @@ type SubclusterDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SubclusterDeleteOperation) Metadata() *dataproc.DeleteSubclusterMetadata {
-	return o.Operation.Metadata().(*dataproc.DeleteSubclusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*dataproc.DeleteSubclusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c subclusterClient) Delete(ctx context.Context, in *dataproc.DeleteSubclus
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dataproc.DeleteSubclusterMetadata).GetSubclusterId()
+			typed, _ := metadata.(*dataproc.DeleteSubclusterMetadata)
+			return typed.GetSubclusterId()
 		},
 		MetadataType: (*dataproc.DeleteSubclusterMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

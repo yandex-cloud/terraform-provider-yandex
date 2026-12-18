@@ -4,8 +4,8 @@ package policysdk
 import (
 	"context"
 
-	policy "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/policy"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	policy "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/policy"
 )
 
 type authenticationPolicyRuleResolver struct {

@@ -4,8 +4,8 @@ package iamsdk
 import (
 	"context"
 
-	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"google.golang.org/grpc"
 )
 
@@ -15,14 +15,11 @@ type OAuthClientClientIterator interface {
 }
 
 type oAuthClientServiceListInternal struct {
-	ListOAuthClientsResponse *iam.ListOAuthClientsResponse
+	*iam.ListOAuthClientsResponse
 }
 
 func (r oAuthClientServiceListInternal) Items() []*iam.OAuthClientListView {
 	return r.ListOAuthClientsResponse.OauthClients
-}
-func (r oAuthClientServiceListInternal) GetNextPageToken() string {
-	return r.ListOAuthClientsResponse.GetNextPageToken()
 }
 
 func (c oAuthClientClient) Iterator(ctx context.Context, req *iam.ListOAuthClientsRequest, opts ...grpc.CallOption) *iterator.Iterator[*iam.ListOAuthClientsRequest, *iam.OAuthClientListView] {
@@ -33,11 +30,11 @@ func (c oAuthClientClient) Iterator(ctx context.Context, req *iam.ListOAuthClien
 				return nil, err
 			}
 			return oAuthClientServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type oAuthClientServiceListProfilesInternal struct {
-	ListProfilesResponse *iam.ListProfilesResponse
+	*iam.ListProfilesResponse
 }
 
 func (r oAuthClientServiceListProfilesInternal) Items() []*iam.Profile {
@@ -52,5 +49,5 @@ func (c oAuthClientClient) ProfilesIterator(ctx context.Context, req *iam.ListPr
 				return nil, err
 			}
 			return oAuthClientServiceListProfilesInternal{resp}, nil
-		}, opts...)
+		})
 }

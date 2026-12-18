@@ -4,8 +4,8 @@ package organizationmanagersdk
 import (
 	"context"
 
-	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 )
 
 type organizationOperationsResolver struct {

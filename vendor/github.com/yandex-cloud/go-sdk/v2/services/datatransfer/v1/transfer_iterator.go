@@ -4,8 +4,8 @@ package datatransfersdk
 import (
 	"context"
 
-	datatransfer "github.com/yandex-cloud/go-genproto/yandex/cloud/datatransfer/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	datatransfer "github.com/yandex-cloud/go-genproto/yandex/cloud/datatransfer/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type TransferClientIterator interface {
 }
 
 type transferServiceListInternal struct {
-	ListTransfersResponse *datatransfer.ListTransfersResponse
+	*datatransfer.ListTransfersResponse
 }
 
 func (r transferServiceListInternal) Items() []*datatransfer.Transfer {
 	return r.ListTransfersResponse.Transfers
-}
-func (r transferServiceListInternal) GetNextPageToken() string {
-	return r.ListTransfersResponse.GetNextPageToken()
 }
 
 func (c transferClient) Iterator(ctx context.Context, req *datatransfer.ListTransfersRequest, opts ...grpc.CallOption) *iterator.Iterator[*datatransfer.ListTransfersRequest, *datatransfer.Transfer] {
@@ -32,5 +29,5 @@ func (c transferClient) Iterator(ctx context.Context, req *datatransfer.ListTran
 				return nil, err
 			}
 			return transferServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

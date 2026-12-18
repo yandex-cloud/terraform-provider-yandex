@@ -4,10 +4,10 @@ package k8ssdk
 import (
 	"context"
 
-	k8s "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	k8s "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -71,7 +71,8 @@ type NodeGroupCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NodeGroupCreateOperation) Metadata() *k8s.CreateNodeGroupMetadata {
-	return o.Operation.Metadata().(*k8s.CreateNodeGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*k8s.CreateNodeGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -107,7 +108,8 @@ func (c nodeGroupClient) Create(ctx context.Context, in *k8s.CreateNodeGroupRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*k8s.CreateNodeGroupMetadata).GetNodeGroupId()
+			typed, _ := metadata.(*k8s.CreateNodeGroupMetadata)
+			return typed.GetNodeGroupId()
 		},
 		MetadataType: (*k8s.CreateNodeGroupMetadata)(nil),
 		ResponseType: (*k8s.NodeGroup)(nil),
@@ -125,7 +127,8 @@ type NodeGroupUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NodeGroupUpdateOperation) Metadata() *k8s.UpdateNodeGroupMetadata {
-	return o.Operation.Metadata().(*k8s.UpdateNodeGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*k8s.UpdateNodeGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +164,8 @@ func (c nodeGroupClient) Update(ctx context.Context, in *k8s.UpdateNodeGroupRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*k8s.UpdateNodeGroupMetadata).GetNodeGroupId()
+			typed, _ := metadata.(*k8s.UpdateNodeGroupMetadata)
+			return typed.GetNodeGroupId()
 		},
 		MetadataType: (*k8s.UpdateNodeGroupMetadata)(nil),
 		ResponseType: (*k8s.NodeGroup)(nil),
@@ -179,7 +183,8 @@ type NodeGroupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NodeGroupDeleteOperation) Metadata() *k8s.DeleteNodeGroupMetadata {
-	return o.Operation.Metadata().(*k8s.DeleteNodeGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*k8s.DeleteNodeGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -215,7 +220,8 @@ func (c nodeGroupClient) Delete(ctx context.Context, in *k8s.DeleteNodeGroupRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*k8s.DeleteNodeGroupMetadata).GetNodeGroupId()
+			typed, _ := metadata.(*k8s.DeleteNodeGroupMetadata)
+			return typed.GetNodeGroupId()
 		},
 		MetadataType: (*k8s.DeleteNodeGroupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

@@ -4,8 +4,8 @@ package spqrsdk
 import (
 	"context"
 
-	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 )
 
 type databaseResolver struct {

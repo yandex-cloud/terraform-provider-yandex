@@ -4,10 +4,10 @@ package samlsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/saml"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,14 +19,11 @@ type FederationClientIterator interface {
 }
 
 type federationServiceListInternal struct {
-	ListFederationsResponse *saml.ListFederationsResponse
+	*saml.ListFederationsResponse
 }
 
 func (r federationServiceListInternal) Items() []*saml.Federation {
 	return r.ListFederationsResponse.Federations
-}
-func (r federationServiceListInternal) GetNextPageToken() string {
-	return r.ListFederationsResponse.GetNextPageToken()
 }
 
 func (c federationClient) Iterator(ctx context.Context, req *saml.ListFederationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*saml.ListFederationsRequest, *saml.Federation] {
@@ -37,18 +34,15 @@ func (c federationClient) Iterator(ctx context.Context, req *saml.ListFederation
 				return nil, err
 			}
 			return federationServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type federationServiceListUserAccountsInternal struct {
-	ListFederatedUserAccountsResponse *saml.ListFederatedUserAccountsResponse
+	*saml.ListFederatedUserAccountsResponse
 }
 
 func (r federationServiceListUserAccountsInternal) Items() []*organizationmanager.UserAccount {
 	return r.ListFederatedUserAccountsResponse.UserAccounts
-}
-func (r federationServiceListUserAccountsInternal) GetNextPageToken() string {
-	return r.ListFederatedUserAccountsResponse.GetNextPageToken()
 }
 
 func (c federationClient) UserAccountsIterator(ctx context.Context, req *saml.ListFederatedUserAccountsRequest, opts ...grpc.CallOption) *iterator.Iterator[*saml.ListFederatedUserAccountsRequest, *organizationmanager.UserAccount] {
@@ -59,18 +53,15 @@ func (c federationClient) UserAccountsIterator(ctx context.Context, req *saml.Li
 				return nil, err
 			}
 			return federationServiceListUserAccountsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type federationServiceListOperationsInternal struct {
-	ListFederationOperationsResponse *saml.ListFederationOperationsResponse
+	*saml.ListFederationOperationsResponse
 }
 
 func (r federationServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListFederationOperationsResponse.Operations
-}
-func (r federationServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListFederationOperationsResponse.GetNextPageToken()
 }
 
 func (c federationClient) OperationsIterator(ctx context.Context, req *saml.ListFederationOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*saml.ListFederationOperationsRequest, *operation.Operation] {
@@ -81,18 +72,15 @@ func (c federationClient) OperationsIterator(ctx context.Context, req *saml.List
 				return nil, err
 			}
 			return federationServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type federationServiceListDomainsInternal struct {
-	ListFederationDomainsResponse *saml.ListFederationDomainsResponse
+	*saml.ListFederationDomainsResponse
 }
 
 func (r federationServiceListDomainsInternal) Items() []*saml.Domain {
 	return r.ListFederationDomainsResponse.Domains
-}
-func (r federationServiceListDomainsInternal) GetNextPageToken() string {
-	return r.ListFederationDomainsResponse.GetNextPageToken()
 }
 
 func (c federationClient) DomainsIterator(ctx context.Context, req *saml.ListFederationDomainsRequest, opts ...grpc.CallOption) *iterator.Iterator[*saml.ListFederationDomainsRequest, *saml.Domain] {
@@ -103,5 +91,5 @@ func (c federationClient) DomainsIterator(ctx context.Context, req *saml.ListFed
 				return nil, err
 			}
 			return federationServiceListDomainsInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,10 +4,10 @@ package smartwebsecuritysdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	smartwebsecurity "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	smartwebsecurity "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type SecurityProfileCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecurityProfileCreateOperation) Metadata() *smartwebsecurity.CreateSecurityProfileMetadata {
-	return o.Operation.Metadata().(*smartwebsecurity.CreateSecurityProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*smartwebsecurity.CreateSecurityProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -96,7 +97,8 @@ func (c securityProfileClient) Create(ctx context.Context, in *smartwebsecurity.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*smartwebsecurity.CreateSecurityProfileMetadata).GetSecurityProfileId()
+			typed, _ := metadata.(*smartwebsecurity.CreateSecurityProfileMetadata)
+			return typed.GetSecurityProfileId()
 		},
 		MetadataType: (*smartwebsecurity.CreateSecurityProfileMetadata)(nil),
 		ResponseType: (*smartwebsecurity.SecurityProfile)(nil),
@@ -114,7 +116,8 @@ type SecurityProfileUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecurityProfileUpdateOperation) Metadata() *smartwebsecurity.UpdateSecurityProfileMetadata {
-	return o.Operation.Metadata().(*smartwebsecurity.UpdateSecurityProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*smartwebsecurity.UpdateSecurityProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c securityProfileClient) Update(ctx context.Context, in *smartwebsecurity.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*smartwebsecurity.UpdateSecurityProfileMetadata).GetSecurityProfileId()
+			typed, _ := metadata.(*smartwebsecurity.UpdateSecurityProfileMetadata)
+			return typed.GetSecurityProfileId()
 		},
 		MetadataType: (*smartwebsecurity.UpdateSecurityProfileMetadata)(nil),
 		ResponseType: (*smartwebsecurity.SecurityProfile)(nil),
@@ -168,7 +172,8 @@ type SecurityProfileDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecurityProfileDeleteOperation) Metadata() *smartwebsecurity.DeleteSecurityProfileMetadata {
-	return o.Operation.Metadata().(*smartwebsecurity.DeleteSecurityProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*smartwebsecurity.DeleteSecurityProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c securityProfileClient) Delete(ctx context.Context, in *smartwebsecurity.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*smartwebsecurity.DeleteSecurityProfileMetadata).GetSecurityProfileId()
+			typed, _ := metadata.(*smartwebsecurity.DeleteSecurityProfileMetadata)
+			return typed.GetSecurityProfileId()
 		},
 		MetadataType: (*smartwebsecurity.DeleteSecurityProfileMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

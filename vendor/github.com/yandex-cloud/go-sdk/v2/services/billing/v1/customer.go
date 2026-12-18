@@ -4,10 +4,10 @@ package billingsdk
 import (
 	"context"
 
-	billing "github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	billing "github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -50,7 +50,8 @@ type CustomerInviteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CustomerInviteOperation) Metadata() *billing.CustomerMetadata {
-	return o.Operation.Metadata().(*billing.CustomerMetadata)
+	metadata, _ := o.Operation.Metadata().(*billing.CustomerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -86,7 +87,8 @@ func (c customerClient) Invite(ctx context.Context, in *billing.InviteCustomerRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*billing.CustomerMetadata).GetCustomerId()
+			typed, _ := metadata.(*billing.CustomerMetadata)
+			return typed.GetCustomerId()
 		},
 		MetadataType: (*billing.CustomerMetadata)(nil),
 		ResponseType: (*billing.Customer)(nil),
@@ -104,7 +106,8 @@ type CustomerCreateResellerServedOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CustomerCreateResellerServedOperation) Metadata() *billing.CustomerMetadata {
-	return o.Operation.Metadata().(*billing.CustomerMetadata)
+	metadata, _ := o.Operation.Metadata().(*billing.CustomerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -140,7 +143,8 @@ func (c customerClient) CreateResellerServed(ctx context.Context, in *billing.Cr
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*billing.CustomerMetadata).GetCustomerId()
+			typed, _ := metadata.(*billing.CustomerMetadata)
+			return typed.GetCustomerId()
 		},
 		MetadataType: (*billing.CustomerMetadata)(nil),
 		ResponseType: (*billing.Customer)(nil),
@@ -158,7 +162,8 @@ type CustomerActivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CustomerActivateOperation) Metadata() *billing.CustomerMetadata {
-	return o.Operation.Metadata().(*billing.CustomerMetadata)
+	metadata, _ := o.Operation.Metadata().(*billing.CustomerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -194,7 +199,8 @@ func (c customerClient) Activate(ctx context.Context, in *billing.ActivateCustom
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*billing.CustomerMetadata).GetCustomerId()
+			typed, _ := metadata.(*billing.CustomerMetadata)
+			return typed.GetCustomerId()
 		},
 		MetadataType: (*billing.CustomerMetadata)(nil),
 		ResponseType: (*billing.Customer)(nil),
@@ -212,7 +218,8 @@ type CustomerSuspendOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CustomerSuspendOperation) Metadata() *billing.CustomerMetadata {
-	return o.Operation.Metadata().(*billing.CustomerMetadata)
+	metadata, _ := o.Operation.Metadata().(*billing.CustomerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -248,7 +255,8 @@ func (c customerClient) Suspend(ctx context.Context, in *billing.SuspendCustomer
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*billing.CustomerMetadata).GetCustomerId()
+			typed, _ := metadata.(*billing.CustomerMetadata)
+			return typed.GetCustomerId()
 		},
 		MetadataType: (*billing.CustomerMetadata)(nil),
 		ResponseType: (*billing.Customer)(nil),

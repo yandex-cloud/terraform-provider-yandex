@@ -4,8 +4,8 @@ package mongodbsdk
 import (
 	"context"
 
-	maintenance "github.com/yandex-cloud/go-genproto/yandex/cloud/maintenance/v2"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	maintenance "github.com/yandex-cloud/go-genproto/yandex/cloud/maintenance/v2"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type MaintenanceClientIterator interface {
 }
 
 type maintenanceServiceListInternal struct {
-	ListMaintenancesResponse *maintenance.ListMaintenancesResponse
+	*maintenance.ListMaintenancesResponse
 }
 
 func (r maintenanceServiceListInternal) Items() []*maintenance.Maintenance {
 	return r.ListMaintenancesResponse.Maintenances
-}
-func (r maintenanceServiceListInternal) GetNextPageToken() string {
-	return r.ListMaintenancesResponse.GetNextPageToken()
 }
 
 func (c maintenanceClient) Iterator(ctx context.Context, req *maintenance.ListMaintenancesRequest, opts ...grpc.CallOption) *iterator.Iterator[*maintenance.ListMaintenancesRequest, *maintenance.Maintenance] {
@@ -32,5 +29,5 @@ func (c maintenanceClient) Iterator(ctx context.Context, req *maintenance.ListMa
 				return nil, err
 			}
 			return maintenanceServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

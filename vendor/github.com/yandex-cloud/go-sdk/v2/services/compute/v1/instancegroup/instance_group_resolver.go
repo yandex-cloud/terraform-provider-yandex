@@ -4,8 +4,8 @@ package instancegroupsdk
 import (
 	"context"
 
-	instancegroup "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1/instancegroup"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	instancegroup "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1/instancegroup"
 )
 
 type instanceGroupResolver struct {

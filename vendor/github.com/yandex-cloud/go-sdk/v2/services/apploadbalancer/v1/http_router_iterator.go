@@ -4,9 +4,9 @@ package apploadbalancersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type HttpRouterClientIterator interface {
 }
 
 type httpRouterServiceListInternal struct {
-	ListHttpRoutersResponse *apploadbalancer.ListHttpRoutersResponse
+	*apploadbalancer.ListHttpRoutersResponse
 }
 
 func (r httpRouterServiceListInternal) Items() []*apploadbalancer.HttpRouter {
 	return r.ListHttpRoutersResponse.HttpRouters
-}
-func (r httpRouterServiceListInternal) GetNextPageToken() string {
-	return r.ListHttpRoutersResponse.GetNextPageToken()
 }
 
 func (c httpRouterClient) Iterator(ctx context.Context, req *apploadbalancer.ListHttpRoutersRequest, opts ...grpc.CallOption) *iterator.Iterator[*apploadbalancer.ListHttpRoutersRequest, *apploadbalancer.HttpRouter] {
@@ -34,18 +31,15 @@ func (c httpRouterClient) Iterator(ctx context.Context, req *apploadbalancer.Lis
 				return nil, err
 			}
 			return httpRouterServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type httpRouterServiceListOperationsInternal struct {
-	ListHttpRouterOperationsResponse *apploadbalancer.ListHttpRouterOperationsResponse
+	*apploadbalancer.ListHttpRouterOperationsResponse
 }
 
 func (r httpRouterServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListHttpRouterOperationsResponse.Operations
-}
-func (r httpRouterServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListHttpRouterOperationsResponse.GetNextPageToken()
 }
 
 func (c httpRouterClient) OperationsIterator(ctx context.Context, req *apploadbalancer.ListHttpRouterOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*apploadbalancer.ListHttpRouterOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c httpRouterClient) OperationsIterator(ctx context.Context, req *apploadba
 				return nil, err
 			}
 			return httpRouterServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

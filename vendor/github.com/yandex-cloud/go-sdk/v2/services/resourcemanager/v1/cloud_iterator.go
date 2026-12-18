@@ -4,10 +4,10 @@ package resourcemanagersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	resourcemanager "github.com/yandex-cloud/go-genproto/yandex/cloud/resourcemanager/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,14 +19,11 @@ type CloudClientIterator interface {
 }
 
 type cloudServiceListInternal struct {
-	ListCloudsResponse *resourcemanager.ListCloudsResponse
+	*resourcemanager.ListCloudsResponse
 }
 
 func (r cloudServiceListInternal) Items() []*resourcemanager.Cloud {
 	return r.ListCloudsResponse.Clouds
-}
-func (r cloudServiceListInternal) GetNextPageToken() string {
-	return r.ListCloudsResponse.GetNextPageToken()
 }
 
 func (c cloudClient) Iterator(ctx context.Context, req *resourcemanager.ListCloudsRequest, opts ...grpc.CallOption) *iterator.Iterator[*resourcemanager.ListCloudsRequest, *resourcemanager.Cloud] {
@@ -37,18 +34,15 @@ func (c cloudClient) Iterator(ctx context.Context, req *resourcemanager.ListClou
 				return nil, err
 			}
 			return cloudServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type cloudServiceListOperationsInternal struct {
-	ListCloudOperationsResponse *resourcemanager.ListCloudOperationsResponse
+	*resourcemanager.ListCloudOperationsResponse
 }
 
 func (r cloudServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListCloudOperationsResponse.Operations
-}
-func (r cloudServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListCloudOperationsResponse.GetNextPageToken()
 }
 
 func (c cloudClient) OperationsIterator(ctx context.Context, req *resourcemanager.ListCloudOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*resourcemanager.ListCloudOperationsRequest, *operation.Operation] {
@@ -59,18 +53,15 @@ func (c cloudClient) OperationsIterator(ctx context.Context, req *resourcemanage
 				return nil, err
 			}
 			return cloudServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type cloudServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r cloudServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r cloudServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c cloudClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -81,18 +72,15 @@ func (c cloudClient) AccessBindingsIterator(ctx context.Context, req *access.Lis
 				return nil, err
 			}
 			return cloudServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type cloudServiceListAccessPolicyBindingsInternal struct {
-	ListAccessPolicyBindingsResponse *access.ListAccessPolicyBindingsResponse
+	*access.ListAccessPolicyBindingsResponse
 }
 
 func (r cloudServiceListAccessPolicyBindingsInternal) Items() []*access.AccessPolicyBinding {
 	return r.ListAccessPolicyBindingsResponse.AccessPolicyBindings
-}
-func (r cloudServiceListAccessPolicyBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessPolicyBindingsResponse.GetNextPageToken()
 }
 
 func (c cloudClient) AccessPolicyBindingsIterator(ctx context.Context, req *access.ListAccessPolicyBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessPolicyBindingsRequest, *access.AccessPolicyBinding] {
@@ -103,5 +91,5 @@ func (c cloudClient) AccessPolicyBindingsIterator(ctx context.Context, req *acce
 				return nil, err
 			}
 			return cloudServiceListAccessPolicyBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

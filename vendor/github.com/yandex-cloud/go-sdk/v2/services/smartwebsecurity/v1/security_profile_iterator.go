@@ -4,8 +4,8 @@ package smartwebsecuritysdk
 import (
 	"context"
 
-	smartwebsecurity "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	smartwebsecurity "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type SecurityProfileClientIterator interface {
 }
 
 type securityProfileServiceListInternal struct {
-	ListSecurityProfilesResponse *smartwebsecurity.ListSecurityProfilesResponse
+	*smartwebsecurity.ListSecurityProfilesResponse
 }
 
 func (r securityProfileServiceListInternal) Items() []*smartwebsecurity.SecurityProfile {
@@ -29,5 +29,5 @@ func (c securityProfileClient) Iterator(ctx context.Context, req *smartwebsecuri
 				return nil, err
 			}
 			return securityProfileServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

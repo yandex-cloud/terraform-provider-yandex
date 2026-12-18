@@ -4,10 +4,10 @@ package cloudregistrysdk
 import (
 	"context"
 
-	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type ScanPolicyCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ScanPolicyCreateOperation) Metadata() *cloudregistry.CreateScanPolicyMetadata {
-	return o.Operation.Metadata().(*cloudregistry.CreateScanPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.CreateScanPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -111,7 +112,8 @@ type ScanPolicyUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ScanPolicyUpdateOperation) Metadata() *cloudregistry.UpdateScanPolicyMetadata {
-	return o.Operation.Metadata().(*cloudregistry.UpdateScanPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.UpdateScanPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -147,7 +149,8 @@ func (c scanPolicyClient) Update(ctx context.Context, in *cloudregistry.UpdateSc
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudregistry.UpdateScanPolicyMetadata).GetScanPolicyId()
+			typed, _ := metadata.(*cloudregistry.UpdateScanPolicyMetadata)
+			return typed.GetScanPolicyId()
 		},
 		MetadataType: (*cloudregistry.UpdateScanPolicyMetadata)(nil),
 		ResponseType: (*cloudregistry.ScanPolicy)(nil),
@@ -165,7 +168,8 @@ type ScanPolicyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ScanPolicyDeleteOperation) Metadata() *cloudregistry.DeleteScanPolicyMetadata {
-	return o.Operation.Metadata().(*cloudregistry.DeleteScanPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.DeleteScanPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -201,7 +205,8 @@ func (c scanPolicyClient) Delete(ctx context.Context, in *cloudregistry.DeleteSc
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudregistry.DeleteScanPolicyMetadata).GetScanPolicyId()
+			typed, _ := metadata.(*cloudregistry.DeleteScanPolicyMetadata)
+			return typed.GetScanPolicyId()
 		},
 		MetadataType: (*cloudregistry.DeleteScanPolicyMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

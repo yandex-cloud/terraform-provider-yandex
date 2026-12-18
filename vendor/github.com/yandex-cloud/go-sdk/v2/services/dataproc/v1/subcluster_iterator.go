@@ -4,8 +4,8 @@ package dataprocsdk
 import (
 	"context"
 
-	dataproc "github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	dataproc "github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type SubclusterClientIterator interface {
 }
 
 type subclusterServiceListInternal struct {
-	ListSubclustersResponse *dataproc.ListSubclustersResponse
+	*dataproc.ListSubclustersResponse
 }
 
 func (r subclusterServiceListInternal) Items() []*dataproc.Subcluster {
 	return r.ListSubclustersResponse.Subclusters
-}
-func (r subclusterServiceListInternal) GetNextPageToken() string {
-	return r.ListSubclustersResponse.GetNextPageToken()
 }
 
 func (c subclusterClient) Iterator(ctx context.Context, req *dataproc.ListSubclustersRequest, opts ...grpc.CallOption) *iterator.Iterator[*dataproc.ListSubclustersRequest, *dataproc.Subcluster] {
@@ -32,5 +29,5 @@ func (c subclusterClient) Iterator(ctx context.Context, req *dataproc.ListSubclu
 				return nil, err
 			}
 			return subclusterServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

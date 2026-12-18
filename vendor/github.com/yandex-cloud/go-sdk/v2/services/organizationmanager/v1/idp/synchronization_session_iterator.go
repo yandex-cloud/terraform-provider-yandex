@@ -4,8 +4,8 @@ package idpsdk
 import (
 	"context"
 
-	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type SynchronizationSessionClientIterator interface {
 }
 
 type synchronizationSessionServiceListSessionsInternal struct {
-	ListSessionsResponse *idp.ListSessionsResponse
+	*idp.ListSessionsResponse
 }
 
 func (r synchronizationSessionServiceListSessionsInternal) Items() []*idp.SynchronizationSession {
 	return r.ListSessionsResponse.Sessions
-}
-func (r synchronizationSessionServiceListSessionsInternal) GetNextPageToken() string {
-	return r.ListSessionsResponse.GetNextPageToken()
 }
 
 func (c synchronizationSessionClient) SessionsIterator(ctx context.Context, req *idp.ListSessionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*idp.ListSessionsRequest, *idp.SynchronizationSession] {
@@ -32,5 +29,5 @@ func (c synchronizationSessionClient) SessionsIterator(ctx context.Context, req 
 				return nil, err
 			}
 			return synchronizationSessionServiceListSessionsInternal{resp}, nil
-		}, opts...)
+		})
 }

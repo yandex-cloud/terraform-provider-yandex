@@ -4,10 +4,10 @@ package backupsdk
 import (
 	"context"
 
-	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -55,7 +55,8 @@ type PolicyCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PolicyCreateOperation) Metadata() *backup.CreatePolicyMetadata {
-	return o.Operation.Metadata().(*backup.CreatePolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.CreatePolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -91,7 +92,8 @@ func (c policyClient) Create(ctx context.Context, in *backup.CreatePolicyRequest
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*backup.CreatePolicyMetadata).GetPolicyId()
+			typed, _ := metadata.(*backup.CreatePolicyMetadata)
+			return typed.GetPolicyId()
 		},
 		MetadataType: (*backup.CreatePolicyMetadata)(nil),
 		ResponseType: (*backup.Policy)(nil),
@@ -118,7 +120,8 @@ type PolicyUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PolicyUpdateOperation) Metadata() *backup.UpdatePolicyMetadata {
-	return o.Operation.Metadata().(*backup.UpdatePolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.UpdatePolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -154,7 +157,8 @@ func (c policyClient) Update(ctx context.Context, in *backup.UpdatePolicyRequest
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*backup.UpdatePolicyMetadata).GetPolicyId()
+			typed, _ := metadata.(*backup.UpdatePolicyMetadata)
+			return typed.GetPolicyId()
 		},
 		MetadataType: (*backup.UpdatePolicyMetadata)(nil),
 		ResponseType: (*backup.Policy)(nil),
@@ -172,7 +176,8 @@ type PolicyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PolicyDeleteOperation) Metadata() *backup.DeletePolicyMetadata {
-	return o.Operation.Metadata().(*backup.DeletePolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.DeletePolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -208,7 +213,8 @@ func (c policyClient) Delete(ctx context.Context, in *backup.DeletePolicyRequest
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*backup.DeletePolicyMetadata).GetPolicyId()
+			typed, _ := metadata.(*backup.DeletePolicyMetadata)
+			return typed.GetPolicyId()
 		},
 		MetadataType: (*backup.DeletePolicyMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -226,7 +232,8 @@ type PolicyApplyOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PolicyApplyOperation) Metadata() *backup.ApplyPolicyMetadata {
-	return o.Operation.Metadata().(*backup.ApplyPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.ApplyPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -262,7 +269,8 @@ func (c policyClient) Apply(ctx context.Context, in *backup.ApplyPolicyRequest, 
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*backup.ApplyPolicyMetadata).GetPolicyId()
+			typed, _ := metadata.(*backup.ApplyPolicyMetadata)
+			return typed.GetPolicyId()
 		},
 		MetadataType: (*backup.ApplyPolicyMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -289,7 +297,8 @@ type PolicyExecuteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PolicyExecuteOperation) Metadata() *backup.ExecuteMetadata {
-	return o.Operation.Metadata().(*backup.ExecuteMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.ExecuteMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -325,7 +334,8 @@ func (c policyClient) Execute(ctx context.Context, in *backup.ExecuteRequest, op
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*backup.ExecuteMetadata).GetPolicyId()
+			typed, _ := metadata.(*backup.ExecuteMetadata)
+			return typed.GetPolicyId()
 		},
 		MetadataType: (*backup.ExecuteMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -343,7 +353,8 @@ type PolicyRevokeOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PolicyRevokeOperation) Metadata() *backup.RevokeMetadata {
-	return o.Operation.Metadata().(*backup.RevokeMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.RevokeMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -379,7 +390,8 @@ func (c policyClient) Revoke(ctx context.Context, in *backup.RevokeRequest, opts
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*backup.RevokeMetadata).GetPolicyId()
+			typed, _ := metadata.(*backup.RevokeMetadata)
+			return typed.GetPolicyId()
 		},
 		MetadataType: (*backup.RevokeMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

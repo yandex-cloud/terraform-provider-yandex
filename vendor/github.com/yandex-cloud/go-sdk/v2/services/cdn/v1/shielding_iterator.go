@@ -4,8 +4,8 @@ package cdnsdk
 import (
 	"context"
 
-	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ShieldingClientIterator interface {
 }
 
 type shieldingServiceListAvailableLocationsInternal struct {
-	ListShieldingLocationsResponse *cdn.ListShieldingLocationsResponse
+	*cdn.ListShieldingLocationsResponse
 }
 
 func (r shieldingServiceListAvailableLocationsInternal) Items() []*cdn.ShieldingDetails {
 	return r.ListShieldingLocationsResponse.ShieldingLocations
-}
-func (r shieldingServiceListAvailableLocationsInternal) GetNextPageToken() string {
-	return r.ListShieldingLocationsResponse.GetNextPageToken()
 }
 
 func (c shieldingClient) AvailableLocationsIterator(ctx context.Context, req *cdn.ListShieldingLocationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cdn.ListShieldingLocationsRequest, *cdn.ShieldingDetails] {
@@ -32,5 +29,5 @@ func (c shieldingClient) AvailableLocationsIterator(ctx context.Context, req *cd
 				return nil, err
 			}
 			return shieldingServiceListAvailableLocationsInternal{resp}, nil
-		}, opts...)
+		})
 }

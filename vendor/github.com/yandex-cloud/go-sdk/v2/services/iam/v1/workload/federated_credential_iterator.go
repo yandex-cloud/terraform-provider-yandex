@@ -4,8 +4,8 @@ package workloadsdk
 import (
 	"context"
 
-	workload "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	workload "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type FederatedCredentialClientIterator interface {
 }
 
 type federatedCredentialServiceListInternal struct {
-	ListFederatedCredentialsResponse *workload.ListFederatedCredentialsResponse
+	*workload.ListFederatedCredentialsResponse
 }
 
 func (r federatedCredentialServiceListInternal) Items() []*workload.FederatedCredential {
 	return r.ListFederatedCredentialsResponse.FederatedCredentials
-}
-func (r federatedCredentialServiceListInternal) GetNextPageToken() string {
-	return r.ListFederatedCredentialsResponse.GetNextPageToken()
 }
 
 func (c federatedCredentialClient) Iterator(ctx context.Context, req *workload.ListFederatedCredentialsRequest, opts ...grpc.CallOption) *iterator.Iterator[*workload.ListFederatedCredentialsRequest, *workload.FederatedCredential] {
@@ -32,5 +29,5 @@ func (c federatedCredentialClient) Iterator(ctx context.Context, req *workload.L
 				return nil, err
 			}
 			return federatedCredentialServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

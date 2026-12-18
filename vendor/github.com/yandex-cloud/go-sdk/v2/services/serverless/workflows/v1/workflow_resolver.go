@@ -4,8 +4,8 @@ package workflowssdk
 import (
 	"context"
 
-	workflows "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/workflows/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	workflows "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/workflows/v1"
 )
 
 type workflowResolver struct {

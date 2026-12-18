@@ -4,8 +4,8 @@ package sparksdk
 import (
 	"context"
 
-	spark "github.com/yandex-cloud/go-genproto/yandex/cloud/spark/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	spark "github.com/yandex-cloud/go-genproto/yandex/cloud/spark/v1"
 )
 
 type clusterResolver struct {

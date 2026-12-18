@@ -4,11 +4,11 @@ package dnssdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -65,7 +65,8 @@ type DnsInboundEndpointCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsInboundEndpointCreateOperation) Metadata() *dns.CreateDnsInboundEndpointMetadata {
-	return o.Operation.Metadata().(*dns.CreateDnsInboundEndpointMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.CreateDnsInboundEndpointMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -101,7 +102,8 @@ func (c dnsInboundEndpointClient) Create(ctx context.Context, in *dns.CreateDnsI
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.CreateDnsInboundEndpointMetadata).GetDnsInboundEndpointId()
+			typed, _ := metadata.(*dns.CreateDnsInboundEndpointMetadata)
+			return typed.GetDnsInboundEndpointId()
 		},
 		MetadataType: (*dns.CreateDnsInboundEndpointMetadata)(nil),
 		ResponseType: (*dns.DnsInboundEndpoint)(nil),
@@ -119,7 +121,8 @@ type DnsInboundEndpointUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsInboundEndpointUpdateOperation) Metadata() *dns.UpdateDnsInboundEndpointMetadata {
-	return o.Operation.Metadata().(*dns.UpdateDnsInboundEndpointMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.UpdateDnsInboundEndpointMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -155,7 +158,8 @@ func (c dnsInboundEndpointClient) Update(ctx context.Context, in *dns.UpdateDnsI
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.UpdateDnsInboundEndpointMetadata).GetDnsInboundEndpointId()
+			typed, _ := metadata.(*dns.UpdateDnsInboundEndpointMetadata)
+			return typed.GetDnsInboundEndpointId()
 		},
 		MetadataType: (*dns.UpdateDnsInboundEndpointMetadata)(nil),
 		ResponseType: (*dns.DnsInboundEndpoint)(nil),
@@ -173,7 +177,8 @@ type DnsInboundEndpointDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsInboundEndpointDeleteOperation) Metadata() *dns.DeleteDnsInboundEndpointMetadata {
-	return o.Operation.Metadata().(*dns.DeleteDnsInboundEndpointMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.DeleteDnsInboundEndpointMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -209,7 +214,8 @@ func (c dnsInboundEndpointClient) Delete(ctx context.Context, in *dns.DeleteDnsI
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.DeleteDnsInboundEndpointMetadata).GetDnsInboundEndpointId()
+			typed, _ := metadata.(*dns.DeleteDnsInboundEndpointMetadata)
+			return typed.GetDnsInboundEndpointId()
 		},
 		MetadataType: (*dns.DeleteDnsInboundEndpointMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -245,7 +251,8 @@ type DnsInboundEndpointSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsInboundEndpointSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -279,7 +286,11 @@ func (c dnsInboundEndpointClient) SetAccessBindings(ctx context.Context, in *acc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -296,7 +307,8 @@ type DnsInboundEndpointUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsInboundEndpointUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -330,7 +342,11 @@ func (c dnsInboundEndpointClient) UpdateAccessBindings(ctx context.Context, in *
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

@@ -4,9 +4,9 @@ package privatelinksdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	privatelink "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1/privatelink"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -17,7 +17,7 @@ type PrivateEndpointClientIterator interface {
 }
 
 type privateEndpointServiceListYandexCloudServicesInternal struct {
-	ListYandexCloudServicesResponse *privatelink.ListYandexCloudServicesResponse
+	*privatelink.ListYandexCloudServicesResponse
 }
 
 func (r privateEndpointServiceListYandexCloudServicesInternal) Items() []*privatelink.YandexCloudService {
@@ -32,18 +32,15 @@ func (c privateEndpointClient) YandexCloudServicesIterator(ctx context.Context, 
 				return nil, err
 			}
 			return privateEndpointServiceListYandexCloudServicesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type privateEndpointServiceListInternal struct {
-	ListPrivateEndpointsResponse *privatelink.ListPrivateEndpointsResponse
+	*privatelink.ListPrivateEndpointsResponse
 }
 
 func (r privateEndpointServiceListInternal) Items() []*privatelink.PrivateEndpoint {
 	return r.ListPrivateEndpointsResponse.PrivateEndpoints
-}
-func (r privateEndpointServiceListInternal) GetNextPageToken() string {
-	return r.ListPrivateEndpointsResponse.GetNextPageToken()
 }
 
 func (c privateEndpointClient) Iterator(ctx context.Context, req *privatelink.ListPrivateEndpointsRequest, opts ...grpc.CallOption) *iterator.Iterator[*privatelink.ListPrivateEndpointsRequest, *privatelink.PrivateEndpoint] {
@@ -54,18 +51,15 @@ func (c privateEndpointClient) Iterator(ctx context.Context, req *privatelink.Li
 				return nil, err
 			}
 			return privateEndpointServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type privateEndpointServiceListOperationsInternal struct {
-	ListPrivateEndpointOperationsResponse *privatelink.ListPrivateEndpointOperationsResponse
+	*privatelink.ListPrivateEndpointOperationsResponse
 }
 
 func (r privateEndpointServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListPrivateEndpointOperationsResponse.Operations
-}
-func (r privateEndpointServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListPrivateEndpointOperationsResponse.GetNextPageToken()
 }
 
 func (c privateEndpointClient) OperationsIterator(ctx context.Context, req *privatelink.ListPrivateEndpointOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*privatelink.ListPrivateEndpointOperationsRequest, *operation.Operation] {
@@ -76,5 +70,5 @@ func (c privateEndpointClient) OperationsIterator(ctx context.Context, req *priv
 				return nil, err
 			}
 			return privateEndpointServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -28,19 +28,39 @@ type PublicConnection_CloudServiceType int32
 const (
 	PublicConnection_CLOUD_SERVICE_TYPE_UNSPECIFIED PublicConnection_CloudServiceType = 0
 	// Deprecated: Marked as deprecated in yandex/cloud/cic/v1/public_connection.proto.
-	PublicConnection_CLOUD_SERVICE_YANDEX             PublicConnection_CloudServiceType = 1
-	PublicConnection_CLOUD_SERVICE_ALL_PUBLIC         PublicConnection_CloudServiceType = 2
-	PublicConnection_CLOUD_SERVICE_S3                 PublicConnection_CloudServiceType = 3
-	PublicConnection_CLOUD_SERVICE_ML                 PublicConnection_CloudServiceType = 4
-	PublicConnection_CLOUD_SERVICE_APIGW              PublicConnection_CloudServiceType = 5
+	PublicConnection_CLOUD_SERVICE_YANDEX PublicConnection_CloudServiceType = 1
+	// Public Yandex Cloud IP ranges.
+	PublicConnection_CLOUD_SERVICE_ALL_PUBLIC PublicConnection_CloudServiceType = 2
+	// Yandex Object Storage endpoints.
+	PublicConnection_CLOUD_SERVICE_S3 PublicConnection_CloudServiceType = 3
+	// Yandex Cloud machine learning API endpoints.
+	PublicConnection_CLOUD_SERVICE_ML PublicConnection_CloudServiceType = 4
+	// The Yandex Cloud API gateway.
+	PublicConnection_CLOUD_SERVICE_APIGW PublicConnection_CloudServiceType = 5
+	// Yandex Container Registry endpoints.
 	PublicConnection_CLOUD_SERVICE_CONTAINER_REGISTRY PublicConnection_CloudServiceType = 6
-	PublicConnection_CLOUD_SERVICE_CONSOLE            PublicConnection_CloudServiceType = 7
-	PublicConnection_CLOUD_SERVICE_MONITORING         PublicConnection_CloudServiceType = 8
-	PublicConnection_CLOUD_SERVICE_YANDEX_GPT         PublicConnection_CloudServiceType = 9
-	PublicConnection_CLOUD_SERVICES_ALL_API_ENDPOINT  PublicConnection_CloudServiceType = 10
-	PublicConnection_CLOUD_SERVICE_YMQ                PublicConnection_CloudServiceType = 11
-	PublicConnection_CLOUD_SERVICE_SPEECH_SENSE       PublicConnection_CloudServiceType = 12
-	PublicConnection_CLOUD_SERVICE_AI_ASSISTANT       PublicConnection_CloudServiceType = 13
+	// The Yandex Cloud management console.
+	PublicConnection_CLOUD_SERVICE_CONSOLE PublicConnection_CloudServiceType = 7
+	// Yandex Monitoring endpoints.
+	PublicConnection_CLOUD_SERVICE_MONITORING PublicConnection_CloudServiceType = 8
+	// The YandexGPT text generation API.
+	PublicConnection_CLOUD_SERVICE_YANDEX_GPT PublicConnection_CloudServiceType = 9
+	// All service API endpoints available over the public connection.
+	PublicConnection_CLOUD_SERVICES_ALL_API_ENDPOINT PublicConnection_CloudServiceType = 10
+	// Yandex Message Queue endpoints.
+	PublicConnection_CLOUD_SERVICE_YMQ PublicConnection_CloudServiceType = 11
+	// Yandex SpeechSense endpoints.
+	PublicConnection_CLOUD_SERVICE_SPEECH_SENSE PublicConnection_CloudServiceType = 12
+	// The AI Studio assistant API.
+	PublicConnection_CLOUD_SERVICE_AI_ASSISTANT PublicConnection_CloudServiceType = 13
+	// Public Yandex BareMetal networks.
+	PublicConnection_CLOUD_SERVICE_BAREMETAL PublicConnection_CloudServiceType = 14
+	// Yandex Cloud CDN networks.
+	PublicConnection_CLOUD_SERVICE_CDN PublicConnection_CloudServiceType = 15
+	// Yandex Smart Web Security networks.
+	PublicConnection_CLOUD_SERVICE_SWS PublicConnection_CloudServiceType = 16
+	// Cloud Gaming networks.
+	PublicConnection_CLOUD_SERVICE_CLOUD_GAMING PublicConnection_CloudServiceType = 17
 )
 
 // Enum value maps for PublicConnection_CloudServiceType.
@@ -60,6 +80,10 @@ var (
 		11: "CLOUD_SERVICE_YMQ",
 		12: "CLOUD_SERVICE_SPEECH_SENSE",
 		13: "CLOUD_SERVICE_AI_ASSISTANT",
+		14: "CLOUD_SERVICE_BAREMETAL",
+		15: "CLOUD_SERVICE_CDN",
+		16: "CLOUD_SERVICE_SWS",
+		17: "CLOUD_SERVICE_CLOUD_GAMING",
 	}
 	PublicConnection_CloudServiceType_value = map[string]int32{
 		"CLOUD_SERVICE_TYPE_UNSPECIFIED":   0,
@@ -76,6 +100,10 @@ var (
 		"CLOUD_SERVICE_YMQ":                11,
 		"CLOUD_SERVICE_SPEECH_SENSE":       12,
 		"CLOUD_SERVICE_AI_ASSISTANT":       13,
+		"CLOUD_SERVICE_BAREMETAL":          14,
+		"CLOUD_SERVICE_CDN":                15,
+		"CLOUD_SERVICE_SWS":                16,
+		"CLOUD_SERVICE_CLOUD_GAMING":       17,
 	}
 )
 
@@ -110,10 +138,14 @@ type PublicConnection_Status int32
 
 const (
 	PublicConnection_STATUS_UNSPECIFIED PublicConnection_Status = 0
-	PublicConnection_CREATING           PublicConnection_Status = 1
-	PublicConnection_UPDATING           PublicConnection_Status = 2
-	PublicConnection_DELETING           PublicConnection_Status = 3
-	PublicConnection_ACTIVE             PublicConnection_Status = 4
+	// The public connection is being created.
+	PublicConnection_CREATING PublicConnection_Status = 1
+	// The public connection is being updated.
+	PublicConnection_UPDATING PublicConnection_Status = 2
+	// The public connection is being deleted.
+	PublicConnection_DELETING PublicConnection_Status = 3
+	// The public connection is active.
+	PublicConnection_ACTIVE PublicConnection_Status = 4
 )
 
 // Enum value maps for PublicConnection_Status.
@@ -320,7 +352,7 @@ var File_yandex_cloud_cic_v1_public_connection_proto protoreflect.FileDescriptor
 
 const file_yandex_cloud_cic_v1_public_connection_proto_rawDesc = "" +
 	"\n" +
-	"+yandex/cloud/cic/v1/public_connection.proto\x12\x13yandex.cloud.cic.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a!yandex/cloud/cic/v1/peering.proto\"\x88\n" +
+	"+yandex/cloud/cic/v1/public_connection.proto\x12\x13yandex.cloud.cic.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a!yandex/cloud/cic/v1/peering.proto\"\xf3\n" +
 	"\n" +
 	"\x10PublicConnection\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -338,7 +370,7 @@ const file_yandex_cloud_cic_v1_public_connection_proto_rawDesc = "" +
 	"created_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb0\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9b\x04\n" +
 	"\x10CloudServiceType\x12\"\n" +
 	"\x1eCLOUD_SERVICE_TYPE_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x14CLOUD_SERVICE_YANDEX\x10\x01\x1a\x02\b\x01\x12\x1c\n" +
@@ -354,7 +386,11 @@ const file_yandex_cloud_cic_v1_public_connection_proto_rawDesc = "" +
 	"\x12\x15\n" +
 	"\x11CLOUD_SERVICE_YMQ\x10\v\x12\x1e\n" +
 	"\x1aCLOUD_SERVICE_SPEECH_SENSE\x10\f\x12\x1e\n" +
-	"\x1aCLOUD_SERVICE_AI_ASSISTANT\x10\r\"V\n" +
+	"\x1aCLOUD_SERVICE_AI_ASSISTANT\x10\r\x12\x1b\n" +
+	"\x17CLOUD_SERVICE_BAREMETAL\x10\x0e\x12\x15\n" +
+	"\x11CLOUD_SERVICE_CDN\x10\x0f\x12\x15\n" +
+	"\x11CLOUD_SERVICE_SWS\x10\x10\x12\x1e\n" +
+	"\x1aCLOUD_SERVICE_CLOUD_GAMING\x10\x11\"V\n" +
 	"\x06Status\x12\x16\n" +
 	"\x12STATUS_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bCREATING\x10\x01\x12\f\n" +

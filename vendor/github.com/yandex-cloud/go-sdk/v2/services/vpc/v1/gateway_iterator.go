@@ -4,9 +4,9 @@ package vpcsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,13 +16,10 @@ type GatewayClientIterator interface {
 }
 
 type gatewayServiceListInternal struct {
-	ListGatewaysResponse *vpc.ListGatewaysResponse
+	*vpc.ListGatewaysResponse
 }
 
 func (r gatewayServiceListInternal) Items() []*vpc.Gateway { return r.ListGatewaysResponse.Gateways }
-func (r gatewayServiceListInternal) GetNextPageToken() string {
-	return r.ListGatewaysResponse.GetNextPageToken()
-}
 
 func (c gatewayClient) Iterator(ctx context.Context, req *vpc.ListGatewaysRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListGatewaysRequest, *vpc.Gateway] {
 	return iterator.NewIterator[*vpc.ListGatewaysRequest, *vpc.Gateway](ctx, req,
@@ -32,18 +29,15 @@ func (c gatewayClient) Iterator(ctx context.Context, req *vpc.ListGatewaysReques
 				return nil, err
 			}
 			return gatewayServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type gatewayServiceListOperationsInternal struct {
-	ListGatewayOperationsResponse *vpc.ListGatewayOperationsResponse
+	*vpc.ListGatewayOperationsResponse
 }
 
 func (r gatewayServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListGatewayOperationsResponse.Operations
-}
-func (r gatewayServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListGatewayOperationsResponse.GetNextPageToken()
 }
 
 func (c gatewayClient) OperationsIterator(ctx context.Context, req *vpc.ListGatewayOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListGatewayOperationsRequest, *operation.Operation] {
@@ -54,5 +48,5 @@ func (c gatewayClient) OperationsIterator(ctx context.Context, req *vpc.ListGate
 				return nil, err
 			}
 			return gatewayServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,10 +4,10 @@ package wafsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	waf "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/waf"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	waf "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/waf"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type WafProfileCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *WafProfileCreateOperation) Metadata() *waf.CreateWafProfileMetadata {
-	return o.Operation.Metadata().(*waf.CreateWafProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*waf.CreateWafProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -96,7 +97,8 @@ func (c wafProfileClient) Create(ctx context.Context, in *waf.CreateWafProfileRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*waf.CreateWafProfileMetadata).GetWafProfileId()
+			typed, _ := metadata.(*waf.CreateWafProfileMetadata)
+			return typed.GetWafProfileId()
 		},
 		MetadataType: (*waf.CreateWafProfileMetadata)(nil),
 		ResponseType: (*waf.WafProfile)(nil),
@@ -114,7 +116,8 @@ type WafProfileUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *WafProfileUpdateOperation) Metadata() *waf.UpdateWafProfileMetadata {
-	return o.Operation.Metadata().(*waf.UpdateWafProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*waf.UpdateWafProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c wafProfileClient) Update(ctx context.Context, in *waf.UpdateWafProfileRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*waf.UpdateWafProfileMetadata).GetWafProfileId()
+			typed, _ := metadata.(*waf.UpdateWafProfileMetadata)
+			return typed.GetWafProfileId()
 		},
 		MetadataType: (*waf.UpdateWafProfileMetadata)(nil),
 		ResponseType: (*waf.WafProfile)(nil),
@@ -168,7 +172,8 @@ type WafProfileDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *WafProfileDeleteOperation) Metadata() *waf.DeleteWafProfileMetadata {
-	return o.Operation.Metadata().(*waf.DeleteWafProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*waf.DeleteWafProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c wafProfileClient) Delete(ctx context.Context, in *waf.DeleteWafProfileRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*waf.DeleteWafProfileMetadata).GetWafProfileId()
+			typed, _ := metadata.(*waf.DeleteWafProfileMetadata)
+			return typed.GetWafProfileId()
 		},
 		MetadataType: (*waf.DeleteWafProfileMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

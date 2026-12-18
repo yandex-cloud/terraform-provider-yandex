@@ -4,8 +4,8 @@ package matchlistsdk
 import (
 	"context"
 
-	match_list "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/match_list"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	match_list "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/match_list"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type MatchListClientIterator interface {
 }
 
 type matchListServiceListInternal struct {
-	ListMatchListsResponse *match_list.ListMatchListsResponse
+	*match_list.ListMatchListsResponse
 }
 
 func (r matchListServiceListInternal) Items() []*match_list.MatchList {
@@ -29,5 +29,5 @@ func (c matchListClient) Iterator(ctx context.Context, req *match_list.ListMatch
 				return nil, err
 			}
 			return matchListServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

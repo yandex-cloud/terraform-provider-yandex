@@ -4,8 +4,8 @@ package linkedsdk
 import (
 	"context"
 
-	linked "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/linked"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	linked "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/linked"
 )
 
 type applicationResolver struct {

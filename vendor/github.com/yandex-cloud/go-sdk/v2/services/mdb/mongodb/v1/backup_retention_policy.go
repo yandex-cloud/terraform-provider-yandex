@@ -4,11 +4,11 @@ package mongodbsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	mongodb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
 	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -69,7 +69,8 @@ type BackupRetentionPolicyCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupRetentionPolicyCreateOperation) Metadata() *mdb.CreateBackupRetentionPolicyMetadata {
-	return o.Operation.Metadata().(*mdb.CreateBackupRetentionPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*mdb.CreateBackupRetentionPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -120,7 +121,8 @@ type BackupRetentionPolicyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupRetentionPolicyDeleteOperation) Metadata() *mdb.DeleteBackupRetentionPolicyMetadata {
-	return o.Operation.Metadata().(*mdb.DeleteBackupRetentionPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*mdb.DeleteBackupRetentionPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

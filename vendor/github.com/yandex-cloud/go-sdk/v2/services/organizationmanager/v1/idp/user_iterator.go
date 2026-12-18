@@ -4,8 +4,8 @@ package idpsdk
 import (
 	"context"
 
-	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type UserClientIterator interface {
 }
 
 type userServiceListInternal struct {
-	ListUsersResponse *idp.ListUsersResponse
+	*idp.ListUsersResponse
 }
 
 func (r userServiceListInternal) Items() []*idp.User { return r.ListUsersResponse.Users }
-func (r userServiceListInternal) GetNextPageToken() string {
-	return r.ListUsersResponse.GetNextPageToken()
-}
 
 func (c userClient) Iterator(ctx context.Context, req *idp.ListUsersRequest, opts ...grpc.CallOption) *iterator.Iterator[*idp.ListUsersRequest, *idp.User] {
 	return iterator.NewIterator[*idp.ListUsersRequest, *idp.User](ctx, req,
@@ -30,5 +27,5 @@ func (c userClient) Iterator(ctx context.Context, req *idp.ListUsersRequest, opt
 				return nil, err
 			}
 			return userServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,10 +4,10 @@ package vpcsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -82,7 +82,8 @@ type AddressCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AddressCreateOperation) Metadata() *vpc.CreateAddressMetadata {
-	return o.Operation.Metadata().(*vpc.CreateAddressMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.CreateAddressMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -118,7 +119,8 @@ func (c addressClient) Create(ctx context.Context, in *vpc.CreateAddressRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.CreateAddressMetadata).GetAddressId()
+			typed, _ := metadata.(*vpc.CreateAddressMetadata)
+			return typed.GetAddressId()
 		},
 		MetadataType: (*vpc.CreateAddressMetadata)(nil),
 		ResponseType: (*vpc.Address)(nil),
@@ -136,7 +138,8 @@ type AddressUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AddressUpdateOperation) Metadata() *vpc.UpdateAddressMetadata {
-	return o.Operation.Metadata().(*vpc.UpdateAddressMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.UpdateAddressMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -172,7 +175,8 @@ func (c addressClient) Update(ctx context.Context, in *vpc.UpdateAddressRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.UpdateAddressMetadata).GetAddressId()
+			typed, _ := metadata.(*vpc.UpdateAddressMetadata)
+			return typed.GetAddressId()
 		},
 		MetadataType: (*vpc.UpdateAddressMetadata)(nil),
 		ResponseType: (*vpc.Address)(nil),
@@ -190,7 +194,8 @@ type AddressDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AddressDeleteOperation) Metadata() *vpc.DeleteAddressMetadata {
-	return o.Operation.Metadata().(*vpc.DeleteAddressMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.DeleteAddressMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -226,7 +231,8 @@ func (c addressClient) Delete(ctx context.Context, in *vpc.DeleteAddressRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.DeleteAddressMetadata).GetAddressId()
+			typed, _ := metadata.(*vpc.DeleteAddressMetadata)
+			return typed.GetAddressId()
 		},
 		MetadataType: (*vpc.DeleteAddressMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -253,7 +259,8 @@ type AddressMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AddressMoveOperation) Metadata() *vpc.MoveAddressMetadata {
-	return o.Operation.Metadata().(*vpc.MoveAddressMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.MoveAddressMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -289,7 +296,8 @@ func (c addressClient) Move(ctx context.Context, in *vpc.MoveAddressRequest, opt
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.MoveAddressMetadata).GetAddressId()
+			typed, _ := metadata.(*vpc.MoveAddressMetadata)
+			return typed.GetAddressId()
 		},
 		MetadataType: (*vpc.MoveAddressMetadata)(nil),
 		ResponseType: (*vpc.Address)(nil),

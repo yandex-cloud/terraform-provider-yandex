@@ -4,8 +4,8 @@ package billingsdk
 import (
 	"context"
 
-	billing "github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	billing "github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type SkuClientIterator interface {
 }
 
 type skuServiceListInternal struct {
-	ListSkusResponse *billing.ListSkusResponse
+	*billing.ListSkusResponse
 }
 
 func (r skuServiceListInternal) Items() []*billing.Sku { return r.ListSkusResponse.Skus }
-func (r skuServiceListInternal) GetNextPageToken() string {
-	return r.ListSkusResponse.GetNextPageToken()
-}
 
 func (c skuClient) Iterator(ctx context.Context, req *billing.ListSkusRequest, opts ...grpc.CallOption) *iterator.Iterator[*billing.ListSkusRequest, *billing.Sku] {
 	return iterator.NewIterator[*billing.ListSkusRequest, *billing.Sku](ctx, req,
@@ -30,5 +27,5 @@ func (c skuClient) Iterator(ctx context.Context, req *billing.ListSkusRequest, o
 				return nil, err
 			}
 			return skuServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

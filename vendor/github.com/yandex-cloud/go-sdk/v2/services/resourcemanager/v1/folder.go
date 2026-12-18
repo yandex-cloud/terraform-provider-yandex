@@ -4,11 +4,11 @@ package resourcemanagersdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	resourcemanager "github.com/yandex-cloud/go-genproto/yandex/cloud/resourcemanager/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -69,7 +69,8 @@ type FolderCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FolderCreateOperation) Metadata() *resourcemanager.CreateFolderMetadata {
-	return o.Operation.Metadata().(*resourcemanager.CreateFolderMetadata)
+	metadata, _ := o.Operation.Metadata().(*resourcemanager.CreateFolderMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -105,7 +106,8 @@ func (c folderClient) Create(ctx context.Context, in *resourcemanager.CreateFold
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*resourcemanager.CreateFolderMetadata).GetFolderId()
+			typed, _ := metadata.(*resourcemanager.CreateFolderMetadata)
+			return typed.GetFolderId()
 		},
 		MetadataType: (*resourcemanager.CreateFolderMetadata)(nil),
 		ResponseType: (*resourcemanager.Folder)(nil),
@@ -123,7 +125,8 @@ type FolderUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FolderUpdateOperation) Metadata() *resourcemanager.UpdateFolderMetadata {
-	return o.Operation.Metadata().(*resourcemanager.UpdateFolderMetadata)
+	metadata, _ := o.Operation.Metadata().(*resourcemanager.UpdateFolderMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -159,7 +162,8 @@ func (c folderClient) Update(ctx context.Context, in *resourcemanager.UpdateFold
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*resourcemanager.UpdateFolderMetadata).GetFolderId()
+			typed, _ := metadata.(*resourcemanager.UpdateFolderMetadata)
+			return typed.GetFolderId()
 		},
 		MetadataType: (*resourcemanager.UpdateFolderMetadata)(nil),
 		ResponseType: (*resourcemanager.Folder)(nil),
@@ -177,7 +181,8 @@ type FolderDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FolderDeleteOperation) Metadata() *resourcemanager.DeleteFolderMetadata {
-	return o.Operation.Metadata().(*resourcemanager.DeleteFolderMetadata)
+	metadata, _ := o.Operation.Metadata().(*resourcemanager.DeleteFolderMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -213,7 +218,8 @@ func (c folderClient) Delete(ctx context.Context, in *resourcemanager.DeleteFold
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*resourcemanager.DeleteFolderMetadata).GetFolderId()
+			typed, _ := metadata.(*resourcemanager.DeleteFolderMetadata)
+			return typed.GetFolderId()
 		},
 		MetadataType: (*resourcemanager.DeleteFolderMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -249,7 +255,8 @@ type FolderSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FolderSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -283,7 +290,11 @@ func (c folderClient) SetAccessBindings(ctx context.Context, in *access.SetAcces
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -300,7 +311,8 @@ type FolderUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FolderUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -334,7 +346,11 @@ func (c folderClient) UpdateAccessBindings(ctx context.Context, in *access.Updat
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -360,7 +376,8 @@ type FolderBindAccessPolicyOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FolderBindAccessPolicyOperation) Metadata() *access.BindAccessPolicyMetadata {
-	return o.Operation.Metadata().(*access.BindAccessPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.BindAccessPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -394,7 +411,11 @@ func (c folderClient) BindAccessPolicy(ctx context.Context, in *access.BindAcces
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.BindAccessPolicyMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.BindAccessPolicyMetadata)(nil),
 		ResponseType: (*access.BindAccessPolicyResponse)(nil),
 	})
@@ -411,7 +432,8 @@ type FolderUnbindAccessPolicyOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FolderUnbindAccessPolicyOperation) Metadata() *access.UnbindAccessPolicyMetadata {
-	return o.Operation.Metadata().(*access.UnbindAccessPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UnbindAccessPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -445,7 +467,11 @@ func (c folderClient) UnbindAccessPolicy(ctx context.Context, in *access.UnbindA
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UnbindAccessPolicyMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UnbindAccessPolicyMetadata)(nil),
 		ResponseType: (*access.UnbindAccessPolicyResponse)(nil),
 	})
@@ -462,7 +488,8 @@ type FolderUpdateAccessPolicyBindingParametersOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FolderUpdateAccessPolicyBindingParametersOperation) Metadata() *access.UpdateAccessPolicyBindingParametersMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessPolicyBindingParametersMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessPolicyBindingParametersMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -496,7 +523,11 @@ func (c folderClient) UpdateAccessPolicyBindingParameters(ctx context.Context, i
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessPolicyBindingParametersMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessPolicyBindingParametersMetadata)(nil),
 		ResponseType: (*access.UpdateAccessPolicyBindingParametersResponse)(nil),
 	})

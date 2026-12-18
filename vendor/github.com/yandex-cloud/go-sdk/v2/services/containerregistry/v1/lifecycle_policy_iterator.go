@@ -4,8 +4,8 @@ package containerregistrysdk
 import (
 	"context"
 
-	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type LifecyclePolicyClientIterator interface {
 }
 
 type lifecyclePolicyServiceListInternal struct {
-	ListLifecyclePoliciesResponse *containerregistry.ListLifecyclePoliciesResponse
+	*containerregistry.ListLifecyclePoliciesResponse
 }
 
 func (r lifecyclePolicyServiceListInternal) Items() []*containerregistry.LifecyclePolicy {
 	return r.ListLifecyclePoliciesResponse.LifecyclePolicies
-}
-func (r lifecyclePolicyServiceListInternal) GetNextPageToken() string {
-	return r.ListLifecyclePoliciesResponse.GetNextPageToken()
 }
 
 func (c lifecyclePolicyClient) Iterator(ctx context.Context, req *containerregistry.ListLifecyclePoliciesRequest, opts ...grpc.CallOption) *iterator.Iterator[*containerregistry.ListLifecyclePoliciesRequest, *containerregistry.LifecyclePolicy] {
@@ -34,18 +31,15 @@ func (c lifecyclePolicyClient) Iterator(ctx context.Context, req *containerregis
 				return nil, err
 			}
 			return lifecyclePolicyServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type lifecyclePolicyServiceListDryRunResultsInternal struct {
-	ListDryRunLifecyclePolicyResultsResponse *containerregistry.ListDryRunLifecyclePolicyResultsResponse
+	*containerregistry.ListDryRunLifecyclePolicyResultsResponse
 }
 
 func (r lifecyclePolicyServiceListDryRunResultsInternal) Items() []*containerregistry.DryRunLifecyclePolicyResult {
 	return r.ListDryRunLifecyclePolicyResultsResponse.DryRunLifecyclePolicyResults
-}
-func (r lifecyclePolicyServiceListDryRunResultsInternal) GetNextPageToken() string {
-	return r.ListDryRunLifecyclePolicyResultsResponse.GetNextPageToken()
 }
 
 func (c lifecyclePolicyClient) DryRunResultsIterator(ctx context.Context, req *containerregistry.ListDryRunLifecyclePolicyResultsRequest, opts ...grpc.CallOption) *iterator.Iterator[*containerregistry.ListDryRunLifecyclePolicyResultsRequest, *containerregistry.DryRunLifecyclePolicyResult] {
@@ -56,18 +50,15 @@ func (c lifecyclePolicyClient) DryRunResultsIterator(ctx context.Context, req *c
 				return nil, err
 			}
 			return lifecyclePolicyServiceListDryRunResultsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type lifecyclePolicyServiceListDryRunResultAffectedImagesInternal struct {
-	ListDryRunLifecyclePolicyResultAffectedImagesResponse *containerregistry.ListDryRunLifecyclePolicyResultAffectedImagesResponse
+	*containerregistry.ListDryRunLifecyclePolicyResultAffectedImagesResponse
 }
 
 func (r lifecyclePolicyServiceListDryRunResultAffectedImagesInternal) Items() []*containerregistry.Image {
 	return r.ListDryRunLifecyclePolicyResultAffectedImagesResponse.AffectedImages
-}
-func (r lifecyclePolicyServiceListDryRunResultAffectedImagesInternal) GetNextPageToken() string {
-	return r.ListDryRunLifecyclePolicyResultAffectedImagesResponse.GetNextPageToken()
 }
 
 func (c lifecyclePolicyClient) DryRunResultAffectedImagesIterator(ctx context.Context, req *containerregistry.ListDryRunLifecyclePolicyResultAffectedImagesRequest, opts ...grpc.CallOption) *iterator.Iterator[*containerregistry.ListDryRunLifecyclePolicyResultAffectedImagesRequest, *containerregistry.Image] {
@@ -78,5 +69,5 @@ func (c lifecyclePolicyClient) DryRunResultAffectedImagesIterator(ctx context.Co
 				return nil, err
 			}
 			return lifecyclePolicyServiceListDryRunResultAffectedImagesInternal{resp}, nil
-		}, opts...)
+		})
 }

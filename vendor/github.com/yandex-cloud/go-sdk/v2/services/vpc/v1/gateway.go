@@ -4,10 +4,10 @@ package vpcsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -62,7 +62,8 @@ type GatewayCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GatewayCreateOperation) Metadata() *vpc.CreateGatewayMetadata {
-	return o.Operation.Metadata().(*vpc.CreateGatewayMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.CreateGatewayMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -98,7 +99,8 @@ func (c gatewayClient) Create(ctx context.Context, in *vpc.CreateGatewayRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.CreateGatewayMetadata).GetGatewayId()
+			typed, _ := metadata.(*vpc.CreateGatewayMetadata)
+			return typed.GetGatewayId()
 		},
 		MetadataType: (*vpc.CreateGatewayMetadata)(nil),
 		ResponseType: (*vpc.Gateway)(nil),
@@ -116,7 +118,8 @@ type GatewayUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GatewayUpdateOperation) Metadata() *vpc.UpdateGatewayMetadata {
-	return o.Operation.Metadata().(*vpc.UpdateGatewayMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.UpdateGatewayMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -152,7 +155,8 @@ func (c gatewayClient) Update(ctx context.Context, in *vpc.UpdateGatewayRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.UpdateGatewayMetadata).GetGatewayId()
+			typed, _ := metadata.(*vpc.UpdateGatewayMetadata)
+			return typed.GetGatewayId()
 		},
 		MetadataType: (*vpc.UpdateGatewayMetadata)(nil),
 		ResponseType: (*vpc.Gateway)(nil),
@@ -170,7 +174,8 @@ type GatewayDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GatewayDeleteOperation) Metadata() *vpc.DeleteGatewayMetadata {
-	return o.Operation.Metadata().(*vpc.DeleteGatewayMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.DeleteGatewayMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -206,7 +211,8 @@ func (c gatewayClient) Delete(ctx context.Context, in *vpc.DeleteGatewayRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.DeleteGatewayMetadata).GetGatewayId()
+			typed, _ := metadata.(*vpc.DeleteGatewayMetadata)
+			return typed.GetGatewayId()
 		},
 		MetadataType: (*vpc.DeleteGatewayMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -233,7 +239,8 @@ type GatewayMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GatewayMoveOperation) Metadata() *vpc.MoveGatewayMetadata {
-	return o.Operation.Metadata().(*vpc.MoveGatewayMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.MoveGatewayMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -269,7 +276,8 @@ func (c gatewayClient) Move(ctx context.Context, in *vpc.MoveGatewayRequest, opt
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.MoveGatewayMetadata).GetGatewayId()
+			typed, _ := metadata.(*vpc.MoveGatewayMetadata)
+			return typed.GetGatewayId()
 		},
 		MetadataType: (*vpc.MoveGatewayMetadata)(nil),
 		ResponseType: (*vpc.Gateway)(nil),

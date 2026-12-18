@@ -4,8 +4,8 @@ package dataprocsdk
 import (
 	"context"
 
-	dataproc "github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	dataproc "github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ResourcePresetClientIterator interface {
 }
 
 type resourcePresetServiceListInternal struct {
-	ListResourcePresetsResponse *dataproc.ListResourcePresetsResponse
+	*dataproc.ListResourcePresetsResponse
 }
 
 func (r resourcePresetServiceListInternal) Items() []*dataproc.ResourcePreset {
 	return r.ListResourcePresetsResponse.ResourcePresets
-}
-func (r resourcePresetServiceListInternal) GetNextPageToken() string {
-	return r.ListResourcePresetsResponse.GetNextPageToken()
 }
 
 func (c resourcePresetClient) Iterator(ctx context.Context, req *dataproc.ListResourcePresetsRequest, opts ...grpc.CallOption) *iterator.Iterator[*dataproc.ListResourcePresetsRequest, *dataproc.ResourcePreset] {
@@ -32,5 +29,5 @@ func (c resourcePresetClient) Iterator(ctx context.Context, req *dataproc.ListRe
 				return nil, err
 			}
 			return resourcePresetServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

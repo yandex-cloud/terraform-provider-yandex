@@ -4,8 +4,8 @@ package postgresqlsdk
 import (
 	"context"
 
-	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type ManagedRepackClientIterator interface {
 }
 
 type managedRepackServiceListRunningRepacksInternal struct {
-	ListRunningRepacksResponse *postgresql.ListRunningRepacksResponse
+	*postgresql.ListRunningRepacksResponse
 }
 
 func (r managedRepackServiceListRunningRepacksInternal) Items() []*postgresql.RunningRepack {
@@ -29,5 +29,5 @@ func (c managedRepackClient) RunningRepacksIterator(ctx context.Context, req *po
 				return nil, err
 			}
 			return managedRepackServiceListRunningRepacksInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,8 +4,8 @@ package postgresqlsdk
 import (
 	"context"
 
-	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type BackupClientIterator interface {
 }
 
 type backupServiceListInternal struct {
-	ListBackupsResponse *postgresql.ListBackupsResponse
+	*postgresql.ListBackupsResponse
 }
 
 func (r backupServiceListInternal) Items() []*postgresql.Backup { return r.ListBackupsResponse.Backups }
-func (r backupServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupsResponse.GetNextPageToken()
-}
 
 func (c backupClient) Iterator(ctx context.Context, req *postgresql.ListBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*postgresql.ListBackupsRequest, *postgresql.Backup] {
 	return iterator.NewIterator[*postgresql.ListBackupsRequest, *postgresql.Backup](ctx, req,
@@ -30,5 +27,5 @@ func (c backupClient) Iterator(ctx context.Context, req *postgresql.ListBackupsR
 				return nil, err
 			}
 			return backupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

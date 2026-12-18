@@ -4,8 +4,8 @@ package lockboxsdk
 import (
 	"context"
 
-	lockbox "github.com/yandex-cloud/go-genproto/yandex/cloud/lockbox/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	lockbox "github.com/yandex-cloud/go-genproto/yandex/cloud/lockbox/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )

@@ -4,10 +4,10 @@ package computesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,14 +19,11 @@ type DiskPlacementGroupClientIterator interface {
 }
 
 type diskPlacementGroupServiceListInternal struct {
-	ListDiskPlacementGroupsResponse *compute.ListDiskPlacementGroupsResponse
+	*compute.ListDiskPlacementGroupsResponse
 }
 
 func (r diskPlacementGroupServiceListInternal) Items() []*compute.DiskPlacementGroup {
 	return r.ListDiskPlacementGroupsResponse.DiskPlacementGroups
-}
-func (r diskPlacementGroupServiceListInternal) GetNextPageToken() string {
-	return r.ListDiskPlacementGroupsResponse.GetNextPageToken()
 }
 
 func (c diskPlacementGroupClient) Iterator(ctx context.Context, req *compute.ListDiskPlacementGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListDiskPlacementGroupsRequest, *compute.DiskPlacementGroup] {
@@ -37,18 +34,15 @@ func (c diskPlacementGroupClient) Iterator(ctx context.Context, req *compute.Lis
 				return nil, err
 			}
 			return diskPlacementGroupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type diskPlacementGroupServiceListDisksInternal struct {
-	ListDiskPlacementGroupDisksResponse *compute.ListDiskPlacementGroupDisksResponse
+	*compute.ListDiskPlacementGroupDisksResponse
 }
 
 func (r diskPlacementGroupServiceListDisksInternal) Items() []*compute.Disk {
 	return r.ListDiskPlacementGroupDisksResponse.Disks
-}
-func (r diskPlacementGroupServiceListDisksInternal) GetNextPageToken() string {
-	return r.ListDiskPlacementGroupDisksResponse.GetNextPageToken()
 }
 
 func (c diskPlacementGroupClient) DisksIterator(ctx context.Context, req *compute.ListDiskPlacementGroupDisksRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListDiskPlacementGroupDisksRequest, *compute.Disk] {
@@ -59,18 +53,15 @@ func (c diskPlacementGroupClient) DisksIterator(ctx context.Context, req *comput
 				return nil, err
 			}
 			return diskPlacementGroupServiceListDisksInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type diskPlacementGroupServiceListOperationsInternal struct {
-	ListDiskPlacementGroupOperationsResponse *compute.ListDiskPlacementGroupOperationsResponse
+	*compute.ListDiskPlacementGroupOperationsResponse
 }
 
 func (r diskPlacementGroupServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListDiskPlacementGroupOperationsResponse.Operations
-}
-func (r diskPlacementGroupServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListDiskPlacementGroupOperationsResponse.GetNextPageToken()
 }
 
 func (c diskPlacementGroupClient) OperationsIterator(ctx context.Context, req *compute.ListDiskPlacementGroupOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListDiskPlacementGroupOperationsRequest, *operation.Operation] {
@@ -81,18 +72,15 @@ func (c diskPlacementGroupClient) OperationsIterator(ctx context.Context, req *c
 				return nil, err
 			}
 			return diskPlacementGroupServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type diskPlacementGroupServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r diskPlacementGroupServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r diskPlacementGroupServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c diskPlacementGroupClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -103,5 +91,5 @@ func (c diskPlacementGroupClient) AccessBindingsIterator(ctx context.Context, re
 				return nil, err
 			}
 			return diskPlacementGroupServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

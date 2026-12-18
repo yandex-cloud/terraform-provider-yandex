@@ -4,10 +4,10 @@ package cloudroutersdk
 import (
 	"context"
 
-	cloudrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudrouter/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cloudrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudrouter/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -89,7 +89,8 @@ type RoutingInstanceCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RoutingInstanceCreateOperation) Metadata() *cloudrouter.CreateRoutingInstanceMetadata {
-	return o.Operation.Metadata().(*cloudrouter.CreateRoutingInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.CreateRoutingInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -125,7 +126,8 @@ func (c routingInstanceClient) Create(ctx context.Context, in *cloudrouter.Creat
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudrouter.CreateRoutingInstanceMetadata).GetRoutingInstanceId()
+			typed, _ := metadata.(*cloudrouter.CreateRoutingInstanceMetadata)
+			return typed.GetRoutingInstanceId()
 		},
 		MetadataType: (*cloudrouter.CreateRoutingInstanceMetadata)(nil),
 		ResponseType: (*cloudrouter.RoutingInstance)(nil),
@@ -143,7 +145,8 @@ type RoutingInstanceUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RoutingInstanceUpdateOperation) Metadata() *cloudrouter.UpdateRoutingInstanceMetadata {
-	return o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -179,7 +182,8 @@ func (c routingInstanceClient) Update(ctx context.Context, in *cloudrouter.Updat
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudrouter.UpdateRoutingInstanceMetadata).GetRoutingInstanceId()
+			typed, _ := metadata.(*cloudrouter.UpdateRoutingInstanceMetadata)
+			return typed.GetRoutingInstanceId()
 		},
 		MetadataType: (*cloudrouter.UpdateRoutingInstanceMetadata)(nil),
 		ResponseType: (*cloudrouter.RoutingInstance)(nil),
@@ -197,7 +201,8 @@ type RoutingInstanceUpsertPrefixesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RoutingInstanceUpsertPrefixesOperation) Metadata() *cloudrouter.UpdateRoutingInstanceMetadata {
-	return o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -233,7 +238,8 @@ func (c routingInstanceClient) UpsertPrefixes(ctx context.Context, in *cloudrout
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudrouter.UpdateRoutingInstanceMetadata).GetRoutingInstanceId()
+			typed, _ := metadata.(*cloudrouter.UpdateRoutingInstanceMetadata)
+			return typed.GetRoutingInstanceId()
 		},
 		MetadataType: (*cloudrouter.UpdateRoutingInstanceMetadata)(nil),
 		ResponseType: (*cloudrouter.RoutingInstance)(nil),
@@ -251,7 +257,8 @@ type RoutingInstanceRemovePrefixesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RoutingInstanceRemovePrefixesOperation) Metadata() *cloudrouter.UpdateRoutingInstanceMetadata {
-	return o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -287,7 +294,8 @@ func (c routingInstanceClient) RemovePrefixes(ctx context.Context, in *cloudrout
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudrouter.UpdateRoutingInstanceMetadata).GetRoutingInstanceId()
+			typed, _ := metadata.(*cloudrouter.UpdateRoutingInstanceMetadata)
+			return typed.GetRoutingInstanceId()
 		},
 		MetadataType: (*cloudrouter.UpdateRoutingInstanceMetadata)(nil),
 		ResponseType: (*cloudrouter.RoutingInstance)(nil),
@@ -305,7 +313,8 @@ type RoutingInstanceAddPrivateConnectionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RoutingInstanceAddPrivateConnectionOperation) Metadata() *cloudrouter.UpdateRoutingInstanceMetadata {
-	return o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -341,7 +350,8 @@ func (c routingInstanceClient) AddPrivateConnection(ctx context.Context, in *clo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudrouter.UpdateRoutingInstanceMetadata).GetRoutingInstanceId()
+			typed, _ := metadata.(*cloudrouter.UpdateRoutingInstanceMetadata)
+			return typed.GetRoutingInstanceId()
 		},
 		MetadataType: (*cloudrouter.UpdateRoutingInstanceMetadata)(nil),
 		ResponseType: (*cloudrouter.RoutingInstance)(nil),
@@ -359,7 +369,8 @@ type RoutingInstanceRemovePrivateConnectionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RoutingInstanceRemovePrivateConnectionOperation) Metadata() *cloudrouter.UpdateRoutingInstanceMetadata {
-	return o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -395,7 +406,8 @@ func (c routingInstanceClient) RemovePrivateConnection(ctx context.Context, in *
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudrouter.UpdateRoutingInstanceMetadata).GetRoutingInstanceId()
+			typed, _ := metadata.(*cloudrouter.UpdateRoutingInstanceMetadata)
+			return typed.GetRoutingInstanceId()
 		},
 		MetadataType: (*cloudrouter.UpdateRoutingInstanceMetadata)(nil),
 		ResponseType: (*cloudrouter.RoutingInstance)(nil),
@@ -413,7 +425,8 @@ type RoutingInstanceUpdateNetworksOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RoutingInstanceUpdateNetworksOperation) Metadata() *cloudrouter.UpdateRoutingInstanceMetadata {
-	return o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -449,7 +462,8 @@ func (c routingInstanceClient) UpdateNetworks(ctx context.Context, in *cloudrout
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudrouter.UpdateRoutingInstanceMetadata).GetRoutingInstanceId()
+			typed, _ := metadata.(*cloudrouter.UpdateRoutingInstanceMetadata)
+			return typed.GetRoutingInstanceId()
 		},
 		MetadataType: (*cloudrouter.UpdateRoutingInstanceMetadata)(nil),
 		ResponseType: (*cloudrouter.RoutingInstance)(nil),
@@ -467,7 +481,8 @@ type RoutingInstanceDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RoutingInstanceDeleteOperation) Metadata() *cloudrouter.DeleteRoutingInstanceMetadata {
-	return o.Operation.Metadata().(*cloudrouter.DeleteRoutingInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.DeleteRoutingInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -503,7 +518,8 @@ func (c routingInstanceClient) Delete(ctx context.Context, in *cloudrouter.Delet
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudrouter.DeleteRoutingInstanceMetadata).GetRoutingInstanceId()
+			typed, _ := metadata.(*cloudrouter.DeleteRoutingInstanceMetadata)
+			return typed.GetRoutingInstanceId()
 		},
 		MetadataType: (*cloudrouter.DeleteRoutingInstanceMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -521,7 +537,8 @@ type RoutingInstanceMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RoutingInstanceMoveOperation) Metadata() *cloudrouter.MoveRoutingInstanceMetadata {
-	return o.Operation.Metadata().(*cloudrouter.MoveRoutingInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.MoveRoutingInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -557,7 +574,8 @@ func (c routingInstanceClient) Move(ctx context.Context, in *cloudrouter.MoveRou
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudrouter.MoveRoutingInstanceMetadata).GetRoutingInstanceId()
+			typed, _ := metadata.(*cloudrouter.MoveRoutingInstanceMetadata)
+			return typed.GetRoutingInstanceId()
 		},
 		MetadataType: (*cloudrouter.MoveRoutingInstanceMetadata)(nil),
 		ResponseType: (*cloudrouter.RoutingInstance)(nil),
@@ -584,7 +602,8 @@ type RoutingInstanceMovePrefixOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RoutingInstanceMovePrefixOperation) Metadata() *cloudrouter.UpdateRoutingInstanceMetadata {
-	return o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -620,7 +639,8 @@ func (c routingInstanceClient) MovePrefix(ctx context.Context, in *cloudrouter.M
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudrouter.UpdateRoutingInstanceMetadata).GetRoutingInstanceId()
+			typed, _ := metadata.(*cloudrouter.UpdateRoutingInstanceMetadata)
+			return typed.GetRoutingInstanceId()
 		},
 		MetadataType: (*cloudrouter.UpdateRoutingInstanceMetadata)(nil),
 		ResponseType: (*cloudrouter.RoutingInstance)(nil),
@@ -638,7 +658,8 @@ type RoutingInstanceUpdatePrefixMaskOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RoutingInstanceUpdatePrefixMaskOperation) Metadata() *cloudrouter.UpdateRoutingInstanceMetadata {
-	return o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.UpdateRoutingInstanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -674,7 +695,8 @@ func (c routingInstanceClient) UpdatePrefixMask(ctx context.Context, in *cloudro
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudrouter.UpdateRoutingInstanceMetadata).GetRoutingInstanceId()
+			typed, _ := metadata.(*cloudrouter.UpdateRoutingInstanceMetadata)
+			return typed.GetRoutingInstanceId()
 		},
 		MetadataType: (*cloudrouter.UpdateRoutingInstanceMetadata)(nil),
 		ResponseType: (*cloudrouter.RoutingInstance)(nil),

@@ -4,10 +4,10 @@ package opensearchsdk
 import (
 	"context"
 
-	opensearch "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	opensearch "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type ExtensionCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ExtensionCreateOperation) Metadata() *opensearch.CreateExtensionMetadata {
-	return o.Operation.Metadata().(*opensearch.CreateExtensionMetadata)
+	metadata, _ := o.Operation.Metadata().(*opensearch.CreateExtensionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -96,7 +97,8 @@ func (c extensionClient) Create(ctx context.Context, in *opensearch.CreateExtens
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*opensearch.CreateExtensionMetadata).GetExtensionId()
+			typed, _ := metadata.(*opensearch.CreateExtensionMetadata)
+			return typed.GetExtensionId()
 		},
 		MetadataType: (*opensearch.CreateExtensionMetadata)(nil),
 		ResponseType: (*opensearch.Extension)(nil),
@@ -114,7 +116,8 @@ type ExtensionUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ExtensionUpdateOperation) Metadata() *opensearch.UpdateExtensionMetadata {
-	return o.Operation.Metadata().(*opensearch.UpdateExtensionMetadata)
+	metadata, _ := o.Operation.Metadata().(*opensearch.UpdateExtensionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c extensionClient) Update(ctx context.Context, in *opensearch.UpdateExtens
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*opensearch.UpdateExtensionMetadata).GetExtensionId()
+			typed, _ := metadata.(*opensearch.UpdateExtensionMetadata)
+			return typed.GetExtensionId()
 		},
 		MetadataType: (*opensearch.UpdateExtensionMetadata)(nil),
 		ResponseType: (*opensearch.Extension)(nil),
@@ -168,7 +172,8 @@ type ExtensionDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ExtensionDeleteOperation) Metadata() *opensearch.DeleteExtensionMetadata {
-	return o.Operation.Metadata().(*opensearch.DeleteExtensionMetadata)
+	metadata, _ := o.Operation.Metadata().(*opensearch.DeleteExtensionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c extensionClient) Delete(ctx context.Context, in *opensearch.DeleteExtens
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*opensearch.DeleteExtensionMetadata).GetExtensionId()
+			typed, _ := metadata.(*opensearch.DeleteExtensionMetadata)
+			return typed.GetExtensionId()
 		},
 		MetadataType: (*opensearch.DeleteExtensionMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

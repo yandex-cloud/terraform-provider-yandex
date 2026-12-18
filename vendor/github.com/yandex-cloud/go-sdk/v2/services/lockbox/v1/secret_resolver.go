@@ -4,8 +4,8 @@ package lockboxsdk
 import (
 	"context"
 
-	lockbox "github.com/yandex-cloud/go-genproto/yandex/cloud/lockbox/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	lockbox "github.com/yandex-cloud/go-genproto/yandex/cloud/lockbox/v1"
 )
 
 type secretResolver struct {

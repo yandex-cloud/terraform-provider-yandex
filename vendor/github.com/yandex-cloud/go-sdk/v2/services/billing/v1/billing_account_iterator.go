@@ -4,9 +4,9 @@ package billingsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	billing "github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -17,14 +17,11 @@ type BillingAccountClientIterator interface {
 }
 
 type billingAccountServiceListInternal struct {
-	ListBillingAccountsResponse *billing.ListBillingAccountsResponse
+	*billing.ListBillingAccountsResponse
 }
 
 func (r billingAccountServiceListInternal) Items() []*billing.BillingAccount {
 	return r.ListBillingAccountsResponse.BillingAccounts
-}
-func (r billingAccountServiceListInternal) GetNextPageToken() string {
-	return r.ListBillingAccountsResponse.GetNextPageToken()
 }
 
 func (c billingAccountClient) Iterator(ctx context.Context, req *billing.ListBillingAccountsRequest, opts ...grpc.CallOption) *iterator.Iterator[*billing.ListBillingAccountsRequest, *billing.BillingAccount] {
@@ -35,18 +32,15 @@ func (c billingAccountClient) Iterator(ctx context.Context, req *billing.ListBil
 				return nil, err
 			}
 			return billingAccountServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type billingAccountServiceListBillableObjectBindingsInternal struct {
-	ListBillableObjectBindingsResponse *billing.ListBillableObjectBindingsResponse
+	*billing.ListBillableObjectBindingsResponse
 }
 
 func (r billingAccountServiceListBillableObjectBindingsInternal) Items() []*billing.BillableObjectBinding {
 	return r.ListBillableObjectBindingsResponse.BillableObjectBindings
-}
-func (r billingAccountServiceListBillableObjectBindingsInternal) GetNextPageToken() string {
-	return r.ListBillableObjectBindingsResponse.GetNextPageToken()
 }
 
 func (c billingAccountClient) BillableObjectBindingsIterator(ctx context.Context, req *billing.ListBillableObjectBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*billing.ListBillableObjectBindingsRequest, *billing.BillableObjectBinding] {
@@ -57,18 +51,15 @@ func (c billingAccountClient) BillableObjectBindingsIterator(ctx context.Context
 				return nil, err
 			}
 			return billingAccountServiceListBillableObjectBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type billingAccountServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r billingAccountServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r billingAccountServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c billingAccountClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -79,5 +70,5 @@ func (c billingAccountClient) AccessBindingsIterator(ctx context.Context, req *a
 				return nil, err
 			}
 			return billingAccountServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

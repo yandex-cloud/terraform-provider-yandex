@@ -4,9 +4,9 @@ package cloudroutersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	cloudrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudrouter/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type RoutingInstanceClientIterator interface {
 }
 
 type routingInstanceServiceListInternal struct {
-	ListRoutingInstancesResponse *cloudrouter.ListRoutingInstancesResponse
+	*cloudrouter.ListRoutingInstancesResponse
 }
 
 func (r routingInstanceServiceListInternal) Items() []*cloudrouter.RoutingInstance {
 	return r.ListRoutingInstancesResponse.RoutingInstances
-}
-func (r routingInstanceServiceListInternal) GetNextPageToken() string {
-	return r.ListRoutingInstancesResponse.GetNextPageToken()
 }
 
 func (c routingInstanceClient) Iterator(ctx context.Context, req *cloudrouter.ListRoutingInstancesRequest, opts ...grpc.CallOption) *iterator.Iterator[*cloudrouter.ListRoutingInstancesRequest, *cloudrouter.RoutingInstance] {
@@ -34,18 +31,15 @@ func (c routingInstanceClient) Iterator(ctx context.Context, req *cloudrouter.Li
 				return nil, err
 			}
 			return routingInstanceServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type routingInstanceServiceListOperationsInternal struct {
-	ListRoutingInstanceOperationsResponse *cloudrouter.ListRoutingInstanceOperationsResponse
+	*cloudrouter.ListRoutingInstanceOperationsResponse
 }
 
 func (r routingInstanceServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListRoutingInstanceOperationsResponse.Operations
-}
-func (r routingInstanceServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListRoutingInstanceOperationsResponse.GetNextPageToken()
 }
 
 func (c routingInstanceClient) OperationsIterator(ctx context.Context, req *cloudrouter.ListRoutingInstanceOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cloudrouter.ListRoutingInstanceOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c routingInstanceClient) OperationsIterator(ctx context.Context, req *clou
 				return nil, err
 			}
 			return routingInstanceServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

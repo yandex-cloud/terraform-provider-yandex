@@ -4,8 +4,8 @@ package idpsdk
 import (
 	"context"
 
-	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 )
 
 type userpoolResolver struct {

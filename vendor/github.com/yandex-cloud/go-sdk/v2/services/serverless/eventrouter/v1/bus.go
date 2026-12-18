@@ -4,11 +4,11 @@ package eventroutersdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	eventrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -65,7 +65,8 @@ type BusCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BusCreateOperation) Metadata() *eventrouter.CreateBusMetadata {
-	return o.Operation.Metadata().(*eventrouter.CreateBusMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.CreateBusMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -101,7 +102,8 @@ func (c busClient) Create(ctx context.Context, in *eventrouter.CreateBusRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.CreateBusMetadata).GetBusId()
+			typed, _ := metadata.(*eventrouter.CreateBusMetadata)
+			return typed.GetBusId()
 		},
 		MetadataType: (*eventrouter.CreateBusMetadata)(nil),
 		ResponseType: (*eventrouter.Bus)(nil),
@@ -119,7 +121,8 @@ type BusUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BusUpdateOperation) Metadata() *eventrouter.UpdateBusMetadata {
-	return o.Operation.Metadata().(*eventrouter.UpdateBusMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.UpdateBusMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -155,7 +158,8 @@ func (c busClient) Update(ctx context.Context, in *eventrouter.UpdateBusRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.UpdateBusMetadata).GetBusId()
+			typed, _ := metadata.(*eventrouter.UpdateBusMetadata)
+			return typed.GetBusId()
 		},
 		MetadataType: (*eventrouter.UpdateBusMetadata)(nil),
 		ResponseType: (*eventrouter.Bus)(nil),
@@ -173,7 +177,8 @@ type BusDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BusDeleteOperation) Metadata() *eventrouter.DeleteBusMetadata {
-	return o.Operation.Metadata().(*eventrouter.DeleteBusMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.DeleteBusMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -209,7 +214,8 @@ func (c busClient) Delete(ctx context.Context, in *eventrouter.DeleteBusRequest,
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.DeleteBusMetadata).GetBusId()
+			typed, _ := metadata.(*eventrouter.DeleteBusMetadata)
+			return typed.GetBusId()
 		},
 		MetadataType: (*eventrouter.DeleteBusMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -245,7 +251,8 @@ type BusSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BusSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -279,7 +286,11 @@ func (c busClient) SetAccessBindings(ctx context.Context, in *access.SetAccessBi
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -296,7 +307,8 @@ type BusUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BusUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -330,7 +342,11 @@ func (c busClient) UpdateAccessBindings(ctx context.Context, in *access.UpdateAc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

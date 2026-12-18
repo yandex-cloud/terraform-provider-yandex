@@ -4,11 +4,11 @@ package clickhousesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -98,7 +98,8 @@ type ClusterCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterCreateOperation) Metadata() *clickhouse.CreateClusterMetadata {
-	return o.Operation.Metadata().(*clickhouse.CreateClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.CreateClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -134,7 +135,8 @@ func (c clusterClient) Create(ctx context.Context, in *clickhouse.CreateClusterR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.CreateClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.CreateClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.CreateClusterMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -152,7 +154,8 @@ type ClusterUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateOperation) Metadata() *clickhouse.UpdateClusterMetadata {
-	return o.Operation.Metadata().(*clickhouse.UpdateClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.UpdateClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -188,7 +191,8 @@ func (c clusterClient) Update(ctx context.Context, in *clickhouse.UpdateClusterR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.UpdateClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.UpdateClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.UpdateClusterMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -206,7 +210,8 @@ type ClusterDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterDeleteOperation) Metadata() *clickhouse.DeleteClusterMetadata {
-	return o.Operation.Metadata().(*clickhouse.DeleteClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.DeleteClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -242,7 +247,8 @@ func (c clusterClient) Delete(ctx context.Context, in *clickhouse.DeleteClusterR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.DeleteClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.DeleteClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.DeleteClusterMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -260,7 +266,8 @@ type ClusterAddZookeeperOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterAddZookeeperOperation) Metadata() *clickhouse.AddClusterZookeeperMetadata {
-	return o.Operation.Metadata().(*clickhouse.AddClusterZookeeperMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.AddClusterZookeeperMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -296,7 +303,8 @@ func (c clusterClient) AddZookeeper(ctx context.Context, in *clickhouse.AddClust
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.AddClusterZookeeperMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.AddClusterZookeeperMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.AddClusterZookeeperMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -314,7 +322,8 @@ type ClusterMigrateToKeeperOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterMigrateToKeeperOperation) Metadata() *clickhouse.MigrateClusterToKeeperMetadata {
-	return o.Operation.Metadata().(*clickhouse.MigrateClusterToKeeperMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.MigrateClusterToKeeperMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -350,7 +359,8 @@ func (c clusterClient) MigrateToKeeper(ctx context.Context, in *clickhouse.Migra
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.MigrateClusterToKeeperMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.MigrateClusterToKeeperMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.MigrateClusterToKeeperMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -368,7 +378,8 @@ type ClusterStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterStartOperation) Metadata() *clickhouse.StartClusterMetadata {
-	return o.Operation.Metadata().(*clickhouse.StartClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.StartClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -404,7 +415,8 @@ func (c clusterClient) Start(ctx context.Context, in *clickhouse.StartClusterReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.StartClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.StartClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.StartClusterMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -422,7 +434,8 @@ type ClusterStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterStopOperation) Metadata() *clickhouse.StopClusterMetadata {
-	return o.Operation.Metadata().(*clickhouse.StopClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.StopClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -458,7 +471,8 @@ func (c clusterClient) Stop(ctx context.Context, in *clickhouse.StopClusterReque
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.StopClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.StopClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.StopClusterMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -476,7 +490,8 @@ type ClusterMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterMoveOperation) Metadata() *clickhouse.MoveClusterMetadata {
-	return o.Operation.Metadata().(*clickhouse.MoveClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.MoveClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -512,7 +527,8 @@ func (c clusterClient) Move(ctx context.Context, in *clickhouse.MoveClusterReque
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.MoveClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.MoveClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.MoveClusterMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -530,7 +546,8 @@ type ClusterBackupOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterBackupOperation) Metadata() *clickhouse.BackupClusterMetadata {
-	return o.Operation.Metadata().(*clickhouse.BackupClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.BackupClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -566,7 +583,8 @@ func (c clusterClient) Backup(ctx context.Context, in *clickhouse.BackupClusterR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.BackupClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.BackupClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.BackupClusterMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -584,7 +602,8 @@ type ClusterRestoreOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterRestoreOperation) Metadata() *clickhouse.RestoreClusterMetadata {
-	return o.Operation.Metadata().(*clickhouse.RestoreClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.RestoreClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -620,7 +639,8 @@ func (c clusterClient) Restore(ctx context.Context, in *clickhouse.RestoreCluste
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.RestoreClusterMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.RestoreClusterMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.RestoreClusterMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -638,7 +658,8 @@ type ClusterRescheduleMaintenanceOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterRescheduleMaintenanceOperation) Metadata() *clickhouse.RescheduleMaintenanceMetadata {
-	return o.Operation.Metadata().(*clickhouse.RescheduleMaintenanceMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.RescheduleMaintenanceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -674,7 +695,8 @@ func (c clusterClient) RescheduleMaintenance(ctx context.Context, in *clickhouse
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.RescheduleMaintenanceMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.RescheduleMaintenanceMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.RescheduleMaintenanceMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -737,7 +759,8 @@ type ClusterAddHostsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterAddHostsOperation) Metadata() *clickhouse.AddClusterHostsMetadata {
-	return o.Operation.Metadata().(*clickhouse.AddClusterHostsMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.AddClusterHostsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -773,7 +796,8 @@ func (c clusterClient) AddHosts(ctx context.Context, in *clickhouse.AddClusterHo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.AddClusterHostsMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.AddClusterHostsMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.AddClusterHostsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -791,7 +815,8 @@ type ClusterUpdateHostsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateHostsOperation) Metadata() *clickhouse.UpdateClusterHostsMetadata {
-	return o.Operation.Metadata().(*clickhouse.UpdateClusterHostsMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.UpdateClusterHostsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -827,7 +852,8 @@ func (c clusterClient) UpdateHosts(ctx context.Context, in *clickhouse.UpdateClu
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.UpdateClusterHostsMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.UpdateClusterHostsMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.UpdateClusterHostsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -845,7 +871,8 @@ type ClusterDeleteHostsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterDeleteHostsOperation) Metadata() *clickhouse.DeleteClusterHostsMetadata {
-	return o.Operation.Metadata().(*clickhouse.DeleteClusterHostsMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.DeleteClusterHostsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -881,7 +908,8 @@ func (c clusterClient) DeleteHosts(ctx context.Context, in *clickhouse.DeleteClu
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.DeleteClusterHostsMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.DeleteClusterHostsMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.DeleteClusterHostsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -899,7 +927,8 @@ type ClusterRestartHostsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterRestartHostsOperation) Metadata() *clickhouse.RestartClusterHostsMetadata {
-	return o.Operation.Metadata().(*clickhouse.RestartClusterHostsMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.RestartClusterHostsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -935,7 +964,8 @@ func (c clusterClient) RestartHosts(ctx context.Context, in *clickhouse.RestartC
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.RestartClusterHostsMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.RestartClusterHostsMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.RestartClusterHostsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -971,7 +1001,8 @@ type ClusterAddShardOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterAddShardOperation) Metadata() *clickhouse.AddClusterShardMetadata {
-	return o.Operation.Metadata().(*clickhouse.AddClusterShardMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.AddClusterShardMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1007,7 +1038,8 @@ func (c clusterClient) AddShard(ctx context.Context, in *clickhouse.AddClusterSh
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.AddClusterShardMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.AddClusterShardMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.AddClusterShardMetadata)(nil),
 		ResponseType: (*clickhouse.Shard)(nil),
@@ -1025,7 +1057,8 @@ type ClusterAddShardsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterAddShardsOperation) Metadata() *clickhouse.AddClusterShardsMetadata {
-	return o.Operation.Metadata().(*clickhouse.AddClusterShardsMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.AddClusterShardsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1061,7 +1094,8 @@ func (c clusterClient) AddShards(ctx context.Context, in *clickhouse.AddClusterS
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.AddClusterShardsMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.AddClusterShardsMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.AddClusterShardsMetadata)(nil),
 		ResponseType: (*clickhouse.Shards)(nil),
@@ -1079,7 +1113,8 @@ type ClusterUpdateShardOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateShardOperation) Metadata() *clickhouse.UpdateClusterShardMetadata {
-	return o.Operation.Metadata().(*clickhouse.UpdateClusterShardMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.UpdateClusterShardMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1115,7 +1150,8 @@ func (c clusterClient) UpdateShard(ctx context.Context, in *clickhouse.UpdateClu
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.UpdateClusterShardMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.UpdateClusterShardMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.UpdateClusterShardMetadata)(nil),
 		ResponseType: (*clickhouse.Shard)(nil),
@@ -1133,7 +1169,8 @@ type ClusterDeleteShardOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterDeleteShardOperation) Metadata() *clickhouse.DeleteClusterShardMetadata {
-	return o.Operation.Metadata().(*clickhouse.DeleteClusterShardMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.DeleteClusterShardMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1169,7 +1206,8 @@ func (c clusterClient) DeleteShard(ctx context.Context, in *clickhouse.DeleteClu
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.DeleteClusterShardMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.DeleteClusterShardMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.DeleteClusterShardMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -1187,7 +1225,8 @@ type ClusterDeleteShardsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterDeleteShardsOperation) Metadata() *clickhouse.DeleteClusterShardsMetadata {
-	return o.Operation.Metadata().(*clickhouse.DeleteClusterShardsMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.DeleteClusterShardsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1223,7 +1262,8 @@ func (c clusterClient) DeleteShards(ctx context.Context, in *clickhouse.DeleteCl
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.DeleteClusterShardsMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.DeleteClusterShardsMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.DeleteClusterShardsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -1259,7 +1299,8 @@ type ClusterCreateShardGroupOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterCreateShardGroupOperation) Metadata() *clickhouse.CreateClusterShardGroupMetadata {
-	return o.Operation.Metadata().(*clickhouse.CreateClusterShardGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.CreateClusterShardGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1295,7 +1336,8 @@ func (c clusterClient) CreateShardGroup(ctx context.Context, in *clickhouse.Crea
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.CreateClusterShardGroupMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.CreateClusterShardGroupMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.CreateClusterShardGroupMetadata)(nil),
 		ResponseType: (*clickhouse.ShardGroup)(nil),
@@ -1313,7 +1355,8 @@ type ClusterUpdateShardGroupOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateShardGroupOperation) Metadata() *clickhouse.UpdateClusterShardGroupMetadata {
-	return o.Operation.Metadata().(*clickhouse.UpdateClusterShardGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.UpdateClusterShardGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1349,7 +1392,8 @@ func (c clusterClient) UpdateShardGroup(ctx context.Context, in *clickhouse.Upda
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.UpdateClusterShardGroupMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.UpdateClusterShardGroupMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.UpdateClusterShardGroupMetadata)(nil),
 		ResponseType: (*clickhouse.ShardGroup)(nil),
@@ -1367,7 +1411,8 @@ type ClusterUpdateShardGroupsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateShardGroupsOperation) Metadata() *clickhouse.UpdateClusterShardGroupsMetadata {
-	return o.Operation.Metadata().(*clickhouse.UpdateClusterShardGroupsMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.UpdateClusterShardGroupsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1403,7 +1448,8 @@ func (c clusterClient) UpdateShardGroups(ctx context.Context, in *clickhouse.Upd
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.UpdateClusterShardGroupsMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.UpdateClusterShardGroupsMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.UpdateClusterShardGroupsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -1421,7 +1467,8 @@ type ClusterDeleteShardGroupOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterDeleteShardGroupOperation) Metadata() *clickhouse.DeleteClusterShardGroupMetadata {
-	return o.Operation.Metadata().(*clickhouse.DeleteClusterShardGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.DeleteClusterShardGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1457,7 +1504,8 @@ func (c clusterClient) DeleteShardGroup(ctx context.Context, in *clickhouse.Dele
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.DeleteClusterShardGroupMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.DeleteClusterShardGroupMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.DeleteClusterShardGroupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -1484,7 +1532,8 @@ type ClusterCreateExternalDictionaryOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterCreateExternalDictionaryOperation) Metadata() *clickhouse.CreateClusterExternalDictionaryMetadata {
-	return o.Operation.Metadata().(*clickhouse.CreateClusterExternalDictionaryMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.CreateClusterExternalDictionaryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1520,7 +1569,8 @@ func (c clusterClient) CreateExternalDictionary(ctx context.Context, in *clickho
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.CreateClusterExternalDictionaryMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.CreateClusterExternalDictionaryMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.CreateClusterExternalDictionaryMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -1538,7 +1588,8 @@ type ClusterUpdateExternalDictionaryOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateExternalDictionaryOperation) Metadata() *clickhouse.UpdateClusterExternalDictionaryMetadata {
-	return o.Operation.Metadata().(*clickhouse.UpdateClusterExternalDictionaryMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.UpdateClusterExternalDictionaryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1574,7 +1625,8 @@ func (c clusterClient) UpdateExternalDictionary(ctx context.Context, in *clickho
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.UpdateClusterExternalDictionaryMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.UpdateClusterExternalDictionaryMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.UpdateClusterExternalDictionaryMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -1592,7 +1644,8 @@ type ClusterDeleteExternalDictionaryOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterDeleteExternalDictionaryOperation) Metadata() *clickhouse.DeleteClusterExternalDictionaryMetadata {
-	return o.Operation.Metadata().(*clickhouse.DeleteClusterExternalDictionaryMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.DeleteClusterExternalDictionaryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1628,7 +1681,8 @@ func (c clusterClient) DeleteExternalDictionary(ctx context.Context, in *clickho
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*clickhouse.DeleteClusterExternalDictionaryMetadata).GetClusterId()
+			typed, _ := metadata.(*clickhouse.DeleteClusterExternalDictionaryMetadata)
+			return typed.GetClusterId()
 		},
 		MetadataType: (*clickhouse.DeleteClusterExternalDictionaryMetadata)(nil),
 		ResponseType: (*clickhouse.Cluster)(nil),
@@ -1655,7 +1709,8 @@ type ClusterSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1689,7 +1744,11 @@ func (c clusterClient) SetAccessBindings(ctx context.Context, in *access.SetAcce
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -1706,7 +1765,8 @@ type ClusterUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ClusterUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1740,7 +1800,11 @@ func (c clusterClient) UpdateAccessBindings(ctx context.Context, in *access.Upda
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

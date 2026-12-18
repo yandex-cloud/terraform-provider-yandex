@@ -4,8 +4,8 @@ package kafkasdk
 import (
 	"context"
 
-	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type UserClientIterator interface {
 }
 
 type userServiceListInternal struct {
-	ListUsersResponse *kafka.ListUsersResponse
+	*kafka.ListUsersResponse
 }
 
 func (r userServiceListInternal) Items() []*kafka.User { return r.ListUsersResponse.Users }
-func (r userServiceListInternal) GetNextPageToken() string {
-	return r.ListUsersResponse.GetNextPageToken()
-}
 
 func (c userClient) Iterator(ctx context.Context, req *kafka.ListUsersRequest, opts ...grpc.CallOption) *iterator.Iterator[*kafka.ListUsersRequest, *kafka.User] {
 	return iterator.NewIterator[*kafka.ListUsersRequest, *kafka.User](ctx, req,
@@ -30,5 +27,5 @@ func (c userClient) Iterator(ctx context.Context, req *kafka.ListUsersRequest, o
 				return nil, err
 			}
 			return userServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

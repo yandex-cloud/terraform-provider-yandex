@@ -4,11 +4,11 @@ package cloudregistrysdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -69,7 +69,8 @@ type RegistryCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RegistryCreateOperation) Metadata() *cloudregistry.CreateRegistryMetadata {
-	return o.Operation.Metadata().(*cloudregistry.CreateRegistryMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.CreateRegistryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -105,7 +106,8 @@ func (c registryClient) Create(ctx context.Context, in *cloudregistry.CreateRegi
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudregistry.CreateRegistryMetadata).GetRegistryId()
+			typed, _ := metadata.(*cloudregistry.CreateRegistryMetadata)
+			return typed.GetRegistryId()
 		},
 		MetadataType: (*cloudregistry.CreateRegistryMetadata)(nil),
 		ResponseType: (*cloudregistry.Registry)(nil),
@@ -123,7 +125,8 @@ type RegistryUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RegistryUpdateOperation) Metadata() *cloudregistry.UpdateRegistryMetadata {
-	return o.Operation.Metadata().(*cloudregistry.UpdateRegistryMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.UpdateRegistryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -159,7 +162,8 @@ func (c registryClient) Update(ctx context.Context, in *cloudregistry.UpdateRegi
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudregistry.UpdateRegistryMetadata).GetRegistryId()
+			typed, _ := metadata.(*cloudregistry.UpdateRegistryMetadata)
+			return typed.GetRegistryId()
 		},
 		MetadataType: (*cloudregistry.UpdateRegistryMetadata)(nil),
 		ResponseType: (*cloudregistry.Registry)(nil),
@@ -177,7 +181,8 @@ type RegistryDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RegistryDeleteOperation) Metadata() *cloudregistry.DeleteRegistryMetadata {
-	return o.Operation.Metadata().(*cloudregistry.DeleteRegistryMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.DeleteRegistryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -213,7 +218,8 @@ func (c registryClient) Delete(ctx context.Context, in *cloudregistry.DeleteRegi
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudregistry.DeleteRegistryMetadata).GetRegistryId()
+			typed, _ := metadata.(*cloudregistry.DeleteRegistryMetadata)
+			return typed.GetRegistryId()
 		},
 		MetadataType: (*cloudregistry.DeleteRegistryMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -231,7 +237,8 @@ type RegistryForceDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RegistryForceDeleteOperation) Metadata() *cloudregistry.DeleteRegistryMetadata {
-	return o.Operation.Metadata().(*cloudregistry.DeleteRegistryMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.DeleteRegistryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -267,7 +274,8 @@ func (c registryClient) ForceDelete(ctx context.Context, in *cloudregistry.Delet
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudregistry.DeleteRegistryMetadata).GetRegistryId()
+			typed, _ := metadata.(*cloudregistry.DeleteRegistryMetadata)
+			return typed.GetRegistryId()
 		},
 		MetadataType: (*cloudregistry.DeleteRegistryMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -294,7 +302,8 @@ type RegistrySetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RegistrySetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -328,7 +337,11 @@ func (c registryClient) SetAccessBindings(ctx context.Context, in *access.SetAcc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -345,7 +358,8 @@ type RegistryUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RegistryUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -379,7 +393,11 @@ func (c registryClient) UpdateAccessBindings(ctx context.Context, in *access.Upd
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -405,7 +423,8 @@ type RegistrySetIpPermissionsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RegistrySetIpPermissionsOperation) Metadata() *cloudregistry.SetIpPermissionsMetadata {
-	return o.Operation.Metadata().(*cloudregistry.SetIpPermissionsMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.SetIpPermissionsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -441,7 +460,8 @@ func (c registryClient) SetIpPermissions(ctx context.Context, in *cloudregistry.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudregistry.SetIpPermissionsMetadata).GetRegistryId()
+			typed, _ := metadata.(*cloudregistry.SetIpPermissionsMetadata)
+			return typed.GetRegistryId()
 		},
 		MetadataType: (*cloudregistry.SetIpPermissionsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -459,7 +479,8 @@ type RegistryUpdateIpPermissionsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RegistryUpdateIpPermissionsOperation) Metadata() *cloudregistry.UpdateIpPermissionsMetadata {
-	return o.Operation.Metadata().(*cloudregistry.UpdateIpPermissionsMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.UpdateIpPermissionsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -495,7 +516,8 @@ func (c registryClient) UpdateIpPermissions(ctx context.Context, in *cloudregist
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudregistry.UpdateIpPermissionsMetadata).GetRegistryId()
+			typed, _ := metadata.(*cloudregistry.UpdateIpPermissionsMetadata)
+			return typed.GetRegistryId()
 		},
 		MetadataType: (*cloudregistry.UpdateIpPermissionsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

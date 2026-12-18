@@ -4,11 +4,11 @@ package containerssdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	containers "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/containers/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -69,7 +69,8 @@ type ContainerCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ContainerCreateOperation) Metadata() *containers.CreateContainerMetadata {
-	return o.Operation.Metadata().(*containers.CreateContainerMetadata)
+	metadata, _ := o.Operation.Metadata().(*containers.CreateContainerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -105,7 +106,8 @@ func (c containerClient) Create(ctx context.Context, in *containers.CreateContai
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*containers.CreateContainerMetadata).GetContainerId()
+			typed, _ := metadata.(*containers.CreateContainerMetadata)
+			return typed.GetContainerId()
 		},
 		MetadataType: (*containers.CreateContainerMetadata)(nil),
 		ResponseType: (*containers.Container)(nil),
@@ -123,7 +125,8 @@ type ContainerUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ContainerUpdateOperation) Metadata() *containers.UpdateContainerMetadata {
-	return o.Operation.Metadata().(*containers.UpdateContainerMetadata)
+	metadata, _ := o.Operation.Metadata().(*containers.UpdateContainerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -159,7 +162,8 @@ func (c containerClient) Update(ctx context.Context, in *containers.UpdateContai
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*containers.UpdateContainerMetadata).GetContainerId()
+			typed, _ := metadata.(*containers.UpdateContainerMetadata)
+			return typed.GetContainerId()
 		},
 		MetadataType: (*containers.UpdateContainerMetadata)(nil),
 		ResponseType: (*containers.Container)(nil),
@@ -177,7 +181,8 @@ type ContainerDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ContainerDeleteOperation) Metadata() *containers.DeleteContainerMetadata {
-	return o.Operation.Metadata().(*containers.DeleteContainerMetadata)
+	metadata, _ := o.Operation.Metadata().(*containers.DeleteContainerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -213,7 +218,8 @@ func (c containerClient) Delete(ctx context.Context, in *containers.DeleteContai
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*containers.DeleteContainerMetadata).GetContainerId()
+			typed, _ := metadata.(*containers.DeleteContainerMetadata)
+			return typed.GetContainerId()
 		},
 		MetadataType: (*containers.DeleteContainerMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -231,7 +237,8 @@ type ContainerDeployRevisionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ContainerDeployRevisionOperation) Metadata() *containers.DeployContainerRevisionMetadata {
-	return o.Operation.Metadata().(*containers.DeployContainerRevisionMetadata)
+	metadata, _ := o.Operation.Metadata().(*containers.DeployContainerRevisionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -282,7 +289,8 @@ type ContainerRollbackOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ContainerRollbackOperation) Metadata() *containers.RollbackContainerMetadata {
-	return o.Operation.Metadata().(*containers.RollbackContainerMetadata)
+	metadata, _ := o.Operation.Metadata().(*containers.RollbackContainerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -318,7 +326,8 @@ func (c containerClient) Rollback(ctx context.Context, in *containers.RollbackCo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*containers.RollbackContainerMetadata).GetContainerId()
+			typed, _ := metadata.(*containers.RollbackContainerMetadata)
+			return typed.GetContainerId()
 		},
 		MetadataType: (*containers.RollbackContainerMetadata)(nil),
 		ResponseType: (*containers.Container)(nil),
@@ -372,7 +381,8 @@ type ContainerSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ContainerSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -406,7 +416,11 @@ func (c containerClient) SetAccessBindings(ctx context.Context, in *access.SetAc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -423,7 +437,8 @@ type ContainerUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ContainerUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -457,7 +472,11 @@ func (c containerClient) UpdateAccessBindings(ctx context.Context, in *access.Up
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

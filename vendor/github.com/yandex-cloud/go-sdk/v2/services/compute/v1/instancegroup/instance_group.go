@@ -4,11 +4,11 @@ package instancegroupsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	instancegroup "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1/instancegroup"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -79,7 +79,8 @@ type InstanceGroupCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupCreateOperation) Metadata() *instancegroup.CreateInstanceGroupMetadata {
-	return o.Operation.Metadata().(*instancegroup.CreateInstanceGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.CreateInstanceGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -115,7 +116,8 @@ func (c instanceGroupClient) Create(ctx context.Context, in *instancegroup.Creat
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.CreateInstanceGroupMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.CreateInstanceGroupMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.CreateInstanceGroupMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -133,7 +135,8 @@ type InstanceGroupCreateFromYamlOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupCreateFromYamlOperation) Metadata() *instancegroup.CreateInstanceGroupMetadata {
-	return o.Operation.Metadata().(*instancegroup.CreateInstanceGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.CreateInstanceGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -169,7 +172,8 @@ func (c instanceGroupClient) CreateFromYaml(ctx context.Context, in *instancegro
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.CreateInstanceGroupMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.CreateInstanceGroupMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.CreateInstanceGroupMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -187,7 +191,8 @@ type InstanceGroupUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupUpdateOperation) Metadata() *instancegroup.UpdateInstanceGroupMetadata {
-	return o.Operation.Metadata().(*instancegroup.UpdateInstanceGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.UpdateInstanceGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -223,7 +228,8 @@ func (c instanceGroupClient) Update(ctx context.Context, in *instancegroup.Updat
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.UpdateInstanceGroupMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.UpdateInstanceGroupMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.UpdateInstanceGroupMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -241,7 +247,8 @@ type InstanceGroupUpdateFromYamlOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupUpdateFromYamlOperation) Metadata() *instancegroup.UpdateInstanceGroupMetadata {
-	return o.Operation.Metadata().(*instancegroup.UpdateInstanceGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.UpdateInstanceGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -277,7 +284,8 @@ func (c instanceGroupClient) UpdateFromYaml(ctx context.Context, in *instancegro
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.UpdateInstanceGroupMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.UpdateInstanceGroupMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.UpdateInstanceGroupMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -295,7 +303,8 @@ type InstanceGroupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupDeleteOperation) Metadata() *instancegroup.DeleteInstanceGroupMetadata {
-	return o.Operation.Metadata().(*instancegroup.DeleteInstanceGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.DeleteInstanceGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -331,7 +340,8 @@ func (c instanceGroupClient) Delete(ctx context.Context, in *instancegroup.Delet
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.DeleteInstanceGroupMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.DeleteInstanceGroupMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.DeleteInstanceGroupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -349,7 +359,8 @@ type InstanceGroupStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupStartOperation) Metadata() *instancegroup.StartInstanceGroupMetadata {
-	return o.Operation.Metadata().(*instancegroup.StartInstanceGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.StartInstanceGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -385,7 +396,8 @@ func (c instanceGroupClient) Start(ctx context.Context, in *instancegroup.StartI
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.StartInstanceGroupMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.StartInstanceGroupMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.StartInstanceGroupMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -403,7 +415,8 @@ type InstanceGroupStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupStopOperation) Metadata() *instancegroup.StopInstanceGroupMetadata {
-	return o.Operation.Metadata().(*instancegroup.StopInstanceGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.StopInstanceGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -439,7 +452,8 @@ func (c instanceGroupClient) Stop(ctx context.Context, in *instancegroup.StopIns
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.StopInstanceGroupMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.StopInstanceGroupMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.StopInstanceGroupMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -457,7 +471,8 @@ type InstanceGroupRollingRestartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupRollingRestartOperation) Metadata() *instancegroup.RollingRestartMetadata {
-	return o.Operation.Metadata().(*instancegroup.RollingRestartMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.RollingRestartMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -493,7 +508,8 @@ func (c instanceGroupClient) RollingRestart(ctx context.Context, in *instancegro
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.RollingRestartMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.RollingRestartMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.RollingRestartMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -511,7 +527,8 @@ type InstanceGroupRollingRecreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupRollingRecreateOperation) Metadata() *instancegroup.RollingRecreateMetadata {
-	return o.Operation.Metadata().(*instancegroup.RollingRecreateMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.RollingRecreateMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -547,7 +564,8 @@ func (c instanceGroupClient) RollingRecreate(ctx context.Context, in *instancegr
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.RollingRecreateMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.RollingRecreateMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.RollingRecreateMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -574,7 +592,8 @@ type InstanceGroupDeleteInstancesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupDeleteInstancesOperation) Metadata() *instancegroup.DeleteInstancesMetadata {
-	return o.Operation.Metadata().(*instancegroup.DeleteInstancesMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.DeleteInstancesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -610,7 +629,8 @@ func (c instanceGroupClient) DeleteInstances(ctx context.Context, in *instancegr
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.DeleteInstancesMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.DeleteInstancesMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.DeleteInstancesMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -628,7 +648,8 @@ type InstanceGroupStopInstancesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupStopInstancesOperation) Metadata() *instancegroup.StopInstancesMetadata {
-	return o.Operation.Metadata().(*instancegroup.StopInstancesMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.StopInstancesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -664,7 +685,8 @@ func (c instanceGroupClient) StopInstances(ctx context.Context, in *instancegrou
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.StopInstancesMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.StopInstancesMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.StopInstancesMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -682,7 +704,8 @@ type InstanceGroupResumeProcessesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupResumeProcessesOperation) Metadata() *instancegroup.ResumeInstanceGroupProcessMetadata {
-	return o.Operation.Metadata().(*instancegroup.ResumeInstanceGroupProcessMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.ResumeInstanceGroupProcessMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -718,7 +741,8 @@ func (c instanceGroupClient) ResumeProcesses(ctx context.Context, in *instancegr
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.ResumeInstanceGroupProcessMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.ResumeInstanceGroupProcessMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.ResumeInstanceGroupProcessMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -736,7 +760,8 @@ type InstanceGroupPauseProcessesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupPauseProcessesOperation) Metadata() *instancegroup.PauseInstanceGroupProcessMetadata {
-	return o.Operation.Metadata().(*instancegroup.PauseInstanceGroupProcessMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.PauseInstanceGroupProcessMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -772,7 +797,8 @@ func (c instanceGroupClient) PauseProcesses(ctx context.Context, in *instancegro
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.PauseInstanceGroupProcessMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.PauseInstanceGroupProcessMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.PauseInstanceGroupProcessMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -790,7 +816,8 @@ type InstanceGroupDisableZonesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupDisableZonesOperation) Metadata() *instancegroup.DisableZonesMetadata {
-	return o.Operation.Metadata().(*instancegroup.DisableZonesMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.DisableZonesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -826,7 +853,8 @@ func (c instanceGroupClient) DisableZones(ctx context.Context, in *instancegroup
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.DisableZonesMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.DisableZonesMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.DisableZonesMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -844,7 +872,8 @@ type InstanceGroupEnableZonesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupEnableZonesOperation) Metadata() *instancegroup.EnableZonesMetadata {
-	return o.Operation.Metadata().(*instancegroup.EnableZonesMetadata)
+	metadata, _ := o.Operation.Metadata().(*instancegroup.EnableZonesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -880,7 +909,8 @@ func (c instanceGroupClient) EnableZones(ctx context.Context, in *instancegroup.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*instancegroup.EnableZonesMetadata).GetInstanceGroupId()
+			typed, _ := metadata.(*instancegroup.EnableZonesMetadata)
+			return typed.GetInstanceGroupId()
 		},
 		MetadataType: (*instancegroup.EnableZonesMetadata)(nil),
 		ResponseType: (*instancegroup.InstanceGroup)(nil),
@@ -925,7 +955,8 @@ type InstanceGroupSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -959,7 +990,11 @@ func (c instanceGroupClient) SetAccessBindings(ctx context.Context, in *access.S
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -976,7 +1011,8 @@ type InstanceGroupUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *InstanceGroupUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -1010,7 +1046,11 @@ func (c instanceGroupClient) UpdateAccessBindings(ctx context.Context, in *acces
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

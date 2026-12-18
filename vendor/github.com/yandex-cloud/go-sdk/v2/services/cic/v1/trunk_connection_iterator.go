@@ -4,9 +4,9 @@ package cicsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type TrunkConnectionClientIterator interface {
 }
 
 type trunkConnectionServiceListInternal struct {
-	ListTrunkConnectionsResponse *cic.ListTrunkConnectionsResponse
+	*cic.ListTrunkConnectionsResponse
 }
 
 func (r trunkConnectionServiceListInternal) Items() []*cic.TrunkConnection {
 	return r.ListTrunkConnectionsResponse.TrunkConnections
-}
-func (r trunkConnectionServiceListInternal) GetNextPageToken() string {
-	return r.ListTrunkConnectionsResponse.GetNextPageToken()
 }
 
 func (c trunkConnectionClient) Iterator(ctx context.Context, req *cic.ListTrunkConnectionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cic.ListTrunkConnectionsRequest, *cic.TrunkConnection] {
@@ -36,18 +33,15 @@ func (c trunkConnectionClient) Iterator(ctx context.Context, req *cic.ListTrunkC
 				return nil, err
 			}
 			return trunkConnectionServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type trunkConnectionServiceListPrivateConnectionsInternal struct {
-	ListTrunkConnectionPrivateConnectionsResponse *cic.ListTrunkConnectionPrivateConnectionsResponse
+	*cic.ListTrunkConnectionPrivateConnectionsResponse
 }
 
 func (r trunkConnectionServiceListPrivateConnectionsInternal) Items() []*cic.PrivateConnection {
 	return r.ListTrunkConnectionPrivateConnectionsResponse.PrivateConnections
-}
-func (r trunkConnectionServiceListPrivateConnectionsInternal) GetNextPageToken() string {
-	return r.ListTrunkConnectionPrivateConnectionsResponse.GetNextPageToken()
 }
 
 func (c trunkConnectionClient) PrivateConnectionsIterator(ctx context.Context, req *cic.ListTrunkConnectionPrivateConnectionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cic.ListTrunkConnectionPrivateConnectionsRequest, *cic.PrivateConnection] {
@@ -58,18 +52,15 @@ func (c trunkConnectionClient) PrivateConnectionsIterator(ctx context.Context, r
 				return nil, err
 			}
 			return trunkConnectionServiceListPrivateConnectionsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type trunkConnectionServiceListPublicConnectionsInternal struct {
-	ListTrunkConnectionPublicConnectionsResponse *cic.ListTrunkConnectionPublicConnectionsResponse
+	*cic.ListTrunkConnectionPublicConnectionsResponse
 }
 
 func (r trunkConnectionServiceListPublicConnectionsInternal) Items() []*cic.PublicConnection {
 	return r.ListTrunkConnectionPublicConnectionsResponse.PublicConnections
-}
-func (r trunkConnectionServiceListPublicConnectionsInternal) GetNextPageToken() string {
-	return r.ListTrunkConnectionPublicConnectionsResponse.GetNextPageToken()
 }
 
 func (c trunkConnectionClient) PublicConnectionsIterator(ctx context.Context, req *cic.ListTrunkConnectionPublicConnectionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cic.ListTrunkConnectionPublicConnectionsRequest, *cic.PublicConnection] {
@@ -80,18 +71,15 @@ func (c trunkConnectionClient) PublicConnectionsIterator(ctx context.Context, re
 				return nil, err
 			}
 			return trunkConnectionServiceListPublicConnectionsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type trunkConnectionServiceListOperationsInternal struct {
-	ListTrunkConnectionOperationsResponse *cic.ListTrunkConnectionOperationsResponse
+	*cic.ListTrunkConnectionOperationsResponse
 }
 
 func (r trunkConnectionServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListTrunkConnectionOperationsResponse.Operations
-}
-func (r trunkConnectionServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListTrunkConnectionOperationsResponse.GetNextPageToken()
 }
 
 func (c trunkConnectionClient) OperationsIterator(ctx context.Context, req *cic.ListTrunkConnectionOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cic.ListTrunkConnectionOperationsRequest, *operation.Operation] {
@@ -102,5 +90,5 @@ func (c trunkConnectionClient) OperationsIterator(ctx context.Context, req *cic.
 				return nil, err
 			}
 			return trunkConnectionServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

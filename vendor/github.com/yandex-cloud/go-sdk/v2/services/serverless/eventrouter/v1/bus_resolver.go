@@ -4,8 +4,8 @@ package eventroutersdk
 import (
 	"context"
 
-	eventrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	eventrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
 )
 
 type busResolver struct {

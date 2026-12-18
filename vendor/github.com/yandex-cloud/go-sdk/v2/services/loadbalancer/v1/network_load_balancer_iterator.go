@@ -4,9 +4,9 @@ package loadbalancersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	loadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/loadbalancer/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type NetworkLoadBalancerClientIterator interface {
 }
 
 type networkLoadBalancerServiceListInternal struct {
-	ListNetworkLoadBalancersResponse *loadbalancer.ListNetworkLoadBalancersResponse
+	*loadbalancer.ListNetworkLoadBalancersResponse
 }
 
 func (r networkLoadBalancerServiceListInternal) Items() []*loadbalancer.NetworkLoadBalancer {
 	return r.ListNetworkLoadBalancersResponse.NetworkLoadBalancers
-}
-func (r networkLoadBalancerServiceListInternal) GetNextPageToken() string {
-	return r.ListNetworkLoadBalancersResponse.GetNextPageToken()
 }
 
 func (c networkLoadBalancerClient) Iterator(ctx context.Context, req *loadbalancer.ListNetworkLoadBalancersRequest, opts ...grpc.CallOption) *iterator.Iterator[*loadbalancer.ListNetworkLoadBalancersRequest, *loadbalancer.NetworkLoadBalancer] {
@@ -34,18 +31,15 @@ func (c networkLoadBalancerClient) Iterator(ctx context.Context, req *loadbalanc
 				return nil, err
 			}
 			return networkLoadBalancerServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type networkLoadBalancerServiceListOperationsInternal struct {
-	ListNetworkLoadBalancerOperationsResponse *loadbalancer.ListNetworkLoadBalancerOperationsResponse
+	*loadbalancer.ListNetworkLoadBalancerOperationsResponse
 }
 
 func (r networkLoadBalancerServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListNetworkLoadBalancerOperationsResponse.Operations
-}
-func (r networkLoadBalancerServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListNetworkLoadBalancerOperationsResponse.GetNextPageToken()
 }
 
 func (c networkLoadBalancerClient) OperationsIterator(ctx context.Context, req *loadbalancer.ListNetworkLoadBalancerOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*loadbalancer.ListNetworkLoadBalancerOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c networkLoadBalancerClient) OperationsIterator(ctx context.Context, req *
 				return nil, err
 			}
 			return networkLoadBalancerServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

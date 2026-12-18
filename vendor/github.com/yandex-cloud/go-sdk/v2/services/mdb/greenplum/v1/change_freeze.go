@@ -4,11 +4,11 @@ package greenplumsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	maintenance "github.com/yandex-cloud/go-genproto/yandex/cloud/maintenance/v2"
 	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -42,7 +42,8 @@ type ChangeFreezeCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ChangeFreezeCreateOperation) Metadata() *maintenance.CreateChangeFreezeMetadata {
-	return o.Operation.Metadata().(*maintenance.CreateChangeFreezeMetadata)
+	metadata, _ := o.Operation.Metadata().(*maintenance.CreateChangeFreezeMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -76,7 +77,11 @@ func (c changeFreezeClient) Create(ctx context.Context, in *maintenance.CreateCh
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*maintenance.CreateChangeFreezeMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*maintenance.CreateChangeFreezeMetadata)(nil),
 		ResponseType: (*maintenance.ChangeFreeze)(nil),
 	})
@@ -111,7 +116,8 @@ type ChangeFreezeTerminateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ChangeFreezeTerminateOperation) Metadata() *maintenance.TerminateChangeFreezeMetadata {
-	return o.Operation.Metadata().(*maintenance.TerminateChangeFreezeMetadata)
+	metadata, _ := o.Operation.Metadata().(*maintenance.TerminateChangeFreezeMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -147,7 +153,8 @@ func (c changeFreezeClient) Terminate(ctx context.Context, in *maintenance.Termi
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*maintenance.TerminateChangeFreezeMetadata).GetChangeFreezeId()
+			typed, _ := metadata.(*maintenance.TerminateChangeFreezeMetadata)
+			return typed.GetChangeFreezeId()
 		},
 		MetadataType: (*maintenance.TerminateChangeFreezeMetadata)(nil),
 		ResponseType: (*maintenance.TerminateChangeFreezeResponse)(nil),

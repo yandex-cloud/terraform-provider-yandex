@@ -4,8 +4,8 @@ package storagesdk
 import (
 	"context"
 
-	storage "github.com/yandex-cloud/go-genproto/yandex/cloud/storage/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	storage "github.com/yandex-cloud/go-genproto/yandex/cloud/storage/v1"
 )
 
 type bucketResolver struct {

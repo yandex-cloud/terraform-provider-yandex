@@ -4,10 +4,10 @@ package loadbalancersdk
 import (
 	"context"
 
-	loadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/loadbalancer/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	loadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/loadbalancer/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -70,7 +70,8 @@ type NetworkLoadBalancerCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkLoadBalancerCreateOperation) Metadata() *loadbalancer.CreateNetworkLoadBalancerMetadata {
-	return o.Operation.Metadata().(*loadbalancer.CreateNetworkLoadBalancerMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.CreateNetworkLoadBalancerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -106,7 +107,8 @@ func (c networkLoadBalancerClient) Create(ctx context.Context, in *loadbalancer.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.CreateNetworkLoadBalancerMetadata).GetNetworkLoadBalancerId()
+			typed, _ := metadata.(*loadbalancer.CreateNetworkLoadBalancerMetadata)
+			return typed.GetNetworkLoadBalancerId()
 		},
 		MetadataType: (*loadbalancer.CreateNetworkLoadBalancerMetadata)(nil),
 		ResponseType: (*loadbalancer.NetworkLoadBalancer)(nil),
@@ -124,7 +126,8 @@ type NetworkLoadBalancerUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkLoadBalancerUpdateOperation) Metadata() *loadbalancer.UpdateNetworkLoadBalancerMetadata {
-	return o.Operation.Metadata().(*loadbalancer.UpdateNetworkLoadBalancerMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.UpdateNetworkLoadBalancerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -160,7 +163,8 @@ func (c networkLoadBalancerClient) Update(ctx context.Context, in *loadbalancer.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.UpdateNetworkLoadBalancerMetadata).GetNetworkLoadBalancerId()
+			typed, _ := metadata.(*loadbalancer.UpdateNetworkLoadBalancerMetadata)
+			return typed.GetNetworkLoadBalancerId()
 		},
 		MetadataType: (*loadbalancer.UpdateNetworkLoadBalancerMetadata)(nil),
 		ResponseType: (*loadbalancer.NetworkLoadBalancer)(nil),
@@ -178,7 +182,8 @@ type NetworkLoadBalancerDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkLoadBalancerDeleteOperation) Metadata() *loadbalancer.DeleteNetworkLoadBalancerMetadata {
-	return o.Operation.Metadata().(*loadbalancer.DeleteNetworkLoadBalancerMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.DeleteNetworkLoadBalancerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -214,7 +219,8 @@ func (c networkLoadBalancerClient) Delete(ctx context.Context, in *loadbalancer.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.DeleteNetworkLoadBalancerMetadata).GetNetworkLoadBalancerId()
+			typed, _ := metadata.(*loadbalancer.DeleteNetworkLoadBalancerMetadata)
+			return typed.GetNetworkLoadBalancerId()
 		},
 		MetadataType: (*loadbalancer.DeleteNetworkLoadBalancerMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -232,7 +238,8 @@ type NetworkLoadBalancerStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkLoadBalancerStartOperation) Metadata() *loadbalancer.StartNetworkLoadBalancerMetadata {
-	return o.Operation.Metadata().(*loadbalancer.StartNetworkLoadBalancerMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.StartNetworkLoadBalancerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -268,7 +275,8 @@ func (c networkLoadBalancerClient) Start(ctx context.Context, in *loadbalancer.S
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.StartNetworkLoadBalancerMetadata).GetNetworkLoadBalancerId()
+			typed, _ := metadata.(*loadbalancer.StartNetworkLoadBalancerMetadata)
+			return typed.GetNetworkLoadBalancerId()
 		},
 		MetadataType: (*loadbalancer.StartNetworkLoadBalancerMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -286,7 +294,8 @@ type NetworkLoadBalancerStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkLoadBalancerStopOperation) Metadata() *loadbalancer.StopNetworkLoadBalancerMetadata {
-	return o.Operation.Metadata().(*loadbalancer.StopNetworkLoadBalancerMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.StopNetworkLoadBalancerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -322,7 +331,8 @@ func (c networkLoadBalancerClient) Stop(ctx context.Context, in *loadbalancer.St
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.StopNetworkLoadBalancerMetadata).GetNetworkLoadBalancerId()
+			typed, _ := metadata.(*loadbalancer.StopNetworkLoadBalancerMetadata)
+			return typed.GetNetworkLoadBalancerId()
 		},
 		MetadataType: (*loadbalancer.StopNetworkLoadBalancerMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -340,7 +350,8 @@ type NetworkLoadBalancerAttachTargetGroupOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkLoadBalancerAttachTargetGroupOperation) Metadata() *loadbalancer.AttachNetworkLoadBalancerTargetGroupMetadata {
-	return o.Operation.Metadata().(*loadbalancer.AttachNetworkLoadBalancerTargetGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.AttachNetworkLoadBalancerTargetGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -376,7 +387,8 @@ func (c networkLoadBalancerClient) AttachTargetGroup(ctx context.Context, in *lo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.AttachNetworkLoadBalancerTargetGroupMetadata).GetNetworkLoadBalancerId()
+			typed, _ := metadata.(*loadbalancer.AttachNetworkLoadBalancerTargetGroupMetadata)
+			return typed.GetNetworkLoadBalancerId()
 		},
 		MetadataType: (*loadbalancer.AttachNetworkLoadBalancerTargetGroupMetadata)(nil),
 		ResponseType: (*loadbalancer.NetworkLoadBalancer)(nil),
@@ -394,7 +406,8 @@ type NetworkLoadBalancerDetachTargetGroupOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkLoadBalancerDetachTargetGroupOperation) Metadata() *loadbalancer.DetachNetworkLoadBalancerTargetGroupMetadata {
-	return o.Operation.Metadata().(*loadbalancer.DetachNetworkLoadBalancerTargetGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.DetachNetworkLoadBalancerTargetGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -430,7 +443,8 @@ func (c networkLoadBalancerClient) DetachTargetGroup(ctx context.Context, in *lo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.DetachNetworkLoadBalancerTargetGroupMetadata).GetNetworkLoadBalancerId()
+			typed, _ := metadata.(*loadbalancer.DetachNetworkLoadBalancerTargetGroupMetadata)
+			return typed.GetNetworkLoadBalancerId()
 		},
 		MetadataType: (*loadbalancer.DetachNetworkLoadBalancerTargetGroupMetadata)(nil),
 		ResponseType: (*loadbalancer.NetworkLoadBalancer)(nil),
@@ -457,7 +471,8 @@ type NetworkLoadBalancerAddListenerOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkLoadBalancerAddListenerOperation) Metadata() *loadbalancer.AddNetworkLoadBalancerListenerMetadata {
-	return o.Operation.Metadata().(*loadbalancer.AddNetworkLoadBalancerListenerMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.AddNetworkLoadBalancerListenerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -493,7 +508,8 @@ func (c networkLoadBalancerClient) AddListener(ctx context.Context, in *loadbala
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.AddNetworkLoadBalancerListenerMetadata).GetNetworkLoadBalancerId()
+			typed, _ := metadata.(*loadbalancer.AddNetworkLoadBalancerListenerMetadata)
+			return typed.GetNetworkLoadBalancerId()
 		},
 		MetadataType: (*loadbalancer.AddNetworkLoadBalancerListenerMetadata)(nil),
 		ResponseType: (*loadbalancer.NetworkLoadBalancer)(nil),
@@ -511,7 +527,8 @@ type NetworkLoadBalancerRemoveListenerOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkLoadBalancerRemoveListenerOperation) Metadata() *loadbalancer.RemoveNetworkLoadBalancerListenerMetadata {
-	return o.Operation.Metadata().(*loadbalancer.RemoveNetworkLoadBalancerListenerMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.RemoveNetworkLoadBalancerListenerMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -547,7 +564,8 @@ func (c networkLoadBalancerClient) RemoveListener(ctx context.Context, in *loadb
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.RemoveNetworkLoadBalancerListenerMetadata).GetNetworkLoadBalancerId()
+			typed, _ := metadata.(*loadbalancer.RemoveNetworkLoadBalancerListenerMetadata)
+			return typed.GetNetworkLoadBalancerId()
 		},
 		MetadataType: (*loadbalancer.RemoveNetworkLoadBalancerListenerMetadata)(nil),
 		ResponseType: (*loadbalancer.NetworkLoadBalancer)(nil),
@@ -574,7 +592,8 @@ type NetworkLoadBalancerDisableZonesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkLoadBalancerDisableZonesOperation) Metadata() *loadbalancer.DisableZonesMetadata {
-	return o.Operation.Metadata().(*loadbalancer.DisableZonesMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.DisableZonesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -610,7 +629,8 @@ func (c networkLoadBalancerClient) DisableZones(ctx context.Context, in *loadbal
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.DisableZonesMetadata).GetNetworkLoadBalancerId()
+			typed, _ := metadata.(*loadbalancer.DisableZonesMetadata)
+			return typed.GetNetworkLoadBalancerId()
 		},
 		MetadataType: (*loadbalancer.DisableZonesMetadata)(nil),
 		ResponseType: (*loadbalancer.NetworkLoadBalancer)(nil),
@@ -628,7 +648,8 @@ type NetworkLoadBalancerEnableZonesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *NetworkLoadBalancerEnableZonesOperation) Metadata() *loadbalancer.EnableZonesMetadata {
-	return o.Operation.Metadata().(*loadbalancer.EnableZonesMetadata)
+	metadata, _ := o.Operation.Metadata().(*loadbalancer.EnableZonesMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -664,7 +685,8 @@ func (c networkLoadBalancerClient) EnableZones(ctx context.Context, in *loadbala
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*loadbalancer.EnableZonesMetadata).GetNetworkLoadBalancerId()
+			typed, _ := metadata.(*loadbalancer.EnableZonesMetadata)
+			return typed.GetNetworkLoadBalancerId()
 		},
 		MetadataType: (*loadbalancer.EnableZonesMetadata)(nil),
 		ResponseType: (*loadbalancer.NetworkLoadBalancer)(nil),

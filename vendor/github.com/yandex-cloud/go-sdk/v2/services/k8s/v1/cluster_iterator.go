@@ -4,10 +4,10 @@ package k8ssdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	k8s "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -20,13 +20,10 @@ type ClusterClientIterator interface {
 }
 
 type clusterServiceListInternal struct {
-	ListClustersResponse *k8s.ListClustersResponse
+	*k8s.ListClustersResponse
 }
 
 func (r clusterServiceListInternal) Items() []*k8s.Cluster { return r.ListClustersResponse.Clusters }
-func (r clusterServiceListInternal) GetNextPageToken() string {
-	return r.ListClustersResponse.GetNextPageToken()
-}
 
 func (c clusterClient) Iterator(ctx context.Context, req *k8s.ListClustersRequest, opts ...grpc.CallOption) *iterator.Iterator[*k8s.ListClustersRequest, *k8s.Cluster] {
 	return iterator.NewIterator[*k8s.ListClustersRequest, *k8s.Cluster](ctx, req,
@@ -36,18 +33,15 @@ func (c clusterClient) Iterator(ctx context.Context, req *k8s.ListClustersReques
 				return nil, err
 			}
 			return clusterServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListNodeGroupsInternal struct {
-	ListClusterNodeGroupsResponse *k8s.ListClusterNodeGroupsResponse
+	*k8s.ListClusterNodeGroupsResponse
 }
 
 func (r clusterServiceListNodeGroupsInternal) Items() []*k8s.NodeGroup {
 	return r.ListClusterNodeGroupsResponse.NodeGroups
-}
-func (r clusterServiceListNodeGroupsInternal) GetNextPageToken() string {
-	return r.ListClusterNodeGroupsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) NodeGroupsIterator(ctx context.Context, req *k8s.ListClusterNodeGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*k8s.ListClusterNodeGroupsRequest, *k8s.NodeGroup] {
@@ -58,17 +52,14 @@ func (c clusterClient) NodeGroupsIterator(ctx context.Context, req *k8s.ListClus
 				return nil, err
 			}
 			return clusterServiceListNodeGroupsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListNodesInternal struct {
-	ListClusterNodesResponse *k8s.ListClusterNodesResponse
+	*k8s.ListClusterNodesResponse
 }
 
 func (r clusterServiceListNodesInternal) Items() []*k8s.Node { return r.ListClusterNodesResponse.Nodes }
-func (r clusterServiceListNodesInternal) GetNextPageToken() string {
-	return r.ListClusterNodesResponse.GetNextPageToken()
-}
 
 func (c clusterClient) NodesIterator(ctx context.Context, req *k8s.ListClusterNodesRequest, opts ...grpc.CallOption) *iterator.Iterator[*k8s.ListClusterNodesRequest, *k8s.Node] {
 	return iterator.NewIterator[*k8s.ListClusterNodesRequest, *k8s.Node](ctx, req,
@@ -78,18 +69,15 @@ func (c clusterClient) NodesIterator(ctx context.Context, req *k8s.ListClusterNo
 				return nil, err
 			}
 			return clusterServiceListNodesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListOperationsInternal struct {
-	ListClusterOperationsResponse *k8s.ListClusterOperationsResponse
+	*k8s.ListClusterOperationsResponse
 }
 
 func (r clusterServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListClusterOperationsResponse.Operations
-}
-func (r clusterServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListClusterOperationsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) OperationsIterator(ctx context.Context, req *k8s.ListClusterOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*k8s.ListClusterOperationsRequest, *operation.Operation] {
@@ -100,18 +88,15 @@ func (c clusterClient) OperationsIterator(ctx context.Context, req *k8s.ListClus
 				return nil, err
 			}
 			return clusterServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r clusterServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r clusterServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -122,5 +107,5 @@ func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.L
 				return nil, err
 			}
 			return clusterServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

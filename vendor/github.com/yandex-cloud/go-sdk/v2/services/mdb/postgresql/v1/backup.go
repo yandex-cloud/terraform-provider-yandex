@@ -4,10 +4,10 @@ package postgresqlsdk
 import (
 	"context"
 
-	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -58,7 +58,8 @@ type BackupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupDeleteOperation) Metadata() *postgresql.DeleteBackupMetadata {
-	return o.Operation.Metadata().(*postgresql.DeleteBackupMetadata)
+	metadata, _ := o.Operation.Metadata().(*postgresql.DeleteBackupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -94,7 +95,8 @@ func (c backupClient) Delete(ctx context.Context, in *postgresql.DeleteBackupReq
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*postgresql.DeleteBackupMetadata).GetBackupId()
+			typed, _ := metadata.(*postgresql.DeleteBackupMetadata)
+			return typed.GetBackupId()
 		},
 		MetadataType: (*postgresql.DeleteBackupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

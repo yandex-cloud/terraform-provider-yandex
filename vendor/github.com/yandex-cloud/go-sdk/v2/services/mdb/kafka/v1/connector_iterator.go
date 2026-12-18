@@ -4,8 +4,8 @@ package kafkasdk
 import (
 	"context"
 
-	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ConnectorClientIterator interface {
 }
 
 type connectorServiceListInternal struct {
-	ListConnectorsResponse *kafka.ListConnectorsResponse
+	*kafka.ListConnectorsResponse
 }
 
 func (r connectorServiceListInternal) Items() []*kafka.Connector {
 	return r.ListConnectorsResponse.Connectors
-}
-func (r connectorServiceListInternal) GetNextPageToken() string {
-	return r.ListConnectorsResponse.GetNextPageToken()
 }
 
 func (c connectorClient) Iterator(ctx context.Context, req *kafka.ListConnectorsRequest, opts ...grpc.CallOption) *iterator.Iterator[*kafka.ListConnectorsRequest, *kafka.Connector] {
@@ -32,5 +29,5 @@ func (c connectorClient) Iterator(ctx context.Context, req *kafka.ListConnectors
 				return nil, err
 			}
 			return connectorServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

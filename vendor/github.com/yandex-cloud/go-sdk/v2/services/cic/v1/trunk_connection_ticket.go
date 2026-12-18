@@ -4,10 +4,10 @@ package cicsdk
 import (
 	"context"
 
-	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
@@ -39,7 +39,8 @@ type TrunkConnectionTicketCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TrunkConnectionTicketCreateOperation) Metadata() *cic.CreateTrunkConnectionTicketMetadata {
-	return o.Operation.Metadata().(*cic.CreateTrunkConnectionTicketMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.CreateTrunkConnectionTicketMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -90,7 +91,8 @@ type TrunkConnectionTicketRevokeOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TrunkConnectionTicketRevokeOperation) Metadata() *cic.RevokeTrunkConnectionTicketMetadata {
-	return o.Operation.Metadata().(*cic.RevokeTrunkConnectionTicketMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.RevokeTrunkConnectionTicketMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

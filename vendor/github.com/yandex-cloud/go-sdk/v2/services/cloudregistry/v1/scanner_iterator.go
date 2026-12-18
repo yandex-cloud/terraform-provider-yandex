@@ -4,8 +4,8 @@ package cloudregistrysdk
 import (
 	"context"
 
-	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 	"google.golang.org/grpc"
 )
 
@@ -15,14 +15,11 @@ type ScannerClientIterator interface {
 }
 
 type scannerServiceListInternal struct {
-	ListScanResultsResponse *cloudregistry.ListScanResultsResponse
+	*cloudregistry.ListScanResultsResponse
 }
 
 func (r scannerServiceListInternal) Items() []*cloudregistry.ScanResult {
 	return r.ListScanResultsResponse.ScanResults
-}
-func (r scannerServiceListInternal) GetNextPageToken() string {
-	return r.ListScanResultsResponse.GetNextPageToken()
 }
 
 func (c scannerClient) Iterator(ctx context.Context, req *cloudregistry.ListScanResultsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cloudregistry.ListScanResultsRequest, *cloudregistry.ScanResult] {
@@ -33,18 +30,15 @@ func (c scannerClient) Iterator(ctx context.Context, req *cloudregistry.ListScan
 				return nil, err
 			}
 			return scannerServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type scannerServiceListVulnerabilitiesInternal struct {
-	ListVulnerabilitiesResponse *cloudregistry.ListVulnerabilitiesResponse
+	*cloudregistry.ListVulnerabilitiesResponse
 }
 
 func (r scannerServiceListVulnerabilitiesInternal) Items() []*cloudregistry.Vulnerability {
 	return r.ListVulnerabilitiesResponse.Vulnerabilities
-}
-func (r scannerServiceListVulnerabilitiesInternal) GetNextPageToken() string {
-	return r.ListVulnerabilitiesResponse.GetNextPageToken()
 }
 
 func (c scannerClient) VulnerabilitiesIterator(ctx context.Context, req *cloudregistry.ListVulnerabilitiesRequest, opts ...grpc.CallOption) *iterator.Iterator[*cloudregistry.ListVulnerabilitiesRequest, *cloudregistry.Vulnerability] {
@@ -55,5 +49,5 @@ func (c scannerClient) VulnerabilitiesIterator(ctx context.Context, req *cloudre
 				return nil, err
 			}
 			return scannerServiceListVulnerabilitiesInternal{resp}, nil
-		}, opts...)
+		})
 }

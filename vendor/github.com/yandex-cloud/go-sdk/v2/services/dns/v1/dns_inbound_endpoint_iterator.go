@@ -4,10 +4,10 @@ package dnssdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type DnsInboundEndpointClientIterator interface {
 }
 
 type dnsInboundEndpointServiceListInternal struct {
-	ListDnsInboundEndpointsResponse *dns.ListDnsInboundEndpointsResponse
+	*dns.ListDnsInboundEndpointsResponse
 }
 
 func (r dnsInboundEndpointServiceListInternal) Items() []*dns.DnsInboundEndpoint {
 	return r.ListDnsInboundEndpointsResponse.Endpoints
-}
-func (r dnsInboundEndpointServiceListInternal) GetNextPageToken() string {
-	return r.ListDnsInboundEndpointsResponse.GetNextPageToken()
 }
 
 func (c dnsInboundEndpointClient) Iterator(ctx context.Context, req *dns.ListDnsInboundEndpointsRequest, opts ...grpc.CallOption) *iterator.Iterator[*dns.ListDnsInboundEndpointsRequest, *dns.DnsInboundEndpoint] {
@@ -36,18 +33,15 @@ func (c dnsInboundEndpointClient) Iterator(ctx context.Context, req *dns.ListDns
 				return nil, err
 			}
 			return dnsInboundEndpointServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type dnsInboundEndpointServiceListOperationsInternal struct {
-	ListDnsInboundEndpointOperationsResponse *dns.ListDnsInboundEndpointOperationsResponse
+	*dns.ListDnsInboundEndpointOperationsResponse
 }
 
 func (r dnsInboundEndpointServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListDnsInboundEndpointOperationsResponse.Operations
-}
-func (r dnsInboundEndpointServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListDnsInboundEndpointOperationsResponse.GetNextPageToken()
 }
 
 func (c dnsInboundEndpointClient) OperationsIterator(ctx context.Context, req *dns.ListDnsInboundEndpointOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*dns.ListDnsInboundEndpointOperationsRequest, *operation.Operation] {
@@ -58,18 +52,15 @@ func (c dnsInboundEndpointClient) OperationsIterator(ctx context.Context, req *d
 				return nil, err
 			}
 			return dnsInboundEndpointServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type dnsInboundEndpointServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r dnsInboundEndpointServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r dnsInboundEndpointServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c dnsInboundEndpointClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -80,5 +71,5 @@ func (c dnsInboundEndpointClient) AccessBindingsIterator(ctx context.Context, re
 				return nil, err
 			}
 			return dnsInboundEndpointServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

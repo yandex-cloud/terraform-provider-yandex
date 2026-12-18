@@ -4,9 +4,9 @@ package iamsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -15,14 +15,11 @@ type AccessPolicyTemplateClientIterator interface {
 }
 
 type accessPolicyTemplateServiceListInternal struct {
-	ListAccessPolicyTemplatesResponse *iam.ListAccessPolicyTemplatesResponse
+	*iam.ListAccessPolicyTemplatesResponse
 }
 
 func (r accessPolicyTemplateServiceListInternal) Items() []*access.AccessPolicy {
 	return r.ListAccessPolicyTemplatesResponse.AccessPolicyTemplates
-}
-func (r accessPolicyTemplateServiceListInternal) GetNextPageToken() string {
-	return r.ListAccessPolicyTemplatesResponse.GetNextPageToken()
 }
 
 func (c accessPolicyTemplateClient) Iterator(ctx context.Context, req *iam.ListAccessPolicyTemplatesRequest, opts ...grpc.CallOption) *iterator.Iterator[*iam.ListAccessPolicyTemplatesRequest, *access.AccessPolicy] {
@@ -33,5 +30,5 @@ func (c accessPolicyTemplateClient) Iterator(ctx context.Context, req *iam.ListA
 				return nil, err
 			}
 			return accessPolicyTemplateServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,8 +4,8 @@ package greenplumsdk
 import (
 	"context"
 
-	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type BackupClientIterator interface {
 }
 
 type backupServiceListInternal struct {
-	ListBackupsResponse *greenplum.ListBackupsResponse
+	*greenplum.ListBackupsResponse
 }
 
 func (r backupServiceListInternal) Items() []*greenplum.Backup { return r.ListBackupsResponse.Backups }
-func (r backupServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupsResponse.GetNextPageToken()
-}
 
 func (c backupClient) Iterator(ctx context.Context, req *greenplum.ListBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*greenplum.ListBackupsRequest, *greenplum.Backup] {
 	return iterator.NewIterator[*greenplum.ListBackupsRequest, *greenplum.Backup](ctx, req,
@@ -30,5 +27,5 @@ func (c backupClient) Iterator(ctx context.Context, req *greenplum.ListBackupsRe
 				return nil, err
 			}
 			return backupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

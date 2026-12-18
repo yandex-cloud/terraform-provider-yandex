@@ -4,10 +4,10 @@ package certificatemanagersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	certificatemanager "github.com/yandex-cloud/go-genproto/yandex/cloud/certificatemanager/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,14 +19,11 @@ type CertificateClientIterator interface {
 }
 
 type certificateServiceListInternal struct {
-	ListCertificatesResponse *certificatemanager.ListCertificatesResponse
+	*certificatemanager.ListCertificatesResponse
 }
 
 func (r certificateServiceListInternal) Items() []*certificatemanager.Certificate {
 	return r.ListCertificatesResponse.Certificates
-}
-func (r certificateServiceListInternal) GetNextPageToken() string {
-	return r.ListCertificatesResponse.GetNextPageToken()
 }
 
 func (c certificateClient) Iterator(ctx context.Context, req *certificatemanager.ListCertificatesRequest, opts ...grpc.CallOption) *iterator.Iterator[*certificatemanager.ListCertificatesRequest, *certificatemanager.Certificate] {
@@ -37,18 +34,15 @@ func (c certificateClient) Iterator(ctx context.Context, req *certificatemanager
 				return nil, err
 			}
 			return certificateServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type certificateServiceListVersionsInternal struct {
-	ListVersionsResponse *certificatemanager.ListVersionsResponse
+	*certificatemanager.ListVersionsResponse
 }
 
 func (r certificateServiceListVersionsInternal) Items() []*certificatemanager.Version {
 	return r.ListVersionsResponse.Versions
-}
-func (r certificateServiceListVersionsInternal) GetNextPageToken() string {
-	return r.ListVersionsResponse.GetNextPageToken()
 }
 
 func (c certificateClient) VersionsIterator(ctx context.Context, req *certificatemanager.ListVersionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*certificatemanager.ListVersionsRequest, *certificatemanager.Version] {
@@ -59,18 +53,15 @@ func (c certificateClient) VersionsIterator(ctx context.Context, req *certificat
 				return nil, err
 			}
 			return certificateServiceListVersionsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type certificateServiceListOperationsInternal struct {
-	ListCertificateOperationsResponse *certificatemanager.ListCertificateOperationsResponse
+	*certificatemanager.ListCertificateOperationsResponse
 }
 
 func (r certificateServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListCertificateOperationsResponse.Operations
-}
-func (r certificateServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListCertificateOperationsResponse.GetNextPageToken()
 }
 
 func (c certificateClient) OperationsIterator(ctx context.Context, req *certificatemanager.ListCertificateOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*certificatemanager.ListCertificateOperationsRequest, *operation.Operation] {
@@ -81,18 +72,15 @@ func (c certificateClient) OperationsIterator(ctx context.Context, req *certific
 				return nil, err
 			}
 			return certificateServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type certificateServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r certificateServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r certificateServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c certificateClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -103,5 +91,5 @@ func (c certificateClient) AccessBindingsIterator(ctx context.Context, req *acce
 				return nil, err
 			}
 			return certificateServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

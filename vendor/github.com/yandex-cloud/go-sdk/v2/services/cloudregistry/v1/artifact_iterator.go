@@ -4,9 +4,9 @@ package cloudregistrysdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type ArtifactClientIterator interface {
 }
 
 type artifactServiceListInternal struct {
-	ListArtifactsWithFiltersResponse *cloudregistry.ListArtifactsWithFiltersResponse
+	*cloudregistry.ListArtifactsWithFiltersResponse
 }
 
 func (r artifactServiceListInternal) Items() []*cloudregistry.Artifact {
 	return r.ListArtifactsWithFiltersResponse.Artifacts
-}
-func (r artifactServiceListInternal) GetNextPageToken() string {
-	return r.ListArtifactsWithFiltersResponse.GetNextPageToken()
 }
 
 func (c artifactClient) Iterator(ctx context.Context, req *cloudregistry.ListArtifactsWithFiltersRequest, opts ...grpc.CallOption) *iterator.Iterator[*cloudregistry.ListArtifactsWithFiltersRequest, *cloudregistry.Artifact] {
@@ -34,18 +31,15 @@ func (c artifactClient) Iterator(ctx context.Context, req *cloudregistry.ListArt
 				return nil, err
 			}
 			return artifactServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type artifactServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r artifactServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r artifactServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c artifactClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -56,5 +50,5 @@ func (c artifactClient) AccessBindingsIterator(ctx context.Context, req *access.
 				return nil, err
 			}
 			return artifactServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

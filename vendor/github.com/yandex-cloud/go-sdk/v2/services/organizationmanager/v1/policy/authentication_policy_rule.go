@@ -4,10 +4,10 @@ package policysdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	policy "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/policy"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	policy "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/policy"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
@@ -60,7 +60,8 @@ type AuthenticationPolicyRuleCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AuthenticationPolicyRuleCreateOperation) Metadata() *policy.CreateRuleMetadata {
-	return o.Operation.Metadata().(*policy.CreateRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*policy.CreateRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -111,7 +112,8 @@ type AuthenticationPolicyRuleUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AuthenticationPolicyRuleUpdateOperation) Metadata() *policy.UpdateRuleMetadata {
-	return o.Operation.Metadata().(*policy.UpdateRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*policy.UpdateRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -162,7 +164,8 @@ type AuthenticationPolicyRuleDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AuthenticationPolicyRuleDeleteOperation) Metadata() *policy.DeleteRuleMetadata {
-	return o.Operation.Metadata().(*policy.DeleteRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*policy.DeleteRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -213,7 +216,8 @@ type AuthenticationPolicyRuleActivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AuthenticationPolicyRuleActivateOperation) Metadata() *policy.ActivateRuleMetadata {
-	return o.Operation.Metadata().(*policy.ActivateRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*policy.ActivateRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -264,7 +268,8 @@ type AuthenticationPolicyRuleDeactivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AuthenticationPolicyRuleDeactivateOperation) Metadata() *policy.DeactivateRuleMetadata {
-	return o.Operation.Metadata().(*policy.DeactivateRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*policy.DeactivateRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

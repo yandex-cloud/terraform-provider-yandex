@@ -4,10 +4,10 @@ package eventroutersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	eventrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,13 +18,10 @@ type RuleClientIterator interface {
 }
 
 type ruleServiceListInternal struct {
-	ListRulesResponse *eventrouter.ListRulesResponse
+	*eventrouter.ListRulesResponse
 }
 
 func (r ruleServiceListInternal) Items() []*eventrouter.Rule { return r.ListRulesResponse.Rules }
-func (r ruleServiceListInternal) GetNextPageToken() string {
-	return r.ListRulesResponse.GetNextPageToken()
-}
 
 func (c ruleClient) Iterator(ctx context.Context, req *eventrouter.ListRulesRequest, opts ...grpc.CallOption) *iterator.Iterator[*eventrouter.ListRulesRequest, *eventrouter.Rule] {
 	return iterator.NewIterator[*eventrouter.ListRulesRequest, *eventrouter.Rule](ctx, req,
@@ -34,18 +31,15 @@ func (c ruleClient) Iterator(ctx context.Context, req *eventrouter.ListRulesRequ
 				return nil, err
 			}
 			return ruleServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type ruleServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r ruleServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r ruleServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c ruleClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -56,18 +50,15 @@ func (c ruleClient) AccessBindingsIterator(ctx context.Context, req *access.List
 				return nil, err
 			}
 			return ruleServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type ruleServiceListOperationsInternal struct {
-	ListRuleOperationsResponse *eventrouter.ListRuleOperationsResponse
+	*eventrouter.ListRuleOperationsResponse
 }
 
 func (r ruleServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListRuleOperationsResponse.Operations
-}
-func (r ruleServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListRuleOperationsResponse.GetNextPageToken()
 }
 
 func (c ruleClient) OperationsIterator(ctx context.Context, req *eventrouter.ListRuleOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*eventrouter.ListRuleOperationsRequest, *operation.Operation] {
@@ -78,5 +69,5 @@ func (c ruleClient) OperationsIterator(ctx context.Context, req *eventrouter.Lis
 				return nil, err
 			}
 			return ruleServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,8 +4,8 @@ package cicsdk
 import (
 	"context"
 
-	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type PointOfPresenceClientIterator interface {
 }
 
 type pointOfPresenceServiceListInternal struct {
-	ListPointOfPresencesResponse *cic.ListPointOfPresencesResponse
+	*cic.ListPointOfPresencesResponse
 }
 
 func (r pointOfPresenceServiceListInternal) Items() []*cic.PointOfPresence {
 	return r.ListPointOfPresencesResponse.PointOfPresences
-}
-func (r pointOfPresenceServiceListInternal) GetNextPageToken() string {
-	return r.ListPointOfPresencesResponse.GetNextPageToken()
 }
 
 func (c pointOfPresenceClient) Iterator(ctx context.Context, req *cic.ListPointOfPresencesRequest, opts ...grpc.CallOption) *iterator.Iterator[*cic.ListPointOfPresencesRequest, *cic.PointOfPresence] {
@@ -32,5 +29,5 @@ func (c pointOfPresenceClient) Iterator(ctx context.Context, req *cic.ListPointO
 				return nil, err
 			}
 			return pointOfPresenceServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,10 +4,10 @@ package vpcsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -64,7 +64,8 @@ type SecurityGroupCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecurityGroupCreateOperation) Metadata() *vpc.CreateSecurityGroupMetadata {
-	return o.Operation.Metadata().(*vpc.CreateSecurityGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.CreateSecurityGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -100,7 +101,8 @@ func (c securityGroupClient) Create(ctx context.Context, in *vpc.CreateSecurityG
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.CreateSecurityGroupMetadata).GetSecurityGroupId()
+			typed, _ := metadata.(*vpc.CreateSecurityGroupMetadata)
+			return typed.GetSecurityGroupId()
 		},
 		MetadataType: (*vpc.CreateSecurityGroupMetadata)(nil),
 		ResponseType: (*vpc.SecurityGroup)(nil),
@@ -118,7 +120,8 @@ type SecurityGroupUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecurityGroupUpdateOperation) Metadata() *vpc.UpdateSecurityGroupMetadata {
-	return o.Operation.Metadata().(*vpc.UpdateSecurityGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.UpdateSecurityGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -154,7 +157,8 @@ func (c securityGroupClient) Update(ctx context.Context, in *vpc.UpdateSecurityG
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.UpdateSecurityGroupMetadata).GetSecurityGroupId()
+			typed, _ := metadata.(*vpc.UpdateSecurityGroupMetadata)
+			return typed.GetSecurityGroupId()
 		},
 		MetadataType: (*vpc.UpdateSecurityGroupMetadata)(nil),
 		ResponseType: (*vpc.SecurityGroup)(nil),
@@ -172,7 +176,8 @@ type SecurityGroupUpdateRulesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecurityGroupUpdateRulesOperation) Metadata() *vpc.UpdateSecurityGroupMetadata {
-	return o.Operation.Metadata().(*vpc.UpdateSecurityGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.UpdateSecurityGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -208,7 +213,8 @@ func (c securityGroupClient) UpdateRules(ctx context.Context, in *vpc.UpdateSecu
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.UpdateSecurityGroupMetadata).GetSecurityGroupId()
+			typed, _ := metadata.(*vpc.UpdateSecurityGroupMetadata)
+			return typed.GetSecurityGroupId()
 		},
 		MetadataType: (*vpc.UpdateSecurityGroupMetadata)(nil),
 		ResponseType: (*vpc.SecurityGroup)(nil),
@@ -226,7 +232,8 @@ type SecurityGroupUpdateRuleOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecurityGroupUpdateRuleOperation) Metadata() *vpc.UpdateSecurityGroupRuleMetadata {
-	return o.Operation.Metadata().(*vpc.UpdateSecurityGroupRuleMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.UpdateSecurityGroupRuleMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -262,7 +269,8 @@ func (c securityGroupClient) UpdateRule(ctx context.Context, in *vpc.UpdateSecur
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.UpdateSecurityGroupRuleMetadata).GetSecurityGroupId()
+			typed, _ := metadata.(*vpc.UpdateSecurityGroupRuleMetadata)
+			return typed.GetSecurityGroupId()
 		},
 		MetadataType: (*vpc.UpdateSecurityGroupRuleMetadata)(nil),
 		ResponseType: (*vpc.SecurityGroupRule)(nil),
@@ -280,7 +288,8 @@ type SecurityGroupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecurityGroupDeleteOperation) Metadata() *vpc.DeleteSecurityGroupMetadata {
-	return o.Operation.Metadata().(*vpc.DeleteSecurityGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.DeleteSecurityGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -316,7 +325,8 @@ func (c securityGroupClient) Delete(ctx context.Context, in *vpc.DeleteSecurityG
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.DeleteSecurityGroupMetadata).GetSecurityGroupId()
+			typed, _ := metadata.(*vpc.DeleteSecurityGroupMetadata)
+			return typed.GetSecurityGroupId()
 		},
 		MetadataType: (*vpc.DeleteSecurityGroupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -334,7 +344,8 @@ type SecurityGroupMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SecurityGroupMoveOperation) Metadata() *vpc.MoveSecurityGroupMetadata {
-	return o.Operation.Metadata().(*vpc.MoveSecurityGroupMetadata)
+	metadata, _ := o.Operation.Metadata().(*vpc.MoveSecurityGroupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -370,7 +381,8 @@ func (c securityGroupClient) Move(ctx context.Context, in *vpc.MoveSecurityGroup
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*vpc.MoveSecurityGroupMetadata).GetSecurityGroupId()
+			typed, _ := metadata.(*vpc.MoveSecurityGroupMetadata)
+			return typed.GetSecurityGroupId()
 		},
 		MetadataType: (*vpc.MoveSecurityGroupMetadata)(nil),
 		ResponseType: (*vpc.SecurityGroup)(nil),

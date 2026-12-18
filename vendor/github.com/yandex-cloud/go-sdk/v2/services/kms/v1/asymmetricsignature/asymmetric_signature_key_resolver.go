@@ -4,8 +4,8 @@ package asymmetricsignaturesdk
 import (
 	"context"
 
-	asymmetricsignature "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricsignature"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	asymmetricsignature "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricsignature"
 )
 
 type asymmetricSignatureKeyResolver struct {

@@ -4,11 +4,11 @@ package functionssdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	functions "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/functions/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -82,7 +82,8 @@ type FunctionCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionCreateOperation) Metadata() *functions.CreateFunctionMetadata {
-	return o.Operation.Metadata().(*functions.CreateFunctionMetadata)
+	metadata, _ := o.Operation.Metadata().(*functions.CreateFunctionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -118,7 +119,8 @@ func (c functionClient) Create(ctx context.Context, in *functions.CreateFunction
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*functions.CreateFunctionMetadata).GetFunctionId()
+			typed, _ := metadata.(*functions.CreateFunctionMetadata)
+			return typed.GetFunctionId()
 		},
 		MetadataType: (*functions.CreateFunctionMetadata)(nil),
 		ResponseType: (*functions.Function)(nil),
@@ -136,7 +138,8 @@ type FunctionUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionUpdateOperation) Metadata() *functions.UpdateFunctionMetadata {
-	return o.Operation.Metadata().(*functions.UpdateFunctionMetadata)
+	metadata, _ := o.Operation.Metadata().(*functions.UpdateFunctionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -172,7 +175,8 @@ func (c functionClient) Update(ctx context.Context, in *functions.UpdateFunction
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*functions.UpdateFunctionMetadata).GetFunctionId()
+			typed, _ := metadata.(*functions.UpdateFunctionMetadata)
+			return typed.GetFunctionId()
 		},
 		MetadataType: (*functions.UpdateFunctionMetadata)(nil),
 		ResponseType: (*functions.Function)(nil),
@@ -190,7 +194,8 @@ type FunctionDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionDeleteOperation) Metadata() *functions.DeleteFunctionMetadata {
-	return o.Operation.Metadata().(*functions.DeleteFunctionMetadata)
+	metadata, _ := o.Operation.Metadata().(*functions.DeleteFunctionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -226,7 +231,8 @@ func (c functionClient) Delete(ctx context.Context, in *functions.DeleteFunction
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*functions.DeleteFunctionMetadata).GetFunctionId()
+			typed, _ := metadata.(*functions.DeleteFunctionMetadata)
+			return typed.GetFunctionId()
 		},
 		MetadataType: (*functions.DeleteFunctionMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -244,7 +250,8 @@ type FunctionDeleteVersionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionDeleteVersionOperation) Metadata() *functions.DeleteFunctionVersionMetadata {
-	return o.Operation.Metadata().(*functions.DeleteFunctionVersionMetadata)
+	metadata, _ := o.Operation.Metadata().(*functions.DeleteFunctionVersionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -349,7 +356,8 @@ type FunctionSetTagOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionSetTagOperation) Metadata() *functions.SetFunctionTagMetadata {
-	return o.Operation.Metadata().(*functions.SetFunctionTagMetadata)
+	metadata, _ := o.Operation.Metadata().(*functions.SetFunctionTagMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -400,7 +408,8 @@ type FunctionRemoveTagOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionRemoveTagOperation) Metadata() *functions.RemoveFunctionTagMetadata {
-	return o.Operation.Metadata().(*functions.RemoveFunctionTagMetadata)
+	metadata, _ := o.Operation.Metadata().(*functions.RemoveFunctionTagMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -469,7 +478,8 @@ type FunctionCreateVersionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionCreateVersionOperation) Metadata() *functions.CreateFunctionVersionMetadata {
-	return o.Operation.Metadata().(*functions.CreateFunctionVersionMetadata)
+	metadata, _ := o.Operation.Metadata().(*functions.CreateFunctionVersionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -520,7 +530,8 @@ type FunctionCreateFunctionVersionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionCreateFunctionVersionOperation) Metadata() *functions.CreateFunctionVersionMetadata {
-	return o.Operation.Metadata().(*functions.CreateFunctionVersionMetadata)
+	metadata, _ := o.Operation.Metadata().(*functions.CreateFunctionVersionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -598,7 +609,8 @@ type FunctionSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -632,7 +644,11 @@ func (c functionClient) SetAccessBindings(ctx context.Context, in *access.SetAcc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -649,7 +665,8 @@ type FunctionUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -683,7 +700,11 @@ func (c functionClient) UpdateAccessBindings(ctx context.Context, in *access.Upd
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -709,7 +730,8 @@ type FunctionSetScalingPolicyOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionSetScalingPolicyOperation) Metadata() *functions.SetScalingPolicyMetadata {
-	return o.Operation.Metadata().(*functions.SetScalingPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*functions.SetScalingPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -745,7 +767,8 @@ func (c functionClient) SetScalingPolicy(ctx context.Context, in *functions.SetS
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*functions.SetScalingPolicyMetadata).GetFunctionId()
+			typed, _ := metadata.(*functions.SetScalingPolicyMetadata)
+			return typed.GetFunctionId()
 		},
 		MetadataType: (*functions.SetScalingPolicyMetadata)(nil),
 		ResponseType: (*functions.ScalingPolicy)(nil),
@@ -763,7 +786,8 @@ type FunctionRemoveScalingPolicyOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FunctionRemoveScalingPolicyOperation) Metadata() *functions.RemoveScalingPolicyMetadata {
-	return o.Operation.Metadata().(*functions.RemoveScalingPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*functions.RemoveScalingPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -799,7 +823,8 @@ func (c functionClient) RemoveScalingPolicy(ctx context.Context, in *functions.R
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*functions.RemoveScalingPolicyMetadata).GetFunctionId()
+			typed, _ := metadata.(*functions.RemoveScalingPolicyMetadata)
+			return typed.GetFunctionId()
 		},
 		MetadataType: (*functions.RemoveScalingPolicyMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

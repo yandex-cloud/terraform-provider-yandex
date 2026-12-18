@@ -4,8 +4,8 @@ package loadbalancersdk
 import (
 	"context"
 
-	load_balancer "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/load_balancer"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	load_balancer "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/load_balancer"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type LoadBalancerClientIterator interface {
 }
 
 type loadBalancerServiceListInternal struct {
-	ListLoadBalancersResponse *load_balancer.ListLoadBalancersResponse
+	*load_balancer.ListLoadBalancersResponse
 }
 
 func (r loadBalancerServiceListInternal) Items() []*load_balancer.LoadBalancer {
@@ -29,5 +29,5 @@ func (c loadBalancerClient) Iterator(ctx context.Context, req *load_balancer.Lis
 				return nil, err
 			}
 			return loadBalancerServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

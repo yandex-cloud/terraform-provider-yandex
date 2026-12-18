@@ -4,8 +4,8 @@ package cdnsdk
 import (
 	"context"
 
-	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type OriginClientIterator interface {
 }
 
 type originServiceListInternal struct {
-	ListOriginsResponse *cdn.ListOriginsResponse
+	*cdn.ListOriginsResponse
 }
 
 func (r originServiceListInternal) Items() []*cdn.Origin { return r.ListOriginsResponse.Origins }
@@ -27,5 +27,5 @@ func (c originClient) Iterator(ctx context.Context, req *cdn.ListOriginsRequest,
 				return nil, err
 			}
 			return originServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

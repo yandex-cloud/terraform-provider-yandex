@@ -4,10 +4,10 @@ package organizationmanagersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,14 +19,11 @@ type OrganizationClientIterator interface {
 }
 
 type organizationServiceListInternal struct {
-	ListOrganizationsResponse *organizationmanager.ListOrganizationsResponse
+	*organizationmanager.ListOrganizationsResponse
 }
 
 func (r organizationServiceListInternal) Items() []*organizationmanager.Organization {
 	return r.ListOrganizationsResponse.Organizations
-}
-func (r organizationServiceListInternal) GetNextPageToken() string {
-	return r.ListOrganizationsResponse.GetNextPageToken()
 }
 
 func (c organizationClient) Iterator(ctx context.Context, req *organizationmanager.ListOrganizationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*organizationmanager.ListOrganizationsRequest, *organizationmanager.Organization] {
@@ -37,18 +34,15 @@ func (c organizationClient) Iterator(ctx context.Context, req *organizationmanag
 				return nil, err
 			}
 			return organizationServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type organizationServiceListOperationsInternal struct {
-	ListOrganizationOperationsResponse *organizationmanager.ListOrganizationOperationsResponse
+	*organizationmanager.ListOrganizationOperationsResponse
 }
 
 func (r organizationServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListOrganizationOperationsResponse.Operations
-}
-func (r organizationServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListOrganizationOperationsResponse.GetNextPageToken()
 }
 
 func (c organizationClient) OperationsIterator(ctx context.Context, req *organizationmanager.ListOrganizationOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*organizationmanager.ListOrganizationOperationsRequest, *operation.Operation] {
@@ -59,18 +53,15 @@ func (c organizationClient) OperationsIterator(ctx context.Context, req *organiz
 				return nil, err
 			}
 			return organizationServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type organizationServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r organizationServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r organizationServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c organizationClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -81,18 +72,15 @@ func (c organizationClient) AccessBindingsIterator(ctx context.Context, req *acc
 				return nil, err
 			}
 			return organizationServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type organizationServiceListAccessPolicyBindingsInternal struct {
-	ListAccessPolicyBindingsResponse *access.ListAccessPolicyBindingsResponse
+	*access.ListAccessPolicyBindingsResponse
 }
 
 func (r organizationServiceListAccessPolicyBindingsInternal) Items() []*access.AccessPolicyBinding {
 	return r.ListAccessPolicyBindingsResponse.AccessPolicyBindings
-}
-func (r organizationServiceListAccessPolicyBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessPolicyBindingsResponse.GetNextPageToken()
 }
 
 func (c organizationClient) AccessPolicyBindingsIterator(ctx context.Context, req *access.ListAccessPolicyBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessPolicyBindingsRequest, *access.AccessPolicyBinding] {
@@ -103,5 +91,5 @@ func (c organizationClient) AccessPolicyBindingsIterator(ctx context.Context, re
 				return nil, err
 			}
 			return organizationServiceListAccessPolicyBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

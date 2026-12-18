@@ -4,9 +4,9 @@ package apploadbalancersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type LoadBalancerClientIterator interface {
 }
 
 type loadBalancerServiceListInternal struct {
-	ListLoadBalancersResponse *apploadbalancer.ListLoadBalancersResponse
+	*apploadbalancer.ListLoadBalancersResponse
 }
 
 func (r loadBalancerServiceListInternal) Items() []*apploadbalancer.LoadBalancer {
 	return r.ListLoadBalancersResponse.LoadBalancers
-}
-func (r loadBalancerServiceListInternal) GetNextPageToken() string {
-	return r.ListLoadBalancersResponse.GetNextPageToken()
 }
 
 func (c loadBalancerClient) Iterator(ctx context.Context, req *apploadbalancer.ListLoadBalancersRequest, opts ...grpc.CallOption) *iterator.Iterator[*apploadbalancer.ListLoadBalancersRequest, *apploadbalancer.LoadBalancer] {
@@ -34,18 +31,15 @@ func (c loadBalancerClient) Iterator(ctx context.Context, req *apploadbalancer.L
 				return nil, err
 			}
 			return loadBalancerServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type loadBalancerServiceListOperationsInternal struct {
-	ListLoadBalancerOperationsResponse *apploadbalancer.ListLoadBalancerOperationsResponse
+	*apploadbalancer.ListLoadBalancerOperationsResponse
 }
 
 func (r loadBalancerServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListLoadBalancerOperationsResponse.Operations
-}
-func (r loadBalancerServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListLoadBalancerOperationsResponse.GetNextPageToken()
 }
 
 func (c loadBalancerClient) OperationsIterator(ctx context.Context, req *apploadbalancer.ListLoadBalancerOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*apploadbalancer.ListLoadBalancerOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c loadBalancerClient) OperationsIterator(ctx context.Context, req *appload
 				return nil, err
 			}
 			return loadBalancerServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,10 +4,10 @@ package datatransfersdk
 import (
 	"context"
 
-	datatransfer "github.com/yandex-cloud/go-genproto/yandex/cloud/datatransfer/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	datatransfer "github.com/yandex-cloud/go-genproto/yandex/cloud/datatransfer/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -44,7 +44,8 @@ type TransferCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TransferCreateOperation) Metadata() *datatransfer.CreateTransferMetadata {
-	return o.Operation.Metadata().(*datatransfer.CreateTransferMetadata)
+	metadata, _ := o.Operation.Metadata().(*datatransfer.CreateTransferMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -80,7 +81,8 @@ func (c transferClient) Create(ctx context.Context, in *datatransfer.CreateTrans
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datatransfer.CreateTransferMetadata).GetTransferId()
+			typed, _ := metadata.(*datatransfer.CreateTransferMetadata)
+			return typed.GetTransferId()
 		},
 		MetadataType: (*datatransfer.CreateTransferMetadata)(nil),
 		ResponseType: (*datatransfer.Transfer)(nil),
@@ -98,7 +100,8 @@ type TransferUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TransferUpdateOperation) Metadata() *datatransfer.UpdateTransferMetadata {
-	return o.Operation.Metadata().(*datatransfer.UpdateTransferMetadata)
+	metadata, _ := o.Operation.Metadata().(*datatransfer.UpdateTransferMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -134,7 +137,8 @@ func (c transferClient) Update(ctx context.Context, in *datatransfer.UpdateTrans
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datatransfer.UpdateTransferMetadata).GetTransferId()
+			typed, _ := metadata.(*datatransfer.UpdateTransferMetadata)
+			return typed.GetTransferId()
 		},
 		MetadataType: (*datatransfer.UpdateTransferMetadata)(nil),
 		ResponseType: (*datatransfer.Transfer)(nil),
@@ -152,7 +156,8 @@ type TransferDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TransferDeleteOperation) Metadata() *datatransfer.DeleteTransferMetadata {
-	return o.Operation.Metadata().(*datatransfer.DeleteTransferMetadata)
+	metadata, _ := o.Operation.Metadata().(*datatransfer.DeleteTransferMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -188,7 +193,8 @@ func (c transferClient) Delete(ctx context.Context, in *datatransfer.DeleteTrans
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datatransfer.DeleteTransferMetadata).GetTransferId()
+			typed, _ := metadata.(*datatransfer.DeleteTransferMetadata)
+			return typed.GetTransferId()
 		},
 		MetadataType: (*datatransfer.DeleteTransferMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -224,7 +230,8 @@ type TransferDeactivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TransferDeactivateOperation) Metadata() *datatransfer.DeactivateTransferMetadata {
-	return o.Operation.Metadata().(*datatransfer.DeactivateTransferMetadata)
+	metadata, _ := o.Operation.Metadata().(*datatransfer.DeactivateTransferMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -260,7 +267,8 @@ func (c transferClient) Deactivate(ctx context.Context, in *datatransfer.Deactiv
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datatransfer.DeactivateTransferMetadata).GetTransferId()
+			typed, _ := metadata.(*datatransfer.DeactivateTransferMetadata)
+			return typed.GetTransferId()
 		},
 		MetadataType: (*datatransfer.DeactivateTransferMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -278,7 +286,8 @@ type TransferActivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TransferActivateOperation) Metadata() *datatransfer.ActivateTransferMetadata {
-	return o.Operation.Metadata().(*datatransfer.ActivateTransferMetadata)
+	metadata, _ := o.Operation.Metadata().(*datatransfer.ActivateTransferMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -314,7 +323,8 @@ func (c transferClient) Activate(ctx context.Context, in *datatransfer.ActivateT
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datatransfer.ActivateTransferMetadata).GetTransferId()
+			typed, _ := metadata.(*datatransfer.ActivateTransferMetadata)
+			return typed.GetTransferId()
 		},
 		MetadataType: (*datatransfer.ActivateTransferMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

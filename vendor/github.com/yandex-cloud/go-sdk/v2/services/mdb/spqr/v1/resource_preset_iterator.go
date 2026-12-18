@@ -4,8 +4,8 @@ package spqrsdk
 import (
 	"context"
 
-	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ResourcePresetClientIterator interface {
 }
 
 type resourcePresetServiceListInternal struct {
-	ListResourcePresetsResponse *spqr.ListResourcePresetsResponse
+	*spqr.ListResourcePresetsResponse
 }
 
 func (r resourcePresetServiceListInternal) Items() []*spqr.ResourcePreset {
 	return r.ListResourcePresetsResponse.ResourcePresets
-}
-func (r resourcePresetServiceListInternal) GetNextPageToken() string {
-	return r.ListResourcePresetsResponse.GetNextPageToken()
 }
 
 func (c resourcePresetClient) Iterator(ctx context.Context, req *spqr.ListResourcePresetsRequest, opts ...grpc.CallOption) *iterator.Iterator[*spqr.ListResourcePresetsRequest, *spqr.ResourcePreset] {
@@ -32,5 +29,5 @@ func (c resourcePresetClient) Iterator(ctx context.Context, req *spqr.ListResour
 				return nil, err
 			}
 			return resourcePresetServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

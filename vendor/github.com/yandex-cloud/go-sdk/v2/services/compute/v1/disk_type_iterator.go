@@ -4,8 +4,8 @@ package computesdk
 import (
 	"context"
 
-	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type DiskTypeClientIterator interface {
 }
 
 type diskTypeServiceListInternal struct {
-	ListDiskTypesResponse *compute.ListDiskTypesResponse
+	*compute.ListDiskTypesResponse
 }
 
 func (r diskTypeServiceListInternal) Items() []*compute.DiskType {
 	return r.ListDiskTypesResponse.DiskTypes
-}
-func (r diskTypeServiceListInternal) GetNextPageToken() string {
-	return r.ListDiskTypesResponse.GetNextPageToken()
 }
 
 func (c diskTypeClient) Iterator(ctx context.Context, req *compute.ListDiskTypesRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListDiskTypesRequest, *compute.DiskType] {
@@ -32,5 +29,5 @@ func (c diskTypeClient) Iterator(ctx context.Context, req *compute.ListDiskTypes
 				return nil, err
 			}
 			return diskTypeServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

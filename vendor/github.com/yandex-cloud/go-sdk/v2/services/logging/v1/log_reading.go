@@ -4,8 +4,8 @@ package loggingsdk
 import (
 	"context"
 
-	logging "github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	logging "github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )

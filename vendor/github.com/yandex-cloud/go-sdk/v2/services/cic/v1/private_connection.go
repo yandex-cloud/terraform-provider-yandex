@@ -4,10 +4,10 @@ package cicsdk
 import (
 	"context"
 
-	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -65,7 +65,8 @@ type PrivateConnectionCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PrivateConnectionCreateOperation) Metadata() *cic.CreatePrivateConnectionMetadata {
-	return o.Operation.Metadata().(*cic.CreatePrivateConnectionMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.CreatePrivateConnectionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -101,7 +102,8 @@ func (c privateConnectionClient) Create(ctx context.Context, in *cic.CreatePriva
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cic.CreatePrivateConnectionMetadata).GetPrivateConnectionId()
+			typed, _ := metadata.(*cic.CreatePrivateConnectionMetadata)
+			return typed.GetPrivateConnectionId()
 		},
 		MetadataType: (*cic.CreatePrivateConnectionMetadata)(nil),
 		ResponseType: (*cic.PrivateConnection)(nil),
@@ -119,7 +121,8 @@ type PrivateConnectionUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PrivateConnectionUpdateOperation) Metadata() *cic.UpdatePrivateConnectionMetadata {
-	return o.Operation.Metadata().(*cic.UpdatePrivateConnectionMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.UpdatePrivateConnectionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -155,7 +158,8 @@ func (c privateConnectionClient) Update(ctx context.Context, in *cic.UpdatePriva
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cic.UpdatePrivateConnectionMetadata).GetPrivateConnectionId()
+			typed, _ := metadata.(*cic.UpdatePrivateConnectionMetadata)
+			return typed.GetPrivateConnectionId()
 		},
 		MetadataType: (*cic.UpdatePrivateConnectionMetadata)(nil),
 		ResponseType: (*cic.PrivateConnection)(nil),
@@ -173,7 +177,8 @@ type PrivateConnectionDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PrivateConnectionDeleteOperation) Metadata() *cic.DeletePrivateConnectionMetadata {
-	return o.Operation.Metadata().(*cic.DeletePrivateConnectionMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.DeletePrivateConnectionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -209,7 +214,8 @@ func (c privateConnectionClient) Delete(ctx context.Context, in *cic.DeletePriva
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cic.DeletePrivateConnectionMetadata).GetPrivateConnectionId()
+			typed, _ := metadata.(*cic.DeletePrivateConnectionMetadata)
+			return typed.GetPrivateConnectionId()
 		},
 		MetadataType: (*cic.DeletePrivateConnectionMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -227,7 +233,8 @@ type PrivateConnectionMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PrivateConnectionMoveOperation) Metadata() *cic.MovePrivateConnectionMetadata {
-	return o.Operation.Metadata().(*cic.MovePrivateConnectionMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.MovePrivateConnectionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -263,7 +270,8 @@ func (c privateConnectionClient) Move(ctx context.Context, in *cic.MovePrivateCo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cic.MovePrivateConnectionMetadata).GetPrivateConnectionId()
+			typed, _ := metadata.(*cic.MovePrivateConnectionMetadata)
+			return typed.GetPrivateConnectionId()
 		},
 		MetadataType: (*cic.MovePrivateConnectionMetadata)(nil),
 		ResponseType: (*cic.PrivateConnection)(nil),
@@ -290,7 +298,8 @@ type PrivateConnectionUpsertStaticRouteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PrivateConnectionUpsertStaticRouteOperation) Metadata() *cic.UpsertStaticRouteMetadata {
-	return o.Operation.Metadata().(*cic.UpsertStaticRouteMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.UpsertStaticRouteMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -326,7 +335,8 @@ func (c privateConnectionClient) UpsertStaticRoute(ctx context.Context, in *cic.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cic.UpsertStaticRouteMetadata).GetPrivateConnectionId()
+			typed, _ := metadata.(*cic.UpsertStaticRouteMetadata)
+			return typed.GetPrivateConnectionId()
 		},
 		MetadataType: (*cic.UpsertStaticRouteMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -344,7 +354,8 @@ type PrivateConnectionRemoveStaticRouteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PrivateConnectionRemoveStaticRouteOperation) Metadata() *cic.RemoveStaticRouteMetadata {
-	return o.Operation.Metadata().(*cic.RemoveStaticRouteMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.RemoveStaticRouteMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -380,7 +391,8 @@ func (c privateConnectionClient) RemoveStaticRoute(ctx context.Context, in *cic.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cic.RemoveStaticRouteMetadata).GetPrivateConnectionId()
+			typed, _ := metadata.(*cic.RemoveStaticRouteMetadata)
+			return typed.GetPrivateConnectionId()
 		},
 		MetadataType: (*cic.RemoveStaticRouteMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

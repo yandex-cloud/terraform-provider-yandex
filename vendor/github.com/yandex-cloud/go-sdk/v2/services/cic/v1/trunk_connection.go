@@ -4,10 +4,10 @@ package cicsdk
 import (
 	"context"
 
-	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -73,7 +73,8 @@ type TrunkConnectionUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TrunkConnectionUpdateOperation) Metadata() *cic.UpdateTrunkConnectionMetadata {
-	return o.Operation.Metadata().(*cic.UpdateTrunkConnectionMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.UpdateTrunkConnectionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -109,7 +110,8 @@ func (c trunkConnectionClient) Update(ctx context.Context, in *cic.UpdateTrunkCo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cic.UpdateTrunkConnectionMetadata).GetTrunkConnectionId()
+			typed, _ := metadata.(*cic.UpdateTrunkConnectionMetadata)
+			return typed.GetTrunkConnectionId()
 		},
 		MetadataType: (*cic.UpdateTrunkConnectionMetadata)(nil),
 		ResponseType: (*cic.TrunkConnection)(nil),
@@ -127,7 +129,8 @@ type TrunkConnectionDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TrunkConnectionDeleteOperation) Metadata() *cic.DeleteTrunkConnectionMetadata {
-	return o.Operation.Metadata().(*cic.DeleteTrunkConnectionMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.DeleteTrunkConnectionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -163,7 +166,8 @@ func (c trunkConnectionClient) Delete(ctx context.Context, in *cic.DeleteTrunkCo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cic.DeleteTrunkConnectionMetadata).GetTrunkConnectionId()
+			typed, _ := metadata.(*cic.DeleteTrunkConnectionMetadata)
+			return typed.GetTrunkConnectionId()
 		},
 		MetadataType: (*cic.DeleteTrunkConnectionMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -199,7 +203,8 @@ type TrunkConnectionMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TrunkConnectionMoveOperation) Metadata() *cic.MoveTrunkConnectionMetadata {
-	return o.Operation.Metadata().(*cic.MoveTrunkConnectionMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.MoveTrunkConnectionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -235,7 +240,8 @@ func (c trunkConnectionClient) Move(ctx context.Context, in *cic.MoveTrunkConnec
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cic.MoveTrunkConnectionMetadata).GetTrunkConnectionId()
+			typed, _ := metadata.(*cic.MoveTrunkConnectionMetadata)
+			return typed.GetTrunkConnectionId()
 		},
 		MetadataType: (*cic.MoveTrunkConnectionMetadata)(nil),
 		ResponseType: (*cic.TrunkConnection)(nil),

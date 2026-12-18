@@ -4,10 +4,10 @@ package organizationmanagersdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -48,7 +48,8 @@ type MfaEnforcementCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MfaEnforcementCreateOperation) Metadata() *organizationmanager.CreateMfaEnforcementMetadata {
-	return o.Operation.Metadata().(*organizationmanager.CreateMfaEnforcementMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.CreateMfaEnforcementMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -84,7 +85,8 @@ func (c mfaEnforcementClient) Create(ctx context.Context, in *organizationmanage
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.CreateMfaEnforcementMetadata).GetMfaEnforcementId()
+			typed, _ := metadata.(*organizationmanager.CreateMfaEnforcementMetadata)
+			return typed.GetMfaEnforcementId()
 		},
 		MetadataType: (*organizationmanager.CreateMfaEnforcementMetadata)(nil),
 		ResponseType: (*organizationmanager.MfaEnforcement)(nil),
@@ -102,7 +104,8 @@ type MfaEnforcementUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MfaEnforcementUpdateOperation) Metadata() *organizationmanager.UpdateMfaEnforcementMetadata {
-	return o.Operation.Metadata().(*organizationmanager.UpdateMfaEnforcementMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.UpdateMfaEnforcementMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -138,7 +141,8 @@ func (c mfaEnforcementClient) Update(ctx context.Context, in *organizationmanage
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.UpdateMfaEnforcementMetadata).GetMfaEnforcementId()
+			typed, _ := metadata.(*organizationmanager.UpdateMfaEnforcementMetadata)
+			return typed.GetMfaEnforcementId()
 		},
 		MetadataType: (*organizationmanager.UpdateMfaEnforcementMetadata)(nil),
 		ResponseType: (*organizationmanager.MfaEnforcement)(nil),
@@ -156,7 +160,8 @@ type MfaEnforcementActivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MfaEnforcementActivateOperation) Metadata() *organizationmanager.ActivateMfaEnforcementMetadata {
-	return o.Operation.Metadata().(*organizationmanager.ActivateMfaEnforcementMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.ActivateMfaEnforcementMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -192,7 +197,8 @@ func (c mfaEnforcementClient) Activate(ctx context.Context, in *organizationmana
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.ActivateMfaEnforcementMetadata).GetMfaEnforcementId()
+			typed, _ := metadata.(*organizationmanager.ActivateMfaEnforcementMetadata)
+			return typed.GetMfaEnforcementId()
 		},
 		MetadataType: (*organizationmanager.ActivateMfaEnforcementMetadata)(nil),
 		ResponseType: (*organizationmanager.MfaEnforcement)(nil),
@@ -210,7 +216,8 @@ type MfaEnforcementDeactivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MfaEnforcementDeactivateOperation) Metadata() *organizationmanager.DeactivateMfaEnforcementMetadata {
-	return o.Operation.Metadata().(*organizationmanager.DeactivateMfaEnforcementMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.DeactivateMfaEnforcementMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -246,7 +253,8 @@ func (c mfaEnforcementClient) Deactivate(ctx context.Context, in *organizationma
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.DeactivateMfaEnforcementMetadata).GetMfaEnforcementId()
+			typed, _ := metadata.(*organizationmanager.DeactivateMfaEnforcementMetadata)
+			return typed.GetMfaEnforcementId()
 		},
 		MetadataType: (*organizationmanager.DeactivateMfaEnforcementMetadata)(nil),
 		ResponseType: (*organizationmanager.MfaEnforcement)(nil),
@@ -264,7 +272,8 @@ type MfaEnforcementDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MfaEnforcementDeleteOperation) Metadata() *organizationmanager.DeleteMfaEnforcementMetadata {
-	return o.Operation.Metadata().(*organizationmanager.DeleteMfaEnforcementMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.DeleteMfaEnforcementMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -300,7 +309,8 @@ func (c mfaEnforcementClient) Delete(ctx context.Context, in *organizationmanage
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.DeleteMfaEnforcementMetadata).GetMfaEnforcementId()
+			typed, _ := metadata.(*organizationmanager.DeleteMfaEnforcementMetadata)
+			return typed.GetMfaEnforcementId()
 		},
 		MetadataType: (*organizationmanager.DeleteMfaEnforcementMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -336,7 +346,8 @@ type MfaEnforcementUpdateAudienceOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MfaEnforcementUpdateAudienceOperation) Metadata() *organizationmanager.UpdateAudienceMetadata {
-	return o.Operation.Metadata().(*organizationmanager.UpdateAudienceMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.UpdateAudienceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -372,7 +383,8 @@ func (c mfaEnforcementClient) UpdateAudience(ctx context.Context, in *organizati
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.UpdateAudienceMetadata).GetMfaEnforcementId()
+			typed, _ := metadata.(*organizationmanager.UpdateAudienceMetadata)
+			return typed.GetMfaEnforcementId()
 		},
 		MetadataType: (*organizationmanager.UpdateAudienceMetadata)(nil),
 		ResponseType: (*organizationmanager.UpdateAudienceResponse)(nil),
@@ -399,7 +411,8 @@ type MfaEnforcementUpdateExcludedAudienceOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MfaEnforcementUpdateExcludedAudienceOperation) Metadata() *organizationmanager.UpdateExcludedAudienceMetadata {
-	return o.Operation.Metadata().(*organizationmanager.UpdateExcludedAudienceMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.UpdateExcludedAudienceMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -435,7 +448,8 @@ func (c mfaEnforcementClient) UpdateExcludedAudience(ctx context.Context, in *or
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.UpdateExcludedAudienceMetadata).GetMfaEnforcementId()
+			typed, _ := metadata.(*organizationmanager.UpdateExcludedAudienceMetadata)
+			return typed.GetMfaEnforcementId()
 		},
 		MetadataType: (*organizationmanager.UpdateExcludedAudienceMetadata)(nil),
 		ResponseType: (*organizationmanager.UpdateExcludedAudienceResponse)(nil),

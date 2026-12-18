@@ -4,10 +4,10 @@ package clickhousesdk
 import (
 	"context"
 
-	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -59,7 +59,8 @@ type DatabaseCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseCreateOperation) Metadata() *clickhouse.CreateDatabaseMetadata {
-	return o.Operation.Metadata().(*clickhouse.CreateDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.CreateDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -110,7 +111,8 @@ type DatabaseUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseUpdateOperation) Metadata() *clickhouse.UpdateDatabaseMetadata {
-	return o.Operation.Metadata().(*clickhouse.UpdateDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.UpdateDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +163,8 @@ type DatabaseDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseDeleteOperation) Metadata() *clickhouse.DeleteDatabaseMetadata {
-	return o.Operation.Metadata().(*clickhouse.DeleteDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*clickhouse.DeleteDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

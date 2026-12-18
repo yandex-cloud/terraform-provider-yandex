@@ -4,11 +4,11 @@ package iamsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -67,7 +67,8 @@ type ServiceAccountCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ServiceAccountCreateOperation) Metadata() *iam.CreateServiceAccountMetadata {
-	return o.Operation.Metadata().(*iam.CreateServiceAccountMetadata)
+	metadata, _ := o.Operation.Metadata().(*iam.CreateServiceAccountMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -103,7 +104,8 @@ func (c serviceAccountClient) Create(ctx context.Context, in *iam.CreateServiceA
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*iam.CreateServiceAccountMetadata).GetServiceAccountId()
+			typed, _ := metadata.(*iam.CreateServiceAccountMetadata)
+			return typed.GetServiceAccountId()
 		},
 		MetadataType: (*iam.CreateServiceAccountMetadata)(nil),
 		ResponseType: (*iam.ServiceAccount)(nil),
@@ -121,7 +123,8 @@ type ServiceAccountUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ServiceAccountUpdateOperation) Metadata() *iam.UpdateServiceAccountMetadata {
-	return o.Operation.Metadata().(*iam.UpdateServiceAccountMetadata)
+	metadata, _ := o.Operation.Metadata().(*iam.UpdateServiceAccountMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -157,7 +160,8 @@ func (c serviceAccountClient) Update(ctx context.Context, in *iam.UpdateServiceA
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*iam.UpdateServiceAccountMetadata).GetServiceAccountId()
+			typed, _ := metadata.(*iam.UpdateServiceAccountMetadata)
+			return typed.GetServiceAccountId()
 		},
 		MetadataType: (*iam.UpdateServiceAccountMetadata)(nil),
 		ResponseType: (*iam.ServiceAccount)(nil),
@@ -175,7 +179,8 @@ type ServiceAccountDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ServiceAccountDeleteOperation) Metadata() *iam.DeleteServiceAccountMetadata {
-	return o.Operation.Metadata().(*iam.DeleteServiceAccountMetadata)
+	metadata, _ := o.Operation.Metadata().(*iam.DeleteServiceAccountMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -211,7 +216,8 @@ func (c serviceAccountClient) Delete(ctx context.Context, in *iam.DeleteServiceA
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*iam.DeleteServiceAccountMetadata).GetServiceAccountId()
+			typed, _ := metadata.(*iam.DeleteServiceAccountMetadata)
+			return typed.GetServiceAccountId()
 		},
 		MetadataType: (*iam.DeleteServiceAccountMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -238,7 +244,8 @@ type ServiceAccountSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ServiceAccountSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -272,7 +279,11 @@ func (c serviceAccountClient) SetAccessBindings(ctx context.Context, in *access.
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -289,7 +300,8 @@ type ServiceAccountUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ServiceAccountUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -323,7 +335,11 @@ func (c serviceAccountClient) UpdateAccessBindings(ctx context.Context, in *acce
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -349,7 +365,8 @@ type ServiceAccountSuspendOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ServiceAccountSuspendOperation) Metadata() *iam.SuspendServiceAccountMetadata {
-	return o.Operation.Metadata().(*iam.SuspendServiceAccountMetadata)
+	metadata, _ := o.Operation.Metadata().(*iam.SuspendServiceAccountMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -385,7 +402,8 @@ func (c serviceAccountClient) Suspend(ctx context.Context, in *iam.SuspendServic
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*iam.SuspendServiceAccountMetadata).GetServiceAccountId()
+			typed, _ := metadata.(*iam.SuspendServiceAccountMetadata)
+			return typed.GetServiceAccountId()
 		},
 		MetadataType: (*iam.SuspendServiceAccountMetadata)(nil),
 		ResponseType: (*iam.SuspendServiceAccountResponse)(nil),
@@ -403,7 +421,8 @@ type ServiceAccountReactivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ServiceAccountReactivateOperation) Metadata() *iam.ReactivateServiceAccountMetadata {
-	return o.Operation.Metadata().(*iam.ReactivateServiceAccountMetadata)
+	metadata, _ := o.Operation.Metadata().(*iam.ReactivateServiceAccountMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -439,7 +458,8 @@ func (c serviceAccountClient) Reactivate(ctx context.Context, in *iam.Reactivate
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*iam.ReactivateServiceAccountMetadata).GetServiceAccountId()
+			typed, _ := metadata.(*iam.ReactivateServiceAccountMetadata)
+			return typed.GetServiceAccountId()
 		},
 		MetadataType: (*iam.ReactivateServiceAccountMetadata)(nil),
 		ResponseType: (*iam.ReactivateServiceAccountResponse)(nil),

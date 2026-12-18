@@ -4,8 +4,8 @@ package cicsdk
 import (
 	"context"
 
-	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )

@@ -4,10 +4,10 @@ package mysqlsdk
 import (
 	"context"
 
-	mysql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	mysql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -59,7 +59,8 @@ type DatabaseCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseCreateOperation) Metadata() *mysql.CreateDatabaseMetadata {
-	return o.Operation.Metadata().(*mysql.CreateDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*mysql.CreateDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -110,7 +111,8 @@ type DatabaseUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseUpdateOperation) Metadata() *mysql.UpdateDatabaseMetadata {
-	return o.Operation.Metadata().(*mysql.UpdateDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*mysql.UpdateDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +163,8 @@ type DatabaseDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DatabaseDeleteOperation) Metadata() *mysql.DeleteDatabaseMetadata {
-	return o.Operation.Metadata().(*mysql.DeleteDatabaseMetadata)
+	metadata, _ := o.Operation.Metadata().(*mysql.DeleteDatabaseMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

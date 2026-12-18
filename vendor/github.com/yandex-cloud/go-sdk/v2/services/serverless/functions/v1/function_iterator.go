@@ -4,10 +4,10 @@ package functionssdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	functions "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/functions/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -23,14 +23,11 @@ type FunctionClientIterator interface {
 }
 
 type functionServiceListInternal struct {
-	ListFunctionsResponse *functions.ListFunctionsResponse
+	*functions.ListFunctionsResponse
 }
 
 func (r functionServiceListInternal) Items() []*functions.Function {
 	return r.ListFunctionsResponse.Functions
-}
-func (r functionServiceListInternal) GetNextPageToken() string {
-	return r.ListFunctionsResponse.GetNextPageToken()
 }
 
 func (c functionClient) Iterator(ctx context.Context, req *functions.ListFunctionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*functions.ListFunctionsRequest, *functions.Function] {
@@ -41,18 +38,15 @@ func (c functionClient) Iterator(ctx context.Context, req *functions.ListFunctio
 				return nil, err
 			}
 			return functionServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type functionServiceListVersionsInternal struct {
-	ListFunctionsVersionsResponse *functions.ListFunctionsVersionsResponse
+	*functions.ListFunctionsVersionsResponse
 }
 
 func (r functionServiceListVersionsInternal) Items() []*functions.Version {
 	return r.ListFunctionsVersionsResponse.Versions
-}
-func (r functionServiceListVersionsInternal) GetNextPageToken() string {
-	return r.ListFunctionsVersionsResponse.GetNextPageToken()
 }
 
 func (c functionClient) VersionsIterator(ctx context.Context, req *functions.ListFunctionsVersionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*functions.ListFunctionsVersionsRequest, *functions.Version] {
@@ -63,18 +57,15 @@ func (c functionClient) VersionsIterator(ctx context.Context, req *functions.Lis
 				return nil, err
 			}
 			return functionServiceListVersionsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type functionServiceListFunctionVersionsInternal struct {
-	ListFunctionsVersionsResponse *functions.ListFunctionsVersionsResponse
+	*functions.ListFunctionsVersionsResponse
 }
 
 func (r functionServiceListFunctionVersionsInternal) Items() []*functions.Version {
 	return r.ListFunctionsVersionsResponse.Versions
-}
-func (r functionServiceListFunctionVersionsInternal) GetNextPageToken() string {
-	return r.ListFunctionsVersionsResponse.GetNextPageToken()
 }
 
 func (c functionClient) FunctionVersionsIterator(ctx context.Context, req *functions.ListFunctionsVersionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*functions.ListFunctionsVersionsRequest, *functions.Version] {
@@ -85,18 +76,15 @@ func (c functionClient) FunctionVersionsIterator(ctx context.Context, req *funct
 				return nil, err
 			}
 			return functionServiceListFunctionVersionsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type functionServiceListTagHistoryInternal struct {
-	ListFunctionTagHistoryResponse *functions.ListFunctionTagHistoryResponse
+	*functions.ListFunctionTagHistoryResponse
 }
 
 func (r functionServiceListTagHistoryInternal) Items() []*functions.ListFunctionTagHistoryResponse_FunctionTagHistoryRecord {
 	return r.ListFunctionTagHistoryResponse.FunctionTagHistoryRecord
-}
-func (r functionServiceListTagHistoryInternal) GetNextPageToken() string {
-	return r.ListFunctionTagHistoryResponse.GetNextPageToken()
 }
 
 func (c functionClient) TagHistoryIterator(ctx context.Context, req *functions.ListFunctionTagHistoryRequest, opts ...grpc.CallOption) *iterator.Iterator[*functions.ListFunctionTagHistoryRequest, *functions.ListFunctionTagHistoryResponse_FunctionTagHistoryRecord] {
@@ -107,18 +95,15 @@ func (c functionClient) TagHistoryIterator(ctx context.Context, req *functions.L
 				return nil, err
 			}
 			return functionServiceListTagHistoryInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type functionServiceListFunctionTagHistoryInternal struct {
-	ListFunctionTagHistoryResponse *functions.ListFunctionTagHistoryResponse
+	*functions.ListFunctionTagHistoryResponse
 }
 
 func (r functionServiceListFunctionTagHistoryInternal) Items() []*functions.ListFunctionTagHistoryResponse_FunctionTagHistoryRecord {
 	return r.ListFunctionTagHistoryResponse.FunctionTagHistoryRecord
-}
-func (r functionServiceListFunctionTagHistoryInternal) GetNextPageToken() string {
-	return r.ListFunctionTagHistoryResponse.GetNextPageToken()
 }
 
 func (c functionClient) FunctionTagHistoryIterator(ctx context.Context, req *functions.ListFunctionTagHistoryRequest, opts ...grpc.CallOption) *iterator.Iterator[*functions.ListFunctionTagHistoryRequest, *functions.ListFunctionTagHistoryResponse_FunctionTagHistoryRecord] {
@@ -129,18 +114,15 @@ func (c functionClient) FunctionTagHistoryIterator(ctx context.Context, req *fun
 				return nil, err
 			}
 			return functionServiceListFunctionTagHistoryInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type functionServiceListOperationsInternal struct {
-	ListFunctionOperationsResponse *functions.ListFunctionOperationsResponse
+	*functions.ListFunctionOperationsResponse
 }
 
 func (r functionServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListFunctionOperationsResponse.Operations
-}
-func (r functionServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListFunctionOperationsResponse.GetNextPageToken()
 }
 
 func (c functionClient) OperationsIterator(ctx context.Context, req *functions.ListFunctionOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*functions.ListFunctionOperationsRequest, *operation.Operation] {
@@ -151,18 +133,15 @@ func (c functionClient) OperationsIterator(ctx context.Context, req *functions.L
 				return nil, err
 			}
 			return functionServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type functionServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r functionServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r functionServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c functionClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -173,18 +152,15 @@ func (c functionClient) AccessBindingsIterator(ctx context.Context, req *access.
 				return nil, err
 			}
 			return functionServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type functionServiceListScalingPoliciesInternal struct {
-	ListScalingPoliciesResponse *functions.ListScalingPoliciesResponse
+	*functions.ListScalingPoliciesResponse
 }
 
 func (r functionServiceListScalingPoliciesInternal) Items() []*functions.ScalingPolicy {
 	return r.ListScalingPoliciesResponse.ScalingPolicies
-}
-func (r functionServiceListScalingPoliciesInternal) GetNextPageToken() string {
-	return r.ListScalingPoliciesResponse.GetNextPageToken()
 }
 
 func (c functionClient) ScalingPoliciesIterator(ctx context.Context, req *functions.ListScalingPoliciesRequest, opts ...grpc.CallOption) *iterator.Iterator[*functions.ListScalingPoliciesRequest, *functions.ScalingPolicy] {
@@ -195,5 +171,5 @@ func (c functionClient) ScalingPoliciesIterator(ctx context.Context, req *functi
 				return nil, err
 			}
 			return functionServiceListScalingPoliciesInternal{resp}, nil
-		}, opts...)
+		})
 }

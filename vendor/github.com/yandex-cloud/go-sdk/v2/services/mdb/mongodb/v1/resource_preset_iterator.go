@@ -4,8 +4,8 @@ package mongodbsdk
 import (
 	"context"
 
-	mongodb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	mongodb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ResourcePresetClientIterator interface {
 }
 
 type resourcePresetServiceListInternal struct {
-	ListResourcePresetsResponse *mongodb.ListResourcePresetsResponse
+	*mongodb.ListResourcePresetsResponse
 }
 
 func (r resourcePresetServiceListInternal) Items() []*mongodb.ResourcePreset {
 	return r.ListResourcePresetsResponse.ResourcePresets
-}
-func (r resourcePresetServiceListInternal) GetNextPageToken() string {
-	return r.ListResourcePresetsResponse.GetNextPageToken()
 }
 
 func (c resourcePresetClient) Iterator(ctx context.Context, req *mongodb.ListResourcePresetsRequest, opts ...grpc.CallOption) *iterator.Iterator[*mongodb.ListResourcePresetsRequest, *mongodb.ResourcePreset] {
@@ -32,5 +29,5 @@ func (c resourcePresetClient) Iterator(ctx context.Context, req *mongodb.ListRes
 				return nil, err
 			}
 			return resourcePresetServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

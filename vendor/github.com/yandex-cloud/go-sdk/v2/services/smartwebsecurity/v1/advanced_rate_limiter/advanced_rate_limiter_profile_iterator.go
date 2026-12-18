@@ -4,8 +4,8 @@ package advancedratelimitersdk
 import (
 	"context"
 
-	advanced_rate_limiter "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/advanced_rate_limiter"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	advanced_rate_limiter "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/advanced_rate_limiter"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type AdvancedRateLimiterProfileClientIterator interface {
 }
 
 type advancedRateLimiterProfileServiceListInternal struct {
-	ListAdvancedRateLimiterProfilesResponse *advanced_rate_limiter.ListAdvancedRateLimiterProfilesResponse
+	*advanced_rate_limiter.ListAdvancedRateLimiterProfilesResponse
 }
 
 func (r advancedRateLimiterProfileServiceListInternal) Items() []*advanced_rate_limiter.AdvancedRateLimiterProfile {
@@ -29,5 +29,5 @@ func (c advancedRateLimiterProfileClient) Iterator(ctx context.Context, req *adv
 				return nil, err
 			}
 			return advancedRateLimiterProfileServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

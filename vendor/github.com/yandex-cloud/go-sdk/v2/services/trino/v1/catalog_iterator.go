@@ -4,8 +4,8 @@ package trinosdk
 import (
 	"context"
 
-	trino "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	trino "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type CatalogClientIterator interface {
 }
 
 type catalogServiceListInternal struct {
-	ListCatalogsResponse *trino.ListCatalogsResponse
+	*trino.ListCatalogsResponse
 }
 
 func (r catalogServiceListInternal) Items() []*trino.Catalog { return r.ListCatalogsResponse.Catalogs }
-func (r catalogServiceListInternal) GetNextPageToken() string {
-	return r.ListCatalogsResponse.GetNextPageToken()
-}
 
 func (c catalogClient) Iterator(ctx context.Context, req *trino.ListCatalogsRequest, opts ...grpc.CallOption) *iterator.Iterator[*trino.ListCatalogsRequest, *trino.Catalog] {
 	return iterator.NewIterator[*trino.ListCatalogsRequest, *trino.Catalog](ctx, req,
@@ -30,5 +27,5 @@ func (c catalogClient) Iterator(ctx context.Context, req *trino.ListCatalogsRequ
 				return nil, err
 			}
 			return catalogServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

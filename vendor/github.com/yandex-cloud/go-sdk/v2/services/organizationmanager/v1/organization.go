@@ -4,11 +4,11 @@ package organizationmanagersdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -67,7 +67,8 @@ type OrganizationUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OrganizationUpdateOperation) Metadata() *organizationmanager.UpdateOrganizationMetadata {
-	return o.Operation.Metadata().(*organizationmanager.UpdateOrganizationMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.UpdateOrganizationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -103,7 +104,8 @@ func (c organizationClient) Update(ctx context.Context, in *organizationmanager.
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.UpdateOrganizationMetadata).GetOrganizationId()
+			typed, _ := metadata.(*organizationmanager.UpdateOrganizationMetadata)
+			return typed.GetOrganizationId()
 		},
 		MetadataType: (*organizationmanager.UpdateOrganizationMetadata)(nil),
 		ResponseType: (*organizationmanager.Organization)(nil),
@@ -139,7 +141,8 @@ type OrganizationSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OrganizationSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -173,7 +176,11 @@ func (c organizationClient) SetAccessBindings(ctx context.Context, in *access.Se
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -190,7 +197,8 @@ type OrganizationUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OrganizationUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -224,7 +232,11 @@ func (c organizationClient) UpdateAccessBindings(ctx context.Context, in *access
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -250,7 +262,8 @@ type OrganizationBindAccessPolicyOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OrganizationBindAccessPolicyOperation) Metadata() *access.BindAccessPolicyMetadata {
-	return o.Operation.Metadata().(*access.BindAccessPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.BindAccessPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -284,7 +297,11 @@ func (c organizationClient) BindAccessPolicy(ctx context.Context, in *access.Bin
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.BindAccessPolicyMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.BindAccessPolicyMetadata)(nil),
 		ResponseType: (*access.BindAccessPolicyResponse)(nil),
 	})
@@ -301,7 +318,8 @@ type OrganizationUnbindAccessPolicyOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OrganizationUnbindAccessPolicyOperation) Metadata() *access.UnbindAccessPolicyMetadata {
-	return o.Operation.Metadata().(*access.UnbindAccessPolicyMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UnbindAccessPolicyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -335,7 +353,11 @@ func (c organizationClient) UnbindAccessPolicy(ctx context.Context, in *access.U
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UnbindAccessPolicyMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UnbindAccessPolicyMetadata)(nil),
 		ResponseType: (*access.UnbindAccessPolicyResponse)(nil),
 	})
@@ -352,7 +374,8 @@ type OrganizationUpdateAccessPolicyBindingParametersOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OrganizationUpdateAccessPolicyBindingParametersOperation) Metadata() *access.UpdateAccessPolicyBindingParametersMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessPolicyBindingParametersMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessPolicyBindingParametersMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -386,7 +409,11 @@ func (c organizationClient) UpdateAccessPolicyBindingParameters(ctx context.Cont
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessPolicyBindingParametersMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessPolicyBindingParametersMetadata)(nil),
 		ResponseType: (*access.UpdateAccessPolicyBindingParametersResponse)(nil),
 	})

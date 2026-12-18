@@ -4,8 +4,8 @@ package advancedratelimitersdk
 import (
 	"context"
 
-	advanced_rate_limiter "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/advanced_rate_limiter"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	advanced_rate_limiter "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/advanced_rate_limiter"
 )
 
 type advancedRateLimiterProfileResolver struct {

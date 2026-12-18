@@ -4,8 +4,8 @@ package redissdk
 import (
 	"context"
 
-	redis "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	redis "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type BackupClientIterator interface {
 }
 
 type backupServiceListInternal struct {
-	ListBackupsResponse *redis.ListBackupsResponse
+	*redis.ListBackupsResponse
 }
 
 func (r backupServiceListInternal) Items() []*redis.Backup { return r.ListBackupsResponse.Backups }
-func (r backupServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupsResponse.GetNextPageToken()
-}
 
 func (c backupClient) Iterator(ctx context.Context, req *redis.ListBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*redis.ListBackupsRequest, *redis.Backup] {
 	return iterator.NewIterator[*redis.ListBackupsRequest, *redis.Backup](ctx, req,
@@ -30,5 +27,5 @@ func (c backupClient) Iterator(ctx context.Context, req *redis.ListBackupsReques
 				return nil, err
 			}
 			return backupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

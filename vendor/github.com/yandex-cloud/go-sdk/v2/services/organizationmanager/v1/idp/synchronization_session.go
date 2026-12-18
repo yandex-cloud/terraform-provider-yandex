@@ -4,10 +4,10 @@ package idpsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -42,7 +42,8 @@ type SynchronizationSessionOpenSessionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SynchronizationSessionOpenSessionOperation) Metadata() *idp.OpenSessionMetadata {
-	return o.Operation.Metadata().(*idp.OpenSessionMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.OpenSessionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -93,7 +94,8 @@ type SynchronizationSessionCloseSessionOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SynchronizationSessionCloseSessionOperation) Metadata() *idp.CloseSessionMetadata {
-	return o.Operation.Metadata().(*idp.CloseSessionMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.CloseSessionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -144,7 +146,8 @@ type SynchronizationSessionReportSessionProgressOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SynchronizationSessionReportSessionProgressOperation) Metadata() *idp.ReportSessionProgressMetadata {
-	return o.Operation.Metadata().(*idp.ReportSessionProgressMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.ReportSessionProgressMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -195,7 +198,8 @@ type SynchronizationSessionHeartbeatOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SynchronizationSessionHeartbeatOperation) Metadata() *idp.HeartbeatMetadata {
-	return o.Operation.Metadata().(*idp.HeartbeatMetadata)
+	metadata, _ := o.Operation.Metadata().(*idp.HeartbeatMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

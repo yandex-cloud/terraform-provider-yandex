@@ -4,10 +4,10 @@ package backupsdk
 import (
 	"context"
 
-	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -82,7 +82,8 @@ type BackupCreateExportOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupCreateExportOperation) Metadata() *backup.CreateExportMetadata {
-	return o.Operation.Metadata().(*backup.CreateExportMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.CreateExportMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -118,7 +119,8 @@ func (c backupClient) CreateExport(ctx context.Context, in *backup.CreateExportR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*backup.CreateExportMetadata).GetBackupId()
+			typed, _ := metadata.(*backup.CreateExportMetadata)
+			return typed.GetBackupId()
 		},
 		MetadataType: (*backup.CreateExportMetadata)(nil),
 		ResponseType: (*backup.CreateExportResponse)(nil),
@@ -136,7 +138,8 @@ type BackupStartRecoveryOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupStartRecoveryOperation) Metadata() *backup.StartRecoveryMetadata {
-	return o.Operation.Metadata().(*backup.StartRecoveryMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.StartRecoveryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -187,7 +190,8 @@ type BackupStartFilesRecoveryOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupStartFilesRecoveryOperation) Metadata() *backup.StartFilesRecoveryMetadata {
-	return o.Operation.Metadata().(*backup.StartFilesRecoveryMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.StartFilesRecoveryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -223,7 +227,8 @@ func (c backupClient) StartFilesRecovery(ctx context.Context, in *backup.StartFi
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*backup.StartFilesRecoveryMetadata).GetBackupId()
+			typed, _ := metadata.(*backup.StartFilesRecoveryMetadata)
+			return typed.GetBackupId()
 		},
 		MetadataType: (*backup.StartFilesRecoveryMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -241,7 +246,8 @@ type BackupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupDeleteOperation) Metadata() *backup.DeleteBackupMetadata {
-	return o.Operation.Metadata().(*backup.DeleteBackupMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.DeleteBackupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -277,7 +283,8 @@ func (c backupClient) Delete(ctx context.Context, in *backup.DeleteBackupRequest
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*backup.DeleteBackupMetadata).GetBackupId()
+			typed, _ := metadata.(*backup.DeleteBackupMetadata)
+			return typed.GetBackupId()
 		},
 		MetadataType: (*backup.DeleteBackupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -295,7 +302,8 @@ type BackupDeleteArchiveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupDeleteArchiveOperation) Metadata() *backup.DeleteArchiveMetadata {
-	return o.Operation.Metadata().(*backup.DeleteArchiveMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.DeleteArchiveMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

@@ -4,8 +4,8 @@ package mongodbsdk
 import (
 	"context"
 
-	mongodb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	mongodb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type DatabaseClientIterator interface {
 }
 
 type databaseServiceListInternal struct {
-	ListDatabasesResponse *mongodb.ListDatabasesResponse
+	*mongodb.ListDatabasesResponse
 }
 
 func (r databaseServiceListInternal) Items() []*mongodb.Database {
 	return r.ListDatabasesResponse.Databases
-}
-func (r databaseServiceListInternal) GetNextPageToken() string {
-	return r.ListDatabasesResponse.GetNextPageToken()
 }
 
 func (c databaseClient) Iterator(ctx context.Context, req *mongodb.ListDatabasesRequest, opts ...grpc.CallOption) *iterator.Iterator[*mongodb.ListDatabasesRequest, *mongodb.Database] {
@@ -32,5 +29,5 @@ func (c databaseClient) Iterator(ctx context.Context, req *mongodb.ListDatabases
 				return nil, err
 			}
 			return databaseServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

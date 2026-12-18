@@ -4,11 +4,11 @@ package oidcsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	oidc "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload/oidc"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -55,7 +55,8 @@ type FederationCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationCreateOperation) Metadata() *oidc.CreateFederationMetadata {
-	return o.Operation.Metadata().(*oidc.CreateFederationMetadata)
+	metadata, _ := o.Operation.Metadata().(*oidc.CreateFederationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -91,7 +92,8 @@ func (c federationClient) Create(ctx context.Context, in *oidc.CreateFederationR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*oidc.CreateFederationMetadata).GetFederationId()
+			typed, _ := metadata.(*oidc.CreateFederationMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*oidc.CreateFederationMetadata)(nil),
 		ResponseType: (*oidc.Federation)(nil),
@@ -109,7 +111,8 @@ type FederationUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationUpdateOperation) Metadata() *oidc.UpdateFederationMetadata {
-	return o.Operation.Metadata().(*oidc.UpdateFederationMetadata)
+	metadata, _ := o.Operation.Metadata().(*oidc.UpdateFederationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -145,7 +148,8 @@ func (c federationClient) Update(ctx context.Context, in *oidc.UpdateFederationR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*oidc.UpdateFederationMetadata).GetFederationId()
+			typed, _ := metadata.(*oidc.UpdateFederationMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*oidc.UpdateFederationMetadata)(nil),
 		ResponseType: (*oidc.Federation)(nil),
@@ -163,7 +167,8 @@ type FederationDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationDeleteOperation) Metadata() *oidc.DeleteFederationMetadata {
-	return o.Operation.Metadata().(*oidc.DeleteFederationMetadata)
+	metadata, _ := o.Operation.Metadata().(*oidc.DeleteFederationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -199,7 +204,8 @@ func (c federationClient) Delete(ctx context.Context, in *oidc.DeleteFederationR
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*oidc.DeleteFederationMetadata).GetFederationId()
+			typed, _ := metadata.(*oidc.DeleteFederationMetadata)
+			return typed.GetFederationId()
 		},
 		MetadataType: (*oidc.DeleteFederationMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -235,7 +241,8 @@ type FederationSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -269,7 +276,11 @@ func (c federationClient) SetAccessBindings(ctx context.Context, in *access.SetA
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -286,7 +297,8 @@ type FederationUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *FederationUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -320,7 +332,11 @@ func (c federationClient) UpdateAccessBindings(ctx context.Context, in *access.U
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

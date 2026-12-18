@@ -4,8 +4,8 @@ package kmssdk
 import (
 	"context"
 
-	kms "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	kms "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1"
 )
 
 type symmetricKeyResolver struct {

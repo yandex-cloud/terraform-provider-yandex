@@ -4,11 +4,11 @@ package containerregistrysdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -82,7 +82,8 @@ type RepositoryUpsertOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RepositoryUpsertOperation) Metadata() *containerregistry.UpsertRepositoryMetadata {
-	return o.Operation.Metadata().(*containerregistry.UpsertRepositoryMetadata)
+	metadata, _ := o.Operation.Metadata().(*containerregistry.UpsertRepositoryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -118,7 +119,8 @@ func (c repositoryClient) Upsert(ctx context.Context, in *containerregistry.Upse
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*containerregistry.UpsertRepositoryMetadata).GetRepositoryId()
+			typed, _ := metadata.(*containerregistry.UpsertRepositoryMetadata)
+			return typed.GetRepositoryId()
 		},
 		MetadataType: (*containerregistry.UpsertRepositoryMetadata)(nil),
 		ResponseType: (*containerregistry.Repository)(nil),
@@ -136,7 +138,8 @@ type RepositoryDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RepositoryDeleteOperation) Metadata() *containerregistry.DeleteRepositoryMetadata {
-	return o.Operation.Metadata().(*containerregistry.DeleteRepositoryMetadata)
+	metadata, _ := o.Operation.Metadata().(*containerregistry.DeleteRepositoryMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -172,7 +175,8 @@ func (c repositoryClient) Delete(ctx context.Context, in *containerregistry.Dele
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*containerregistry.DeleteRepositoryMetadata).GetRepositoryId()
+			typed, _ := metadata.(*containerregistry.DeleteRepositoryMetadata)
+			return typed.GetRepositoryId()
 		},
 		MetadataType: (*containerregistry.DeleteRepositoryMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -190,7 +194,8 @@ type RepositorySetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RepositorySetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -224,7 +229,11 @@ func (c repositoryClient) SetAccessBindings(ctx context.Context, in *access.SetA
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -241,7 +250,8 @@ type RepositoryUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *RepositoryUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -275,7 +285,11 @@ func (c repositoryClient) UpdateAccessBindings(ctx context.Context, in *access.U
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

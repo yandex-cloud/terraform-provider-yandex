@@ -4,9 +4,9 @@ package apploadbalancersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	apploadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type BackendGroupClientIterator interface {
 }
 
 type backendGroupServiceListInternal struct {
-	ListBackendGroupsResponse *apploadbalancer.ListBackendGroupsResponse
+	*apploadbalancer.ListBackendGroupsResponse
 }
 
 func (r backendGroupServiceListInternal) Items() []*apploadbalancer.BackendGroup {
 	return r.ListBackendGroupsResponse.BackendGroups
-}
-func (r backendGroupServiceListInternal) GetNextPageToken() string {
-	return r.ListBackendGroupsResponse.GetNextPageToken()
 }
 
 func (c backendGroupClient) Iterator(ctx context.Context, req *apploadbalancer.ListBackendGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*apploadbalancer.ListBackendGroupsRequest, *apploadbalancer.BackendGroup] {
@@ -34,18 +31,15 @@ func (c backendGroupClient) Iterator(ctx context.Context, req *apploadbalancer.L
 				return nil, err
 			}
 			return backendGroupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type backendGroupServiceListOperationsInternal struct {
-	ListBackendGroupOperationsResponse *apploadbalancer.ListBackendGroupOperationsResponse
+	*apploadbalancer.ListBackendGroupOperationsResponse
 }
 
 func (r backendGroupServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListBackendGroupOperationsResponse.Operations
-}
-func (r backendGroupServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListBackendGroupOperationsResponse.GetNextPageToken()
 }
 
 func (c backendGroupClient) OperationsIterator(ctx context.Context, req *apploadbalancer.ListBackendGroupOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*apploadbalancer.ListBackendGroupOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c backendGroupClient) OperationsIterator(ctx context.Context, req *appload
 				return nil, err
 			}
 			return backendGroupServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

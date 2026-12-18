@@ -4,11 +4,11 @@ package cloudregistrysdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -73,7 +73,8 @@ type ArtifactDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ArtifactDeleteOperation) Metadata() *cloudregistry.DeleteArtifactMetadata {
-	return o.Operation.Metadata().(*cloudregistry.DeleteArtifactMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.DeleteArtifactMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -109,7 +110,8 @@ func (c artifactClient) Delete(ctx context.Context, in *cloudregistry.DeleteArti
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cloudregistry.DeleteArtifactMetadata).GetArtifactId()
+			typed, _ := metadata.(*cloudregistry.DeleteArtifactMetadata)
+			return typed.GetArtifactId()
 		},
 		MetadataType: (*cloudregistry.DeleteArtifactMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -136,7 +138,8 @@ type ArtifactSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ArtifactSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -170,7 +173,11 @@ func (c artifactClient) SetAccessBindings(ctx context.Context, in *access.SetAcc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -187,7 +194,8 @@ type ArtifactUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ArtifactUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -221,7 +229,11 @@ func (c artifactClient) UpdateAccessBindings(ctx context.Context, in *access.Upd
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -238,7 +250,8 @@ type ArtifactUpsertFolderOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ArtifactUpsertFolderOperation) Metadata() *cloudregistry.UpsertFolderMetadata {
-	return o.Operation.Metadata().(*cloudregistry.UpsertFolderMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudregistry.UpsertFolderMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

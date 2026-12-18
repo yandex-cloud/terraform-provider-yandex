@@ -4,10 +4,10 @@ package backupsdk
 import (
 	"context"
 
-	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -38,7 +38,8 @@ type ProviderActivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ProviderActivateOperation) Metadata() *backup.ActivateProviderMetadata {
-	return o.Operation.Metadata().(*backup.ActivateProviderMetadata)
+	metadata, _ := o.Operation.Metadata().(*backup.ActivateProviderMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

@@ -4,11 +4,11 @@ package dnssdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -66,7 +66,8 @@ type DnsFirewallCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsFirewallCreateOperation) Metadata() *dns.CreateDnsFirewallMetadata {
-	return o.Operation.Metadata().(*dns.CreateDnsFirewallMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.CreateDnsFirewallMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -102,7 +103,8 @@ func (c dnsFirewallClient) Create(ctx context.Context, in *dns.CreateDnsFirewall
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.CreateDnsFirewallMetadata).GetDnsFirewallId()
+			typed, _ := metadata.(*dns.CreateDnsFirewallMetadata)
+			return typed.GetDnsFirewallId()
 		},
 		MetadataType: (*dns.CreateDnsFirewallMetadata)(nil),
 		ResponseType: (*dns.DnsFirewall)(nil),
@@ -120,7 +122,8 @@ type DnsFirewallUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsFirewallUpdateOperation) Metadata() *dns.UpdateDnsFirewallMetadata {
-	return o.Operation.Metadata().(*dns.UpdateDnsFirewallMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.UpdateDnsFirewallMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -156,7 +159,8 @@ func (c dnsFirewallClient) Update(ctx context.Context, in *dns.UpdateDnsFirewall
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.UpdateDnsFirewallMetadata).GetDnsFirewallId()
+			typed, _ := metadata.(*dns.UpdateDnsFirewallMetadata)
+			return typed.GetDnsFirewallId()
 		},
 		MetadataType: (*dns.UpdateDnsFirewallMetadata)(nil),
 		ResponseType: (*dns.DnsFirewall)(nil),
@@ -174,7 +178,8 @@ type DnsFirewallMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsFirewallMoveOperation) Metadata() *dns.MoveDnsFirewallMetadata {
-	return o.Operation.Metadata().(*dns.MoveDnsFirewallMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.MoveDnsFirewallMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -210,7 +215,8 @@ func (c dnsFirewallClient) Move(ctx context.Context, in *dns.MoveDnsFirewallRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.MoveDnsFirewallMetadata).GetDnsFirewallId()
+			typed, _ := metadata.(*dns.MoveDnsFirewallMetadata)
+			return typed.GetDnsFirewallId()
 		},
 		MetadataType: (*dns.MoveDnsFirewallMetadata)(nil),
 		ResponseType: (*dns.DnsFirewall)(nil),
@@ -228,7 +234,8 @@ type DnsFirewallDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsFirewallDeleteOperation) Metadata() *dns.DeleteDnsFirewallMetadata {
-	return o.Operation.Metadata().(*dns.DeleteDnsFirewallMetadata)
+	metadata, _ := o.Operation.Metadata().(*dns.DeleteDnsFirewallMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -264,7 +271,8 @@ func (c dnsFirewallClient) Delete(ctx context.Context, in *dns.DeleteDnsFirewall
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*dns.DeleteDnsFirewallMetadata).GetDnsFirewallId()
+			typed, _ := metadata.(*dns.DeleteDnsFirewallMetadata)
+			return typed.GetDnsFirewallId()
 		},
 		MetadataType: (*dns.DeleteDnsFirewallMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -300,7 +308,8 @@ type DnsFirewallSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsFirewallSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -334,7 +343,11 @@ func (c dnsFirewallClient) SetAccessBindings(ctx context.Context, in *access.Set
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -351,7 +364,8 @@ type DnsFirewallUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *DnsFirewallUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -385,7 +399,11 @@ func (c dnsFirewallClient) UpdateAccessBindings(ctx context.Context, in *access.
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

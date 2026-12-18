@@ -4,8 +4,8 @@ package backupsdk
 import (
 	"context"
 
-	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
 )
 
 type policyResolver struct {

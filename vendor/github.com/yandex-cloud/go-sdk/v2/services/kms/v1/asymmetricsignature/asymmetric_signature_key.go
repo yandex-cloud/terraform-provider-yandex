@@ -4,12 +4,13 @@ package asymmetricsignaturesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	asymmetricsignature "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricsignature"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
+	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
@@ -46,7 +47,8 @@ type AsymmetricSignatureKeyCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AsymmetricSignatureKeyCreateOperation) Metadata() *asymmetricsignature.CreateAsymmetricSignatureKeyMetadata {
-	return o.Operation.Metadata().(*asymmetricsignature.CreateAsymmetricSignatureKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*asymmetricsignature.CreateAsymmetricSignatureKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -115,7 +117,8 @@ type AsymmetricSignatureKeyUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AsymmetricSignatureKeyUpdateOperation) Metadata() *asymmetricsignature.UpdateAsymmetricSignatureKeyMetadata {
-	return o.Operation.Metadata().(*asymmetricsignature.UpdateAsymmetricSignatureKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*asymmetricsignature.UpdateAsymmetricSignatureKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -166,7 +169,8 @@ type AsymmetricSignatureKeyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AsymmetricSignatureKeyDeleteOperation) Metadata() *asymmetricsignature.DeleteAsymmetricSignatureKeyMetadata {
-	return o.Operation.Metadata().(*asymmetricsignature.DeleteAsymmetricSignatureKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*asymmetricsignature.DeleteAsymmetricSignatureKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -235,7 +239,8 @@ type AsymmetricSignatureKeySetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AsymmetricSignatureKeySetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -269,7 +274,11 @@ func (c asymmetricSignatureKeyClient) SetAccessBindings(ctx context.Context, in 
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -286,7 +295,8 @@ type AsymmetricSignatureKeyUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *AsymmetricSignatureKeyUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -320,7 +330,11 @@ func (c asymmetricSignatureKeyClient) UpdateAccessBindings(ctx context.Context, 
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

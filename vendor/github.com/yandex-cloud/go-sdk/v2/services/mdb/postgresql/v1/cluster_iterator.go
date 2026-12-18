@@ -4,10 +4,10 @@ package postgresqlsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -21,14 +21,11 @@ type ClusterClientIterator interface {
 }
 
 type clusterServiceListInternal struct {
-	ListClustersResponse *postgresql.ListClustersResponse
+	*postgresql.ListClustersResponse
 }
 
 func (r clusterServiceListInternal) Items() []*postgresql.Cluster {
 	return r.ListClustersResponse.Clusters
-}
-func (r clusterServiceListInternal) GetNextPageToken() string {
-	return r.ListClustersResponse.GetNextPageToken()
 }
 
 func (c clusterClient) Iterator(ctx context.Context, req *postgresql.ListClustersRequest, opts ...grpc.CallOption) *iterator.Iterator[*postgresql.ListClustersRequest, *postgresql.Cluster] {
@@ -39,18 +36,15 @@ func (c clusterClient) Iterator(ctx context.Context, req *postgresql.ListCluster
 				return nil, err
 			}
 			return clusterServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListLogsInternal struct {
-	ListClusterLogsResponse *postgresql.ListClusterLogsResponse
+	*postgresql.ListClusterLogsResponse
 }
 
 func (r clusterServiceListLogsInternal) Items() []*postgresql.LogRecord {
 	return r.ListClusterLogsResponse.Logs
-}
-func (r clusterServiceListLogsInternal) GetNextPageToken() string {
-	return r.ListClusterLogsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) LogsIterator(ctx context.Context, req *postgresql.ListClusterLogsRequest, opts ...grpc.CallOption) *iterator.Iterator[*postgresql.ListClusterLogsRequest, *postgresql.LogRecord] {
@@ -61,18 +55,15 @@ func (c clusterClient) LogsIterator(ctx context.Context, req *postgresql.ListClu
 				return nil, err
 			}
 			return clusterServiceListLogsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListOperationsInternal struct {
-	ListClusterOperationsResponse *postgresql.ListClusterOperationsResponse
+	*postgresql.ListClusterOperationsResponse
 }
 
 func (r clusterServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListClusterOperationsResponse.Operations
-}
-func (r clusterServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListClusterOperationsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) OperationsIterator(ctx context.Context, req *postgresql.ListClusterOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*postgresql.ListClusterOperationsRequest, *operation.Operation] {
@@ -83,18 +74,15 @@ func (c clusterClient) OperationsIterator(ctx context.Context, req *postgresql.L
 				return nil, err
 			}
 			return clusterServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListBackupsInternal struct {
-	ListClusterBackupsResponse *postgresql.ListClusterBackupsResponse
+	*postgresql.ListClusterBackupsResponse
 }
 
 func (r clusterServiceListBackupsInternal) Items() []*postgresql.Backup {
 	return r.ListClusterBackupsResponse.Backups
-}
-func (r clusterServiceListBackupsInternal) GetNextPageToken() string {
-	return r.ListClusterBackupsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) BackupsIterator(ctx context.Context, req *postgresql.ListClusterBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*postgresql.ListClusterBackupsRequest, *postgresql.Backup] {
@@ -105,18 +93,15 @@ func (c clusterClient) BackupsIterator(ctx context.Context, req *postgresql.List
 				return nil, err
 			}
 			return clusterServiceListBackupsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListHostsInternal struct {
-	ListClusterHostsResponse *postgresql.ListClusterHostsResponse
+	*postgresql.ListClusterHostsResponse
 }
 
 func (r clusterServiceListHostsInternal) Items() []*postgresql.Host {
 	return r.ListClusterHostsResponse.Hosts
-}
-func (r clusterServiceListHostsInternal) GetNextPageToken() string {
-	return r.ListClusterHostsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) HostsIterator(ctx context.Context, req *postgresql.ListClusterHostsRequest, opts ...grpc.CallOption) *iterator.Iterator[*postgresql.ListClusterHostsRequest, *postgresql.Host] {
@@ -127,18 +112,15 @@ func (c clusterClient) HostsIterator(ctx context.Context, req *postgresql.ListCl
 				return nil, err
 			}
 			return clusterServiceListHostsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r clusterServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r clusterServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -149,5 +131,5 @@ func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.L
 				return nil, err
 			}
 			return clusterServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,10 +4,10 @@ package organizationmanagersdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -53,7 +53,8 @@ type OsLoginUpdateSettingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OsLoginUpdateSettingsOperation) Metadata() *organizationmanager.UpdateOsLoginSettingsMetadata {
-	return o.Operation.Metadata().(*organizationmanager.UpdateOsLoginSettingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.UpdateOsLoginSettingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -122,7 +123,8 @@ type OsLoginCreateProfileOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OsLoginCreateProfileOperation) Metadata() *organizationmanager.CreateOsLoginProfileMetadata {
-	return o.Operation.Metadata().(*organizationmanager.CreateOsLoginProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.CreateOsLoginProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -173,7 +175,8 @@ type OsLoginUpdateProfileOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OsLoginUpdateProfileOperation) Metadata() *organizationmanager.UpdateOsLoginProfileMetadata {
-	return o.Operation.Metadata().(*organizationmanager.UpdateOsLoginProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.UpdateOsLoginProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -224,7 +227,8 @@ type OsLoginSetDefaultProfileOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OsLoginSetDefaultProfileOperation) Metadata() *organizationmanager.SetDefaultOsLoginProfileMetadata {
-	return o.Operation.Metadata().(*organizationmanager.SetDefaultOsLoginProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.SetDefaultOsLoginProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -275,7 +279,8 @@ type OsLoginDeleteProfileOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *OsLoginDeleteProfileOperation) Metadata() *organizationmanager.DeleteOsLoginProfileMetadata {
-	return o.Operation.Metadata().(*organizationmanager.DeleteOsLoginProfileMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.DeleteOsLoginProfileMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

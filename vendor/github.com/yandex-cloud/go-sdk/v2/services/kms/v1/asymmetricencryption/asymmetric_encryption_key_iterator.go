@@ -4,10 +4,10 @@ package asymmetricencryptionsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	asymmetricencryption "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricencryption"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type AsymmetricEncryptionKeyClientIterator interface {
 }
 
 type asymmetricEncryptionKeyServiceListInternal struct {
-	ListAsymmetricEncryptionKeysResponse *asymmetricencryption.ListAsymmetricEncryptionKeysResponse
+	*asymmetricencryption.ListAsymmetricEncryptionKeysResponse
 }
 
 func (r asymmetricEncryptionKeyServiceListInternal) Items() []*asymmetricencryption.AsymmetricEncryptionKey {
 	return r.ListAsymmetricEncryptionKeysResponse.Keys
-}
-func (r asymmetricEncryptionKeyServiceListInternal) GetNextPageToken() string {
-	return r.ListAsymmetricEncryptionKeysResponse.GetNextPageToken()
 }
 
 func (c asymmetricEncryptionKeyClient) Iterator(ctx context.Context, req *asymmetricencryption.ListAsymmetricEncryptionKeysRequest, opts ...grpc.CallOption) *iterator.Iterator[*asymmetricencryption.ListAsymmetricEncryptionKeysRequest, *asymmetricencryption.AsymmetricEncryptionKey] {
@@ -36,18 +33,15 @@ func (c asymmetricEncryptionKeyClient) Iterator(ctx context.Context, req *asymme
 				return nil, err
 			}
 			return asymmetricEncryptionKeyServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type asymmetricEncryptionKeyServiceListOperationsInternal struct {
-	ListAsymmetricEncryptionKeyOperationsResponse *asymmetricencryption.ListAsymmetricEncryptionKeyOperationsResponse
+	*asymmetricencryption.ListAsymmetricEncryptionKeyOperationsResponse
 }
 
 func (r asymmetricEncryptionKeyServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListAsymmetricEncryptionKeyOperationsResponse.Operations
-}
-func (r asymmetricEncryptionKeyServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListAsymmetricEncryptionKeyOperationsResponse.GetNextPageToken()
 }
 
 func (c asymmetricEncryptionKeyClient) OperationsIterator(ctx context.Context, req *asymmetricencryption.ListAsymmetricEncryptionKeyOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*asymmetricencryption.ListAsymmetricEncryptionKeyOperationsRequest, *operation.Operation] {
@@ -58,18 +52,15 @@ func (c asymmetricEncryptionKeyClient) OperationsIterator(ctx context.Context, r
 				return nil, err
 			}
 			return asymmetricEncryptionKeyServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type asymmetricEncryptionKeyServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r asymmetricEncryptionKeyServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r asymmetricEncryptionKeyServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c asymmetricEncryptionKeyClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -80,5 +71,5 @@ func (c asymmetricEncryptionKeyClient) AccessBindingsIterator(ctx context.Contex
 				return nil, err
 			}
 			return asymmetricEncryptionKeyServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

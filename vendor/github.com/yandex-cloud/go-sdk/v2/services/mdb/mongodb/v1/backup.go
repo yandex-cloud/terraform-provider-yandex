@@ -4,10 +4,10 @@ package mongodbsdk
 import (
 	"context"
 
-	mongodb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	mongodb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -58,7 +58,8 @@ type BackupDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BackupDeleteOperation) Metadata() *mongodb.DeleteBackupMetadata {
-	return o.Operation.Metadata().(*mongodb.DeleteBackupMetadata)
+	metadata, _ := o.Operation.Metadata().(*mongodb.DeleteBackupMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -94,7 +95,8 @@ func (c backupClient) Delete(ctx context.Context, in *mongodb.DeleteBackupReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*mongodb.DeleteBackupMetadata).GetBackupId()
+			typed, _ := metadata.(*mongodb.DeleteBackupMetadata)
+			return typed.GetBackupId()
 		},
 		MetadataType: (*mongodb.DeleteBackupMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

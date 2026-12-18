@@ -4,10 +4,10 @@ package computesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type SnapshotClientIterator interface {
 }
 
 type snapshotServiceListInternal struct {
-	ListSnapshotsResponse *compute.ListSnapshotsResponse
+	*compute.ListSnapshotsResponse
 }
 
 func (r snapshotServiceListInternal) Items() []*compute.Snapshot {
 	return r.ListSnapshotsResponse.Snapshots
-}
-func (r snapshotServiceListInternal) GetNextPageToken() string {
-	return r.ListSnapshotsResponse.GetNextPageToken()
 }
 
 func (c snapshotClient) Iterator(ctx context.Context, req *compute.ListSnapshotsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListSnapshotsRequest, *compute.Snapshot] {
@@ -36,18 +33,15 @@ func (c snapshotClient) Iterator(ctx context.Context, req *compute.ListSnapshots
 				return nil, err
 			}
 			return snapshotServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type snapshotServiceListOperationsInternal struct {
-	ListSnapshotOperationsResponse *compute.ListSnapshotOperationsResponse
+	*compute.ListSnapshotOperationsResponse
 }
 
 func (r snapshotServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListSnapshotOperationsResponse.Operations
-}
-func (r snapshotServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListSnapshotOperationsResponse.GetNextPageToken()
 }
 
 func (c snapshotClient) OperationsIterator(ctx context.Context, req *compute.ListSnapshotOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListSnapshotOperationsRequest, *operation.Operation] {
@@ -58,18 +52,15 @@ func (c snapshotClient) OperationsIterator(ctx context.Context, req *compute.Lis
 				return nil, err
 			}
 			return snapshotServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type snapshotServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r snapshotServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r snapshotServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c snapshotClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -80,5 +71,5 @@ func (c snapshotClient) AccessBindingsIterator(ctx context.Context, req *access.
 				return nil, err
 			}
 			return snapshotServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

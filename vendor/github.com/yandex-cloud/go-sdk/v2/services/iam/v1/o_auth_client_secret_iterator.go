@@ -4,8 +4,8 @@ package iamsdk
 import (
 	"context"
 
-	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type OAuthClientSecretClientIterator interface {
 }
 
 type oAuthClientSecretServiceListInternal struct {
-	ListOAuthClientSecretsResponse *iam.ListOAuthClientSecretsResponse
+	*iam.ListOAuthClientSecretsResponse
 }
 
 func (r oAuthClientSecretServiceListInternal) Items() []*iam.OAuthClientSecret {
 	return r.ListOAuthClientSecretsResponse.OauthClientSecrets
-}
-func (r oAuthClientSecretServiceListInternal) GetNextPageToken() string {
-	return r.ListOAuthClientSecretsResponse.GetNextPageToken()
 }
 
 func (c oAuthClientSecretClient) Iterator(ctx context.Context, req *iam.ListOAuthClientSecretsRequest, opts ...grpc.CallOption) *iterator.Iterator[*iam.ListOAuthClientSecretsRequest, *iam.OAuthClientSecret] {
@@ -32,5 +29,5 @@ func (c oAuthClientSecretClient) Iterator(ctx context.Context, req *iam.ListOAut
 				return nil, err
 			}
 			return oAuthClientSecretServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

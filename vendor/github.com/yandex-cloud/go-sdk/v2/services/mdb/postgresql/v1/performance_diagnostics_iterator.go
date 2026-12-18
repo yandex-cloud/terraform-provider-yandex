@@ -4,8 +4,8 @@ package postgresqlsdk
 import (
 	"context"
 
-	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	"google.golang.org/grpc"
 )
 
@@ -15,14 +15,11 @@ type PerformanceDiagnosticsClientIterator interface {
 }
 
 type performanceDiagnosticsServiceListRawSessionStatesInternal struct {
-	ListRawSessionStatesResponse *postgresql.ListRawSessionStatesResponse
+	*postgresql.ListRawSessionStatesResponse
 }
 
 func (r performanceDiagnosticsServiceListRawSessionStatesInternal) Items() []*postgresql.SessionState {
 	return r.ListRawSessionStatesResponse.SessionStates
-}
-func (r performanceDiagnosticsServiceListRawSessionStatesInternal) GetNextPageToken() string {
-	return r.ListRawSessionStatesResponse.GetNextPageToken()
 }
 
 func (c performanceDiagnosticsClient) RawSessionStatesIterator(ctx context.Context, req *postgresql.ListRawSessionStatesRequest, opts ...grpc.CallOption) *iterator.Iterator[*postgresql.ListRawSessionStatesRequest, *postgresql.SessionState] {
@@ -33,18 +30,15 @@ func (c performanceDiagnosticsClient) RawSessionStatesIterator(ctx context.Conte
 				return nil, err
 			}
 			return performanceDiagnosticsServiceListRawSessionStatesInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type performanceDiagnosticsServiceListRawStatementsInternal struct {
-	ListRawStatementsResponse *postgresql.ListRawStatementsResponse
+	*postgresql.ListRawStatementsResponse
 }
 
 func (r performanceDiagnosticsServiceListRawStatementsInternal) Items() []*postgresql.QueryStatement {
 	return r.ListRawStatementsResponse.Statements
-}
-func (r performanceDiagnosticsServiceListRawStatementsInternal) GetNextPageToken() string {
-	return r.ListRawStatementsResponse.GetNextPageToken()
 }
 
 func (c performanceDiagnosticsClient) RawStatementsIterator(ctx context.Context, req *postgresql.ListRawStatementsRequest, opts ...grpc.CallOption) *iterator.Iterator[*postgresql.ListRawStatementsRequest, *postgresql.QueryStatement] {
@@ -55,5 +49,5 @@ func (c performanceDiagnosticsClient) RawStatementsIterator(ctx context.Context,
 				return nil, err
 			}
 			return performanceDiagnosticsServiceListRawStatementsInternal{resp}, nil
-		}, opts...)
+		})
 }

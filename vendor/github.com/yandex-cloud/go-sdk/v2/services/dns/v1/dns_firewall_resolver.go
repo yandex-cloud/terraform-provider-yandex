@@ -4,8 +4,8 @@ package dnssdk
 import (
 	"context"
 
-	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 )
 
 type dnsFirewallResolver struct {

@@ -4,9 +4,9 @@ package cicsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type PublicConnectionClientIterator interface {
 }
 
 type publicConnectionServiceListInternal struct {
-	ListPublicConnectionsResponse *cic.ListPublicConnectionsResponse
+	*cic.ListPublicConnectionsResponse
 }
 
 func (r publicConnectionServiceListInternal) Items() []*cic.PublicConnection {
 	return r.ListPublicConnectionsResponse.PublicConnections
-}
-func (r publicConnectionServiceListInternal) GetNextPageToken() string {
-	return r.ListPublicConnectionsResponse.GetNextPageToken()
 }
 
 func (c publicConnectionClient) Iterator(ctx context.Context, req *cic.ListPublicConnectionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cic.ListPublicConnectionsRequest, *cic.PublicConnection] {
@@ -34,18 +31,15 @@ func (c publicConnectionClient) Iterator(ctx context.Context, req *cic.ListPubli
 				return nil, err
 			}
 			return publicConnectionServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type publicConnectionServiceListOperationsInternal struct {
-	ListPublicConnectionOperationsResponse *cic.ListPublicConnectionOperationsResponse
+	*cic.ListPublicConnectionOperationsResponse
 }
 
 func (r publicConnectionServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListPublicConnectionOperationsResponse.Operations
-}
-func (r publicConnectionServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListPublicConnectionOperationsResponse.GetNextPageToken()
 }
 
 func (c publicConnectionClient) OperationsIterator(ctx context.Context, req *cic.ListPublicConnectionOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cic.ListPublicConnectionOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c publicConnectionClient) OperationsIterator(ctx context.Context, req *cic
 				return nil, err
 			}
 			return publicConnectionServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

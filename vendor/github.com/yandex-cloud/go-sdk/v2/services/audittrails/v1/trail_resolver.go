@@ -4,8 +4,8 @@ package audittrailssdk
 import (
 	"context"
 
-	audittrails "github.com/yandex-cloud/go-genproto/yandex/cloud/audittrails/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	audittrails "github.com/yandex-cloud/go-genproto/yandex/cloud/audittrails/v1"
 )
 
 type trailResolver struct {

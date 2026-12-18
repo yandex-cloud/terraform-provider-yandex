@@ -4,9 +4,9 @@ package redissdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	redis "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -15,13 +15,10 @@ type VersionsClientIterator interface {
 }
 
 type versionsServiceListInternal struct {
-	ListVersionsResponse *redis.ListVersionsResponse
+	*redis.ListVersionsResponse
 }
 
 func (r versionsServiceListInternal) Items() []*mdb.Version { return r.ListVersionsResponse.Version }
-func (r versionsServiceListInternal) GetNextPageToken() string {
-	return r.ListVersionsResponse.GetNextPageToken()
-}
 
 func (c versionsClient) Iterator(ctx context.Context, req *redis.ListVersionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*redis.ListVersionsRequest, *mdb.Version] {
 	return iterator.NewIterator[*redis.ListVersionsRequest, *mdb.Version](ctx, req,
@@ -31,5 +28,5 @@ func (c versionsClient) Iterator(ctx context.Context, req *redis.ListVersionsReq
 				return nil, err
 			}
 			return versionsServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

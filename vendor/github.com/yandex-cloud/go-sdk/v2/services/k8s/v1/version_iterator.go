@@ -4,8 +4,8 @@ package k8ssdk
 import (
 	"context"
 
-	k8s "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	k8s "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type VersionClientIterator interface {
 }
 
 type versionServiceListInternal struct {
-	ListVersionsResponse *k8s.ListVersionsResponse
+	*k8s.ListVersionsResponse
 }
 
 func (r versionServiceListInternal) Items() []*k8s.AvailableVersions {
@@ -29,5 +29,5 @@ func (c versionClient) Iterator(ctx context.Context, req *k8s.ListVersionsReques
 				return nil, err
 			}
 			return versionServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

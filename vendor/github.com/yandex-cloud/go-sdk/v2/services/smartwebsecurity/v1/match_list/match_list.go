@@ -4,10 +4,10 @@ package matchlistsdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	match_list "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/match_list"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	match_list "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/match_list"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type MatchListCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MatchListCreateOperation) Metadata() *match_list.CreateMatchListMetadata {
-	return o.Operation.Metadata().(*match_list.CreateMatchListMetadata)
+	metadata, _ := o.Operation.Metadata().(*match_list.CreateMatchListMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -96,7 +97,8 @@ func (c matchListClient) Create(ctx context.Context, in *match_list.CreateMatchL
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*match_list.CreateMatchListMetadata).GetMatchListId()
+			typed, _ := metadata.(*match_list.CreateMatchListMetadata)
+			return typed.GetMatchListId()
 		},
 		MetadataType: (*match_list.CreateMatchListMetadata)(nil),
 		ResponseType: (*match_list.MatchList)(nil),
@@ -114,7 +116,8 @@ type MatchListUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MatchListUpdateOperation) Metadata() *match_list.UpdateMatchListMetadata {
-	return o.Operation.Metadata().(*match_list.UpdateMatchListMetadata)
+	metadata, _ := o.Operation.Metadata().(*match_list.UpdateMatchListMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c matchListClient) Update(ctx context.Context, in *match_list.UpdateMatchL
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*match_list.UpdateMatchListMetadata).GetMatchListId()
+			typed, _ := metadata.(*match_list.UpdateMatchListMetadata)
+			return typed.GetMatchListId()
 		},
 		MetadataType: (*match_list.UpdateMatchListMetadata)(nil),
 		ResponseType: (*match_list.MatchList)(nil),
@@ -168,7 +172,8 @@ type MatchListDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *MatchListDeleteOperation) Metadata() *match_list.DeleteMatchListMetadata {
-	return o.Operation.Metadata().(*match_list.DeleteMatchListMetadata)
+	metadata, _ := o.Operation.Metadata().(*match_list.DeleteMatchListMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c matchListClient) Delete(ctx context.Context, in *match_list.DeleteMatchL
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*match_list.DeleteMatchListMetadata).GetMatchListId()
+			typed, _ := metadata.(*match_list.DeleteMatchListMetadata)
+			return typed.GetMatchListId()
 		},
 		MetadataType: (*match_list.DeleteMatchListMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

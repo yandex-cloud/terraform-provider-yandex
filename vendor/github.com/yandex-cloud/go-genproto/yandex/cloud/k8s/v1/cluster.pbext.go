@@ -98,6 +98,30 @@ func (m *Cluster) SetCilium(v *Cilium) {
 	}
 }
 
+func (m *Cluster) SetNativeNetworking(v *NativeNetworking) {
+	m.NetworkImplementation = &Cluster_NativeNetworking{
+		NativeNetworking: v,
+	}
+}
+
+func (m *Cluster) SetCalico(v *Calico) {
+	m.NetworkImplementation = &Cluster_Calico{
+		Calico: v,
+	}
+}
+
+func (m *Cluster) SetManageNetworkRoutes(v *ManageNetworkRoutes) {
+	m.NetworkImplementation = &Cluster_ManageNetworkRoutes{
+		ManageNetworkRoutes: v,
+	}
+}
+
+func (m *Cluster) SetUnmanagedNetworking(v *UnmanagedNetworking) {
+	m.NetworkImplementation = &Cluster_UnmanagedNetworking{
+		UnmanagedNetworking: v,
+	}
+}
+
 func (m *Cluster) SetScheduledMaintenance(v *ScheduledMaintenance) {
 	m.ScheduledMaintenance = v
 }

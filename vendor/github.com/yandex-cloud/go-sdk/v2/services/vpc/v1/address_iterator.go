@@ -4,9 +4,9 @@ package vpcsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -17,13 +17,10 @@ type AddressClientIterator interface {
 }
 
 type addressServiceListInternal struct {
-	ListAddressesResponse *vpc.ListAddressesResponse
+	*vpc.ListAddressesResponse
 }
 
 func (r addressServiceListInternal) Items() []*vpc.Address { return r.ListAddressesResponse.Addresses }
-func (r addressServiceListInternal) GetNextPageToken() string {
-	return r.ListAddressesResponse.GetNextPageToken()
-}
 
 func (c addressClient) Iterator(ctx context.Context, req *vpc.ListAddressesRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListAddressesRequest, *vpc.Address] {
 	return iterator.NewIterator[*vpc.ListAddressesRequest, *vpc.Address](ctx, req,
@@ -33,18 +30,15 @@ func (c addressClient) Iterator(ctx context.Context, req *vpc.ListAddressesReque
 				return nil, err
 			}
 			return addressServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type addressServiceListBySubnetInternal struct {
-	ListAddressesBySubnetResponse *vpc.ListAddressesBySubnetResponse
+	*vpc.ListAddressesBySubnetResponse
 }
 
 func (r addressServiceListBySubnetInternal) Items() []*vpc.Address {
 	return r.ListAddressesBySubnetResponse.Addresses
-}
-func (r addressServiceListBySubnetInternal) GetNextPageToken() string {
-	return r.ListAddressesBySubnetResponse.GetNextPageToken()
 }
 
 func (c addressClient) BySubnetIterator(ctx context.Context, req *vpc.ListAddressesBySubnetRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListAddressesBySubnetRequest, *vpc.Address] {
@@ -55,18 +49,15 @@ func (c addressClient) BySubnetIterator(ctx context.Context, req *vpc.ListAddres
 				return nil, err
 			}
 			return addressServiceListBySubnetInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type addressServiceListOperationsInternal struct {
-	ListAddressOperationsResponse *vpc.ListAddressOperationsResponse
+	*vpc.ListAddressOperationsResponse
 }
 
 func (r addressServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListAddressOperationsResponse.Operations
-}
-func (r addressServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListAddressOperationsResponse.GetNextPageToken()
 }
 
 func (c addressClient) OperationsIterator(ctx context.Context, req *vpc.ListAddressOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListAddressOperationsRequest, *operation.Operation] {
@@ -77,5 +68,5 @@ func (c addressClient) OperationsIterator(ctx context.Context, req *vpc.ListAddr
 				return nil, err
 			}
 			return addressServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

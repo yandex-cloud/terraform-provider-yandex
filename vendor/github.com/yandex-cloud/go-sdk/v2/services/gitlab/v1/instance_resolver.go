@@ -4,8 +4,8 @@ package gitlabsdk
 import (
 	"context"
 
-	gitlab "github.com/yandex-cloud/go-genproto/yandex/cloud/gitlab/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	gitlab "github.com/yandex-cloud/go-genproto/yandex/cloud/gitlab/v1"
 )
 
 type instanceResolver struct {

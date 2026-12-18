@@ -4,9 +4,9 @@ package loadbalancersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	loadbalancer "github.com/yandex-cloud/go-genproto/yandex/cloud/loadbalancer/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type TargetGroupClientIterator interface {
 }
 
 type targetGroupServiceListInternal struct {
-	ListTargetGroupsResponse *loadbalancer.ListTargetGroupsResponse
+	*loadbalancer.ListTargetGroupsResponse
 }
 
 func (r targetGroupServiceListInternal) Items() []*loadbalancer.TargetGroup {
 	return r.ListTargetGroupsResponse.TargetGroups
-}
-func (r targetGroupServiceListInternal) GetNextPageToken() string {
-	return r.ListTargetGroupsResponse.GetNextPageToken()
 }
 
 func (c targetGroupClient) Iterator(ctx context.Context, req *loadbalancer.ListTargetGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*loadbalancer.ListTargetGroupsRequest, *loadbalancer.TargetGroup] {
@@ -34,18 +31,15 @@ func (c targetGroupClient) Iterator(ctx context.Context, req *loadbalancer.ListT
 				return nil, err
 			}
 			return targetGroupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type targetGroupServiceListOperationsInternal struct {
-	ListTargetGroupOperationsResponse *loadbalancer.ListTargetGroupOperationsResponse
+	*loadbalancer.ListTargetGroupOperationsResponse
 }
 
 func (r targetGroupServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListTargetGroupOperationsResponse.Operations
-}
-func (r targetGroupServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListTargetGroupOperationsResponse.GetNextPageToken()
 }
 
 func (c targetGroupClient) OperationsIterator(ctx context.Context, req *loadbalancer.ListTargetGroupOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*loadbalancer.ListTargetGroupOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c targetGroupClient) OperationsIterator(ctx context.Context, req *loadbala
 				return nil, err
 			}
 			return targetGroupServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

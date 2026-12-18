@@ -4,8 +4,8 @@ package clickhousesdk
 import (
 	"context"
 
-	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	clickhouse "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type VersionsClientIterator interface {
 }
 
 type versionsServiceListInternal struct {
-	ListVersionsResponse *clickhouse.ListVersionsResponse
+	*clickhouse.ListVersionsResponse
 }
 
 func (r versionsServiceListInternal) Items() []*clickhouse.Version {
 	return r.ListVersionsResponse.Version
-}
-func (r versionsServiceListInternal) GetNextPageToken() string {
-	return r.ListVersionsResponse.GetNextPageToken()
 }
 
 func (c versionsClient) Iterator(ctx context.Context, req *clickhouse.ListVersionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*clickhouse.ListVersionsRequest, *clickhouse.Version] {
@@ -32,5 +29,5 @@ func (c versionsClient) Iterator(ctx context.Context, req *clickhouse.ListVersio
 				return nil, err
 			}
 			return versionsServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

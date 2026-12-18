@@ -4,8 +4,8 @@ package greenplumsdk
 import (
 	"context"
 
-	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"google.golang.org/grpc"
 )
 
@@ -15,7 +15,7 @@ type HBARuleClientIterator interface {
 }
 
 type hbaRuleServiceListInternal struct {
-	ListHBARulesResponse *greenplum.ListHBARulesResponse
+	*greenplum.ListHBARulesResponse
 }
 
 func (r hbaRuleServiceListInternal) Items() []*greenplum.HBARule {
@@ -30,11 +30,11 @@ func (c hbaRuleClient) Iterator(ctx context.Context, req *greenplum.ListHBARules
 				return nil, err
 			}
 			return hbaRuleServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type hbaRuleServiceListAtRevisionInternal struct {
-	ListHBARulesResponse *greenplum.ListHBARulesResponse
+	*greenplum.ListHBARulesResponse
 }
 
 func (r hbaRuleServiceListAtRevisionInternal) Items() []*greenplum.HBARule {
@@ -49,5 +49,5 @@ func (c hbaRuleClient) AtRevisionIterator(ctx context.Context, req *greenplum.Li
 				return nil, err
 			}
 			return hbaRuleServiceListAtRevisionInternal{resp}, nil
-		}, opts...)
+		})
 }

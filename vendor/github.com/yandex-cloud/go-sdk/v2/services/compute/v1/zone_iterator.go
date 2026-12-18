@@ -4,8 +4,8 @@ package computesdk
 import (
 	"context"
 
-	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type ZoneClientIterator interface {
 }
 
 type zoneServiceListInternal struct {
-	ListZonesResponse *compute.ListZonesResponse
+	*compute.ListZonesResponse
 }
 
 func (r zoneServiceListInternal) Items() []*compute.Zone { return r.ListZonesResponse.Zones }
-func (r zoneServiceListInternal) GetNextPageToken() string {
-	return r.ListZonesResponse.GetNextPageToken()
-}
 
 func (c zoneClient) Iterator(ctx context.Context, req *compute.ListZonesRequest, opts ...grpc.CallOption) *iterator.Iterator[*compute.ListZonesRequest, *compute.Zone] {
 	return iterator.NewIterator[*compute.ListZonesRequest, *compute.Zone](ctx, req,
@@ -30,5 +27,5 @@ func (c zoneClient) Iterator(ctx context.Context, req *compute.ListZonesRequest,
 				return nil, err
 			}
 			return zoneServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

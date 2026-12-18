@@ -4,8 +4,8 @@ package mysqlsdk
 import (
 	"context"
 
-	mysql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	mysql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type BackupClientIterator interface {
 }
 
 type backupServiceListInternal struct {
-	ListBackupsResponse *mysql.ListBackupsResponse
+	*mysql.ListBackupsResponse
 }
 
 func (r backupServiceListInternal) Items() []*mysql.Backup { return r.ListBackupsResponse.Backups }
-func (r backupServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupsResponse.GetNextPageToken()
-}
 
 func (c backupClient) Iterator(ctx context.Context, req *mysql.ListBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*mysql.ListBackupsRequest, *mysql.Backup] {
 	return iterator.NewIterator[*mysql.ListBackupsRequest, *mysql.Backup](ctx, req,
@@ -30,5 +27,5 @@ func (c backupClient) Iterator(ctx context.Context, req *mysql.ListBackupsReques
 				return nil, err
 			}
 			return backupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

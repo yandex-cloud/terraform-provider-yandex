@@ -4,10 +4,10 @@ package cloudroutersdk
 import (
 	"context"
 
-	cloudrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudrouter/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cloudrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudrouter/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -39,7 +39,8 @@ type ZonalShiftDisableRoutingInstancesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ZonalShiftDisableRoutingInstancesOperation) Metadata() *cloudrouter.RoutingInstanceZonalShiftMetadata {
-	return o.Operation.Metadata().(*cloudrouter.RoutingInstanceZonalShiftMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.RoutingInstanceZonalShiftMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -90,7 +91,8 @@ type ZonalShiftEnableRoutingInstancesOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ZonalShiftEnableRoutingInstancesOperation) Metadata() *cloudrouter.RoutingInstanceZonalShiftMetadata {
-	return o.Operation.Metadata().(*cloudrouter.RoutingInstanceZonalShiftMetadata)
+	metadata, _ := o.Operation.Metadata().(*cloudrouter.RoutingInstanceZonalShiftMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

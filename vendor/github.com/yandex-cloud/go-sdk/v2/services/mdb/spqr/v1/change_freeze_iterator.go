@@ -4,8 +4,8 @@ package spqrsdk
 import (
 	"context"
 
-	maintenance "github.com/yandex-cloud/go-genproto/yandex/cloud/maintenance/v2"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	maintenance "github.com/yandex-cloud/go-genproto/yandex/cloud/maintenance/v2"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ChangeFreezeClientIterator interface {
 }
 
 type changeFreezeServiceListInternal struct {
-	ListChangeFreezesResponse *maintenance.ListChangeFreezesResponse
+	*maintenance.ListChangeFreezesResponse
 }
 
 func (r changeFreezeServiceListInternal) Items() []*maintenance.ChangeFreeze {
 	return r.ListChangeFreezesResponse.ChangeFreezes
-}
-func (r changeFreezeServiceListInternal) GetNextPageToken() string {
-	return r.ListChangeFreezesResponse.GetNextPageToken()
 }
 
 func (c changeFreezeClient) Iterator(ctx context.Context, req *maintenance.ListChangeFreezesRequest, opts ...grpc.CallOption) *iterator.Iterator[*maintenance.ListChangeFreezesRequest, *maintenance.ChangeFreeze] {
@@ -32,5 +29,5 @@ func (c changeFreezeClient) Iterator(ctx context.Context, req *maintenance.ListC
 				return nil, err
 			}
 			return changeFreezeServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

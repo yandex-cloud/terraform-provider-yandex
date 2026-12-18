@@ -4,9 +4,9 @@ package containerregistrysdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	containerregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -17,14 +17,11 @@ type RegistryClientIterator interface {
 }
 
 type registryServiceListInternal struct {
-	ListRegistriesResponse *containerregistry.ListRegistriesResponse
+	*containerregistry.ListRegistriesResponse
 }
 
 func (r registryServiceListInternal) Items() []*containerregistry.Registry {
 	return r.ListRegistriesResponse.Registries
-}
-func (r registryServiceListInternal) GetNextPageToken() string {
-	return r.ListRegistriesResponse.GetNextPageToken()
 }
 
 func (c registryClient) Iterator(ctx context.Context, req *containerregistry.ListRegistriesRequest, opts ...grpc.CallOption) *iterator.Iterator[*containerregistry.ListRegistriesRequest, *containerregistry.Registry] {
@@ -35,18 +32,15 @@ func (c registryClient) Iterator(ctx context.Context, req *containerregistry.Lis
 				return nil, err
 			}
 			return registryServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type registryServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r registryServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r registryServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c registryClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -57,11 +51,11 @@ func (c registryClient) AccessBindingsIterator(ctx context.Context, req *access.
 				return nil, err
 			}
 			return registryServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type registryServiceListIpPermissionInternal struct {
-	ListIpPermissionsResponse *containerregistry.ListIpPermissionsResponse
+	*containerregistry.ListIpPermissionsResponse
 }
 
 func (r registryServiceListIpPermissionInternal) Items() []*containerregistry.IpPermission {
@@ -76,5 +70,5 @@ func (c registryClient) IpPermissionIterator(ctx context.Context, req *container
 				return nil, err
 			}
 			return registryServiceListIpPermissionInternal{resp}, nil
-		}, opts...)
+		})
 }

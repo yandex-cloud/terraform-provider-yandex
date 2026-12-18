@@ -4,8 +4,8 @@ package functionssdk
 import (
 	"context"
 
-	functions "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/functions/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	functions "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/functions/v1"
 	"google.golang.org/grpc"
 )
 
@@ -15,14 +15,11 @@ type NetworkClientIterator interface {
 }
 
 type networkServiceListUsedInternal struct {
-	ListUsedNetworksResponse *functions.ListUsedNetworksResponse
+	*functions.ListUsedNetworksResponse
 }
 
 func (r networkServiceListUsedInternal) Items() []*functions.UsedNetwork {
 	return r.ListUsedNetworksResponse.Networks
-}
-func (r networkServiceListUsedInternal) GetNextPageToken() string {
-	return r.ListUsedNetworksResponse.GetNextPageToken()
 }
 
 func (c networkClient) UsedIterator(ctx context.Context, req *functions.ListUsedNetworksRequest, opts ...grpc.CallOption) *iterator.Iterator[*functions.ListUsedNetworksRequest, *functions.UsedNetwork] {
@@ -33,18 +30,15 @@ func (c networkClient) UsedIterator(ctx context.Context, req *functions.ListUsed
 				return nil, err
 			}
 			return networkServiceListUsedInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type networkServiceListConnectedResourcesInternal struct {
-	ListConnectedResourcesResponse *functions.ListConnectedResourcesResponse
+	*functions.ListConnectedResourcesResponse
 }
 
 func (r networkServiceListConnectedResourcesInternal) Items() []*functions.ListConnectedResourcesResponse_ConnectedResource {
 	return r.ListConnectedResourcesResponse.Resources
-}
-func (r networkServiceListConnectedResourcesInternal) GetNextPageToken() string {
-	return r.ListConnectedResourcesResponse.GetNextPageToken()
 }
 
 func (c networkClient) ConnectedResourcesIterator(ctx context.Context, req *functions.ListConnectedResourcesRequest, opts ...grpc.CallOption) *iterator.Iterator[*functions.ListConnectedResourcesRequest, *functions.ListConnectedResourcesResponse_ConnectedResource] {
@@ -55,5 +49,5 @@ func (c networkClient) ConnectedResourcesIterator(ctx context.Context, req *func
 				return nil, err
 			}
 			return networkServiceListConnectedResourcesInternal{resp}, nil
-		}, opts...)
+		})
 }

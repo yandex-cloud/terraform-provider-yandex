@@ -4,9 +4,9 @@ package greenplumsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -15,13 +15,10 @@ type VersionsClientIterator interface {
 }
 
 type versionsServiceListInternal struct {
-	ListVersionsResponse *greenplum.ListVersionsResponse
+	*greenplum.ListVersionsResponse
 }
 
 func (r versionsServiceListInternal) Items() []*mdb.Version { return r.ListVersionsResponse.Version }
-func (r versionsServiceListInternal) GetNextPageToken() string {
-	return r.ListVersionsResponse.GetNextPageToken()
-}
 
 func (c versionsClient) Iterator(ctx context.Context, req *greenplum.ListVersionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*greenplum.ListVersionsRequest, *mdb.Version] {
 	return iterator.NewIterator[*greenplum.ListVersionsRequest, *mdb.Version](ctx, req,
@@ -31,5 +28,5 @@ func (c versionsClient) Iterator(ctx context.Context, req *greenplum.ListVersion
 				return nil, err
 			}
 			return versionsServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

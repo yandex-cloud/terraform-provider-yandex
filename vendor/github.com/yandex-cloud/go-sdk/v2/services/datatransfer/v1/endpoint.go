@@ -4,10 +4,10 @@ package datatransfersdk
 import (
 	"context"
 
-	datatransfer "github.com/yandex-cloud/go-genproto/yandex/cloud/datatransfer/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	datatransfer "github.com/yandex-cloud/go-genproto/yandex/cloud/datatransfer/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type EndpointCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *EndpointCreateOperation) Metadata() *datatransfer.CreateEndpointMetadata {
-	return o.Operation.Metadata().(*datatransfer.CreateEndpointMetadata)
+	metadata, _ := o.Operation.Metadata().(*datatransfer.CreateEndpointMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -96,7 +97,8 @@ func (c endpointClient) Create(ctx context.Context, in *datatransfer.CreateEndpo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datatransfer.CreateEndpointMetadata).GetEndpointId()
+			typed, _ := metadata.(*datatransfer.CreateEndpointMetadata)
+			return typed.GetEndpointId()
 		},
 		MetadataType: (*datatransfer.CreateEndpointMetadata)(nil),
 		ResponseType: (*datatransfer.Endpoint)(nil),
@@ -114,7 +116,8 @@ type EndpointUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *EndpointUpdateOperation) Metadata() *datatransfer.UpdateEndpointMetadata {
-	return o.Operation.Metadata().(*datatransfer.UpdateEndpointMetadata)
+	metadata, _ := o.Operation.Metadata().(*datatransfer.UpdateEndpointMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c endpointClient) Update(ctx context.Context, in *datatransfer.UpdateEndpo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datatransfer.UpdateEndpointMetadata).GetEndpointId()
+			typed, _ := metadata.(*datatransfer.UpdateEndpointMetadata)
+			return typed.GetEndpointId()
 		},
 		MetadataType: (*datatransfer.UpdateEndpointMetadata)(nil),
 		ResponseType: (*datatransfer.Endpoint)(nil),
@@ -168,7 +172,8 @@ type EndpointDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *EndpointDeleteOperation) Metadata() *datatransfer.DeleteEndpointMetadata {
-	return o.Operation.Metadata().(*datatransfer.DeleteEndpointMetadata)
+	metadata, _ := o.Operation.Metadata().(*datatransfer.DeleteEndpointMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c endpointClient) Delete(ctx context.Context, in *datatransfer.DeleteEndpo
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*datatransfer.DeleteEndpointMetadata).GetEndpointId()
+			typed, _ := metadata.(*datatransfer.DeleteEndpointMetadata)
+			return typed.GetEndpointId()
 		},
 		MetadataType: (*datatransfer.DeleteEndpointMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

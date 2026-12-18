@@ -4,9 +4,9 @@ package cloudregistrysdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type RegistryClientIterator interface {
 }
 
 type registryServiceListInternal struct {
-	ListRegistriesResponse *cloudregistry.ListRegistriesResponse
+	*cloudregistry.ListRegistriesResponse
 }
 
 func (r registryServiceListInternal) Items() []*cloudregistry.Registry {
 	return r.ListRegistriesResponse.Registries
-}
-func (r registryServiceListInternal) GetNextPageToken() string {
-	return r.ListRegistriesResponse.GetNextPageToken()
 }
 
 func (c registryClient) Iterator(ctx context.Context, req *cloudregistry.ListRegistriesRequest, opts ...grpc.CallOption) *iterator.Iterator[*cloudregistry.ListRegistriesRequest, *cloudregistry.Registry] {
@@ -36,18 +33,15 @@ func (c registryClient) Iterator(ctx context.Context, req *cloudregistry.ListReg
 				return nil, err
 			}
 			return registryServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type registryServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r registryServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r registryServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c registryClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -58,11 +52,11 @@ func (c registryClient) AccessBindingsIterator(ctx context.Context, req *access.
 				return nil, err
 			}
 			return registryServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type registryServiceListIpPermissionsInternal struct {
-	ListIpPermissionsResponse *cloudregistry.ListIpPermissionsResponse
+	*cloudregistry.ListIpPermissionsResponse
 }
 
 func (r registryServiceListIpPermissionsInternal) Items() []*cloudregistry.IpPermission {
@@ -77,18 +71,15 @@ func (c registryClient) IpPermissionsIterator(ctx context.Context, req *cloudreg
 				return nil, err
 			}
 			return registryServiceListIpPermissionsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type registryServiceListArtifactsInternal struct {
-	ListArtifactsResponse *cloudregistry.ListArtifactsResponse
+	*cloudregistry.ListArtifactsResponse
 }
 
 func (r registryServiceListArtifactsInternal) Items() []*cloudregistry.Artifact {
 	return r.ListArtifactsResponse.Artifacts
-}
-func (r registryServiceListArtifactsInternal) GetNextPageToken() string {
-	return r.ListArtifactsResponse.GetNextPageToken()
 }
 
 func (c registryClient) ArtifactsIterator(ctx context.Context, req *cloudregistry.ListArtifactsRequest, opts ...grpc.CallOption) *iterator.Iterator[*cloudregistry.ListArtifactsRequest, *cloudregistry.Artifact] {
@@ -99,5 +90,5 @@ func (c registryClient) ArtifactsIterator(ctx context.Context, req *cloudregistr
 				return nil, err
 			}
 			return registryServiceListArtifactsInternal{resp}, nil
-		}, opts...)
+		})
 }

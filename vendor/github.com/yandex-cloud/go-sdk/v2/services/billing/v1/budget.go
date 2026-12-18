@@ -4,10 +4,10 @@ package billingsdk
 import (
 	"context"
 
-	billing "github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	billing "github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -57,7 +57,8 @@ type BudgetCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BudgetCreateOperation) Metadata() *billing.CreateBudgetMetadata {
-	return o.Operation.Metadata().(*billing.CreateBudgetMetadata)
+	metadata, _ := o.Operation.Metadata().(*billing.CreateBudgetMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -93,7 +94,8 @@ func (c budgetClient) Create(ctx context.Context, in *billing.CreateBudgetReques
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*billing.CreateBudgetMetadata).GetBudgetId()
+			typed, _ := metadata.(*billing.CreateBudgetMetadata)
+			return typed.GetBudgetId()
 		},
 		MetadataType: (*billing.CreateBudgetMetadata)(nil),
 		ResponseType: (*billing.Budget)(nil),

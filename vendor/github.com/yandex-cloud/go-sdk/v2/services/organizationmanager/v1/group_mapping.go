@@ -4,10 +4,10 @@ package organizationmanagersdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -51,7 +51,8 @@ type GroupMappingCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupMappingCreateOperation) Metadata() *organizationmanager.CreateGroupMappingMetadata {
-	return o.Operation.Metadata().(*organizationmanager.CreateGroupMappingMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.CreateGroupMappingMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -102,7 +103,8 @@ type GroupMappingUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupMappingUpdateOperation) Metadata() *organizationmanager.UpdateGroupMappingMetadata {
-	return o.Operation.Metadata().(*organizationmanager.UpdateGroupMappingMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.UpdateGroupMappingMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -153,7 +155,8 @@ type GroupMappingDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupMappingDeleteOperation) Metadata() *organizationmanager.DeleteGroupMappingMetadata {
-	return o.Operation.Metadata().(*organizationmanager.DeleteGroupMappingMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.DeleteGroupMappingMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -213,7 +216,8 @@ type GroupMappingUpdateItemsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GroupMappingUpdateItemsOperation) Metadata() *organizationmanager.UpdateGroupMappingItemsMetadata {
-	return o.Operation.Metadata().(*organizationmanager.UpdateGroupMappingItemsMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.UpdateGroupMappingItemsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

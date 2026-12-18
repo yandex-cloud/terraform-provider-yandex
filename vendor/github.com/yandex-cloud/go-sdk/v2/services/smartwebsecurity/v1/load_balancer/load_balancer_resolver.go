@@ -4,8 +4,8 @@ package loadbalancersdk
 import (
 	"context"
 
-	load_balancer "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/load_balancer"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	load_balancer "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/load_balancer"
 )
 
 type loadBalancerResolver struct {

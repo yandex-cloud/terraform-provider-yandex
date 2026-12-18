@@ -4,10 +4,10 @@ package organizationmanagersdk
 import (
 	"context"
 
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
+	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -60,7 +60,8 @@ type UserSshKeyCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserSshKeyCreateOperation) Metadata() *organizationmanager.CreateUserSshKeyMetadata {
-	return o.Operation.Metadata().(*organizationmanager.CreateUserSshKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.CreateUserSshKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -96,7 +97,8 @@ func (c userSshKeyClient) Create(ctx context.Context, in *organizationmanager.Cr
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.CreateUserSshKeyMetadata).GetUserSshKeyId()
+			typed, _ := metadata.(*organizationmanager.CreateUserSshKeyMetadata)
+			return typed.GetUserSshKeyId()
 		},
 		MetadataType: (*organizationmanager.CreateUserSshKeyMetadata)(nil),
 		ResponseType: (*organizationmanager.UserSshKey)(nil),
@@ -114,7 +116,8 @@ type UserSshKeyUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserSshKeyUpdateOperation) Metadata() *organizationmanager.UpdateUserSshKeyMetadata {
-	return o.Operation.Metadata().(*organizationmanager.UpdateUserSshKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.UpdateUserSshKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -150,7 +153,8 @@ func (c userSshKeyClient) Update(ctx context.Context, in *organizationmanager.Up
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.UpdateUserSshKeyMetadata).GetUserSshKeyId()
+			typed, _ := metadata.(*organizationmanager.UpdateUserSshKeyMetadata)
+			return typed.GetUserSshKeyId()
 		},
 		MetadataType: (*organizationmanager.UpdateUserSshKeyMetadata)(nil),
 		ResponseType: (*organizationmanager.UserSshKey)(nil),
@@ -168,7 +172,8 @@ type UserSshKeyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserSshKeyDeleteOperation) Metadata() *organizationmanager.DeleteUserSshKeyMetadata {
-	return o.Operation.Metadata().(*organizationmanager.DeleteUserSshKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*organizationmanager.DeleteUserSshKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -204,7 +209,8 @@ func (c userSshKeyClient) Delete(ctx context.Context, in *organizationmanager.De
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*organizationmanager.DeleteUserSshKeyMetadata).GetUserSshKeyId()
+			typed, _ := metadata.(*organizationmanager.DeleteUserSshKeyMetadata)
+			return typed.GetUserSshKeyId()
 		},
 		MetadataType: (*organizationmanager.DeleteUserSshKeyMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

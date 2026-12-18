@@ -4,11 +4,11 @@ package eventroutersdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	eventrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -67,7 +67,8 @@ type ConnectorCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorCreateOperation) Metadata() *eventrouter.CreateConnectorMetadata {
-	return o.Operation.Metadata().(*eventrouter.CreateConnectorMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.CreateConnectorMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -103,7 +104,8 @@ func (c connectorClient) Create(ctx context.Context, in *eventrouter.CreateConne
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.CreateConnectorMetadata).GetConnectorId()
+			typed, _ := metadata.(*eventrouter.CreateConnectorMetadata)
+			return typed.GetConnectorId()
 		},
 		MetadataType: (*eventrouter.CreateConnectorMetadata)(nil),
 		ResponseType: (*eventrouter.Connector)(nil),
@@ -121,7 +123,8 @@ type ConnectorUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorUpdateOperation) Metadata() *eventrouter.UpdateConnectorMetadata {
-	return o.Operation.Metadata().(*eventrouter.UpdateConnectorMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.UpdateConnectorMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -157,7 +160,8 @@ func (c connectorClient) Update(ctx context.Context, in *eventrouter.UpdateConne
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.UpdateConnectorMetadata).GetConnectorId()
+			typed, _ := metadata.(*eventrouter.UpdateConnectorMetadata)
+			return typed.GetConnectorId()
 		},
 		MetadataType: (*eventrouter.UpdateConnectorMetadata)(nil),
 		ResponseType: (*eventrouter.Connector)(nil),
@@ -175,7 +179,8 @@ type ConnectorDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorDeleteOperation) Metadata() *eventrouter.DeleteConnectorMetadata {
-	return o.Operation.Metadata().(*eventrouter.DeleteConnectorMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.DeleteConnectorMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -211,7 +216,8 @@ func (c connectorClient) Delete(ctx context.Context, in *eventrouter.DeleteConne
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.DeleteConnectorMetadata).GetConnectorId()
+			typed, _ := metadata.(*eventrouter.DeleteConnectorMetadata)
+			return typed.GetConnectorId()
 		},
 		MetadataType: (*eventrouter.DeleteConnectorMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -229,7 +235,8 @@ type ConnectorStartOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorStartOperation) Metadata() *eventrouter.StartConnectorMetadata {
-	return o.Operation.Metadata().(*eventrouter.StartConnectorMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.StartConnectorMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -265,7 +272,8 @@ func (c connectorClient) Start(ctx context.Context, in *eventrouter.StartConnect
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.StartConnectorMetadata).GetConnectorId()
+			typed, _ := metadata.(*eventrouter.StartConnectorMetadata)
+			return typed.GetConnectorId()
 		},
 		MetadataType: (*eventrouter.StartConnectorMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -283,7 +291,8 @@ type ConnectorStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorStopOperation) Metadata() *eventrouter.StopConnectorMetadata {
-	return o.Operation.Metadata().(*eventrouter.StopConnectorMetadata)
+	metadata, _ := o.Operation.Metadata().(*eventrouter.StopConnectorMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -319,7 +328,8 @@ func (c connectorClient) Stop(ctx context.Context, in *eventrouter.StopConnector
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*eventrouter.StopConnectorMetadata).GetConnectorId()
+			typed, _ := metadata.(*eventrouter.StopConnectorMetadata)
+			return typed.GetConnectorId()
 		},
 		MetadataType: (*eventrouter.StopConnectorMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -346,7 +356,8 @@ type ConnectorSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -380,7 +391,11 @@ func (c connectorClient) SetAccessBindings(ctx context.Context, in *access.SetAc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -397,7 +412,8 @@ type ConnectorUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -431,7 +447,11 @@ func (c connectorClient) UpdateAccessBindings(ctx context.Context, in *access.Up
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

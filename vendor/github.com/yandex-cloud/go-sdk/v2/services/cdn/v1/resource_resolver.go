@@ -4,8 +4,8 @@ package cdnsdk
 import (
 	"context"
 
-	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 )
 
 type resourceResolver struct {

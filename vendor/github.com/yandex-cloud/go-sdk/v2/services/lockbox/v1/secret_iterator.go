@@ -4,10 +4,10 @@ package lockboxsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	lockbox "github.com/yandex-cloud/go-genproto/yandex/cloud/lockbox/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,13 +19,10 @@ type SecretClientIterator interface {
 }
 
 type secretServiceListInternal struct {
-	ListSecretsResponse *lockbox.ListSecretsResponse
+	*lockbox.ListSecretsResponse
 }
 
 func (r secretServiceListInternal) Items() []*lockbox.Secret { return r.ListSecretsResponse.Secrets }
-func (r secretServiceListInternal) GetNextPageToken() string {
-	return r.ListSecretsResponse.GetNextPageToken()
-}
 
 func (c secretClient) Iterator(ctx context.Context, req *lockbox.ListSecretsRequest, opts ...grpc.CallOption) *iterator.Iterator[*lockbox.ListSecretsRequest, *lockbox.Secret] {
 	return iterator.NewIterator[*lockbox.ListSecretsRequest, *lockbox.Secret](ctx, req,
@@ -35,18 +32,15 @@ func (c secretClient) Iterator(ctx context.Context, req *lockbox.ListSecretsRequ
 				return nil, err
 			}
 			return secretServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type secretServiceListVersionsInternal struct {
-	ListVersionsResponse *lockbox.ListVersionsResponse
+	*lockbox.ListVersionsResponse
 }
 
 func (r secretServiceListVersionsInternal) Items() []*lockbox.Version {
 	return r.ListVersionsResponse.Versions
-}
-func (r secretServiceListVersionsInternal) GetNextPageToken() string {
-	return r.ListVersionsResponse.GetNextPageToken()
 }
 
 func (c secretClient) VersionsIterator(ctx context.Context, req *lockbox.ListVersionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*lockbox.ListVersionsRequest, *lockbox.Version] {
@@ -57,18 +51,15 @@ func (c secretClient) VersionsIterator(ctx context.Context, req *lockbox.ListVer
 				return nil, err
 			}
 			return secretServiceListVersionsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type secretServiceListOperationsInternal struct {
-	ListSecretOperationsResponse *lockbox.ListSecretOperationsResponse
+	*lockbox.ListSecretOperationsResponse
 }
 
 func (r secretServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListSecretOperationsResponse.Operations
-}
-func (r secretServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListSecretOperationsResponse.GetNextPageToken()
 }
 
 func (c secretClient) OperationsIterator(ctx context.Context, req *lockbox.ListSecretOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*lockbox.ListSecretOperationsRequest, *operation.Operation] {
@@ -79,18 +70,15 @@ func (c secretClient) OperationsIterator(ctx context.Context, req *lockbox.ListS
 				return nil, err
 			}
 			return secretServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type secretServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r secretServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r secretServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c secretClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -101,5 +89,5 @@ func (c secretClient) AccessBindingsIterator(ctx context.Context, req *access.Li
 				return nil, err
 			}
 			return secretServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

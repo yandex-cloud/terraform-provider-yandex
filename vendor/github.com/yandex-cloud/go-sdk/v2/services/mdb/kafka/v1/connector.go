@@ -4,10 +4,10 @@ package kafkasdk
 import (
 	"context"
 
-	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	kafka "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/kafka/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -61,7 +61,8 @@ type ConnectorCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorCreateOperation) Metadata() *kafka.CreateConnectorMetadata {
-	return o.Operation.Metadata().(*kafka.CreateConnectorMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.CreateConnectorMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -112,7 +113,8 @@ type ConnectorUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorUpdateOperation) Metadata() *kafka.UpdateConnectorMetadata {
-	return o.Operation.Metadata().(*kafka.UpdateConnectorMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.UpdateConnectorMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -163,7 +165,8 @@ type ConnectorDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorDeleteOperation) Metadata() *kafka.DeleteConnectorMetadata {
-	return o.Operation.Metadata().(*kafka.DeleteConnectorMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.DeleteConnectorMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -214,7 +217,8 @@ type ConnectorResumeOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorResumeOperation) Metadata() *kafka.ResumeConnectorMetadata {
-	return o.Operation.Metadata().(*kafka.ResumeConnectorMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.ResumeConnectorMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -265,7 +269,8 @@ type ConnectorPauseOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ConnectorPauseOperation) Metadata() *kafka.PauseConnectorMetadata {
-	return o.Operation.Metadata().(*kafka.PauseConnectorMetadata)
+	metadata, _ := o.Operation.Metadata().(*kafka.PauseConnectorMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

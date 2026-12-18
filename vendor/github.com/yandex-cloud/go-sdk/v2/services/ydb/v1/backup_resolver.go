@@ -4,8 +4,8 @@ package ydbsdk
 import (
 	"context"
 
-	ydb "github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	ydb "github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
 )
 
 type backupResolver struct {

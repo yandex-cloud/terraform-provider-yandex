@@ -4,10 +4,10 @@ package containerssdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	containers "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/containers/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -19,14 +19,11 @@ type ContainerClientIterator interface {
 }
 
 type containerServiceListInternal struct {
-	ListContainersResponse *containers.ListContainersResponse
+	*containers.ListContainersResponse
 }
 
 func (r containerServiceListInternal) Items() []*containers.Container {
 	return r.ListContainersResponse.Containers
-}
-func (r containerServiceListInternal) GetNextPageToken() string {
-	return r.ListContainersResponse.GetNextPageToken()
 }
 
 func (c containerClient) Iterator(ctx context.Context, req *containers.ListContainersRequest, opts ...grpc.CallOption) *iterator.Iterator[*containers.ListContainersRequest, *containers.Container] {
@@ -37,18 +34,15 @@ func (c containerClient) Iterator(ctx context.Context, req *containers.ListConta
 				return nil, err
 			}
 			return containerServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type containerServiceListRevisionsInternal struct {
-	ListContainersRevisionsResponse *containers.ListContainersRevisionsResponse
+	*containers.ListContainersRevisionsResponse
 }
 
 func (r containerServiceListRevisionsInternal) Items() []*containers.Revision {
 	return r.ListContainersRevisionsResponse.Revisions
-}
-func (r containerServiceListRevisionsInternal) GetNextPageToken() string {
-	return r.ListContainersRevisionsResponse.GetNextPageToken()
 }
 
 func (c containerClient) RevisionsIterator(ctx context.Context, req *containers.ListContainersRevisionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*containers.ListContainersRevisionsRequest, *containers.Revision] {
@@ -59,18 +53,15 @@ func (c containerClient) RevisionsIterator(ctx context.Context, req *containers.
 				return nil, err
 			}
 			return containerServiceListRevisionsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type containerServiceListOperationsInternal struct {
-	ListContainerOperationsResponse *containers.ListContainerOperationsResponse
+	*containers.ListContainerOperationsResponse
 }
 
 func (r containerServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListContainerOperationsResponse.Operations
-}
-func (r containerServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListContainerOperationsResponse.GetNextPageToken()
 }
 
 func (c containerClient) OperationsIterator(ctx context.Context, req *containers.ListContainerOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*containers.ListContainerOperationsRequest, *operation.Operation] {
@@ -81,18 +72,15 @@ func (c containerClient) OperationsIterator(ctx context.Context, req *containers
 				return nil, err
 			}
 			return containerServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type containerServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r containerServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r containerServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c containerClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -103,5 +91,5 @@ func (c containerClient) AccessBindingsIterator(ctx context.Context, req *access
 				return nil, err
 			}
 			return containerServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

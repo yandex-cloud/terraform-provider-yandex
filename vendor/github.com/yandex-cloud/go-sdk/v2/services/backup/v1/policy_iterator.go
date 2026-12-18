@@ -4,8 +4,8 @@ package backupsdk
 import (
 	"context"
 
-	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
 	"google.golang.org/grpc"
 )
 
@@ -15,7 +15,7 @@ type PolicyClientIterator interface {
 }
 
 type policyServiceListInternal struct {
-	ListPoliciesResponse *backup.ListPoliciesResponse
+	*backup.ListPoliciesResponse
 }
 
 func (r policyServiceListInternal) Items() []*backup.Policy { return r.ListPoliciesResponse.Policies }
@@ -28,11 +28,11 @@ func (c policyClient) Iterator(ctx context.Context, req *backup.ListPoliciesRequ
 				return nil, err
 			}
 			return policyServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type policyServiceListApplicationsInternal struct {
-	ListApplicationsResponse *backup.ListApplicationsResponse
+	*backup.ListApplicationsResponse
 }
 
 func (r policyServiceListApplicationsInternal) Items() []*backup.PolicyApplication {
@@ -47,5 +47,5 @@ func (c policyClient) ApplicationsIterator(ctx context.Context, req *backup.List
 				return nil, err
 			}
 			return policyServiceListApplicationsInternal{resp}, nil
-		}, opts...)
+		})
 }

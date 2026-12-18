@@ -4,10 +4,10 @@ package organizationmanagersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -21,14 +21,11 @@ type GroupClientIterator interface {
 }
 
 type groupServiceListInternal struct {
-	ListGroupsResponse *organizationmanager.ListGroupsResponse
+	*organizationmanager.ListGroupsResponse
 }
 
 func (r groupServiceListInternal) Items() []*organizationmanager.Group {
 	return r.ListGroupsResponse.Groups
-}
-func (r groupServiceListInternal) GetNextPageToken() string {
-	return r.ListGroupsResponse.GetNextPageToken()
 }
 
 func (c groupClient) Iterator(ctx context.Context, req *organizationmanager.ListGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*organizationmanager.ListGroupsRequest, *organizationmanager.Group] {
@@ -39,18 +36,15 @@ func (c groupClient) Iterator(ctx context.Context, req *organizationmanager.List
 				return nil, err
 			}
 			return groupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type groupServiceListExternalInternal struct {
-	ListExternalGroupsResponse *organizationmanager.ListExternalGroupsResponse
+	*organizationmanager.ListExternalGroupsResponse
 }
 
 func (r groupServiceListExternalInternal) Items() []*organizationmanager.Group {
 	return r.ListExternalGroupsResponse.Groups
-}
-func (r groupServiceListExternalInternal) GetNextPageToken() string {
-	return r.ListExternalGroupsResponse.GetNextPageToken()
 }
 
 func (c groupClient) ExternalIterator(ctx context.Context, req *organizationmanager.ListExternalGroupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*organizationmanager.ListExternalGroupsRequest, *organizationmanager.Group] {
@@ -61,18 +55,15 @@ func (c groupClient) ExternalIterator(ctx context.Context, req *organizationmana
 				return nil, err
 			}
 			return groupServiceListExternalInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type groupServiceListOperationsInternal struct {
-	ListGroupOperationsResponse *organizationmanager.ListGroupOperationsResponse
+	*organizationmanager.ListGroupOperationsResponse
 }
 
 func (r groupServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListGroupOperationsResponse.Operations
-}
-func (r groupServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListGroupOperationsResponse.GetNextPageToken()
 }
 
 func (c groupClient) OperationsIterator(ctx context.Context, req *organizationmanager.ListGroupOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*organizationmanager.ListGroupOperationsRequest, *operation.Operation] {
@@ -83,18 +74,15 @@ func (c groupClient) OperationsIterator(ctx context.Context, req *organizationma
 				return nil, err
 			}
 			return groupServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type groupServiceListMembersInternal struct {
-	ListGroupMembersResponse *organizationmanager.ListGroupMembersResponse
+	*organizationmanager.ListGroupMembersResponse
 }
 
 func (r groupServiceListMembersInternal) Items() []*organizationmanager.GroupMember {
 	return r.ListGroupMembersResponse.Members
-}
-func (r groupServiceListMembersInternal) GetNextPageToken() string {
-	return r.ListGroupMembersResponse.GetNextPageToken()
 }
 
 func (c groupClient) MembersIterator(ctx context.Context, req *organizationmanager.ListGroupMembersRequest, opts ...grpc.CallOption) *iterator.Iterator[*organizationmanager.ListGroupMembersRequest, *organizationmanager.GroupMember] {
@@ -105,18 +93,15 @@ func (c groupClient) MembersIterator(ctx context.Context, req *organizationmanag
 				return nil, err
 			}
 			return groupServiceListMembersInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type groupServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r groupServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r groupServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c groupClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -127,18 +112,15 @@ func (c groupClient) AccessBindingsIterator(ctx context.Context, req *access.Lis
 				return nil, err
 			}
 			return groupServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type groupServiceListEffectiveInternal struct {
-	ListEffectiveResponse *organizationmanager.ListEffectiveResponse
+	*organizationmanager.ListEffectiveResponse
 }
 
 func (r groupServiceListEffectiveInternal) Items() []*organizationmanager.GroupMembershipInfo {
 	return r.ListEffectiveResponse.GroupMembershipInfo
-}
-func (r groupServiceListEffectiveInternal) GetNextPageToken() string {
-	return r.ListEffectiveResponse.GetNextPageToken()
 }
 
 func (c groupClient) EffectiveIterator(ctx context.Context, req *organizationmanager.ListEffectiveRequest, opts ...grpc.CallOption) *iterator.Iterator[*organizationmanager.ListEffectiveRequest, *organizationmanager.GroupMembershipInfo] {
@@ -149,5 +131,5 @@ func (c groupClient) EffectiveIterator(ctx context.Context, req *organizationman
 				return nil, err
 			}
 			return groupServiceListEffectiveInternal{resp}, nil
-		}, opts...)
+		})
 }

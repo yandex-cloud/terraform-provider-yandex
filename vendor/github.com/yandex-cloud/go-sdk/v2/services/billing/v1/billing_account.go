@@ -4,12 +4,13 @@ package billingsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	billing "github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
+	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
@@ -70,7 +71,8 @@ type BillingAccountBindBillableObjectOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BillingAccountBindBillableObjectOperation) Metadata() *billing.BindBillableObjectMetadata {
-	return o.Operation.Metadata().(*billing.BindBillableObjectMetadata)
+	metadata, _ := o.Operation.Metadata().(*billing.BindBillableObjectMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -130,7 +132,8 @@ type BillingAccountUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *BillingAccountUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -164,7 +167,11 @@ func (c billingAccountClient) UpdateAccessBindings(ctx context.Context, in *acce
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

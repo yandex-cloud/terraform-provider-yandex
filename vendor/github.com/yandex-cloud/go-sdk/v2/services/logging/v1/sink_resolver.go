@@ -4,8 +4,8 @@ package loggingsdk
 import (
 	"context"
 
-	logging "github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	logging "github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 )
 
 type sinkResolver struct {

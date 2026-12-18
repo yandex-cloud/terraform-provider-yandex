@@ -4,8 +4,8 @@ package idpsdk
 import (
 	"context"
 
-	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type SynchronizationClientIterator interface {
 }
 
 type synchronizationServiceListSupportedAttributesInternal struct {
-	ListSupportedAttributesResponse *idp.ListSupportedAttributesResponse
+	*idp.ListSupportedAttributesResponse
 }
 
 func (r synchronizationServiceListSupportedAttributesInternal) Items() []*idp.UserSupportedAttribute {
@@ -29,5 +29,5 @@ func (c synchronizationClient) SupportedAttributesIterator(ctx context.Context, 
 				return nil, err
 			}
 			return synchronizationServiceListSupportedAttributesInternal{resp}, nil
-		}, opts...)
+		})
 }

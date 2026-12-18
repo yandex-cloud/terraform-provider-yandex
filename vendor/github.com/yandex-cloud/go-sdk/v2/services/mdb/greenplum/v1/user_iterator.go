@@ -4,8 +4,8 @@ package greenplumsdk
 import (
 	"context"
 
-	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	greenplum "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type UserClientIterator interface {
 }
 
 type userServiceListInternal struct {
-	ListUsersResponse *greenplum.ListUsersResponse
+	*greenplum.ListUsersResponse
 }
 
 func (r userServiceListInternal) Items() []*greenplum.User { return r.ListUsersResponse.Users }
@@ -27,5 +27,5 @@ func (c userClient) Iterator(ctx context.Context, req *greenplum.ListUsersReques
 				return nil, err
 			}
 			return userServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

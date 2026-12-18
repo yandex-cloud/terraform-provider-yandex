@@ -4,11 +4,11 @@ package audittrailssdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	audittrails "github.com/yandex-cloud/go-genproto/yandex/cloud/audittrails/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -65,7 +65,8 @@ type TrailCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TrailCreateOperation) Metadata() *audittrails.CreateTrailMetadata {
-	return o.Operation.Metadata().(*audittrails.CreateTrailMetadata)
+	metadata, _ := o.Operation.Metadata().(*audittrails.CreateTrailMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -101,7 +102,8 @@ func (c trailClient) Create(ctx context.Context, in *audittrails.CreateTrailRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*audittrails.CreateTrailMetadata).GetTrailId()
+			typed, _ := metadata.(*audittrails.CreateTrailMetadata)
+			return typed.GetTrailId()
 		},
 		MetadataType: (*audittrails.CreateTrailMetadata)(nil),
 		ResponseType: (*audittrails.Trail)(nil),
@@ -119,7 +121,8 @@ type TrailUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TrailUpdateOperation) Metadata() *audittrails.UpdateTrailMetadata {
-	return o.Operation.Metadata().(*audittrails.UpdateTrailMetadata)
+	metadata, _ := o.Operation.Metadata().(*audittrails.UpdateTrailMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -155,7 +158,8 @@ func (c trailClient) Update(ctx context.Context, in *audittrails.UpdateTrailRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*audittrails.UpdateTrailMetadata).GetTrailId()
+			typed, _ := metadata.(*audittrails.UpdateTrailMetadata)
+			return typed.GetTrailId()
 		},
 		MetadataType: (*audittrails.UpdateTrailMetadata)(nil),
 		ResponseType: (*audittrails.Trail)(nil),
@@ -173,7 +177,8 @@ type TrailDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TrailDeleteOperation) Metadata() *audittrails.DeleteTrailMetadata {
-	return o.Operation.Metadata().(*audittrails.DeleteTrailMetadata)
+	metadata, _ := o.Operation.Metadata().(*audittrails.DeleteTrailMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -209,7 +214,8 @@ func (c trailClient) Delete(ctx context.Context, in *audittrails.DeleteTrailRequ
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*audittrails.DeleteTrailMetadata).GetTrailId()
+			typed, _ := metadata.(*audittrails.DeleteTrailMetadata)
+			return typed.GetTrailId()
 		},
 		MetadataType: (*audittrails.DeleteTrailMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -245,7 +251,8 @@ type TrailSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TrailSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -279,7 +286,11 @@ func (c trailClient) SetAccessBindings(ctx context.Context, in *access.SetAccess
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -296,7 +307,8 @@ type TrailUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *TrailUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -330,7 +342,11 @@ func (c trailClient) UpdateAccessBindings(ctx context.Context, in *access.Update
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

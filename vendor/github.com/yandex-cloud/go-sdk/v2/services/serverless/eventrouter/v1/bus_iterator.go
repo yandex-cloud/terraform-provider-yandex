@@ -4,10 +4,10 @@ package eventroutersdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	eventrouter "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/eventrouter/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,13 +18,10 @@ type BusClientIterator interface {
 }
 
 type busServiceListInternal struct {
-	ListBusesResponse *eventrouter.ListBusesResponse
+	*eventrouter.ListBusesResponse
 }
 
 func (r busServiceListInternal) Items() []*eventrouter.Bus { return r.ListBusesResponse.Buses }
-func (r busServiceListInternal) GetNextPageToken() string {
-	return r.ListBusesResponse.GetNextPageToken()
-}
 
 func (c busClient) Iterator(ctx context.Context, req *eventrouter.ListBusesRequest, opts ...grpc.CallOption) *iterator.Iterator[*eventrouter.ListBusesRequest, *eventrouter.Bus] {
 	return iterator.NewIterator[*eventrouter.ListBusesRequest, *eventrouter.Bus](ctx, req,
@@ -34,18 +31,15 @@ func (c busClient) Iterator(ctx context.Context, req *eventrouter.ListBusesReque
 				return nil, err
 			}
 			return busServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type busServiceListOperationsInternal struct {
-	ListBusOperationsResponse *eventrouter.ListBusOperationsResponse
+	*eventrouter.ListBusOperationsResponse
 }
 
 func (r busServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListBusOperationsResponse.Operations
-}
-func (r busServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListBusOperationsResponse.GetNextPageToken()
 }
 
 func (c busClient) OperationsIterator(ctx context.Context, req *eventrouter.ListBusOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*eventrouter.ListBusOperationsRequest, *operation.Operation] {
@@ -56,18 +50,15 @@ func (c busClient) OperationsIterator(ctx context.Context, req *eventrouter.List
 				return nil, err
 			}
 			return busServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type busServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r busServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r busServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c busClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -78,5 +69,5 @@ func (c busClient) AccessBindingsIterator(ctx context.Context, req *access.ListA
 				return nil, err
 			}
 			return busServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

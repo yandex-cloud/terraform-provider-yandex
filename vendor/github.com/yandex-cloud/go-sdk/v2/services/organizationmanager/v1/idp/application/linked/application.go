@@ -4,11 +4,11 @@ package linkedsdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	linked "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/linked"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -68,7 +68,8 @@ type ApplicationCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApplicationCreateOperation) Metadata() *linked.CreateApplicationMetadata {
-	return o.Operation.Metadata().(*linked.CreateApplicationMetadata)
+	metadata, _ := o.Operation.Metadata().(*linked.CreateApplicationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -104,7 +105,8 @@ func (c applicationClient) Create(ctx context.Context, in *linked.CreateApplicat
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*linked.CreateApplicationMetadata).GetApplicationId()
+			typed, _ := metadata.(*linked.CreateApplicationMetadata)
+			return typed.GetApplicationId()
 		},
 		MetadataType: (*linked.CreateApplicationMetadata)(nil),
 		ResponseType: (*linked.Application)(nil),
@@ -122,7 +124,8 @@ type ApplicationUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApplicationUpdateOperation) Metadata() *linked.UpdateApplicationMetadata {
-	return o.Operation.Metadata().(*linked.UpdateApplicationMetadata)
+	metadata, _ := o.Operation.Metadata().(*linked.UpdateApplicationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -158,7 +161,8 @@ func (c applicationClient) Update(ctx context.Context, in *linked.UpdateApplicat
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*linked.UpdateApplicationMetadata).GetApplicationId()
+			typed, _ := metadata.(*linked.UpdateApplicationMetadata)
+			return typed.GetApplicationId()
 		},
 		MetadataType: (*linked.UpdateApplicationMetadata)(nil),
 		ResponseType: (*linked.Application)(nil),
@@ -176,7 +180,8 @@ type ApplicationSuspendOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApplicationSuspendOperation) Metadata() *linked.SuspendApplicationMetadata {
-	return o.Operation.Metadata().(*linked.SuspendApplicationMetadata)
+	metadata, _ := o.Operation.Metadata().(*linked.SuspendApplicationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -212,7 +217,8 @@ func (c applicationClient) Suspend(ctx context.Context, in *linked.SuspendApplic
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*linked.SuspendApplicationMetadata).GetApplicationId()
+			typed, _ := metadata.(*linked.SuspendApplicationMetadata)
+			return typed.GetApplicationId()
 		},
 		MetadataType: (*linked.SuspendApplicationMetadata)(nil),
 		ResponseType: (*linked.Application)(nil),
@@ -230,7 +236,8 @@ type ApplicationReactivateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApplicationReactivateOperation) Metadata() *linked.ReactivateApplicationMetadata {
-	return o.Operation.Metadata().(*linked.ReactivateApplicationMetadata)
+	metadata, _ := o.Operation.Metadata().(*linked.ReactivateApplicationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -266,7 +273,8 @@ func (c applicationClient) Reactivate(ctx context.Context, in *linked.Reactivate
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*linked.ReactivateApplicationMetadata).GetApplicationId()
+			typed, _ := metadata.(*linked.ReactivateApplicationMetadata)
+			return typed.GetApplicationId()
 		},
 		MetadataType: (*linked.ReactivateApplicationMetadata)(nil),
 		ResponseType: (*linked.Application)(nil),
@@ -284,7 +292,8 @@ type ApplicationDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApplicationDeleteOperation) Metadata() *linked.DeleteApplicationMetadata {
-	return o.Operation.Metadata().(*linked.DeleteApplicationMetadata)
+	metadata, _ := o.Operation.Metadata().(*linked.DeleteApplicationMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -320,7 +329,8 @@ func (c applicationClient) Delete(ctx context.Context, in *linked.DeleteApplicat
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*linked.DeleteApplicationMetadata).GetApplicationId()
+			typed, _ := metadata.(*linked.DeleteApplicationMetadata)
+			return typed.GetApplicationId()
 		},
 		MetadataType: (*linked.DeleteApplicationMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -347,7 +357,8 @@ type ApplicationSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApplicationSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -381,7 +392,11 @@ func (c applicationClient) SetAccessBindings(ctx context.Context, in *access.Set
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -398,7 +413,8 @@ type ApplicationUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApplicationUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -432,7 +448,11 @@ func (c applicationClient) UpdateAccessBindings(ctx context.Context, in *access.
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -458,7 +478,8 @@ type ApplicationUpdateAssignmentsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApplicationUpdateAssignmentsOperation) Metadata() *linked.UpdateAssignmentsMetadata {
-	return o.Operation.Metadata().(*linked.UpdateAssignmentsMetadata)
+	metadata, _ := o.Operation.Metadata().(*linked.UpdateAssignmentsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -494,7 +515,8 @@ func (c applicationClient) UpdateAssignments(ctx context.Context, in *linked.Upd
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*linked.UpdateAssignmentsMetadata).GetApplicationId()
+			typed, _ := metadata.(*linked.UpdateAssignmentsMetadata)
+			return typed.GetApplicationId()
 		},
 		MetadataType: (*linked.UpdateAssignmentsMetadata)(nil),
 		ResponseType: (*linked.UpdateAssignmentsResponse)(nil),

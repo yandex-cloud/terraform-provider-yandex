@@ -4,8 +4,8 @@ package policysdk
 import (
 	"context"
 
-	policy "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/policy"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	policy "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/policy"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type AuthenticationPolicyRuleClientIterator interface {
 }
 
 type authenticationPolicyRuleServiceListInternal struct {
-	ListRulesResponse *policy.ListRulesResponse
+	*policy.ListRulesResponse
 }
 
 func (r authenticationPolicyRuleServiceListInternal) Items() []*policy.AuthenticationPolicyRule {
 	return r.ListRulesResponse.AuthPolicyRules
-}
-func (r authenticationPolicyRuleServiceListInternal) GetNextPageToken() string {
-	return r.ListRulesResponse.GetNextPageToken()
 }
 
 func (c authenticationPolicyRuleClient) Iterator(ctx context.Context, req *policy.ListRulesRequest, opts ...grpc.CallOption) *iterator.Iterator[*policy.ListRulesRequest, *policy.AuthenticationPolicyRule] {
@@ -32,5 +29,5 @@ func (c authenticationPolicyRuleClient) Iterator(ctx context.Context, req *polic
 				return nil, err
 			}
 			return authenticationPolicyRuleServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

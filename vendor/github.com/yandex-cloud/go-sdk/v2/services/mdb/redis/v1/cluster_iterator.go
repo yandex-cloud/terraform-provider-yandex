@@ -4,10 +4,10 @@ package redissdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	redis "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -22,13 +22,10 @@ type ClusterClientIterator interface {
 }
 
 type clusterServiceListInternal struct {
-	ListClustersResponse *redis.ListClustersResponse
+	*redis.ListClustersResponse
 }
 
 func (r clusterServiceListInternal) Items() []*redis.Cluster { return r.ListClustersResponse.Clusters }
-func (r clusterServiceListInternal) GetNextPageToken() string {
-	return r.ListClustersResponse.GetNextPageToken()
-}
 
 func (c clusterClient) Iterator(ctx context.Context, req *redis.ListClustersRequest, opts ...grpc.CallOption) *iterator.Iterator[*redis.ListClustersRequest, *redis.Cluster] {
 	return iterator.NewIterator[*redis.ListClustersRequest, *redis.Cluster](ctx, req,
@@ -38,18 +35,15 @@ func (c clusterClient) Iterator(ctx context.Context, req *redis.ListClustersRequ
 				return nil, err
 			}
 			return clusterServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListLogsInternal struct {
-	ListClusterLogsResponse *redis.ListClusterLogsResponse
+	*redis.ListClusterLogsResponse
 }
 
 func (r clusterServiceListLogsInternal) Items() []*redis.LogRecord {
 	return r.ListClusterLogsResponse.Logs
-}
-func (r clusterServiceListLogsInternal) GetNextPageToken() string {
-	return r.ListClusterLogsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) LogsIterator(ctx context.Context, req *redis.ListClusterLogsRequest, opts ...grpc.CallOption) *iterator.Iterator[*redis.ListClusterLogsRequest, *redis.LogRecord] {
@@ -60,18 +54,15 @@ func (c clusterClient) LogsIterator(ctx context.Context, req *redis.ListClusterL
 				return nil, err
 			}
 			return clusterServiceListLogsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListOperationsInternal struct {
-	ListClusterOperationsResponse *redis.ListClusterOperationsResponse
+	*redis.ListClusterOperationsResponse
 }
 
 func (r clusterServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListClusterOperationsResponse.Operations
-}
-func (r clusterServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListClusterOperationsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) OperationsIterator(ctx context.Context, req *redis.ListClusterOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*redis.ListClusterOperationsRequest, *operation.Operation] {
@@ -82,18 +73,15 @@ func (c clusterClient) OperationsIterator(ctx context.Context, req *redis.ListCl
 				return nil, err
 			}
 			return clusterServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListBackupsInternal struct {
-	ListClusterBackupsResponse *redis.ListClusterBackupsResponse
+	*redis.ListClusterBackupsResponse
 }
 
 func (r clusterServiceListBackupsInternal) Items() []*redis.Backup {
 	return r.ListClusterBackupsResponse.Backups
-}
-func (r clusterServiceListBackupsInternal) GetNextPageToken() string {
-	return r.ListClusterBackupsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) BackupsIterator(ctx context.Context, req *redis.ListClusterBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*redis.ListClusterBackupsRequest, *redis.Backup] {
@@ -104,18 +92,15 @@ func (c clusterClient) BackupsIterator(ctx context.Context, req *redis.ListClust
 				return nil, err
 			}
 			return clusterServiceListBackupsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListHostsInternal struct {
-	ListClusterHostsResponse *redis.ListClusterHostsResponse
+	*redis.ListClusterHostsResponse
 }
 
 func (r clusterServiceListHostsInternal) Items() []*redis.Host {
 	return r.ListClusterHostsResponse.Hosts
-}
-func (r clusterServiceListHostsInternal) GetNextPageToken() string {
-	return r.ListClusterHostsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) HostsIterator(ctx context.Context, req *redis.ListClusterHostsRequest, opts ...grpc.CallOption) *iterator.Iterator[*redis.ListClusterHostsRequest, *redis.Host] {
@@ -126,18 +111,15 @@ func (c clusterClient) HostsIterator(ctx context.Context, req *redis.ListCluster
 				return nil, err
 			}
 			return clusterServiceListHostsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListShardsInternal struct {
-	ListClusterShardsResponse *redis.ListClusterShardsResponse
+	*redis.ListClusterShardsResponse
 }
 
 func (r clusterServiceListShardsInternal) Items() []*redis.Shard {
 	return r.ListClusterShardsResponse.Shards
-}
-func (r clusterServiceListShardsInternal) GetNextPageToken() string {
-	return r.ListClusterShardsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) ShardsIterator(ctx context.Context, req *redis.ListClusterShardsRequest, opts ...grpc.CallOption) *iterator.Iterator[*redis.ListClusterShardsRequest, *redis.Shard] {
@@ -148,18 +130,15 @@ func (c clusterClient) ShardsIterator(ctx context.Context, req *redis.ListCluste
 				return nil, err
 			}
 			return clusterServiceListShardsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type clusterServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r clusterServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r clusterServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -170,5 +149,5 @@ func (c clusterClient) AccessBindingsIterator(ctx context.Context, req *access.L
 				return nil, err
 			}
 			return clusterServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

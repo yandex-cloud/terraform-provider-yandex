@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -66,7 +66,8 @@ type SnapshotCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotCreateOperation) Metadata() *compute.CreateSnapshotMetadata {
-	return o.Operation.Metadata().(*compute.CreateSnapshotMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.CreateSnapshotMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -102,7 +103,8 @@ func (c snapshotClient) Create(ctx context.Context, in *compute.CreateSnapshotRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.CreateSnapshotMetadata).GetSnapshotId()
+			typed, _ := metadata.(*compute.CreateSnapshotMetadata)
+			return typed.GetSnapshotId()
 		},
 		MetadataType: (*compute.CreateSnapshotMetadata)(nil),
 		ResponseType: (*compute.Snapshot)(nil),
@@ -120,7 +122,8 @@ type SnapshotUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotUpdateOperation) Metadata() *compute.UpdateSnapshotMetadata {
-	return o.Operation.Metadata().(*compute.UpdateSnapshotMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateSnapshotMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -156,7 +159,8 @@ func (c snapshotClient) Update(ctx context.Context, in *compute.UpdateSnapshotRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateSnapshotMetadata).GetSnapshotId()
+			typed, _ := metadata.(*compute.UpdateSnapshotMetadata)
+			return typed.GetSnapshotId()
 		},
 		MetadataType: (*compute.UpdateSnapshotMetadata)(nil),
 		ResponseType: (*compute.Snapshot)(nil),
@@ -174,7 +178,8 @@ type SnapshotDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotDeleteOperation) Metadata() *compute.DeleteSnapshotMetadata {
-	return o.Operation.Metadata().(*compute.DeleteSnapshotMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DeleteSnapshotMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -210,7 +215,8 @@ func (c snapshotClient) Delete(ctx context.Context, in *compute.DeleteSnapshotRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DeleteSnapshotMetadata).GetSnapshotId()
+			typed, _ := metadata.(*compute.DeleteSnapshotMetadata)
+			return typed.GetSnapshotId()
 		},
 		MetadataType: (*compute.DeleteSnapshotMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -228,7 +234,8 @@ type SnapshotExportOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotExportOperation) Metadata() *compute.ExportSnapshotMetadata {
-	return o.Operation.Metadata().(*compute.ExportSnapshotMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.ExportSnapshotMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -264,7 +271,8 @@ func (c snapshotClient) Export(ctx context.Context, in *compute.ExportSnapshotRe
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.ExportSnapshotMetadata).GetSnapshotId()
+			typed, _ := metadata.(*compute.ExportSnapshotMetadata)
+			return typed.GetSnapshotId()
 		},
 		MetadataType: (*compute.ExportSnapshotMetadata)(nil),
 		ResponseType: (*compute.ExportResponse)(nil),
@@ -300,7 +308,8 @@ type SnapshotSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -334,7 +343,11 @@ func (c snapshotClient) SetAccessBindings(ctx context.Context, in *access.SetAcc
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -351,7 +364,8 @@ type SnapshotUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *SnapshotUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -385,7 +399,11 @@ func (c snapshotClient) UpdateAccessBindings(ctx context.Context, in *access.Upd
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

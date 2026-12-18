@@ -4,8 +4,8 @@ package marketplacesdk
 import (
 	"context"
 
-	marketplace "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/marketplace/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	marketplace "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/marketplace/v1"
 )
 
 type helmReleaseResolver struct {

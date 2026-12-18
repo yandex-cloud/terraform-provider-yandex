@@ -4,9 +4,9 @@ package redissdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	redis "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type BackupRetentionPolicyClientIterator interface {
 }
 
 type backupRetentionPolicyServiceListInternal struct {
-	ListBackupRetentionPoliciesResponse *redis.ListBackupRetentionPoliciesResponse
+	*redis.ListBackupRetentionPoliciesResponse
 }
 
 func (r backupRetentionPolicyServiceListInternal) Items() []*mdb.BackupRetentionPolicy {
 	return r.ListBackupRetentionPoliciesResponse.Policies
-}
-func (r backupRetentionPolicyServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupRetentionPoliciesResponse.GetNextPageToken()
 }
 
 func (c backupRetentionPolicyClient) Iterator(ctx context.Context, req *redis.ListBackupRetentionPoliciesRequest, opts ...grpc.CallOption) *iterator.Iterator[*redis.ListBackupRetentionPoliciesRequest, *mdb.BackupRetentionPolicy] {
@@ -34,18 +31,15 @@ func (c backupRetentionPolicyClient) Iterator(ctx context.Context, req *redis.Li
 				return nil, err
 			}
 			return backupRetentionPolicyServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type backupRetentionPolicyServiceListByFolderInternal struct {
-	ListBackupRetentionPoliciesResponse *redis.ListBackupRetentionPoliciesResponse
+	*redis.ListBackupRetentionPoliciesResponse
 }
 
 func (r backupRetentionPolicyServiceListByFolderInternal) Items() []*mdb.BackupRetentionPolicy {
 	return r.ListBackupRetentionPoliciesResponse.Policies
-}
-func (r backupRetentionPolicyServiceListByFolderInternal) GetNextPageToken() string {
-	return r.ListBackupRetentionPoliciesResponse.GetNextPageToken()
 }
 
 func (c backupRetentionPolicyClient) ByFolderIterator(ctx context.Context, req *redis.ListBackupRetentionPoliciesByFolderRequest, opts ...grpc.CallOption) *iterator.Iterator[*redis.ListBackupRetentionPoliciesByFolderRequest, *mdb.BackupRetentionPolicy] {
@@ -56,5 +50,5 @@ func (c backupRetentionPolicyClient) ByFolderIterator(ctx context.Context, req *
 				return nil, err
 			}
 			return backupRetentionPolicyServiceListByFolderInternal{resp}, nil
-		}, opts...)
+		})
 }

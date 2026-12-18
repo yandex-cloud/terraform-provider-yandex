@@ -1,6 +1,7 @@
 package requestid
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 
@@ -11,49 +12,64 @@ import (
 )
 
 const (
-	requestIDHeader     = "x-request-id"
-	clientTraceIDHeader = "x-client-trace-id"
-	serverTraceIDHeader = "x-server-trace-id"
+	clientRequestIDHeader = "x-client-request-id"
+	requestIDHeader       = "x-request-id"
+	clientTraceIDHeader   = "x-client-trace-id"
+	serverTraceIDHeader   = "x-server-trace-id"
 )
 
 // Interceptor is a gRPC unary client interceptor for propagating trace and request IDs across service boundaries.
 // It injects client-side headers and captures server-side headers to track the request lifecycle.
 // The interceptor appends metadata and wraps errors with correlated request and trace information.
 func Interceptor() grpc.UnaryClientInterceptor {
+	return interceptor(requestIDHeader)
+}
+
+// ClientRequestIDInterceptor sends a fresh x-client-request-id with each RPC.
+// It preserves the outgoing trace ID and leaves x-request-id to the server.
+// On error, RequestIDsFromError exposes both IDs separately.
+func ClientRequestIDInterceptor() grpc.UnaryClientInterceptor {
+	return interceptor(clientRequestIDHeader)
+}
+
+func interceptor(idHeader string) grpc.UnaryClientInterceptor {
 	return func(ctx context.Context, method string, req interface{}, reply interface{}, conn *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
-		clientTraceID := uuid.New().String()
-		requestID := uuid.New().String()
-
-		md, ok := metadata.FromOutgoingContext(ctx)
-
-		if ok && len(md.Get(clientTraceIDHeader)) > 0 {
-			clientTraceID = md.Get(clientTraceIDHeader)[0]
+		md, _ := metadata.FromOutgoingContext(ctx)
+		ids := RequestIDs{ClientTraceID: outgoingID(md, clientTraceIDHeader)}
+		headers := map[string]string{clientTraceIDHeader: ids.ClientTraceID}
+		if idHeader == clientRequestIDHeader {
+			ids.ClientRequestID = uuid.NewString()
+			headers[clientRequestIDHeader] = ids.ClientRequestID
+		} else {
+			ids.RequestID = outgoingID(md, requestIDHeader)
+			headers[requestIDHeader] = ids.RequestID
 		}
-		if ok && len(md.Get(requestIDHeader)) > 0 {
-			requestID = md.Get(requestIDHeader)[0]
-		}
 
-		ctx = withMetadata(ctx, map[string]string{
-			requestIDHeader:     requestID,
-			clientTraceIDHeader: clientTraceID,
-		})
-
+		ctx = withMetadata(ctx, headers)
 		var responseHeader, responseTrailer metadata.MD
 		opts = append(opts, grpc.Header(&responseHeader), grpc.Trailer(&responseTrailer))
 		err := invoker(ctx, method, req, reply, conn, opts...)
-
-		return wrapError(err, clientTraceID, requestID, responseHeader, responseTrailer)
+		return wrapError(err, ids, responseHeader, responseTrailer)
 	}
+}
+
+func outgoingID(md metadata.MD, key string) string {
+	if values := md.Get(key); len(values) > 0 {
+		return values[0]
+	}
+	return uuid.NewString()
 }
 
 // RequestIDs represents a collection of identifiers for tracking client and server request and trace information.
 // ClientTraceID is a unique identifier for tracing client requests.
 // RequestID is a unique identifier for server requests, typically derived from server response headers.
 // ServerTraceID is a unique trace identifier for server-side operations, typically derived from server response headers.
+// ClientRequestID is the ID sent by ClientRequestIDInterceptor for this RPC.
 type RequestIDs struct {
-	ClientTraceID string
-	RequestID     string
-	ServerTraceID string
+	ClientTraceID   string
+	RequestID       string
+	ServerTraceID   string
+	ClientRequestID string
 }
 
 // ErrorWithRequestIDs wraps an original error and associates it with client and server request/trace IDs.
@@ -70,6 +86,10 @@ func (e *ErrorWithRequestIDs) Error() (msg string) {
 
 	if e.IDs.ServerTraceID != "" {
 		msg += fmt.Sprintf("%s = %s ", serverTraceIDHeader, e.IDs.ServerTraceID)
+	}
+
+	if e.IDs.ClientRequestID != "" {
+		msg += fmt.Sprintf("%s = %s ", clientRequestIDHeader, e.IDs.ClientRequestID)
 	}
 
 	if e.IDs.ClientTraceID != "" {
@@ -109,7 +129,7 @@ func ContextWithClientTraceID(ctx context.Context, clientTraceID string) context
 
 // wrapError wraps an error with client and server request/trace IDs, enriching error context with additional metadata.
 // If the error is already wrapped with request IDs, it returns the original error. Returns nil if the input error is nil.
-func wrapError(err error, clientTraceID, requestID string, responseHeader, responseTrailer metadata.MD) error {
+func wrapError(err error, ids RequestIDs, responseHeader, responseTrailer metadata.MD) error {
 	if err == nil {
 		return nil
 	}
@@ -118,27 +138,9 @@ func wrapError(err error, clientTraceID, requestID string, responseHeader, respo
 		return err
 	}
 
-	serverRequestID := getKeyFromMD(responseHeader, requestIDHeader)
-	if serverRequestID == "" {
-		serverRequestID = getKeyFromMD(responseTrailer, requestIDHeader)
-	}
-	if serverRequestID == "" {
-		serverRequestID = requestID
-	}
-
-	serverTraceID := getKeyFromMD(responseHeader, serverTraceIDHeader)
-	if serverTraceID == "" {
-		serverTraceID = getKeyFromMD(responseTrailer, serverTraceIDHeader)
-	}
-
-	return &ErrorWithRequestIDs{
-		err,
-		RequestIDs{
-			ClientTraceID: clientTraceID,
-			RequestID:     serverRequestID,
-			ServerTraceID: serverTraceID,
-		},
-	}
+	ids.RequestID = cmp.Or(getKeyFromMD(responseHeader, requestIDHeader), getKeyFromMD(responseTrailer, requestIDHeader), ids.RequestID)
+	ids.ServerTraceID = cmp.Or(getKeyFromMD(responseHeader, serverTraceIDHeader), getKeyFromMD(responseTrailer, serverTraceIDHeader))
+	return &ErrorWithRequestIDs{OrigErr: err, IDs: ids}
 }
 
 // getKeyFromMD retrieves the first value associated with the given key from the metadata.MD headers.

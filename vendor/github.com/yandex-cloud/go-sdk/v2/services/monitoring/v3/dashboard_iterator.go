@@ -4,9 +4,9 @@ package monitoringsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	monitoring "github.com/yandex-cloud/go-genproto/yandex/cloud/monitoring/v3"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type DashboardClientIterator interface {
 }
 
 type dashboardServiceListInternal struct {
-	ListDashboardsResponse *monitoring.ListDashboardsResponse
+	*monitoring.ListDashboardsResponse
 }
 
 func (r dashboardServiceListInternal) Items() []*monitoring.Dashboard {
 	return r.ListDashboardsResponse.Dashboards
-}
-func (r dashboardServiceListInternal) GetNextPageToken() string {
-	return r.ListDashboardsResponse.GetNextPageToken()
 }
 
 func (c dashboardClient) Iterator(ctx context.Context, req *monitoring.ListDashboardsRequest, opts ...grpc.CallOption) *iterator.Iterator[*monitoring.ListDashboardsRequest, *monitoring.Dashboard] {
@@ -34,18 +31,15 @@ func (c dashboardClient) Iterator(ctx context.Context, req *monitoring.ListDashb
 				return nil, err
 			}
 			return dashboardServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type dashboardServiceListOperationsInternal struct {
-	ListDashboardOperationsResponse *monitoring.ListDashboardOperationsResponse
+	*monitoring.ListDashboardOperationsResponse
 }
 
 func (r dashboardServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListDashboardOperationsResponse.Operations
-}
-func (r dashboardServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListDashboardOperationsResponse.GetNextPageToken()
 }
 
 func (c dashboardClient) OperationsIterator(ctx context.Context, req *monitoring.ListDashboardOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*monitoring.ListDashboardOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c dashboardClient) OperationsIterator(ctx context.Context, req *monitoring
 				return nil, err
 			}
 			return dashboardServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

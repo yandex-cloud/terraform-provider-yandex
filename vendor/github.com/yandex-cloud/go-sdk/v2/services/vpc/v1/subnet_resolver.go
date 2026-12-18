@@ -4,8 +4,8 @@ package vpcsdk
 import (
 	"context"
 
-	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 )
 
 type subnetResolver struct {

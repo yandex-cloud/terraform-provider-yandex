@@ -4,10 +4,10 @@ package asymmetricsignaturesdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	asymmetricsignature "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricsignature"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type AsymmetricSignatureKeyClientIterator interface {
 }
 
 type asymmetricSignatureKeyServiceListInternal struct {
-	ListAsymmetricSignatureKeysResponse *asymmetricsignature.ListAsymmetricSignatureKeysResponse
+	*asymmetricsignature.ListAsymmetricSignatureKeysResponse
 }
 
 func (r asymmetricSignatureKeyServiceListInternal) Items() []*asymmetricsignature.AsymmetricSignatureKey {
 	return r.ListAsymmetricSignatureKeysResponse.Keys
-}
-func (r asymmetricSignatureKeyServiceListInternal) GetNextPageToken() string {
-	return r.ListAsymmetricSignatureKeysResponse.GetNextPageToken()
 }
 
 func (c asymmetricSignatureKeyClient) Iterator(ctx context.Context, req *asymmetricsignature.ListAsymmetricSignatureKeysRequest, opts ...grpc.CallOption) *iterator.Iterator[*asymmetricsignature.ListAsymmetricSignatureKeysRequest, *asymmetricsignature.AsymmetricSignatureKey] {
@@ -36,18 +33,15 @@ func (c asymmetricSignatureKeyClient) Iterator(ctx context.Context, req *asymmet
 				return nil, err
 			}
 			return asymmetricSignatureKeyServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type asymmetricSignatureKeyServiceListOperationsInternal struct {
-	ListAsymmetricSignatureKeyOperationsResponse *asymmetricsignature.ListAsymmetricSignatureKeyOperationsResponse
+	*asymmetricsignature.ListAsymmetricSignatureKeyOperationsResponse
 }
 
 func (r asymmetricSignatureKeyServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListAsymmetricSignatureKeyOperationsResponse.Operations
-}
-func (r asymmetricSignatureKeyServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListAsymmetricSignatureKeyOperationsResponse.GetNextPageToken()
 }
 
 func (c asymmetricSignatureKeyClient) OperationsIterator(ctx context.Context, req *asymmetricsignature.ListAsymmetricSignatureKeyOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*asymmetricsignature.ListAsymmetricSignatureKeyOperationsRequest, *operation.Operation] {
@@ -58,18 +52,15 @@ func (c asymmetricSignatureKeyClient) OperationsIterator(ctx context.Context, re
 				return nil, err
 			}
 			return asymmetricSignatureKeyServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type asymmetricSignatureKeyServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r asymmetricSignatureKeyServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r asymmetricSignatureKeyServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c asymmetricSignatureKeyClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -80,5 +71,5 @@ func (c asymmetricSignatureKeyClient) AccessBindingsIterator(ctx context.Context
 				return nil, err
 			}
 			return asymmetricSignatureKeyServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

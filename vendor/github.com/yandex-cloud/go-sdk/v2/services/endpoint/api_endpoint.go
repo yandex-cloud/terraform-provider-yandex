@@ -4,8 +4,8 @@ package endpointsdk
 import (
 	"context"
 
-	endpoint "github.com/yandex-cloud/go-genproto/yandex/cloud/endpoint"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	endpoint "github.com/yandex-cloud/go-genproto/yandex/cloud/endpoint"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )

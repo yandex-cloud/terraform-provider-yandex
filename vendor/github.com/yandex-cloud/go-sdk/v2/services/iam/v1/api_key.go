@@ -4,10 +4,10 @@ package iamsdk
 import (
 	"context"
 
-	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -71,7 +71,8 @@ type ApiKeyUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApiKeyUpdateOperation) Metadata() *iam.UpdateApiKeyMetadata {
-	return o.Operation.Metadata().(*iam.UpdateApiKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*iam.UpdateApiKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -107,7 +108,8 @@ func (c apiKeyClient) Update(ctx context.Context, in *iam.UpdateApiKeyRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*iam.UpdateApiKeyMetadata).GetApiKeyId()
+			typed, _ := metadata.(*iam.UpdateApiKeyMetadata)
+			return typed.GetApiKeyId()
 		},
 		MetadataType: (*iam.UpdateApiKeyMetadata)(nil),
 		ResponseType: (*iam.ApiKey)(nil),
@@ -125,7 +127,8 @@ type ApiKeyDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApiKeyDeleteOperation) Metadata() *iam.DeleteApiKeyMetadata {
-	return o.Operation.Metadata().(*iam.DeleteApiKeyMetadata)
+	metadata, _ := o.Operation.Metadata().(*iam.DeleteApiKeyMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +164,8 @@ func (c apiKeyClient) Delete(ctx context.Context, in *iam.DeleteApiKeyRequest, o
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*iam.DeleteApiKeyMetadata).GetApiKeyId()
+			typed, _ := metadata.(*iam.DeleteApiKeyMetadata)
+			return typed.GetApiKeyId()
 		},
 		MetadataType: (*iam.DeleteApiKeyMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),

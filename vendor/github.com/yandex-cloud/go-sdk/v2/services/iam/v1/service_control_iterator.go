@@ -4,8 +4,8 @@ package iamsdk
 import (
 	"context"
 
-	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	iam "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ServiceControlClientIterator interface {
 }
 
 type serviceControlServiceListInternal struct {
-	ListServicesResponse *iam.ListServicesResponse
+	*iam.ListServicesResponse
 }
 
 func (r serviceControlServiceListInternal) Items() []*iam.Service {
 	return r.ListServicesResponse.Services
-}
-func (r serviceControlServiceListInternal) GetNextPageToken() string {
-	return r.ListServicesResponse.GetNextPageToken()
 }
 
 func (c serviceControlClient) Iterator(ctx context.Context, req *iam.ListServicesRequest, opts ...grpc.CallOption) *iterator.Iterator[*iam.ListServicesRequest, *iam.Service] {
@@ -32,5 +29,5 @@ func (c serviceControlClient) Iterator(ctx context.Context, req *iam.ListService
 				return nil, err
 			}
 			return serviceControlServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

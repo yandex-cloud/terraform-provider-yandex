@@ -4,8 +4,8 @@ package mongodbsdk
 import (
 	"context"
 
-	mongodb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	mongodb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type BackupClientIterator interface {
 }
 
 type backupServiceListInternal struct {
-	ListBackupsResponse *mongodb.ListBackupsResponse
+	*mongodb.ListBackupsResponse
 }
 
 func (r backupServiceListInternal) Items() []*mongodb.Backup { return r.ListBackupsResponse.Backups }
-func (r backupServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupsResponse.GetNextPageToken()
-}
 
 func (c backupClient) Iterator(ctx context.Context, req *mongodb.ListBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*mongodb.ListBackupsRequest, *mongodb.Backup] {
 	return iterator.NewIterator[*mongodb.ListBackupsRequest, *mongodb.Backup](ctx, req,
@@ -30,5 +27,5 @@ func (c backupClient) Iterator(ctx context.Context, req *mongodb.ListBackupsRequ
 				return nil, err
 			}
 			return backupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

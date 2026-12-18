@@ -4,8 +4,8 @@ package opensearchsdk
 import (
 	"context"
 
-	opensearch "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	opensearch "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ExtensionClientIterator interface {
 }
 
 type extensionServiceListInternal struct {
-	ListExtensionsResponse *opensearch.ListExtensionsResponse
+	*opensearch.ListExtensionsResponse
 }
 
 func (r extensionServiceListInternal) Items() []*opensearch.Extension {
 	return r.ListExtensionsResponse.Extensions
-}
-func (r extensionServiceListInternal) GetNextPageToken() string {
-	return r.ListExtensionsResponse.GetNextPageToken()
 }
 
 func (c extensionClient) Iterator(ctx context.Context, req *opensearch.ListExtensionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*opensearch.ListExtensionsRequest, *opensearch.Extension] {
@@ -32,5 +29,5 @@ func (c extensionClient) Iterator(ctx context.Context, req *opensearch.ListExten
 				return nil, err
 			}
 			return extensionServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

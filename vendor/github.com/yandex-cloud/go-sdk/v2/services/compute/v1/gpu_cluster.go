@@ -4,11 +4,11 @@ package computesdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	compute "github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -66,7 +66,8 @@ type GpuClusterCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GpuClusterCreateOperation) Metadata() *compute.CreateGpuClusterMetadata {
-	return o.Operation.Metadata().(*compute.CreateGpuClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.CreateGpuClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -102,7 +103,8 @@ func (c gpuClusterClient) Create(ctx context.Context, in *compute.CreateGpuClust
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.CreateGpuClusterMetadata).GetGpuClusterId()
+			typed, _ := metadata.(*compute.CreateGpuClusterMetadata)
+			return typed.GetGpuClusterId()
 		},
 		MetadataType: (*compute.CreateGpuClusterMetadata)(nil),
 		ResponseType: (*compute.GpuCluster)(nil),
@@ -120,7 +122,8 @@ type GpuClusterUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GpuClusterUpdateOperation) Metadata() *compute.UpdateGpuClusterMetadata {
-	return o.Operation.Metadata().(*compute.UpdateGpuClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.UpdateGpuClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -156,7 +159,8 @@ func (c gpuClusterClient) Update(ctx context.Context, in *compute.UpdateGpuClust
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.UpdateGpuClusterMetadata).GetGpuClusterId()
+			typed, _ := metadata.(*compute.UpdateGpuClusterMetadata)
+			return typed.GetGpuClusterId()
 		},
 		MetadataType: (*compute.UpdateGpuClusterMetadata)(nil),
 		ResponseType: (*compute.GpuCluster)(nil),
@@ -174,7 +178,8 @@ type GpuClusterDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GpuClusterDeleteOperation) Metadata() *compute.DeleteGpuClusterMetadata {
-	return o.Operation.Metadata().(*compute.DeleteGpuClusterMetadata)
+	metadata, _ := o.Operation.Metadata().(*compute.DeleteGpuClusterMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -210,7 +215,8 @@ func (c gpuClusterClient) Delete(ctx context.Context, in *compute.DeleteGpuClust
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*compute.DeleteGpuClusterMetadata).GetGpuClusterId()
+			typed, _ := metadata.(*compute.DeleteGpuClusterMetadata)
+			return typed.GetGpuClusterId()
 		},
 		MetadataType: (*compute.DeleteGpuClusterMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -255,7 +261,8 @@ type GpuClusterSetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GpuClusterSetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -289,7 +296,11 @@ func (c gpuClusterClient) SetAccessBindings(ctx context.Context, in *access.SetA
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})
@@ -306,7 +317,8 @@ type GpuClusterUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *GpuClusterUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -340,7 +352,11 @@ func (c gpuClusterClient) UpdateAccessBindings(ctx context.Context, in *access.U
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*access.AccessBindingsOperationResult)(nil),
 	})

@@ -4,9 +4,9 @@ package triggerssdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	triggers "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/triggers/v2"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type TriggerClientIterator interface {
 }
 
 type triggerServiceListInternal struct {
-	ListTriggersResponse *triggers.ListTriggersResponse
+	*triggers.ListTriggersResponse
 }
 
 func (r triggerServiceListInternal) Items() []*triggers.Trigger {
 	return r.ListTriggersResponse.Triggers
-}
-func (r triggerServiceListInternal) GetNextPageToken() string {
-	return r.ListTriggersResponse.GetNextPageToken()
 }
 
 func (c triggerClient) Iterator(ctx context.Context, req *triggers.ListTriggersRequest, opts ...grpc.CallOption) *iterator.Iterator[*triggers.ListTriggersRequest, *triggers.Trigger] {
@@ -34,18 +31,15 @@ func (c triggerClient) Iterator(ctx context.Context, req *triggers.ListTriggersR
 				return nil, err
 			}
 			return triggerServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type triggerServiceListOperationsInternal struct {
-	ListTriggerOperationsResponse *triggers.ListTriggerOperationsResponse
+	*triggers.ListTriggerOperationsResponse
 }
 
 func (r triggerServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListTriggerOperationsResponse.Operations
-}
-func (r triggerServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListTriggerOperationsResponse.GetNextPageToken()
 }
 
 func (c triggerClient) OperationsIterator(ctx context.Context, req *triggers.ListTriggerOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*triggers.ListTriggerOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c triggerClient) OperationsIterator(ctx context.Context, req *triggers.Lis
 				return nil, err
 			}
 			return triggerServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

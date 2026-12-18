@@ -4,9 +4,9 @@ package vpcsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,14 +16,11 @@ type RouteTableClientIterator interface {
 }
 
 type routeTableServiceListInternal struct {
-	ListRouteTablesResponse *vpc.ListRouteTablesResponse
+	*vpc.ListRouteTablesResponse
 }
 
 func (r routeTableServiceListInternal) Items() []*vpc.RouteTable {
 	return r.ListRouteTablesResponse.RouteTables
-}
-func (r routeTableServiceListInternal) GetNextPageToken() string {
-	return r.ListRouteTablesResponse.GetNextPageToken()
 }
 
 func (c routeTableClient) Iterator(ctx context.Context, req *vpc.ListRouteTablesRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListRouteTablesRequest, *vpc.RouteTable] {
@@ -34,18 +31,15 @@ func (c routeTableClient) Iterator(ctx context.Context, req *vpc.ListRouteTables
 				return nil, err
 			}
 			return routeTableServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type routeTableServiceListOperationsInternal struct {
-	ListRouteTableOperationsResponse *vpc.ListRouteTableOperationsResponse
+	*vpc.ListRouteTableOperationsResponse
 }
 
 func (r routeTableServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListRouteTableOperationsResponse.Operations
-}
-func (r routeTableServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListRouteTableOperationsResponse.GetNextPageToken()
 }
 
 func (c routeTableClient) OperationsIterator(ctx context.Context, req *vpc.ListRouteTableOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListRouteTableOperationsRequest, *operation.Operation] {
@@ -56,5 +50,5 @@ func (c routeTableClient) OperationsIterator(ctx context.Context, req *vpc.ListR
 				return nil, err
 			}
 			return routeTableServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

@@ -4,8 +4,8 @@ package wafsdk
 import (
 	"context"
 
-	waf "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/waf"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	waf "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1/waf"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type WafProfileClientIterator interface {
 }
 
 type wafProfileServiceListInternal struct {
-	ListWafProfilesResponse *waf.ListWafProfilesResponse
+	*waf.ListWafProfilesResponse
 }
 
 func (r wafProfileServiceListInternal) Items() []*waf.WafProfile {
@@ -29,5 +29,5 @@ func (c wafProfileClient) Iterator(ctx context.Context, req *waf.ListWafProfiles
 				return nil, err
 			}
 			return wafProfileServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

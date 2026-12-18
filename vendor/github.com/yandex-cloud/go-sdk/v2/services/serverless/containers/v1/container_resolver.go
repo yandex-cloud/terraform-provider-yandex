@@ -4,8 +4,8 @@ package containerssdk
 import (
 	"context"
 
-	containers "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/containers/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	containers "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/containers/v1"
 )
 
 type containerResolver struct {

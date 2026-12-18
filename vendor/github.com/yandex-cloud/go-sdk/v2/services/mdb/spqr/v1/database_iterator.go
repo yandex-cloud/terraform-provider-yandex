@@ -4,8 +4,8 @@ package spqrsdk
 import (
 	"context"
 
-	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type DatabaseClientIterator interface {
 }
 
 type databaseServiceListInternal struct {
-	ListDatabasesResponse *spqr.ListDatabasesResponse
+	*spqr.ListDatabasesResponse
 }
 
 func (r databaseServiceListInternal) Items() []*spqr.Database {
 	return r.ListDatabasesResponse.Databases
-}
-func (r databaseServiceListInternal) GetNextPageToken() string {
-	return r.ListDatabasesResponse.GetNextPageToken()
 }
 
 func (c databaseClient) Iterator(ctx context.Context, req *spqr.ListDatabasesRequest, opts ...grpc.CallOption) *iterator.Iterator[*spqr.ListDatabasesRequest, *spqr.Database] {
@@ -32,5 +29,5 @@ func (c databaseClient) Iterator(ctx context.Context, req *spqr.ListDatabasesReq
 				return nil, err
 			}
 			return databaseServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

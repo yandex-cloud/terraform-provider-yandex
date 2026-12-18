@@ -3601,8 +3601,10 @@ type PrimaryAddressSpec struct {
 	OneToOneNatSpec *OneToOneNatSpec `protobuf:"bytes,2,opt,name=one_to_one_nat_spec,json=oneToOneNatSpec,proto3" json:"one_to_one_nat_spec,omitempty"`
 	// Internal DNS configuration
 	DnsRecordSpecs []*DnsRecordSpec `protobuf:"bytes,3,rep,name=dns_record_specs,json=dnsRecordSpecs,proto3" json:"dns_record_specs,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// IP prefixes to delegate to the instance through this address.
+	DelegatedPrefixSpecs []*IpamCidrSpec `protobuf:"bytes,4,rep,name=delegated_prefix_specs,json=delegatedPrefixSpecs,proto3" json:"delegated_prefix_specs,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *PrimaryAddressSpec) Reset() {
@@ -3652,6 +3654,13 @@ func (x *PrimaryAddressSpec) GetOneToOneNatSpec() *OneToOneNatSpec {
 func (x *PrimaryAddressSpec) GetDnsRecordSpecs() []*DnsRecordSpec {
 	if x != nil {
 		return x.DnsRecordSpecs
+	}
+	return nil
+}
+
+func (x *PrimaryAddressSpec) GetDelegatedPrefixSpecs() []*IpamCidrSpec {
+	if x != nil {
+		return x.DelegatedPrefixSpecs
 	}
 	return nil
 }
@@ -3792,6 +3801,92 @@ func (x *DnsRecordSpec) GetPtr() bool {
 	return false
 }
 
+// An existing IPAM CIDR or a request to allocate a prefix from an IPAM CIDR.
+type IpamCidrSpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to CidrSpec:
+	//
+	//	*IpamCidrSpec_IpamCidrId
+	//	*IpamCidrSpec_PrefixLenSpec_
+	CidrSpec      isIpamCidrSpec_CidrSpec `protobuf_oneof:"cidr_spec"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IpamCidrSpec) Reset() {
+	*x = IpamCidrSpec{}
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IpamCidrSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IpamCidrSpec) ProtoMessage() {}
+
+func (x *IpamCidrSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IpamCidrSpec.ProtoReflect.Descriptor instead.
+func (*IpamCidrSpec) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_compute_v1_instance_service_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *IpamCidrSpec) GetCidrSpec() isIpamCidrSpec_CidrSpec {
+	if x != nil {
+		return x.CidrSpec
+	}
+	return nil
+}
+
+func (x *IpamCidrSpec) GetIpamCidrId() string {
+	if x != nil {
+		if x, ok := x.CidrSpec.(*IpamCidrSpec_IpamCidrId); ok {
+			return x.IpamCidrId
+		}
+	}
+	return ""
+}
+
+func (x *IpamCidrSpec) GetPrefixLenSpec() *IpamCidrSpec_PrefixLenSpec {
+	if x != nil {
+		if x, ok := x.CidrSpec.(*IpamCidrSpec_PrefixLenSpec_); ok {
+			return x.PrefixLenSpec
+		}
+	}
+	return nil
+}
+
+type isIpamCidrSpec_CidrSpec interface {
+	isIpamCidrSpec_CidrSpec()
+}
+
+type IpamCidrSpec_IpamCidrId struct {
+	// ID of an existing IPAM CIDR to delegate.
+	// The length must be less than or equal to 50.
+	IpamCidrId string `protobuf:"bytes,1,opt,name=ipam_cidr_id,json=ipamCidrId,proto3,oneof"`
+}
+
+type IpamCidrSpec_PrefixLenSpec_ struct {
+	// Allocate and delegate a prefix of the specified length from an IPAM CIDR.
+	PrefixLenSpec *IpamCidrSpec_PrefixLenSpec `protobuf:"bytes,2,opt,name=prefix_len_spec,json=prefixLenSpec,proto3,oneof"`
+}
+
+func (*IpamCidrSpec_IpamCidrId) isIpamCidrSpec_CidrSpec() {}
+
+func (*IpamCidrSpec_PrefixLenSpec_) isIpamCidrSpec_CidrSpec() {}
+
 type MoveInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// ID of the instance to move.
@@ -3810,7 +3905,7 @@ type MoveInstanceRequest struct {
 
 func (x *MoveInstanceRequest) Reset() {
 	*x = MoveInstanceRequest{}
-	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[53]
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3822,7 +3917,7 @@ func (x *MoveInstanceRequest) String() string {
 func (*MoveInstanceRequest) ProtoMessage() {}
 
 func (x *MoveInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[53]
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3835,7 +3930,7 @@ func (x *MoveInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveInstanceRequest.ProtoReflect.Descriptor instead.
 func (*MoveInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_service_proto_rawDescGZIP(), []int{53}
+	return file_yandex_cloud_compute_v1_instance_service_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *MoveInstanceRequest) GetInstanceId() string {
@@ -3866,7 +3961,7 @@ type MoveInstanceMetadata struct {
 
 func (x *MoveInstanceMetadata) Reset() {
 	*x = MoveInstanceMetadata{}
-	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[54]
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3878,7 +3973,7 @@ func (x *MoveInstanceMetadata) String() string {
 func (*MoveInstanceMetadata) ProtoMessage() {}
 
 func (x *MoveInstanceMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[54]
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3891,7 +3986,7 @@ func (x *MoveInstanceMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveInstanceMetadata.ProtoReflect.Descriptor instead.
 func (*MoveInstanceMetadata) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_service_proto_rawDescGZIP(), []int{54}
+	return file_yandex_cloud_compute_v1_instance_service_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *MoveInstanceMetadata) GetInstanceId() string {
@@ -3943,7 +4038,7 @@ type RelocateInstanceRequest struct {
 
 func (x *RelocateInstanceRequest) Reset() {
 	*x = RelocateInstanceRequest{}
-	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[55]
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3955,7 +4050,7 @@ func (x *RelocateInstanceRequest) String() string {
 func (*RelocateInstanceRequest) ProtoMessage() {}
 
 func (x *RelocateInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[55]
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3968,7 +4063,7 @@ func (x *RelocateInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelocateInstanceRequest.ProtoReflect.Descriptor instead.
 func (*RelocateInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_service_proto_rawDescGZIP(), []int{55}
+	return file_yandex_cloud_compute_v1_instance_service_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *RelocateInstanceRequest) GetInstanceId() string {
@@ -4020,7 +4115,7 @@ type RelocateInstanceMetadata struct {
 
 func (x *RelocateInstanceMetadata) Reset() {
 	*x = RelocateInstanceMetadata{}
-	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[56]
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4032,7 +4127,7 @@ func (x *RelocateInstanceMetadata) String() string {
 func (*RelocateInstanceMetadata) ProtoMessage() {}
 
 func (x *RelocateInstanceMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[56]
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4045,7 +4140,7 @@ func (x *RelocateInstanceMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelocateInstanceMetadata.ProtoReflect.Descriptor instead.
 func (*RelocateInstanceMetadata) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_compute_v1_instance_service_proto_rawDescGZIP(), []int{56}
+	return file_yandex_cloud_compute_v1_instance_service_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *RelocateInstanceMetadata) GetInstanceId() string {
@@ -4103,7 +4198,7 @@ type AttachedDiskSpec_DiskSpec struct {
 
 func (x *AttachedDiskSpec_DiskSpec) Reset() {
 	*x = AttachedDiskSpec_DiskSpec{}
-	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[62]
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4115,7 +4210,7 @@ func (x *AttachedDiskSpec_DiskSpec) String() string {
 func (*AttachedDiskSpec_DiskSpec) ProtoMessage() {}
 
 func (x *AttachedDiskSpec_DiskSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[62]
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4224,6 +4319,63 @@ type AttachedDiskSpec_DiskSpec_SnapshotId struct {
 func (*AttachedDiskSpec_DiskSpec_ImageId) isAttachedDiskSpec_DiskSpec_Source() {}
 
 func (*AttachedDiskSpec_DiskSpec_SnapshotId) isAttachedDiskSpec_DiskSpec_Source() {}
+
+// Configuration for allocating a prefix from an IPAM CIDR.
+type IpamCidrSpec_PrefixLenSpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the IPAM CIDR to allocate the prefix from.
+	// The length must be less than or equal to 50.
+	// This field is required.
+	SourceIpamCidrId string `protobuf:"bytes,1,opt,name=source_ipam_cidr_id,json=sourceIpamCidrId,proto3" json:"source_ipam_cidr_id,omitempty"`
+	// Length of the prefix to allocate, in bits. The value must be between 0 and 128.
+	PrefixLength  int64 `protobuf:"varint,2,opt,name=prefix_length,json=prefixLength,proto3" json:"prefix_length,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IpamCidrSpec_PrefixLenSpec) Reset() {
+	*x = IpamCidrSpec_PrefixLenSpec{}
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IpamCidrSpec_PrefixLenSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IpamCidrSpec_PrefixLenSpec) ProtoMessage() {}
+
+func (x *IpamCidrSpec_PrefixLenSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IpamCidrSpec_PrefixLenSpec.ProtoReflect.Descriptor instead.
+func (*IpamCidrSpec_PrefixLenSpec) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_compute_v1_instance_service_proto_rawDescGZIP(), []int{53, 0}
+}
+
+func (x *IpamCidrSpec_PrefixLenSpec) GetSourceIpamCidrId() string {
+	if x != nil {
+		return x.SourceIpamCidrId
+	}
+	return ""
+}
+
+func (x *IpamCidrSpec_PrefixLenSpec) GetPrefixLength() int64 {
+	if x != nil {
+		return x.PrefixLength
+	}
+	return 0
+}
 
 var File_yandex_cloud_compute_v1_instance_service_proto protoreflect.FileDescriptor
 
@@ -4525,11 +4677,12 @@ const file_yandex_cloud_compute_v1_instance_service_proto_rawDesc = "" +
 	"\tsubnet_id\x18\x01 \x01(\tR\bsubnetId\x12b\n" +
 	"\x17primary_v4_address_spec\x18\x02 \x01(\v2+.yandex.cloud.compute.v1.PrimaryAddressSpecR\x14primaryV4AddressSpec\x12b\n" +
 	"\x17primary_v6_address_spec\x18\x03 \x01(\v2+.yandex.cloud.compute.v1.PrimaryAddressSpecR\x14primaryV6AddressSpec\x12,\n" +
-	"\x12security_group_ids\x18\x06 \x03(\tR\x10securityGroupIdsJ\x04\b\x04\x10\x06\"\xd8\x01\n" +
+	"\x12security_group_ids\x18\x06 \x03(\tR\x10securityGroupIdsJ\x04\b\x04\x10\x06\"\xb5\x02\n" +
 	"\x12PrimaryAddressSpec\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12V\n" +
 	"\x13one_to_one_nat_spec\x18\x02 \x01(\v2(.yandex.cloud.compute.v1.OneToOneNatSpecR\x0foneToOneNatSpec\x12P\n" +
-	"\x10dns_record_specs\x18\x03 \x03(\v2&.yandex.cloud.compute.v1.DnsRecordSpecR\x0ednsRecordSpecs\"\xc0\x01\n" +
+	"\x10dns_record_specs\x18\x03 \x03(\v2&.yandex.cloud.compute.v1.DnsRecordSpecR\x0ednsRecordSpecs\x12[\n" +
+	"\x16delegated_prefix_specs\x18\x04 \x03(\v2%.yandex.cloud.compute.v1.IpamCidrSpecR\x14delegatedPrefixSpecs\"\xc0\x01\n" +
 	"\x0fOneToOneNatSpec\x12A\n" +
 	"\n" +
 	"ip_version\x18\x01 \x01(\x0e2\".yandex.cloud.compute.v1.IpVersionR\tipVersion\x12\x18\n" +
@@ -4539,7 +4692,15 @@ const file_yandex_cloud_compute_v1_instance_service_proto_rawDesc = "" +
 	"\x04fqdn\x18\x01 \x01(\tR\x04fqdn\x12\x1e\n" +
 	"\vdns_zone_id\x18\x02 \x01(\tR\tdnsZoneId\x12\x10\n" +
 	"\x03ttl\x18\x03 \x01(\x03R\x03ttl\x12\x10\n" +
-	"\x03ptr\x18\x04 \x01(\bR\x03ptr\"j\n" +
+	"\x03ptr\x18\x04 \x01(\bR\x03ptr\"\x83\x02\n" +
+	"\fIpamCidrSpec\x12\"\n" +
+	"\fipam_cidr_id\x18\x01 \x01(\tH\x00R\n" +
+	"ipamCidrId\x12]\n" +
+	"\x0fprefix_len_spec\x18\x02 \x01(\v23.yandex.cloud.compute.v1.IpamCidrSpec.PrefixLenSpecH\x00R\rprefixLenSpec\x1ac\n" +
+	"\rPrefixLenSpec\x12-\n" +
+	"\x13source_ipam_cidr_id\x18\x01 \x01(\tR\x10sourceIpamCidrId\x12#\n" +
+	"\rprefix_length\x18\x02 \x01(\x03R\fprefixLengthB\v\n" +
+	"\tcidr_spec\"j\n" +
 	"\x13MoveInstanceRequest\x12\x1f\n" +
 	"\vinstance_id\x18\x01 \x01(\tR\n" +
 	"instanceId\x122\n" +
@@ -4629,7 +4790,7 @@ func file_yandex_cloud_compute_v1_instance_service_proto_rawDescGZIP() []byte {
 }
 
 var file_yandex_cloud_compute_v1_instance_service_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_yandex_cloud_compute_v1_instance_service_proto_msgTypes = make([]protoimpl.MessageInfo, 63)
+var file_yandex_cloud_compute_v1_instance_service_proto_msgTypes = make([]protoimpl.MessageInfo, 65)
 var file_yandex_cloud_compute_v1_instance_service_proto_goTypes = []any{
 	(InstanceView)(0),                                // 0: yandex.cloud.compute.v1.InstanceView
 	(AttachedDiskSpec_Mode)(0),                       // 1: yandex.cloud.compute.v1.AttachedDiskSpec.Mode
@@ -4687,148 +4848,152 @@ var file_yandex_cloud_compute_v1_instance_service_proto_goTypes = []any{
 	(*PrimaryAddressSpec)(nil),                       // 53: yandex.cloud.compute.v1.PrimaryAddressSpec
 	(*OneToOneNatSpec)(nil),                          // 54: yandex.cloud.compute.v1.OneToOneNatSpec
 	(*DnsRecordSpec)(nil),                            // 55: yandex.cloud.compute.v1.DnsRecordSpec
-	(*MoveInstanceRequest)(nil),                      // 56: yandex.cloud.compute.v1.MoveInstanceRequest
-	(*MoveInstanceMetadata)(nil),                     // 57: yandex.cloud.compute.v1.MoveInstanceMetadata
-	(*RelocateInstanceRequest)(nil),                  // 58: yandex.cloud.compute.v1.RelocateInstanceRequest
-	(*RelocateInstanceMetadata)(nil),                 // 59: yandex.cloud.compute.v1.RelocateInstanceMetadata
-	nil,                                              // 60: yandex.cloud.compute.v1.CreateInstanceRequest.LabelsEntry
-	nil,                                              // 61: yandex.cloud.compute.v1.CreateInstanceRequest.MetadataEntry
-	nil,                                              // 62: yandex.cloud.compute.v1.UpdateInstanceRequest.LabelsEntry
-	nil,                                              // 63: yandex.cloud.compute.v1.UpdateInstanceRequest.MetadataEntry
-	nil,                                              // 64: yandex.cloud.compute.v1.UpdateInstanceMetadataRequest.UpsertEntry
-	(*AttachedDiskSpec_DiskSpec)(nil),                // 65: yandex.cloud.compute.v1.AttachedDiskSpec.DiskSpec
-	(*Instance)(nil),                                 // 66: yandex.cloud.compute.v1.Instance
-	(*SchedulingPolicy)(nil),                         // 67: yandex.cloud.compute.v1.SchedulingPolicy
-	(*NetworkSettings)(nil),                          // 68: yandex.cloud.compute.v1.NetworkSettings
-	(*PlacementPolicy)(nil),                          // 69: yandex.cloud.compute.v1.PlacementPolicy
-	(*GpuSettings)(nil),                              // 70: yandex.cloud.compute.v1.GpuSettings
-	(MaintenancePolicy)(0),                           // 71: yandex.cloud.compute.v1.MaintenancePolicy
-	(*durationpb.Duration)(nil),                      // 72: google.protobuf.Duration
-	(*MetadataOptions)(nil),                          // 73: yandex.cloud.compute.v1.MetadataOptions
-	(*SerialPortSettings)(nil),                       // 74: yandex.cloud.compute.v1.SerialPortSettings
-	(*Application)(nil),                              // 75: yandex.cloud.compute.v1.Application
-	(*fieldmaskpb.FieldMask)(nil),                    // 76: google.protobuf.FieldMask
-	(*operation.Operation)(nil),                      // 77: yandex.cloud.operation.Operation
-	(IpVersion)(0),                                   // 78: yandex.cloud.compute.v1.IpVersion
-	(*DiskPlacementPolicy)(nil),                      // 79: yandex.cloud.compute.v1.DiskPlacementPolicy
-	(*DiskPlacementPolicyChange)(nil),                // 80: yandex.cloud.compute.v1.DiskPlacementPolicyChange
-	(*access.ListAccessBindingsRequest)(nil),         // 81: yandex.cloud.access.ListAccessBindingsRequest
-	(*access.SetAccessBindingsRequest)(nil),          // 82: yandex.cloud.access.SetAccessBindingsRequest
-	(*access.UpdateAccessBindingsRequest)(nil),       // 83: yandex.cloud.access.UpdateAccessBindingsRequest
-	(*access.ListAccessBindingsResponse)(nil),        // 84: yandex.cloud.access.ListAccessBindingsResponse
+	(*IpamCidrSpec)(nil),                             // 56: yandex.cloud.compute.v1.IpamCidrSpec
+	(*MoveInstanceRequest)(nil),                      // 57: yandex.cloud.compute.v1.MoveInstanceRequest
+	(*MoveInstanceMetadata)(nil),                     // 58: yandex.cloud.compute.v1.MoveInstanceMetadata
+	(*RelocateInstanceRequest)(nil),                  // 59: yandex.cloud.compute.v1.RelocateInstanceRequest
+	(*RelocateInstanceMetadata)(nil),                 // 60: yandex.cloud.compute.v1.RelocateInstanceMetadata
+	nil,                                              // 61: yandex.cloud.compute.v1.CreateInstanceRequest.LabelsEntry
+	nil,                                              // 62: yandex.cloud.compute.v1.CreateInstanceRequest.MetadataEntry
+	nil,                                              // 63: yandex.cloud.compute.v1.UpdateInstanceRequest.LabelsEntry
+	nil,                                              // 64: yandex.cloud.compute.v1.UpdateInstanceRequest.MetadataEntry
+	nil,                                              // 65: yandex.cloud.compute.v1.UpdateInstanceMetadataRequest.UpsertEntry
+	(*AttachedDiskSpec_DiskSpec)(nil),                // 66: yandex.cloud.compute.v1.AttachedDiskSpec.DiskSpec
+	(*IpamCidrSpec_PrefixLenSpec)(nil),               // 67: yandex.cloud.compute.v1.IpamCidrSpec.PrefixLenSpec
+	(*Instance)(nil),                                 // 68: yandex.cloud.compute.v1.Instance
+	(*SchedulingPolicy)(nil),                         // 69: yandex.cloud.compute.v1.SchedulingPolicy
+	(*NetworkSettings)(nil),                          // 70: yandex.cloud.compute.v1.NetworkSettings
+	(*PlacementPolicy)(nil),                          // 71: yandex.cloud.compute.v1.PlacementPolicy
+	(*GpuSettings)(nil),                              // 72: yandex.cloud.compute.v1.GpuSettings
+	(MaintenancePolicy)(0),                           // 73: yandex.cloud.compute.v1.MaintenancePolicy
+	(*durationpb.Duration)(nil),                      // 74: google.protobuf.Duration
+	(*MetadataOptions)(nil),                          // 75: yandex.cloud.compute.v1.MetadataOptions
+	(*SerialPortSettings)(nil),                       // 76: yandex.cloud.compute.v1.SerialPortSettings
+	(*Application)(nil),                              // 77: yandex.cloud.compute.v1.Application
+	(*fieldmaskpb.FieldMask)(nil),                    // 78: google.protobuf.FieldMask
+	(*operation.Operation)(nil),                      // 79: yandex.cloud.operation.Operation
+	(IpVersion)(0),                                   // 80: yandex.cloud.compute.v1.IpVersion
+	(*DiskPlacementPolicy)(nil),                      // 81: yandex.cloud.compute.v1.DiskPlacementPolicy
+	(*DiskPlacementPolicyChange)(nil),                // 82: yandex.cloud.compute.v1.DiskPlacementPolicyChange
+	(*access.ListAccessBindingsRequest)(nil),         // 83: yandex.cloud.access.ListAccessBindingsRequest
+	(*access.SetAccessBindingsRequest)(nil),          // 84: yandex.cloud.access.SetAccessBindingsRequest
+	(*access.UpdateAccessBindingsRequest)(nil),       // 85: yandex.cloud.access.UpdateAccessBindingsRequest
+	(*access.ListAccessBindingsResponse)(nil),        // 86: yandex.cloud.access.ListAccessBindingsResponse
 }
 var file_yandex_cloud_compute_v1_instance_service_proto_depIdxs = []int32{
 	0,  // 0: yandex.cloud.compute.v1.GetInstanceRequest.view:type_name -> yandex.cloud.compute.v1.InstanceView
-	66, // 1: yandex.cloud.compute.v1.ListInstancesResponse.instances:type_name -> yandex.cloud.compute.v1.Instance
-	60, // 2: yandex.cloud.compute.v1.CreateInstanceRequest.labels:type_name -> yandex.cloud.compute.v1.CreateInstanceRequest.LabelsEntry
+	68, // 1: yandex.cloud.compute.v1.ListInstancesResponse.instances:type_name -> yandex.cloud.compute.v1.Instance
+	61, // 2: yandex.cloud.compute.v1.CreateInstanceRequest.labels:type_name -> yandex.cloud.compute.v1.CreateInstanceRequest.LabelsEntry
 	47, // 3: yandex.cloud.compute.v1.CreateInstanceRequest.resources_spec:type_name -> yandex.cloud.compute.v1.ResourcesSpec
-	61, // 4: yandex.cloud.compute.v1.CreateInstanceRequest.metadata:type_name -> yandex.cloud.compute.v1.CreateInstanceRequest.MetadataEntry
+	62, // 4: yandex.cloud.compute.v1.CreateInstanceRequest.metadata:type_name -> yandex.cloud.compute.v1.CreateInstanceRequest.MetadataEntry
 	48, // 5: yandex.cloud.compute.v1.CreateInstanceRequest.boot_disk_spec:type_name -> yandex.cloud.compute.v1.AttachedDiskSpec
 	48, // 6: yandex.cloud.compute.v1.CreateInstanceRequest.secondary_disk_specs:type_name -> yandex.cloud.compute.v1.AttachedDiskSpec
 	51, // 7: yandex.cloud.compute.v1.CreateInstanceRequest.filesystem_specs:type_name -> yandex.cloud.compute.v1.AttachedFilesystemSpec
 	49, // 8: yandex.cloud.compute.v1.CreateInstanceRequest.local_disk_specs:type_name -> yandex.cloud.compute.v1.AttachedLocalDiskSpec
 	52, // 9: yandex.cloud.compute.v1.CreateInstanceRequest.network_interface_specs:type_name -> yandex.cloud.compute.v1.NetworkInterfaceSpec
-	67, // 10: yandex.cloud.compute.v1.CreateInstanceRequest.scheduling_policy:type_name -> yandex.cloud.compute.v1.SchedulingPolicy
-	68, // 11: yandex.cloud.compute.v1.CreateInstanceRequest.network_settings:type_name -> yandex.cloud.compute.v1.NetworkSettings
-	69, // 12: yandex.cloud.compute.v1.CreateInstanceRequest.placement_policy:type_name -> yandex.cloud.compute.v1.PlacementPolicy
-	70, // 13: yandex.cloud.compute.v1.CreateInstanceRequest.gpu_settings:type_name -> yandex.cloud.compute.v1.GpuSettings
-	71, // 14: yandex.cloud.compute.v1.CreateInstanceRequest.maintenance_policy:type_name -> yandex.cloud.compute.v1.MaintenancePolicy
-	72, // 15: yandex.cloud.compute.v1.CreateInstanceRequest.maintenance_grace_period:type_name -> google.protobuf.Duration
-	73, // 16: yandex.cloud.compute.v1.CreateInstanceRequest.metadata_options:type_name -> yandex.cloud.compute.v1.MetadataOptions
-	74, // 17: yandex.cloud.compute.v1.CreateInstanceRequest.serial_port_settings:type_name -> yandex.cloud.compute.v1.SerialPortSettings
-	75, // 18: yandex.cloud.compute.v1.CreateInstanceRequest.application:type_name -> yandex.cloud.compute.v1.Application
-	76, // 19: yandex.cloud.compute.v1.UpdateInstanceRequest.update_mask:type_name -> google.protobuf.FieldMask
-	62, // 20: yandex.cloud.compute.v1.UpdateInstanceRequest.labels:type_name -> yandex.cloud.compute.v1.UpdateInstanceRequest.LabelsEntry
+	69, // 10: yandex.cloud.compute.v1.CreateInstanceRequest.scheduling_policy:type_name -> yandex.cloud.compute.v1.SchedulingPolicy
+	70, // 11: yandex.cloud.compute.v1.CreateInstanceRequest.network_settings:type_name -> yandex.cloud.compute.v1.NetworkSettings
+	71, // 12: yandex.cloud.compute.v1.CreateInstanceRequest.placement_policy:type_name -> yandex.cloud.compute.v1.PlacementPolicy
+	72, // 13: yandex.cloud.compute.v1.CreateInstanceRequest.gpu_settings:type_name -> yandex.cloud.compute.v1.GpuSettings
+	73, // 14: yandex.cloud.compute.v1.CreateInstanceRequest.maintenance_policy:type_name -> yandex.cloud.compute.v1.MaintenancePolicy
+	74, // 15: yandex.cloud.compute.v1.CreateInstanceRequest.maintenance_grace_period:type_name -> google.protobuf.Duration
+	75, // 16: yandex.cloud.compute.v1.CreateInstanceRequest.metadata_options:type_name -> yandex.cloud.compute.v1.MetadataOptions
+	76, // 17: yandex.cloud.compute.v1.CreateInstanceRequest.serial_port_settings:type_name -> yandex.cloud.compute.v1.SerialPortSettings
+	77, // 18: yandex.cloud.compute.v1.CreateInstanceRequest.application:type_name -> yandex.cloud.compute.v1.Application
+	78, // 19: yandex.cloud.compute.v1.UpdateInstanceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	63, // 20: yandex.cloud.compute.v1.UpdateInstanceRequest.labels:type_name -> yandex.cloud.compute.v1.UpdateInstanceRequest.LabelsEntry
 	47, // 21: yandex.cloud.compute.v1.UpdateInstanceRequest.resources_spec:type_name -> yandex.cloud.compute.v1.ResourcesSpec
-	63, // 22: yandex.cloud.compute.v1.UpdateInstanceRequest.metadata:type_name -> yandex.cloud.compute.v1.UpdateInstanceRequest.MetadataEntry
-	67, // 23: yandex.cloud.compute.v1.UpdateInstanceRequest.scheduling_policy:type_name -> yandex.cloud.compute.v1.SchedulingPolicy
-	68, // 24: yandex.cloud.compute.v1.UpdateInstanceRequest.network_settings:type_name -> yandex.cloud.compute.v1.NetworkSettings
-	69, // 25: yandex.cloud.compute.v1.UpdateInstanceRequest.placement_policy:type_name -> yandex.cloud.compute.v1.PlacementPolicy
-	71, // 26: yandex.cloud.compute.v1.UpdateInstanceRequest.maintenance_policy:type_name -> yandex.cloud.compute.v1.MaintenancePolicy
-	72, // 27: yandex.cloud.compute.v1.UpdateInstanceRequest.maintenance_grace_period:type_name -> google.protobuf.Duration
-	73, // 28: yandex.cloud.compute.v1.UpdateInstanceRequest.metadata_options:type_name -> yandex.cloud.compute.v1.MetadataOptions
-	74, // 29: yandex.cloud.compute.v1.UpdateInstanceRequest.serial_port_settings:type_name -> yandex.cloud.compute.v1.SerialPortSettings
-	75, // 30: yandex.cloud.compute.v1.UpdateInstanceRequest.application:type_name -> yandex.cloud.compute.v1.Application
-	64, // 31: yandex.cloud.compute.v1.UpdateInstanceMetadataRequest.upsert:type_name -> yandex.cloud.compute.v1.UpdateInstanceMetadataRequest.UpsertEntry
+	64, // 22: yandex.cloud.compute.v1.UpdateInstanceRequest.metadata:type_name -> yandex.cloud.compute.v1.UpdateInstanceRequest.MetadataEntry
+	69, // 23: yandex.cloud.compute.v1.UpdateInstanceRequest.scheduling_policy:type_name -> yandex.cloud.compute.v1.SchedulingPolicy
+	70, // 24: yandex.cloud.compute.v1.UpdateInstanceRequest.network_settings:type_name -> yandex.cloud.compute.v1.NetworkSettings
+	71, // 25: yandex.cloud.compute.v1.UpdateInstanceRequest.placement_policy:type_name -> yandex.cloud.compute.v1.PlacementPolicy
+	73, // 26: yandex.cloud.compute.v1.UpdateInstanceRequest.maintenance_policy:type_name -> yandex.cloud.compute.v1.MaintenancePolicy
+	74, // 27: yandex.cloud.compute.v1.UpdateInstanceRequest.maintenance_grace_period:type_name -> google.protobuf.Duration
+	75, // 28: yandex.cloud.compute.v1.UpdateInstanceRequest.metadata_options:type_name -> yandex.cloud.compute.v1.MetadataOptions
+	76, // 29: yandex.cloud.compute.v1.UpdateInstanceRequest.serial_port_settings:type_name -> yandex.cloud.compute.v1.SerialPortSettings
+	77, // 30: yandex.cloud.compute.v1.UpdateInstanceRequest.application:type_name -> yandex.cloud.compute.v1.Application
+	65, // 31: yandex.cloud.compute.v1.UpdateInstanceMetadataRequest.upsert:type_name -> yandex.cloud.compute.v1.UpdateInstanceMetadataRequest.UpsertEntry
 	48, // 32: yandex.cloud.compute.v1.AttachInstanceDiskRequest.attached_disk_spec:type_name -> yandex.cloud.compute.v1.AttachedDiskSpec
 	51, // 33: yandex.cloud.compute.v1.AttachInstanceFilesystemRequest.attached_filesystem_spec:type_name -> yandex.cloud.compute.v1.AttachedFilesystemSpec
 	54, // 34: yandex.cloud.compute.v1.AddInstanceOneToOneNatRequest.one_to_one_nat_spec:type_name -> yandex.cloud.compute.v1.OneToOneNatSpec
-	76, // 35: yandex.cloud.compute.v1.UpdateInstanceNetworkInterfaceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	78, // 35: yandex.cloud.compute.v1.UpdateInstanceNetworkInterfaceRequest.update_mask:type_name -> google.protobuf.FieldMask
 	53, // 36: yandex.cloud.compute.v1.UpdateInstanceNetworkInterfaceRequest.primary_v4_address_spec:type_name -> yandex.cloud.compute.v1.PrimaryAddressSpec
 	53, // 37: yandex.cloud.compute.v1.UpdateInstanceNetworkInterfaceRequest.primary_v6_address_spec:type_name -> yandex.cloud.compute.v1.PrimaryAddressSpec
 	53, // 38: yandex.cloud.compute.v1.AttachInstanceNetworkInterfaceRequest.primary_v4_address_spec:type_name -> yandex.cloud.compute.v1.PrimaryAddressSpec
-	77, // 39: yandex.cloud.compute.v1.ListInstanceOperationsResponse.operations:type_name -> yandex.cloud.operation.Operation
+	79, // 39: yandex.cloud.compute.v1.ListInstanceOperationsResponse.operations:type_name -> yandex.cloud.operation.Operation
 	1,  // 40: yandex.cloud.compute.v1.AttachedDiskSpec.mode:type_name -> yandex.cloud.compute.v1.AttachedDiskSpec.Mode
-	65, // 41: yandex.cloud.compute.v1.AttachedDiskSpec.disk_spec:type_name -> yandex.cloud.compute.v1.AttachedDiskSpec.DiskSpec
+	66, // 41: yandex.cloud.compute.v1.AttachedDiskSpec.disk_spec:type_name -> yandex.cloud.compute.v1.AttachedDiskSpec.DiskSpec
 	50, // 42: yandex.cloud.compute.v1.AttachedLocalDiskSpec.physical_local_disk:type_name -> yandex.cloud.compute.v1.PhysicalLocalDiskSpec
 	2,  // 43: yandex.cloud.compute.v1.AttachedFilesystemSpec.mode:type_name -> yandex.cloud.compute.v1.AttachedFilesystemSpec.Mode
 	53, // 44: yandex.cloud.compute.v1.NetworkInterfaceSpec.primary_v4_address_spec:type_name -> yandex.cloud.compute.v1.PrimaryAddressSpec
 	53, // 45: yandex.cloud.compute.v1.NetworkInterfaceSpec.primary_v6_address_spec:type_name -> yandex.cloud.compute.v1.PrimaryAddressSpec
 	54, // 46: yandex.cloud.compute.v1.PrimaryAddressSpec.one_to_one_nat_spec:type_name -> yandex.cloud.compute.v1.OneToOneNatSpec
 	55, // 47: yandex.cloud.compute.v1.PrimaryAddressSpec.dns_record_specs:type_name -> yandex.cloud.compute.v1.DnsRecordSpec
-	78, // 48: yandex.cloud.compute.v1.OneToOneNatSpec.ip_version:type_name -> yandex.cloud.compute.v1.IpVersion
-	55, // 49: yandex.cloud.compute.v1.OneToOneNatSpec.dns_record_specs:type_name -> yandex.cloud.compute.v1.DnsRecordSpec
-	52, // 50: yandex.cloud.compute.v1.RelocateInstanceRequest.network_interface_specs:type_name -> yandex.cloud.compute.v1.NetworkInterfaceSpec
-	79, // 51: yandex.cloud.compute.v1.RelocateInstanceRequest.boot_disk_placement:type_name -> yandex.cloud.compute.v1.DiskPlacementPolicy
-	80, // 52: yandex.cloud.compute.v1.RelocateInstanceRequest.secondary_disk_placements:type_name -> yandex.cloud.compute.v1.DiskPlacementPolicyChange
-	79, // 53: yandex.cloud.compute.v1.AttachedDiskSpec.DiskSpec.disk_placement_policy:type_name -> yandex.cloud.compute.v1.DiskPlacementPolicy
-	3,  // 54: yandex.cloud.compute.v1.InstanceService.Get:input_type -> yandex.cloud.compute.v1.GetInstanceRequest
-	4,  // 55: yandex.cloud.compute.v1.InstanceService.List:input_type -> yandex.cloud.compute.v1.ListInstancesRequest
-	6,  // 56: yandex.cloud.compute.v1.InstanceService.Create:input_type -> yandex.cloud.compute.v1.CreateInstanceRequest
-	8,  // 57: yandex.cloud.compute.v1.InstanceService.Update:input_type -> yandex.cloud.compute.v1.UpdateInstanceRequest
-	10, // 58: yandex.cloud.compute.v1.InstanceService.Delete:input_type -> yandex.cloud.compute.v1.DeleteInstanceRequest
-	14, // 59: yandex.cloud.compute.v1.InstanceService.UpdateMetadata:input_type -> yandex.cloud.compute.v1.UpdateInstanceMetadataRequest
-	12, // 60: yandex.cloud.compute.v1.InstanceService.GetSerialPortOutput:input_type -> yandex.cloud.compute.v1.GetInstanceSerialPortOutputRequest
-	16, // 61: yandex.cloud.compute.v1.InstanceService.Stop:input_type -> yandex.cloud.compute.v1.StopInstanceRequest
-	18, // 62: yandex.cloud.compute.v1.InstanceService.Start:input_type -> yandex.cloud.compute.v1.StartInstanceRequest
-	20, // 63: yandex.cloud.compute.v1.InstanceService.Restart:input_type -> yandex.cloud.compute.v1.RestartInstanceRequest
-	25, // 64: yandex.cloud.compute.v1.InstanceService.AttachDisk:input_type -> yandex.cloud.compute.v1.AttachInstanceDiskRequest
-	27, // 65: yandex.cloud.compute.v1.InstanceService.DetachDisk:input_type -> yandex.cloud.compute.v1.DetachInstanceDiskRequest
-	29, // 66: yandex.cloud.compute.v1.InstanceService.AttachFilesystem:input_type -> yandex.cloud.compute.v1.AttachInstanceFilesystemRequest
-	31, // 67: yandex.cloud.compute.v1.InstanceService.DetachFilesystem:input_type -> yandex.cloud.compute.v1.DetachInstanceFilesystemRequest
-	33, // 68: yandex.cloud.compute.v1.InstanceService.AddOneToOneNat:input_type -> yandex.cloud.compute.v1.AddInstanceOneToOneNatRequest
-	35, // 69: yandex.cloud.compute.v1.InstanceService.RemoveOneToOneNat:input_type -> yandex.cloud.compute.v1.RemoveInstanceOneToOneNatRequest
-	37, // 70: yandex.cloud.compute.v1.InstanceService.UpdateNetworkInterface:input_type -> yandex.cloud.compute.v1.UpdateInstanceNetworkInterfaceRequest
-	39, // 71: yandex.cloud.compute.v1.InstanceService.AttachNetworkInterface:input_type -> yandex.cloud.compute.v1.AttachInstanceNetworkInterfaceRequest
-	41, // 72: yandex.cloud.compute.v1.InstanceService.DetachNetworkInterface:input_type -> yandex.cloud.compute.v1.DetachInstanceNetworkInterfaceRequest
-	45, // 73: yandex.cloud.compute.v1.InstanceService.ListOperations:input_type -> yandex.cloud.compute.v1.ListInstanceOperationsRequest
-	43, // 74: yandex.cloud.compute.v1.InstanceService.SimulateMaintenanceEvent:input_type -> yandex.cloud.compute.v1.SimulateInstanceMaintenanceEventRequest
-	56, // 75: yandex.cloud.compute.v1.InstanceService.Move:input_type -> yandex.cloud.compute.v1.MoveInstanceRequest
-	58, // 76: yandex.cloud.compute.v1.InstanceService.Relocate:input_type -> yandex.cloud.compute.v1.RelocateInstanceRequest
-	81, // 77: yandex.cloud.compute.v1.InstanceService.ListAccessBindings:input_type -> yandex.cloud.access.ListAccessBindingsRequest
-	82, // 78: yandex.cloud.compute.v1.InstanceService.SetAccessBindings:input_type -> yandex.cloud.access.SetAccessBindingsRequest
-	83, // 79: yandex.cloud.compute.v1.InstanceService.UpdateAccessBindings:input_type -> yandex.cloud.access.UpdateAccessBindingsRequest
-	66, // 80: yandex.cloud.compute.v1.InstanceService.Get:output_type -> yandex.cloud.compute.v1.Instance
-	5,  // 81: yandex.cloud.compute.v1.InstanceService.List:output_type -> yandex.cloud.compute.v1.ListInstancesResponse
-	77, // 82: yandex.cloud.compute.v1.InstanceService.Create:output_type -> yandex.cloud.operation.Operation
-	77, // 83: yandex.cloud.compute.v1.InstanceService.Update:output_type -> yandex.cloud.operation.Operation
-	77, // 84: yandex.cloud.compute.v1.InstanceService.Delete:output_type -> yandex.cloud.operation.Operation
-	77, // 85: yandex.cloud.compute.v1.InstanceService.UpdateMetadata:output_type -> yandex.cloud.operation.Operation
-	13, // 86: yandex.cloud.compute.v1.InstanceService.GetSerialPortOutput:output_type -> yandex.cloud.compute.v1.GetInstanceSerialPortOutputResponse
-	77, // 87: yandex.cloud.compute.v1.InstanceService.Stop:output_type -> yandex.cloud.operation.Operation
-	77, // 88: yandex.cloud.compute.v1.InstanceService.Start:output_type -> yandex.cloud.operation.Operation
-	77, // 89: yandex.cloud.compute.v1.InstanceService.Restart:output_type -> yandex.cloud.operation.Operation
-	77, // 90: yandex.cloud.compute.v1.InstanceService.AttachDisk:output_type -> yandex.cloud.operation.Operation
-	77, // 91: yandex.cloud.compute.v1.InstanceService.DetachDisk:output_type -> yandex.cloud.operation.Operation
-	77, // 92: yandex.cloud.compute.v1.InstanceService.AttachFilesystem:output_type -> yandex.cloud.operation.Operation
-	77, // 93: yandex.cloud.compute.v1.InstanceService.DetachFilesystem:output_type -> yandex.cloud.operation.Operation
-	77, // 94: yandex.cloud.compute.v1.InstanceService.AddOneToOneNat:output_type -> yandex.cloud.operation.Operation
-	77, // 95: yandex.cloud.compute.v1.InstanceService.RemoveOneToOneNat:output_type -> yandex.cloud.operation.Operation
-	77, // 96: yandex.cloud.compute.v1.InstanceService.UpdateNetworkInterface:output_type -> yandex.cloud.operation.Operation
-	77, // 97: yandex.cloud.compute.v1.InstanceService.AttachNetworkInterface:output_type -> yandex.cloud.operation.Operation
-	77, // 98: yandex.cloud.compute.v1.InstanceService.DetachNetworkInterface:output_type -> yandex.cloud.operation.Operation
-	46, // 99: yandex.cloud.compute.v1.InstanceService.ListOperations:output_type -> yandex.cloud.compute.v1.ListInstanceOperationsResponse
-	77, // 100: yandex.cloud.compute.v1.InstanceService.SimulateMaintenanceEvent:output_type -> yandex.cloud.operation.Operation
-	77, // 101: yandex.cloud.compute.v1.InstanceService.Move:output_type -> yandex.cloud.operation.Operation
-	77, // 102: yandex.cloud.compute.v1.InstanceService.Relocate:output_type -> yandex.cloud.operation.Operation
-	84, // 103: yandex.cloud.compute.v1.InstanceService.ListAccessBindings:output_type -> yandex.cloud.access.ListAccessBindingsResponse
-	77, // 104: yandex.cloud.compute.v1.InstanceService.SetAccessBindings:output_type -> yandex.cloud.operation.Operation
-	77, // 105: yandex.cloud.compute.v1.InstanceService.UpdateAccessBindings:output_type -> yandex.cloud.operation.Operation
-	80, // [80:106] is the sub-list for method output_type
-	54, // [54:80] is the sub-list for method input_type
-	54, // [54:54] is the sub-list for extension type_name
-	54, // [54:54] is the sub-list for extension extendee
-	0,  // [0:54] is the sub-list for field type_name
+	56, // 48: yandex.cloud.compute.v1.PrimaryAddressSpec.delegated_prefix_specs:type_name -> yandex.cloud.compute.v1.IpamCidrSpec
+	80, // 49: yandex.cloud.compute.v1.OneToOneNatSpec.ip_version:type_name -> yandex.cloud.compute.v1.IpVersion
+	55, // 50: yandex.cloud.compute.v1.OneToOneNatSpec.dns_record_specs:type_name -> yandex.cloud.compute.v1.DnsRecordSpec
+	67, // 51: yandex.cloud.compute.v1.IpamCidrSpec.prefix_len_spec:type_name -> yandex.cloud.compute.v1.IpamCidrSpec.PrefixLenSpec
+	52, // 52: yandex.cloud.compute.v1.RelocateInstanceRequest.network_interface_specs:type_name -> yandex.cloud.compute.v1.NetworkInterfaceSpec
+	81, // 53: yandex.cloud.compute.v1.RelocateInstanceRequest.boot_disk_placement:type_name -> yandex.cloud.compute.v1.DiskPlacementPolicy
+	82, // 54: yandex.cloud.compute.v1.RelocateInstanceRequest.secondary_disk_placements:type_name -> yandex.cloud.compute.v1.DiskPlacementPolicyChange
+	81, // 55: yandex.cloud.compute.v1.AttachedDiskSpec.DiskSpec.disk_placement_policy:type_name -> yandex.cloud.compute.v1.DiskPlacementPolicy
+	3,  // 56: yandex.cloud.compute.v1.InstanceService.Get:input_type -> yandex.cloud.compute.v1.GetInstanceRequest
+	4,  // 57: yandex.cloud.compute.v1.InstanceService.List:input_type -> yandex.cloud.compute.v1.ListInstancesRequest
+	6,  // 58: yandex.cloud.compute.v1.InstanceService.Create:input_type -> yandex.cloud.compute.v1.CreateInstanceRequest
+	8,  // 59: yandex.cloud.compute.v1.InstanceService.Update:input_type -> yandex.cloud.compute.v1.UpdateInstanceRequest
+	10, // 60: yandex.cloud.compute.v1.InstanceService.Delete:input_type -> yandex.cloud.compute.v1.DeleteInstanceRequest
+	14, // 61: yandex.cloud.compute.v1.InstanceService.UpdateMetadata:input_type -> yandex.cloud.compute.v1.UpdateInstanceMetadataRequest
+	12, // 62: yandex.cloud.compute.v1.InstanceService.GetSerialPortOutput:input_type -> yandex.cloud.compute.v1.GetInstanceSerialPortOutputRequest
+	16, // 63: yandex.cloud.compute.v1.InstanceService.Stop:input_type -> yandex.cloud.compute.v1.StopInstanceRequest
+	18, // 64: yandex.cloud.compute.v1.InstanceService.Start:input_type -> yandex.cloud.compute.v1.StartInstanceRequest
+	20, // 65: yandex.cloud.compute.v1.InstanceService.Restart:input_type -> yandex.cloud.compute.v1.RestartInstanceRequest
+	25, // 66: yandex.cloud.compute.v1.InstanceService.AttachDisk:input_type -> yandex.cloud.compute.v1.AttachInstanceDiskRequest
+	27, // 67: yandex.cloud.compute.v1.InstanceService.DetachDisk:input_type -> yandex.cloud.compute.v1.DetachInstanceDiskRequest
+	29, // 68: yandex.cloud.compute.v1.InstanceService.AttachFilesystem:input_type -> yandex.cloud.compute.v1.AttachInstanceFilesystemRequest
+	31, // 69: yandex.cloud.compute.v1.InstanceService.DetachFilesystem:input_type -> yandex.cloud.compute.v1.DetachInstanceFilesystemRequest
+	33, // 70: yandex.cloud.compute.v1.InstanceService.AddOneToOneNat:input_type -> yandex.cloud.compute.v1.AddInstanceOneToOneNatRequest
+	35, // 71: yandex.cloud.compute.v1.InstanceService.RemoveOneToOneNat:input_type -> yandex.cloud.compute.v1.RemoveInstanceOneToOneNatRequest
+	37, // 72: yandex.cloud.compute.v1.InstanceService.UpdateNetworkInterface:input_type -> yandex.cloud.compute.v1.UpdateInstanceNetworkInterfaceRequest
+	39, // 73: yandex.cloud.compute.v1.InstanceService.AttachNetworkInterface:input_type -> yandex.cloud.compute.v1.AttachInstanceNetworkInterfaceRequest
+	41, // 74: yandex.cloud.compute.v1.InstanceService.DetachNetworkInterface:input_type -> yandex.cloud.compute.v1.DetachInstanceNetworkInterfaceRequest
+	45, // 75: yandex.cloud.compute.v1.InstanceService.ListOperations:input_type -> yandex.cloud.compute.v1.ListInstanceOperationsRequest
+	43, // 76: yandex.cloud.compute.v1.InstanceService.SimulateMaintenanceEvent:input_type -> yandex.cloud.compute.v1.SimulateInstanceMaintenanceEventRequest
+	57, // 77: yandex.cloud.compute.v1.InstanceService.Move:input_type -> yandex.cloud.compute.v1.MoveInstanceRequest
+	59, // 78: yandex.cloud.compute.v1.InstanceService.Relocate:input_type -> yandex.cloud.compute.v1.RelocateInstanceRequest
+	83, // 79: yandex.cloud.compute.v1.InstanceService.ListAccessBindings:input_type -> yandex.cloud.access.ListAccessBindingsRequest
+	84, // 80: yandex.cloud.compute.v1.InstanceService.SetAccessBindings:input_type -> yandex.cloud.access.SetAccessBindingsRequest
+	85, // 81: yandex.cloud.compute.v1.InstanceService.UpdateAccessBindings:input_type -> yandex.cloud.access.UpdateAccessBindingsRequest
+	68, // 82: yandex.cloud.compute.v1.InstanceService.Get:output_type -> yandex.cloud.compute.v1.Instance
+	5,  // 83: yandex.cloud.compute.v1.InstanceService.List:output_type -> yandex.cloud.compute.v1.ListInstancesResponse
+	79, // 84: yandex.cloud.compute.v1.InstanceService.Create:output_type -> yandex.cloud.operation.Operation
+	79, // 85: yandex.cloud.compute.v1.InstanceService.Update:output_type -> yandex.cloud.operation.Operation
+	79, // 86: yandex.cloud.compute.v1.InstanceService.Delete:output_type -> yandex.cloud.operation.Operation
+	79, // 87: yandex.cloud.compute.v1.InstanceService.UpdateMetadata:output_type -> yandex.cloud.operation.Operation
+	13, // 88: yandex.cloud.compute.v1.InstanceService.GetSerialPortOutput:output_type -> yandex.cloud.compute.v1.GetInstanceSerialPortOutputResponse
+	79, // 89: yandex.cloud.compute.v1.InstanceService.Stop:output_type -> yandex.cloud.operation.Operation
+	79, // 90: yandex.cloud.compute.v1.InstanceService.Start:output_type -> yandex.cloud.operation.Operation
+	79, // 91: yandex.cloud.compute.v1.InstanceService.Restart:output_type -> yandex.cloud.operation.Operation
+	79, // 92: yandex.cloud.compute.v1.InstanceService.AttachDisk:output_type -> yandex.cloud.operation.Operation
+	79, // 93: yandex.cloud.compute.v1.InstanceService.DetachDisk:output_type -> yandex.cloud.operation.Operation
+	79, // 94: yandex.cloud.compute.v1.InstanceService.AttachFilesystem:output_type -> yandex.cloud.operation.Operation
+	79, // 95: yandex.cloud.compute.v1.InstanceService.DetachFilesystem:output_type -> yandex.cloud.operation.Operation
+	79, // 96: yandex.cloud.compute.v1.InstanceService.AddOneToOneNat:output_type -> yandex.cloud.operation.Operation
+	79, // 97: yandex.cloud.compute.v1.InstanceService.RemoveOneToOneNat:output_type -> yandex.cloud.operation.Operation
+	79, // 98: yandex.cloud.compute.v1.InstanceService.UpdateNetworkInterface:output_type -> yandex.cloud.operation.Operation
+	79, // 99: yandex.cloud.compute.v1.InstanceService.AttachNetworkInterface:output_type -> yandex.cloud.operation.Operation
+	79, // 100: yandex.cloud.compute.v1.InstanceService.DetachNetworkInterface:output_type -> yandex.cloud.operation.Operation
+	46, // 101: yandex.cloud.compute.v1.InstanceService.ListOperations:output_type -> yandex.cloud.compute.v1.ListInstanceOperationsResponse
+	79, // 102: yandex.cloud.compute.v1.InstanceService.SimulateMaintenanceEvent:output_type -> yandex.cloud.operation.Operation
+	79, // 103: yandex.cloud.compute.v1.InstanceService.Move:output_type -> yandex.cloud.operation.Operation
+	79, // 104: yandex.cloud.compute.v1.InstanceService.Relocate:output_type -> yandex.cloud.operation.Operation
+	86, // 105: yandex.cloud.compute.v1.InstanceService.ListAccessBindings:output_type -> yandex.cloud.access.ListAccessBindingsResponse
+	79, // 106: yandex.cloud.compute.v1.InstanceService.SetAccessBindings:output_type -> yandex.cloud.operation.Operation
+	79, // 107: yandex.cloud.compute.v1.InstanceService.UpdateAccessBindings:output_type -> yandex.cloud.operation.Operation
+	82, // [82:108] is the sub-list for method output_type
+	56, // [56:82] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_compute_v1_instance_service_proto_init() }
@@ -4855,7 +5020,11 @@ func file_yandex_cloud_compute_v1_instance_service_proto_init() {
 	file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[46].OneofWrappers = []any{
 		(*AttachedLocalDiskSpec_PhysicalLocalDisk)(nil),
 	}
-	file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[62].OneofWrappers = []any{
+	file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[53].OneofWrappers = []any{
+		(*IpamCidrSpec_IpamCidrId)(nil),
+		(*IpamCidrSpec_PrefixLenSpec_)(nil),
+	}
+	file_yandex_cloud_compute_v1_instance_service_proto_msgTypes[63].OneofWrappers = []any{
 		(*AttachedDiskSpec_DiskSpec_ImageId)(nil),
 		(*AttachedDiskSpec_DiskSpec_SnapshotId)(nil),
 	}
@@ -4865,7 +5034,7 @@ func file_yandex_cloud_compute_v1_instance_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_compute_v1_instance_service_proto_rawDesc), len(file_yandex_cloud_compute_v1_instance_service_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   63,
+			NumMessages:   65,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

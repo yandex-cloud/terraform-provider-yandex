@@ -4,9 +4,9 @@ package trinosdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
 	trino "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -15,13 +15,10 @@ type VersionsClientIterator interface {
 }
 
 type versionsServiceListInternal struct {
-	ListVersionsResponse *trino.ListVersionsResponse
+	*trino.ListVersionsResponse
 }
 
 func (r versionsServiceListInternal) Items() []*mdb.Version { return r.ListVersionsResponse.Version }
-func (r versionsServiceListInternal) GetNextPageToken() string {
-	return r.ListVersionsResponse.GetNextPageToken()
-}
 
 func (c versionsClient) Iterator(ctx context.Context, req *trino.ListVersionsRequest, opts ...grpc.CallOption) *iterator.Iterator[*trino.ListVersionsRequest, *mdb.Version] {
 	return iterator.NewIterator[*trino.ListVersionsRequest, *mdb.Version](ctx, req,
@@ -31,5 +28,5 @@ func (c versionsClient) Iterator(ctx context.Context, req *trino.ListVersionsReq
 				return nil, err
 			}
 			return versionsServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

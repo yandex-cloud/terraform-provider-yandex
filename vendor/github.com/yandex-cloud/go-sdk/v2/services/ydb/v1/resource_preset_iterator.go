@@ -4,8 +4,8 @@ package ydbsdk
 import (
 	"context"
 
-	ydb "github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	ydb "github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ResourcePresetClientIterator interface {
 }
 
 type resourcePresetServiceListInternal struct {
-	ListResourcePresetsResponse *ydb.ListResourcePresetsResponse
+	*ydb.ListResourcePresetsResponse
 }
 
 func (r resourcePresetServiceListInternal) Items() []*ydb.ResourcePreset {
 	return r.ListResourcePresetsResponse.ResourcePresets
-}
-func (r resourcePresetServiceListInternal) GetNextPageToken() string {
-	return r.ListResourcePresetsResponse.GetNextPageToken()
 }
 
 func (c resourcePresetClient) Iterator(ctx context.Context, req *ydb.ListResourcePresetsRequest, opts ...grpc.CallOption) *iterator.Iterator[*ydb.ListResourcePresetsRequest, *ydb.ResourcePreset] {
@@ -32,5 +29,5 @@ func (c resourcePresetClient) Iterator(ctx context.Context, req *ydb.ListResourc
 				return nil, err
 			}
 			return resourcePresetServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

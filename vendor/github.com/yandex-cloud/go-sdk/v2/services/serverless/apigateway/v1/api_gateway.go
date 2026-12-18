@@ -4,11 +4,11 @@ package apigatewaysdk
 import (
 	"context"
 
+	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	apigateway "github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/apigateway/v1"
-	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -70,7 +70,8 @@ type ApiGatewayCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApiGatewayCreateOperation) Metadata() *apigateway.CreateApiGatewayMetadata {
-	return o.Operation.Metadata().(*apigateway.CreateApiGatewayMetadata)
+	metadata, _ := o.Operation.Metadata().(*apigateway.CreateApiGatewayMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -106,7 +107,8 @@ func (c apiGatewayClient) Create(ctx context.Context, in *apigateway.CreateApiGa
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apigateway.CreateApiGatewayMetadata).GetApiGatewayId()
+			typed, _ := metadata.(*apigateway.CreateApiGatewayMetadata)
+			return typed.GetApiGatewayId()
 		},
 		MetadataType: (*apigateway.CreateApiGatewayMetadata)(nil),
 		ResponseType: (*apigateway.ApiGateway)(nil),
@@ -124,7 +126,8 @@ type ApiGatewayUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApiGatewayUpdateOperation) Metadata() *apigateway.UpdateApiGatewayMetadata {
-	return o.Operation.Metadata().(*apigateway.UpdateApiGatewayMetadata)
+	metadata, _ := o.Operation.Metadata().(*apigateway.UpdateApiGatewayMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -160,7 +163,8 @@ func (c apiGatewayClient) Update(ctx context.Context, in *apigateway.UpdateApiGa
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apigateway.UpdateApiGatewayMetadata).GetApiGatewayId()
+			typed, _ := metadata.(*apigateway.UpdateApiGatewayMetadata)
+			return typed.GetApiGatewayId()
 		},
 		MetadataType: (*apigateway.UpdateApiGatewayMetadata)(nil),
 		ResponseType: (*apigateway.ApiGateway)(nil),
@@ -178,7 +182,8 @@ type ApiGatewayDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApiGatewayDeleteOperation) Metadata() *apigateway.DeleteApiGatewayMetadata {
-	return o.Operation.Metadata().(*apigateway.DeleteApiGatewayMetadata)
+	metadata, _ := o.Operation.Metadata().(*apigateway.DeleteApiGatewayMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -214,7 +219,8 @@ func (c apiGatewayClient) Delete(ctx context.Context, in *apigateway.DeleteApiGa
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apigateway.DeleteApiGatewayMetadata).GetApiGatewayId()
+			typed, _ := metadata.(*apigateway.DeleteApiGatewayMetadata)
+			return typed.GetApiGatewayId()
 		},
 		MetadataType: (*apigateway.DeleteApiGatewayMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -232,7 +238,8 @@ type ApiGatewayStopOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApiGatewayStopOperation) Metadata() *apigateway.StopApiGatewayMetadata {
-	return o.Operation.Metadata().(*apigateway.StopApiGatewayMetadata)
+	metadata, _ := o.Operation.Metadata().(*apigateway.StopApiGatewayMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -268,7 +275,8 @@ func (c apiGatewayClient) Stop(ctx context.Context, in *apigateway.StopApiGatewa
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apigateway.StopApiGatewayMetadata).GetApiGatewayId()
+			typed, _ := metadata.(*apigateway.StopApiGatewayMetadata)
+			return typed.GetApiGatewayId()
 		},
 		MetadataType: (*apigateway.StopApiGatewayMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -286,7 +294,8 @@ type ApiGatewayResumeOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApiGatewayResumeOperation) Metadata() *apigateway.ResumeApiGatewayMetadata {
-	return o.Operation.Metadata().(*apigateway.ResumeApiGatewayMetadata)
+	metadata, _ := o.Operation.Metadata().(*apigateway.ResumeApiGatewayMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -322,7 +331,8 @@ func (c apiGatewayClient) Resume(ctx context.Context, in *apigateway.ResumeApiGa
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apigateway.ResumeApiGatewayMetadata).GetApiGatewayId()
+			typed, _ := metadata.(*apigateway.ResumeApiGatewayMetadata)
+			return typed.GetApiGatewayId()
 		},
 		MetadataType: (*apigateway.ResumeApiGatewayMetadata)(nil),
 		ResponseType: (*apigateway.ApiGateway)(nil),
@@ -340,7 +350,8 @@ type ApiGatewayAddDomainOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApiGatewayAddDomainOperation) Metadata() *apigateway.AddDomainMetadata {
-	return o.Operation.Metadata().(*apigateway.AddDomainMetadata)
+	metadata, _ := o.Operation.Metadata().(*apigateway.AddDomainMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -376,7 +387,8 @@ func (c apiGatewayClient) AddDomain(ctx context.Context, in *apigateway.AddDomai
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apigateway.AddDomainMetadata).GetApiGatewayId()
+			typed, _ := metadata.(*apigateway.AddDomainMetadata)
+			return typed.GetApiGatewayId()
 		},
 		MetadataType: (*apigateway.AddDomainMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -394,7 +406,8 @@ type ApiGatewayRemoveDomainOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApiGatewayRemoveDomainOperation) Metadata() *apigateway.RemoveDomainMetadata {
-	return o.Operation.Metadata().(*apigateway.RemoveDomainMetadata)
+	metadata, _ := o.Operation.Metadata().(*apigateway.RemoveDomainMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -430,7 +443,8 @@ func (c apiGatewayClient) RemoveDomain(ctx context.Context, in *apigateway.Remov
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*apigateway.RemoveDomainMetadata).GetApiGatewayId()
+			typed, _ := metadata.(*apigateway.RemoveDomainMetadata)
+			return typed.GetApiGatewayId()
 		},
 		MetadataType: (*apigateway.RemoveDomainMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
@@ -475,7 +489,8 @@ type ApiGatewaySetAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApiGatewaySetAccessBindingsOperation) Metadata() *access.SetAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.SetAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -509,7 +524,11 @@ func (c apiGatewayClient) SetAccessBindings(ctx context.Context, in *access.SetA
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.SetAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.SetAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -526,7 +545,8 @@ type ApiGatewayUpdateAccessBindingsOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *ApiGatewayUpdateAccessBindingsOperation) Metadata() *access.UpdateAccessBindingsMetadata {
-	return o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	metadata, _ := o.Operation.Metadata().(*access.UpdateAccessBindingsMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -560,7 +580,11 @@ func (c apiGatewayClient) UpdateAccessBindings(ctx context.Context, in *access.U
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*access.UpdateAccessBindingsMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*access.UpdateAccessBindingsMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

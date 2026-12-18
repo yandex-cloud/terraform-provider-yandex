@@ -4,9 +4,9 @@ package backupsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	backup "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -18,14 +18,11 @@ type ResourceClientIterator interface {
 }
 
 type resourceServiceListInternal struct {
-	ListResourcesResponse *backup.ListResourcesResponse
+	*backup.ListResourcesResponse
 }
 
 func (r resourceServiceListInternal) Items() []*backup.Resource {
 	return r.ListResourcesResponse.Resources
-}
-func (r resourceServiceListInternal) GetNextPageToken() string {
-	return r.ListResourcesResponse.GetNextPageToken()
 }
 
 func (c resourceClient) Iterator(ctx context.Context, req *backup.ListResourcesRequest, opts ...grpc.CallOption) *iterator.Iterator[*backup.ListResourcesRequest, *backup.Resource] {
@@ -36,17 +33,14 @@ func (c resourceClient) Iterator(ctx context.Context, req *backup.ListResourcesR
 				return nil, err
 			}
 			return resourceServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type resourceServiceListTasksInternal struct {
-	ListTasksResponse *backup.ListTasksResponse
+	*backup.ListTasksResponse
 }
 
 func (r resourceServiceListTasksInternal) Items() []*backup.Task { return r.ListTasksResponse.Tasks }
-func (r resourceServiceListTasksInternal) GetNextPageToken() string {
-	return r.ListTasksResponse.GetNextPageToken()
-}
 
 func (c resourceClient) TasksIterator(ctx context.Context, req *backup.ListTasksRequest, opts ...grpc.CallOption) *iterator.Iterator[*backup.ListTasksRequest, *backup.Task] {
 	return iterator.NewIterator[*backup.ListTasksRequest, *backup.Task](ctx, req,
@@ -56,11 +50,11 @@ func (c resourceClient) TasksIterator(ctx context.Context, req *backup.ListTasks
 				return nil, err
 			}
 			return resourceServiceListTasksInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type resourceServiceListDirectoryInternal struct {
-	ListDirectoryResponse *backup.ListDirectoryResponse
+	*backup.ListDirectoryResponse
 }
 
 func (r resourceServiceListDirectoryInternal) Items() []*backup.ListDirectoryResponse_FilesystemItem {
@@ -75,18 +69,15 @@ func (c resourceClient) DirectoryIterator(ctx context.Context, req *backup.ListD
 				return nil, err
 			}
 			return resourceServiceListDirectoryInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type resourceServiceListOperationsInternal struct {
-	ListResourceOperationsResponse *backup.ListResourceOperationsResponse
+	*backup.ListResourceOperationsResponse
 }
 
 func (r resourceServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListResourceOperationsResponse.Operations
-}
-func (r resourceServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListResourceOperationsResponse.GetNextPageToken()
 }
 
 func (c resourceClient) OperationsIterator(ctx context.Context, req *backup.ListResourceOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*backup.ListResourceOperationsRequest, *operation.Operation] {
@@ -97,5 +88,5 @@ func (c resourceClient) OperationsIterator(ctx context.Context, req *backup.List
 				return nil, err
 			}
 			return resourceServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }

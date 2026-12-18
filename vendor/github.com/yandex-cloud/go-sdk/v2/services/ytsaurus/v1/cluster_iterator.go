@@ -4,8 +4,8 @@ package ytsaurussdk
 import (
 	"context"
 
-	ytsaurus "github.com/yandex-cloud/go-genproto/yandex/cloud/ytsaurus/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	ytsaurus "github.com/yandex-cloud/go-genproto/yandex/cloud/ytsaurus/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,14 +14,11 @@ type ClusterClientIterator interface {
 }
 
 type clusterServiceListInternal struct {
-	ListClustersResponse *ytsaurus.ListClustersResponse
+	*ytsaurus.ListClustersResponse
 }
 
 func (r clusterServiceListInternal) Items() []*ytsaurus.Cluster {
 	return r.ListClustersResponse.Clusters
-}
-func (r clusterServiceListInternal) GetNextPageToken() string {
-	return r.ListClustersResponse.GetNextPageToken()
 }
 
 func (c clusterClient) Iterator(ctx context.Context, req *ytsaurus.ListClustersRequest, opts ...grpc.CallOption) *iterator.Iterator[*ytsaurus.ListClustersRequest, *ytsaurus.Cluster] {
@@ -32,5 +29,5 @@ func (c clusterClient) Iterator(ctx context.Context, req *ytsaurus.ListClustersR
 				return nil, err
 			}
 			return clusterServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

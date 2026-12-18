@@ -4,9 +4,9 @@ package vpcsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	vpc "github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -17,13 +17,10 @@ type SubnetClientIterator interface {
 }
 
 type subnetServiceListInternal struct {
-	ListSubnetsResponse *vpc.ListSubnetsResponse
+	*vpc.ListSubnetsResponse
 }
 
 func (r subnetServiceListInternal) Items() []*vpc.Subnet { return r.ListSubnetsResponse.Subnets }
-func (r subnetServiceListInternal) GetNextPageToken() string {
-	return r.ListSubnetsResponse.GetNextPageToken()
-}
 
 func (c subnetClient) Iterator(ctx context.Context, req *vpc.ListSubnetsRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListSubnetsRequest, *vpc.Subnet] {
 	return iterator.NewIterator[*vpc.ListSubnetsRequest, *vpc.Subnet](ctx, req,
@@ -33,18 +30,15 @@ func (c subnetClient) Iterator(ctx context.Context, req *vpc.ListSubnetsRequest,
 				return nil, err
 			}
 			return subnetServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type subnetServiceListOperationsInternal struct {
-	ListSubnetOperationsResponse *vpc.ListSubnetOperationsResponse
+	*vpc.ListSubnetOperationsResponse
 }
 
 func (r subnetServiceListOperationsInternal) Items() []*operation.Operation {
 	return r.ListSubnetOperationsResponse.Operations
-}
-func (r subnetServiceListOperationsInternal) GetNextPageToken() string {
-	return r.ListSubnetOperationsResponse.GetNextPageToken()
 }
 
 func (c subnetClient) OperationsIterator(ctx context.Context, req *vpc.ListSubnetOperationsRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListSubnetOperationsRequest, *operation.Operation] {
@@ -55,18 +49,15 @@ func (c subnetClient) OperationsIterator(ctx context.Context, req *vpc.ListSubne
 				return nil, err
 			}
 			return subnetServiceListOperationsInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type subnetServiceListUsedAddressesInternal struct {
-	ListUsedAddressesResponse *vpc.ListUsedAddressesResponse
+	*vpc.ListUsedAddressesResponse
 }
 
 func (r subnetServiceListUsedAddressesInternal) Items() []*vpc.UsedAddress {
 	return r.ListUsedAddressesResponse.Addresses
-}
-func (r subnetServiceListUsedAddressesInternal) GetNextPageToken() string {
-	return r.ListUsedAddressesResponse.GetNextPageToken()
 }
 
 func (c subnetClient) UsedAddressesIterator(ctx context.Context, req *vpc.ListUsedAddressesRequest, opts ...grpc.CallOption) *iterator.Iterator[*vpc.ListUsedAddressesRequest, *vpc.UsedAddress] {
@@ -77,5 +68,5 @@ func (c subnetClient) UsedAddressesIterator(ctx context.Context, req *vpc.ListUs
 				return nil, err
 			}
 			return subnetServiceListUsedAddressesInternal{resp}, nil
-		}, opts...)
+		})
 }

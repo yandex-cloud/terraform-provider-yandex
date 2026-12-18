@@ -4,10 +4,10 @@ package spqrsdk
 import (
 	"context"
 
-	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -59,7 +59,8 @@ type UserCreateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserCreateOperation) Metadata() *spqr.CreateUserMetadata {
-	return o.Operation.Metadata().(*spqr.CreateUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*spqr.CreateUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -110,7 +111,8 @@ type UserUpdateOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserUpdateOperation) Metadata() *spqr.UpdateUserMetadata {
-	return o.Operation.Metadata().(*spqr.UpdateUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*spqr.UpdateUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -161,7 +163,8 @@ type UserDeleteOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *UserDeleteOperation) Metadata() *spqr.DeleteUserMetadata {
-	return o.Operation.Metadata().(*spqr.DeleteUserMetadata)
+	metadata, _ := o.Operation.Metadata().(*spqr.DeleteUserMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.

@@ -4,11 +4,12 @@ package cdnsdk
 import (
 	"context"
 
-	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
+	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
@@ -38,7 +39,8 @@ type CachePurgeOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CachePurgeOperation) Metadata() *cdn.PurgeCacheMetadata {
-	return o.Operation.Metadata().(*cdn.PurgeCacheMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.PurgeCacheMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -72,7 +74,11 @@ func (c cacheClient) Purge(ctx context.Context, in *cdn.PurgeCacheRequest, opts 
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*cdn.PurgeCacheMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*cdn.PurgeCacheMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})
@@ -89,7 +95,8 @@ type CachePrefetchOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *CachePrefetchOperation) Metadata() *cdn.PrefetchCacheMetadata {
-	return o.Operation.Metadata().(*cdn.PrefetchCacheMetadata)
+	metadata, _ := o.Operation.Metadata().(*cdn.PrefetchCacheMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -123,7 +130,11 @@ func (c cacheClient) Prefetch(ctx context.Context, in *cdn.PrefetchCacheRequest,
 		return nil, err
 	}
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
-		Poll:         c.pollOperation,
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*cdn.PrefetchCacheMetadata)
+			return typed.GetResourceId()
+		},
 		MetadataType: (*cdn.PrefetchCacheMetadata)(nil),
 		ResponseType: (*emptypb.Empty)(nil),
 	})

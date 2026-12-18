@@ -4,8 +4,8 @@ package airflowsdk
 import (
 	"context"
 
-	airflow "github.com/yandex-cloud/go-genproto/yandex/cloud/airflow/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	airflow "github.com/yandex-cloud/go-genproto/yandex/cloud/airflow/v1"
 )
 
 type clusterResolver struct {

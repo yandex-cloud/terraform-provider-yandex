@@ -4,10 +4,10 @@ package cicsdk
 import (
 	"context"
 
-	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
-	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	sdkop "github.com/yandex-cloud/go-sdk/v2/pkg/operation"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
+	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 	"google.golang.org/grpc"
 	proto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -58,7 +58,8 @@ type PublicConnectionMoveOperation struct {
 
 // Metadata retrieves the operation metadata.
 func (o *PublicConnectionMoveOperation) Metadata() *cic.MovePublicConnectionMetadata {
-	return o.Operation.Metadata().(*cic.MovePublicConnectionMetadata)
+	metadata, _ := o.Operation.Metadata().(*cic.MovePublicConnectionMetadata)
+	return metadata
 }
 
 // Response retrieves the operation response.
@@ -94,7 +95,8 @@ func (c publicConnectionClient) Move(ctx context.Context, in *cic.MovePublicConn
 	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
 		Poll: c.pollOperation,
 		GetResourceID: func(metadata proto.Message) string {
-			return metadata.(*cic.MovePublicConnectionMetadata).GetPublicConnectionId()
+			typed, _ := metadata.(*cic.MovePublicConnectionMetadata)
+			return typed.GetPublicConnectionId()
 		},
 		MetadataType: (*cic.MovePublicConnectionMetadata)(nil),
 		ResponseType: (*cic.PublicConnection)(nil),

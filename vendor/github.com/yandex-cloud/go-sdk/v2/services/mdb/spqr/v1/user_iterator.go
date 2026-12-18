@@ -4,8 +4,8 @@ package spqrsdk
 import (
 	"context"
 
-	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	spqr "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,13 +14,10 @@ type UserClientIterator interface {
 }
 
 type userServiceListInternal struct {
-	ListUsersResponse *spqr.ListUsersResponse
+	*spqr.ListUsersResponse
 }
 
 func (r userServiceListInternal) Items() []*spqr.User { return r.ListUsersResponse.Users }
-func (r userServiceListInternal) GetNextPageToken() string {
-	return r.ListUsersResponse.GetNextPageToken()
-}
 
 func (c userClient) Iterator(ctx context.Context, req *spqr.ListUsersRequest, opts ...grpc.CallOption) *iterator.Iterator[*spqr.ListUsersRequest, *spqr.User] {
 	return iterator.NewIterator[*spqr.ListUsersRequest, *spqr.User](ctx, req,
@@ -30,5 +27,5 @@ func (c userClient) Iterator(ctx context.Context, req *spqr.ListUsersRequest, op
 				return nil, err
 			}
 			return userServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }

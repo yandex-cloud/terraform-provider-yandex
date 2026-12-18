@@ -4,9 +4,9 @@ package ydbsdk
 import (
 	"context"
 
+	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	access "github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	ydb "github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
 	"google.golang.org/grpc"
 )
 
@@ -16,13 +16,10 @@ type BackupClientIterator interface {
 }
 
 type backupServiceListInternal struct {
-	ListBackupsResponse *ydb.ListBackupsResponse
+	*ydb.ListBackupsResponse
 }
 
 func (r backupServiceListInternal) Items() []*ydb.Backup { return r.ListBackupsResponse.Backups }
-func (r backupServiceListInternal) GetNextPageToken() string {
-	return r.ListBackupsResponse.GetNextPageToken()
-}
 
 func (c backupClient) Iterator(ctx context.Context, req *ydb.ListBackupsRequest, opts ...grpc.CallOption) *iterator.Iterator[*ydb.ListBackupsRequest, *ydb.Backup] {
 	return iterator.NewIterator[*ydb.ListBackupsRequest, *ydb.Backup](ctx, req,
@@ -32,18 +29,15 @@ func (c backupClient) Iterator(ctx context.Context, req *ydb.ListBackupsRequest,
 				return nil, err
 			}
 			return backupServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
 
 type backupServiceListAccessBindingsInternal struct {
-	ListAccessBindingsResponse *access.ListAccessBindingsResponse
+	*access.ListAccessBindingsResponse
 }
 
 func (r backupServiceListAccessBindingsInternal) Items() []*access.AccessBinding {
 	return r.ListAccessBindingsResponse.AccessBindings
-}
-func (r backupServiceListAccessBindingsInternal) GetNextPageToken() string {
-	return r.ListAccessBindingsResponse.GetNextPageToken()
 }
 
 func (c backupClient) AccessBindingsIterator(ctx context.Context, req *access.ListAccessBindingsRequest, opts ...grpc.CallOption) *iterator.Iterator[*access.ListAccessBindingsRequest, *access.AccessBinding] {
@@ -54,5 +48,5 @@ func (c backupClient) AccessBindingsIterator(ctx context.Context, req *access.Li
 				return nil, err
 			}
 			return backupServiceListAccessBindingsInternal{resp}, nil
-		}, opts...)
+		})
 }

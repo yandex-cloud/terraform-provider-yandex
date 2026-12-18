@@ -4,8 +4,8 @@ package asymmetricencryptionsdk
 import (
 	"context"
 
-	asymmetricencryption "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricencryption"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	asymmetricencryption "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricencryption"
 )
 
 type asymmetricEncryptionKeyResolver struct {

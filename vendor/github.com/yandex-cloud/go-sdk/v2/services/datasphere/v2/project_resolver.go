@@ -4,8 +4,8 @@ package dataspheresdk
 import (
 	"context"
 
-	datasphere "github.com/yandex-cloud/go-genproto/yandex/cloud/datasphere/v2"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
+	datasphere "github.com/yandex-cloud/go-genproto/yandex/cloud/datasphere/v2"
 )
 
 type projectResolver struct {

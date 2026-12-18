@@ -4,8 +4,8 @@ package trinosdk
 import (
 	"context"
 
-	trino "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/transport"
+	trino "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )

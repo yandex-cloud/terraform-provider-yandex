@@ -4,8 +4,8 @@ package cdnsdk
 import (
 	"context"
 
-	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/iterator"
+	cdn "github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	"google.golang.org/grpc"
 )
 
@@ -14,7 +14,7 @@ type ResourceRulesClientIterator interface {
 }
 
 type resourceRulesServiceListInternal struct {
-	ListResourceRulesResponse *cdn.ListResourceRulesResponse
+	*cdn.ListResourceRulesResponse
 }
 
 func (r resourceRulesServiceListInternal) Items() []*cdn.Rule {
@@ -29,5 +29,5 @@ func (c resourceRulesClient) Iterator(ctx context.Context, req *cdn.ListResource
 				return nil, err
 			}
 			return resourceRulesServiceListInternal{resp}, nil
-		}, opts...)
+		})
 }
