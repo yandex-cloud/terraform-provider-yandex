@@ -39,7 +39,21 @@ func ResourceYandexMDBKafkaConnector() *schema.Resource {
 			if err := ValidateKafkaConnectorSASLPasswordConflict(d); err != nil {
 				return err
 			}
-			return ValidateKafkaConnectorSASLPasswordPair(d)
+			if err := ValidateKafkaConnectorSASLPasswordPair(d); err != nil {
+				return err
+			}
+			if d.NewValueKnown("connector_config_iceberg_sink") &&
+				d.NewValueKnown("connector_config_iceberg_sink.0.s3_connection") &&
+				d.NewValueKnown(icebergS3ConnectionKey+"external_s3") &&
+				d.NewValueKnown(icebergS3ConnectionKey+"yandex_object_storage") {
+				if err := validateIcebergS3Storage(d); err != nil {
+					return err
+				}
+				if d.NewValueKnown("placement") && d.NewValueKnown("placement.0.dedicated") {
+					return validateIcebergObjectStoragePlacement(d)
+				}
+			}
+			return nil
 		},
 
 		SchemaVersion: 0,
@@ -68,6 +82,24 @@ func ResourceYandexMDBKafkaConnector() *schema.Resource {
 				Optional:    true,
 				Computed:    true,
 				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
+			"placement": {
+				Type:             schema.TypeList,
+				Description:      "Connector placement settings. Cannot be changed after creation.",
+				Optional:         true,
+				ForceNew:         true,
+				MaxItems:         1,
+				DiffSuppressFunc: suppressKafkaConnectorPlacementDiff,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"dedicated": {
+							Type:        schema.TypeBool,
+							Description: "Run the connector on dedicated Kafka Connect workers instead of broker hosts.",
+							Required:    true,
+							ForceNew:    true,
+						},
+					},
+				},
 			},
 			"connector_config_mirrormaker": {
 				Type:        schema.TypeList,
@@ -457,7 +489,7 @@ func resourceYandexMDBKafkaIcebergS3ConnectionSpec() *schema.Resource {
 			"external_s3": {
 				Type:        schema.TypeList,
 				Description: "Connection params for external s3-compatible storage.",
-				Required:    true,
+				Optional:    true,
 				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
@@ -481,6 +513,28 @@ func resourceYandexMDBKafkaIcebergS3ConnectionSpec() *schema.Resource {
 							Type:        schema.TypeString,
 							Description: "Region of s3-compatible storage.",
 							Optional:    true,
+						},
+					},
+				},
+			},
+			"yandex_object_storage": {
+				Type:        schema.TypeList,
+				Description: "Connection to Yandex Object Storage using a service account (dedicated Iceberg Sink only).",
+				Optional:    true,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"bucket": {
+							Type:         schema.TypeString,
+							Description:  "Name of the Object Storage bucket.",
+							Required:     true,
+							ValidateFunc: validation.StringIsNotEmpty,
+						},
+						"service_account_id": {
+							Type:         schema.TypeString,
+							Description:  "ID of the service account used for access to Object Storage.",
+							Required:     true,
+							ValidateFunc: validation.StringIsNotEmpty,
 						},
 					},
 				},
@@ -661,6 +715,9 @@ func resourceYandexMDBKafkaConnectorRead(d *schema.ResourceData, meta interface{
 	if err = d.Set("properties", conn.Properties); err != nil {
 		return err
 	}
+	if err = d.Set("placement", flattenKafkaConnectorPlacement(conn.GetPlacement())); err != nil {
+		return err
+	}
 
 	switch conn.GetConnectorConfig().(type) {
 	case *kafka.Connector_ConnectorConfigMirrorCheckpoint:
@@ -710,12 +767,7 @@ func resourceYandexMDBKafkaConnectorUpdate(d *schema.ResourceData, meta interfac
 	ctx, cancel := config.ContextWithTimeout(d.Timeout(schema.TimeoutUpdate))
 	defer cancel()
 
-	var updatePath []string
-	for field, path := range MdbKafkaConnectorUpdateFieldsMap {
-		if d.HasChange(field) {
-			updatePath = append(updatePath, path)
-		}
-	}
+	updatePath := kafkaConnectorUpdatePaths(d)
 	if len(updatePath) == 0 {
 		return nil
 	}
@@ -857,10 +909,136 @@ func getWrapedInt64(d *schema.ResourceData, name string) *wrappers.Int64Value {
 	return &wrappers.Int64Value{Value: int64(valInt)}
 }
 
+func kafkaConnectorDedicatedPlacement(value interface{}) bool {
+	placement, ok := value.([]interface{})
+	if !ok || len(placement) == 0 {
+		return false
+	}
+	config, _ := placement[0].(map[string]interface{})
+	dedicated, _ := config["dedicated"].(bool)
+	return dedicated
+}
+
+func suppressKafkaConnectorPlacementDiff(key, old, new string, d *schema.ResourceData) bool {
+	// An omitted placement block and an explicit dedicated = false both mean
+	// broker placement. The API returns no placement for either configuration.
+	config := d.GetRawConfig()
+	if config.IsKnown() && !config.IsNull() && config.Type().HasAttribute("placement") &&
+		!config.GetAttr("placement").IsWhollyKnown() {
+		return false
+	}
+	if key == "placement.#" && new == "" {
+		return false
+	}
+	before, after := d.GetChange("placement")
+	if placement, ok := after.([]interface{}); ok && len(placement) != 0 {
+		// Unlike GetOk, GetOkExists distinguishes a known false bool from a
+		// computed bool when diffing legacy Terraform configurations.
+		if _, known := d.GetOkExists("placement.0.dedicated"); !known {
+			return false
+		}
+	}
+	return !kafkaConnectorDedicatedPlacement(before) && !kafkaConnectorDedicatedPlacement(after)
+}
+
+func flattenKafkaConnectorPlacement(placement *kafka.ConnectorPlacement) []map[string]interface{} {
+	if !placement.GetDedicated() {
+		return nil
+	}
+	return []map[string]interface{}{{"dedicated": true}}
+}
+
+const icebergS3ConnectionKey = "connector_config_iceberg_sink.0.s3_connection.0."
+
+func validateIcebergS3Storage(d interface {
+	GetOk(string) (interface{}, bool)
+}) error {
+	if _, ok := d.GetOk("connector_config_iceberg_sink"); !ok {
+		return nil
+	}
+	_, external := d.GetOk(icebergS3ConnectionKey + "external_s3")
+	_, objectStorage := d.GetOk(icebergS3ConnectionKey + "yandex_object_storage")
+	if external == objectStorage {
+		return fmt.Errorf("exactly one of external_s3 or yandex_object_storage must be specified for the Iceberg Sink connector")
+	}
+	return nil
+}
+
+func validateIcebergObjectStoragePlacement(d interface {
+	GetOk(string) (interface{}, bool)
+	Get(string) interface{}
+}) error {
+	if _, ok := d.GetOk(icebergS3ConnectionKey + "yandex_object_storage"); ok &&
+		!kafkaConnectorDedicatedPlacement(d.Get("placement")) {
+		return fmt.Errorf("yandex_object_storage requires dedicated placement for the Iceberg Sink connector")
+	}
+	return nil
+}
+
+func validateIcebergStorageSwitch(d *schema.ResourceData) error {
+	if _, ok := d.GetOk(icebergS3ConnectionKey + "external_s3"); !ok {
+		return nil
+	}
+	old, _ := d.GetChange(icebergS3ConnectionKey + "yandex_object_storage")
+	oldObjectStorage, _ := old.([]interface{})
+	if len(oldObjectStorage) == 0 {
+		return nil
+	}
+	for _, field := range []string{"endpoint", "access_key_id", "secret_access_key"} {
+		if _, ok := d.GetOk(icebergS3ConnectionKey + "external_s3.0." + field); !ok {
+			return fmt.Errorf("external_s3.%s must be specified when switching from yandex_object_storage", field)
+		}
+	}
+	return nil
+}
+
+func kafkaConnectorUpdatePaths(d *schema.ResourceData) []string {
+	var storage string
+	if _, ok := d.GetOk(icebergS3ConnectionKey + "external_s3"); ok {
+		storage = "external_s3"
+	} else if _, ok := d.GetOk(icebergS3ConnectionKey + "yandex_object_storage"); ok {
+		storage = "yandex_object_storage"
+	}
+
+	// When switching storage types, send the complete new oneof variant. For
+	// updates in the same variant, preserve the existing leaf-based update mask.
+	var switchedStorage bool
+	if storage != "" {
+		old, _ := d.GetChange(icebergS3ConnectionKey + storage)
+		oldStorage, _ := old.([]interface{})
+		switchedStorage = len(oldStorage) == 0
+	}
+	var updatePaths []string
+	for field, path := range MdbKafkaConnectorUpdateFieldsMap {
+		if strings.HasPrefix(field, icebergS3ConnectionKey) {
+			if storage == "" || !strings.HasPrefix(field, icebergS3ConnectionKey+storage+".0.") {
+				continue
+			}
+			if switchedStorage {
+				updatePaths = append(updatePaths, path)
+				continue
+			}
+		}
+		if d.HasChange(field) {
+			updatePaths = append(updatePaths, path)
+		}
+	}
+	return updatePaths
+}
+
 func BuildKafkaConnectorSpec(d *schema.ResourceData) (*kafka.ConnectorSpec, error) {
+	if err := validateIcebergS3Storage(d); err != nil {
+		return nil, err
+	}
+	if err := validateIcebergObjectStoragePlacement(d); err != nil {
+		return nil, err
+	}
 	connSpec := &kafka.ConnectorSpec{
 		Name:     d.Get("name").(string),
 		TasksMax: getWrapedInt64(d, "tasks_max"),
+	}
+	if kafkaConnectorDedicatedPlacement(d.Get("placement")) {
+		connSpec.Placement = &kafka.ConnectorPlacement{Dedicated: true}
 	}
 
 	props, err := sdkcommon.ExpandLabels(d.Get("properties"))
@@ -894,6 +1072,12 @@ func BuildKafkaConnectorSpec(d *schema.ResourceData) (*kafka.ConnectorSpec, erro
 }
 
 func BuildKafkaConnectorUpdateSpec(d *schema.ResourceData) (*kafka.UpdateConnectorSpec, error) {
+	if err := validateIcebergS3Storage(d); err != nil {
+		return nil, err
+	}
+	if err := validateIcebergStorageSwitch(d); err != nil {
+		return nil, err
+	}
 	connSpec := &kafka.UpdateConnectorSpec{
 		TasksMax: getWrapedInt64(d, "tasks_max"),
 	}
@@ -1122,6 +1306,14 @@ func buildIcebergS3ConnectionSpec(d *schema.ResourceData, prefixKey string) *kaf
 			},
 		}
 	}
+	if _, ok := d.GetOk(key("yandex_object_storage")); ok {
+		spec.Storage = &kafka.IcebergS3ConnectionSpec_YandexObjectStorage{
+			YandexObjectStorage: &kafka.YandexObjectStorageIcebergStorageSpec{
+				Bucket:           d.Get(key("yandex_object_storage.0.bucket")).(string),
+				ServiceAccountId: d.Get(key("yandex_object_storage.0.service_account_id")).(string),
+			},
+		}
+	}
 	return spec
 }
 
@@ -1260,6 +1452,11 @@ func addIcebergSinkUpdatePathsToFieldsMap(commonKeyPrefix string, commonValPrefi
 	MdbKafkaConnectorUpdateFieldsMap[s3ExternalKeyPrefix+"secret_access_key"] = s3ExternalValPrefix + "secret_access_key"
 	MdbKafkaConnectorUpdateFieldsMap[s3ExternalKeyPrefix+"endpoint"] = s3ExternalValPrefix + "endpoint"
 	MdbKafkaConnectorUpdateFieldsMap[s3ExternalKeyPrefix+"region"] = s3ExternalValPrefix + "region"
+
+	s3ObjectStorageKeyPrefix := s3KeyPrefix + "yandex_object_storage.0."
+	s3ObjectStorageValPrefix := s3ValPrefix + "yandex_object_storage."
+	MdbKafkaConnectorUpdateFieldsMap[s3ObjectStorageKeyPrefix+"bucket"] = s3ObjectStorageValPrefix + "bucket"
+	MdbKafkaConnectorUpdateFieldsMap[s3ObjectStorageKeyPrefix+"service_account_id"] = s3ObjectStorageValPrefix + "service_account_id"
 
 	// Tables config
 	tablesConfigKeyPrefix := keyPrefix + "tables_config.0."

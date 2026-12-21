@@ -1609,10 +1609,19 @@ func flattenMetastoreConnection(mc *kafka.MetastoreConnection) (map[string]inter
 }
 
 func flattenIcebergS3Connection(s3Conn *kafka.IcebergS3Connection, d *schema.ResourceData) (map[string]interface{}, error) {
-	config := map[string]interface{}{}
+	config := map[string]interface{}{
+		"external_s3":           []interface{}{},
+		"yandex_object_storage": []interface{}{},
+	}
 	switch s3Conn.GetStorage().(type) {
 	case *kafka.IcebergS3Connection_ExternalS3:
 		config["external_s3"] = []map[string]interface{}{flattenExternalIcebergS3Storage(s3Conn.GetExternalS3(), d)}
+	case *kafka.IcebergS3Connection_YandexObjectStorage:
+		storage := s3Conn.GetYandexObjectStorage()
+		config["yandex_object_storage"] = []map[string]interface{}{{
+			"bucket":             storage.GetBucket(),
+			"service_account_id": storage.GetServiceAccountId(),
+		}}
 	default:
 		return nil, fmt.Errorf("this s3 connection type of iceberg-sink connector is not supported by current version of terraform provider")
 	}

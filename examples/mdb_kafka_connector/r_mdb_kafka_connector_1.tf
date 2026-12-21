@@ -114,6 +114,54 @@ resource "yandex_mdb_kafka_connector" "iceberg_static" {
   }
 }
 
+resource "yandex_iam_service_account" "iceberg_dedicated" {
+  name = "iceberg-dedicated"
+}
+
+resource "yandex_storage_bucket" "iceberg_dedicated" {
+  bucket    = "my-dedicated-iceberg-bucket"
+  folder_id = yandex_iam_service_account.iceberg_dedicated.folder_id
+}
+
+resource "yandex_storage_bucket_iam_binding" "iceberg_dedicated" {
+  bucket  = yandex_storage_bucket.iceberg_dedicated.bucket
+  role    = "storage.editor"
+  members = ["serviceAccount:${yandex_iam_service_account.iceberg_dedicated.id}"]
+}
+
+resource "yandex_mdb_kafka_connector" "iceberg_dedicated" {
+  depends_on = [yandex_storage_bucket_iam_binding.iceberg_dedicated]
+
+  cluster_id = yandex_mdb_kafka_cluster.my_cluster.id
+  name       = "iceberg-sink-dedicated"
+  tasks_max  = 2
+
+  placement {
+    dedicated = true
+  }
+
+  connector_config_iceberg_sink {
+    topics_regex  = "events.*"
+    control_topic = "iceberg-control-dedicated"
+
+    metastore_connection {
+      catalog_uri = "thrift://metastore.example.com:9083"
+      warehouse   = "s3a://${yandex_storage_bucket.iceberg_dedicated.bucket}/warehouse"
+    }
+
+    s3_connection {
+      yandex_object_storage {
+        bucket             = yandex_storage_bucket.iceberg_dedicated.bucket
+        service_account_id = yandex_iam_service_account.iceberg_dedicated.id
+      }
+    }
+
+    static_tables {
+      tables = "db.events"
+    }
+  }
+}
+
 resource "yandex_mdb_kafka_cluster" "my_cluster" {
   name       = "foo"
   network_id = "c64vs98keiqc7f24pvkd"
