@@ -132,6 +132,11 @@ func TestAccMDBGreenplumUser_settingsDefaults(t *testing.T) {
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-greenplum-user")
 	config := testAccMDBGreenplumUserSettingsConfig(clusterName, "", "settings = {}", "mysecureP@ssw0rd")
+	bobImport := mdbGreenplumUserImportStep(mgUserResourceNameBob)
+	// The API cannot distinguish settings = {} from omitted settings on import.
+	// Ignore only the object count and still verify every pool setting.
+	bobImport.ImportStateVerifyIgnore = append(bobImport.ImportStateVerifyIgnore, "settings.%")
+
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
 		ProtoV6ProviderFactories: test.AccProviderFactories,
@@ -160,7 +165,7 @@ func TestAccMDBGreenplumUser_settingsDefaults(t *testing.T) {
 				PlanOnly: true,
 			},
 			mdbGreenplumUserImportStep(mgUserResourceNameAlice),
-			mdbGreenplumUserImportStep(mgUserResourceNameBob),
+			bobImport,
 		},
 	})
 }
