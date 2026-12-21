@@ -1,3 +1,0 @@
-kind: ENHANCEMENTS
-body: 'compute: support prefix delegation in `yandex_compute_instance` resource and data source'
-time: 2026-12-17T21:32:57.636680478+02:00

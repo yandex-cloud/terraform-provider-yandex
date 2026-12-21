@@ -48,6 +48,12 @@ func (m *TrunkConnectionTicket) SetExpiredAt(v *timestamppb.Timestamp) {
 	m.ExpiredAt = v
 }
 
+type TrunkConnectionTicketSpec_Joint = isTrunkConnectionTicketSpec_Joint
+
+func (m *TrunkConnectionTicketSpec) SetJoint(v TrunkConnectionTicketSpec_Joint) {
+	m.Joint = v
+}
+
 func (m *TrunkConnectionTicketSpec) SetName(v string) {
 	m.Name = v
 }
@@ -74,6 +80,24 @@ func (m *TrunkConnectionTicketSpec) SetLabels(v map[string]string) {
 
 func (m *TrunkConnectionTicketSpec) SetDeletionProtection(v bool) {
 	m.DeletionProtection = v
+}
+
+func (m *TrunkConnectionTicketSpec) SetSinglePortDirectJoint(v *TrunkConnectionTicketSpec_SinglePortDirectJoint) {
+	m.Joint = &TrunkConnectionTicketSpec_SinglePortDirectJoint_{
+		SinglePortDirectJoint: v,
+	}
+}
+
+func (m *TrunkConnectionTicketSpec) SetLagDirectJoint(v *TrunkConnectionTicketSpec_LagDirectJoint) {
+	m.Joint = &TrunkConnectionTicketSpec_LagDirectJoint_{
+		LagDirectJoint: v,
+	}
+}
+
+func (m *TrunkConnectionTicketSpec) SetPartnerJoint(v *TrunkConnectionTicketSpec_PartnerJoint) {
+	m.Joint = &TrunkConnectionTicketSpec_PartnerJoint_{
+		PartnerJoint: v,
+	}
 }
 
 func (m *TrunkConnectionTicketSpec_SinglePortDirectJoint) SetTransceiverType(v common.TransceiverType) {

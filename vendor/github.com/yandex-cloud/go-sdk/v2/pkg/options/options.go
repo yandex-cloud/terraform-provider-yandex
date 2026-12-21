@@ -2,16 +2,23 @@ package options
 
 import (
 	"cmp"
+	"context"
 	"crypto/tls"
+	"errors"
+	"fmt"
 	"time"
 
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
+	grpccreds "google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/keepalive"
+	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/yandex-cloud/go-sdk/v2/credentials"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/authentication"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/endpoints"
+	sdkerrors "github.com/yandex-cloud/go-sdk/v2/pkg/errors"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/options/retry"
 )
 
@@ -44,12 +51,16 @@ type Options struct {
 	DiscoveryEndpoint string
 	// Authenticator signs requests and injects auth headers.
 	Authenticator authentication.Authenticator
+	// CloseAuthenticator releases an SDK-owned IAM connection during Shutdown.
+	CloseAuthenticator func(context.Context) error
 	// TLSConfig allows customizing TLS settings for gRPC connections.
 	// If nil, the SDK uses the system default configuration.
 	TlsConfig *tls.Config
 	// Plaintext, when true, disables TLS and connects over Plaintext.
 	// This is useful for local testing or when an external proxy handles TLS.
 	Plaintext bool
+	// DialTimeout limits the wait for each connection to become ready.
+	DialTimeout time.Duration
 	// Logger provides structured logging functionality using zap Logger.
 	// If not set, no logging will be performed.
 	Logger *zap.Logger
@@ -93,11 +104,45 @@ func WithDiscoveryEndpoint(endpoint string) Option {
 	}
 }
 
-// WithAuthenticator sets the provided Authenticator for authentication in the Options configuration.
+// WithAuthenticator sets a caller-owned authenticator. SDK shutdown leaves it open.
 func WithAuthenticator(auth authentication.Authenticator) Option {
 	return func(o *Options) {
 		o.Authenticator = auth
+		o.CloseAuthenticator = nil
 	}
+}
+
+// TransportOptions returns the transport used for discovery, token exchange and
+// service calls unless the endpoint has explicit transport credentials.
+func (o *Options) TransportOptions() []grpc.DialOption {
+	creds := grpccreds.NewTLS(o.TlsConfig)
+	if o.Plaintext {
+		creds = insecure.NewCredentials()
+	}
+	opts := []grpc.DialOption{grpc.WithTransportCredentials(creds)}
+	if o.DialTimeout > 0 {
+		timeout := dialTimeout(o.DialTimeout)
+		opts = append(opts, grpc.WithChainUnaryInterceptor(timeout.unary), grpc.WithChainStreamInterceptor(timeout.stream))
+	}
+	return opts
+}
+
+// IAMEndpoint resolves the token service without changing a shared resolver.
+// Credentials that supply their own token do not require a token exchange.
+func (o *Options) IAMEndpoint(ctx context.Context, method protoreflect.FullName) (*endpoints.Endpoint, error) {
+	ep, err := o.EndpointsResolver.Endpoint(ctx, method)
+	if err != nil {
+		var missing *sdkerrors.EndpointNotFoundError
+		_, exchange := o.Credentials.(credentials.ExchangeableCredentials)
+		if _, ok := o.Credentials.(credentials.NonExchangeableCredentials); ok && !exchange && errors.As(err, &missing) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("failed to get auth endpoint: %w", err)
+	}
+	if ep == nil || ep.Addr == "" {
+		return nil, fmt.Errorf("empty IAM endpoint for %s", method)
+	}
+	return &endpoints.Endpoint{Addr: ep.Addr, DialOptions: ep.ClientOptions(o.TransportOptions()...)}, nil
 }
 
 // WithTLSConfig sets the TLS configuration for endpoint discovery and service connections.

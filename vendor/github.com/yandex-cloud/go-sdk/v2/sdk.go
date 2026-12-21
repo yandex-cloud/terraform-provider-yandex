@@ -3,14 +3,15 @@ package sdk
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"runtime/debug"
+	"slices"
 	"time"
 
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	grpccreds "google.golang.org/grpc/credentials"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/yandex-cloud/go-sdk/v2/credentials"
@@ -32,11 +33,12 @@ var _ transport.Connector = (*SDK)(nil)
 
 // SDK provides a client connection wrapper managing connection pooling and endpoint resolution for gRPC services.
 type SDK struct {
-	ctx              context.Context
-	connPool         *transportgrpc.ConnPool
-	conn             transport.Connector
-	authenticator    authentication.Authenticator
-	endpointResolver endpoints.EndpointsResolver
+	ctx                context.Context
+	connPool           *transportgrpc.ConnPool
+	conn               transport.Connector
+	authenticator      authentication.Authenticator
+	closeAuthenticator func(context.Context) error
+	endpointResolver   endpoints.EndpointsResolver
 }
 
 // Build initializes and configures an SDK instance with the provided options and context.
@@ -62,17 +64,23 @@ func Build(ctx context.Context, opts ...options.Option) (*SDK, error) {
 
 	var err error
 	if buildOptions.EndpointsResolver == nil {
-		buildOptions.EndpointsResolver, err = buildEndpointsResolver(ctx, buildOptions.DiscoveryEndpoint, buildOptions.TlsConfig)
+		buildOptions.EndpointsResolver, err = discoverEndpoints(ctx, buildOptions.DiscoveryEndpoint, buildOptions.TransportOptions()...)
 		if err != nil {
 			return nil, fmt.Errorf("failed to get endpointsResolver: %w", err)
 		}
 	}
 
 	if buildOptions.Authenticator == nil {
-		buildOptions.Authenticator, err = defaultAuthenticator(ctx, logger, buildOptions.Credentials, buildOptions.EndpointsResolver)
+		ep, err := buildOptions.IAMEndpoint(ctx, IamTokenCreateEndpoint)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create authenticator: %w", err)
 		}
+		auth, err := authentication.NewAuthenticatorFromEndpoint(logger, buildOptions.Credentials, ep)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create authenticator: %w", err)
+		}
+		buildOptions.Authenticator = auth
+		buildOptions.CloseAuthenticator = auth.Shutdown
 	}
 
 	if injector, ok := buildOptions.Authenticator.(log.LogInjector); ok {
@@ -97,15 +105,7 @@ func Build(ctx context.Context, opts ...options.Option) (*SDK, error) {
 		)
 	}
 
-	if buildOptions.Plaintext {
-		dialOpts = append(dialOpts, grpc.WithTransportCredentials(insecure.NewCredentials()))
-	} else {
-		tlsConfig := buildOptions.TlsConfig
-		if tlsConfig == nil {
-			tlsConfig = &tls.Config{}
-		}
-		dialOpts = append(dialOpts, grpc.WithTransportCredentials(grpccreds.NewTLS(tlsConfig)))
-	}
+	dialOpts = append(dialOpts, buildOptions.TransportOptions()...)
 
 	if buildOptions.DefaultRetryOptions {
 		retryOpt, err := retry.DefaultRetryDialOption()
@@ -127,11 +127,12 @@ func Build(ctx context.Context, opts ...options.Option) (*SDK, error) {
 
 	connectionPool := transportgrpc.NewConnPool(dialOpts)
 	return &SDK{
-		ctx:              ctx,
-		conn:             transport.NewConnector(buildOptions.EndpointsResolver, connectionPool),
-		endpointResolver: buildOptions.EndpointsResolver,
-		connPool:         connectionPool,
-		authenticator:    buildOptions.Authenticator,
+		ctx:                ctx,
+		conn:               transport.NewConnector(buildOptions.EndpointsResolver, connectionPool),
+		endpointResolver:   buildOptions.EndpointsResolver,
+		connPool:           connectionPool,
+		authenticator:      buildOptions.Authenticator,
+		closeAuthenticator: buildOptions.CloseAuthenticator,
 	}, nil
 }
 
@@ -142,7 +143,11 @@ func (sdk *SDK) GetConnection(ctx context.Context, method protoreflect.FullName,
 
 // Shutdown gracefully terminates the SDK by closing all active gRPC connections in the connection pool.
 func (sdk *SDK) Shutdown(ctx context.Context) error {
-	return sdk.connPool.Shutdown(ctx)
+	err := sdk.connPool.Shutdown(ctx)
+	if sdk.closeAuthenticator != nil {
+		return errors.Join(err, sdk.closeAuthenticator(ctx))
+	}
+	return err
 }
 
 // userAgent returns the User-Agent string that includes the SDK name and its version, read from the build info.
@@ -159,23 +164,20 @@ func userAgent() string {
 	return fmt.Sprintf("%s/%s", cloudUserAgent, version)
 }
 
-// defaultAuthenticator initializes an Authenticator using provided credentials and an endpoint resolver in the given context.
-func defaultAuthenticator(ctx context.Context, logger *zap.Logger, creds credentials.Credentials, resolver endpoints.EndpointsResolver) (authentication.Authenticator, error) {
-	authEndpoint, err := resolver.Endpoint(ctx, IamTokenCreateEndpoint)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get auth endpoint: %w", err)
-	}
-
-	authernticator, err := authentication.NewAuthenticatorFromEndpoint(logger, creds, authEndpoint)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create authenticator: %w", err)
-	}
-	return authernticator, nil
+// DiscoverEndpoints loads the public service catalog for reuse across SDK instances.
+// Pass the result to options.WithEndpointsResolver. Each SDK retains its own
+// credentials and connection pool. An empty address selects the default endpoint.
+func DiscoverEndpoints(ctx context.Context, discoveryEndpoint string, tlsConfig *tls.Config) (endpoints.EndpointsResolver, error) {
+	return discoverEndpoints(ctx, discoveryEndpoint, grpc.WithTransportCredentials(grpccreds.NewTLS(tlsConfig)))
 }
 
-func buildEndpointsResolver(ctx context.Context, discoveryEndpoint string, tlsConfig *tls.Config) (endpoints.EndpointsResolver, error) {
+func discoverEndpoints(ctx context.Context, discoveryEndpoint string, transportOptions ...grpc.DialOption) (endpoints.EndpointsResolver, error) {
+	if discoveryEndpoint == "" {
+		discoveryEndpoint = options.DefaultOptions().DiscoveryEndpoint
+	}
+
 	// Discovery runs before the SDK connection pool exists.
-	conn, err := grpc.NewClient(discoveryEndpoint, grpc.WithTransportCredentials(grpccreds.NewTLS(tlsConfig)))
+	conn, err := grpc.NewClient(discoveryEndpoint, transportOptions...)
 	if err != nil {
 		return nil, fmt.Errorf("create discovery client: %w", err)
 	}
@@ -191,23 +193,49 @@ func buildEndpointsResolver(ctx context.Context, discoveryEndpoint string, tlsCo
 	if err != nil {
 		return nil, fmt.Errorf("failed to list endpoints: %w", err)
 	}
-
-	// Map endpoint IDs to addresses
-	endpointMap := make(map[string]string, len(resp.Endpoints))
+	addresses := make(map[string]string, len(resp.Endpoints)+1)
 	for _, ep := range resp.Endpoints {
-		endpointMap[ep.Id] = ep.Address
+		addresses[ep.GetId()] = ep.GetAddress()
 	}
+	addresses["endpoint"] = discoveryEndpoint
+	return NewServiceEndpointsResolver(addresses), nil
+}
 
-	// Build resolver from dynamic endpoints
-	p2e := make(endpoints.PrefixToEndpoint, len(endpointssdk.DynamicEndpoints))
+// NewServiceEndpointsResolver builds a public resolver from service IDs and
+// addresses, for example {"compute":"compute.example.com:443"}. It requires
+// no discovery RPC and does not fall back to another environment.
+func NewServiceEndpointsResolver(addresses map[string]string) *endpoints.PrefixEndpointsResolver {
+	p2e := make(endpoints.PrefixToEndpoint)
 	for prefix, id := range endpointssdk.DynamicEndpoints {
-		if addr, ok := endpointMap[id]; ok {
+		if addr := addresses[id]; addr != "" {
 			p2e[prefix] = endpoints.NewEndpointParams(addr)
 		}
 	}
-	p2e["yandex.cloud.endpoint"] = endpoints.NewEndpointParams(discoveryEndpoint)
+	if addr := addresses["endpoint"]; addr != "" {
+		p2e["yandex.cloud.endpoint"] = endpoints.NewEndpointParams(addr)
+	}
+	return endpoints.NewPrefixEndpointsResolver(p2e)
+}
 
-	return endpoints.NewPrefixEndpointsResolver(p2e), nil
+// KnownServices returns the sorted public service IDs covered by the prefix
+// resolver. Arbitrary custom resolvers cannot be enumerated and return nil.
+func (sdk *SDK) KnownServices() []string {
+	resolver, ok := sdk.endpointResolver.(*endpoints.PrefixEndpointsResolver)
+	if !ok {
+		return nil
+	}
+	prefixes := resolver.PrefixToEndpoint()
+	var ids []string
+	for prefix, id := range endpointssdk.DynamicEndpoints {
+		if ep := prefixes.Get(prefix); ep != nil && ep.Addr != "" {
+			ids = append(ids, id)
+		}
+	}
+	if ep := prefixes.Get("yandex.cloud.endpoint"); ep != nil && ep.Addr != "" {
+		ids = append(ids, "endpoint")
+	}
+	slices.Sort(ids)
+	return slices.Compact(ids)
 }
 
 func (sdk *SDK) CreateIAMToken(ctx context.Context) (authentication.IamToken, error) {
@@ -218,24 +246,22 @@ func (sdk *SDK) GetEndpoint(method protoreflect.FullName) (*endpoints.Endpoint, 
 	return sdk.endpointResolver.Endpoint(sdk.ctx, method)
 }
 
-func (sdk *SDK) WithEndpoints(endpoints *endpoints.PrefixEndpointsResolver) *SDK {
-	return &SDK{
-		ctx:              sdk.ctx,
-		conn:             transport.NewConnector(endpoints, sdk.connPool),
-		endpointResolver: endpoints,
-		connPool:         sdk.connPool,
-		authenticator:    sdk.authenticator,
-	}
+func (sdk *SDK) WithEndpoints(resolver *endpoints.PrefixEndpointsResolver) *SDK {
+	return sdk.WithEndpointsResolver(resolver)
 }
 
-func (sdk *SDK) WithEnpointsResolver(endpointsResolver endpoints.EndpointsResolver) *SDK {
-	return &SDK{
-		ctx:              sdk.ctx,
-		conn:             transport.NewConnector(endpointsResolver, sdk.connPool),
-		endpointResolver: endpointsResolver,
-		connPool:         sdk.connPool,
-		authenticator:    sdk.authenticator,
-	}
+// WithEndpointsResolver returns a view with the supplied resolver and shared
+// connection pools. Shutting down any view shuts down all of them.
+func (sdk *SDK) WithEndpointsResolver(resolver endpoints.EndpointsResolver) *SDK {
+	view := *sdk
+	view.conn = transport.NewConnector(resolver, sdk.connPool)
+	view.endpointResolver = resolver
+	return &view
+}
+
+// Deprecated: use WithEndpointsResolver.
+func (sdk *SDK) WithEnpointsResolver(resolver endpoints.EndpointsResolver) *SDK {
+	return sdk.WithEndpointsResolver(resolver)
 }
 
 // WithEndpoint returns a new SDK that overrides a single endpoint by proto prefix,
@@ -250,13 +276,5 @@ func (sdk *SDK) WithEndpoint(prefix protoreflect.FullName, params *endpoints.End
 	} else {
 		merged = override
 	}
-	resolver := endpoints.NewPrefixEndpointsResolver(merged)
-
-	return &SDK{
-		ctx:              sdk.ctx,
-		conn:             transport.NewConnector(resolver, sdk.connPool),
-		endpointResolver: resolver,
-		connPool:         sdk.connPool,
-		authenticator:    sdk.authenticator,
-	}
+	return sdk.WithEndpoints(endpoints.NewPrefixEndpointsResolver(merged))
 }

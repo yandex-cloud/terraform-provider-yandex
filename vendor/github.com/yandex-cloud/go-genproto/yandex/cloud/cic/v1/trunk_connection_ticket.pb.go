@@ -231,8 +231,14 @@ type TrunkConnectionTicketSpec struct {
 	Labels map[string]string `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Deletion protection flag for the future TrunkConnection.
 	DeletionProtection bool `protobuf:"varint,7,opt,name=deletion_protection,json=deletionProtection,proto3" json:"deletion_protection,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Types that are valid to be assigned to Joint:
+	//
+	//	*TrunkConnectionTicketSpec_SinglePortDirectJoint_
+	//	*TrunkConnectionTicketSpec_LagDirectJoint_
+	//	*TrunkConnectionTicketSpec_PartnerJoint_
+	Joint         isTrunkConnectionTicketSpec_Joint `protobuf_oneof:"joint"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TrunkConnectionTicketSpec) Reset() {
@@ -313,6 +319,65 @@ func (x *TrunkConnectionTicketSpec) GetDeletionProtection() bool {
 	}
 	return false
 }
+
+func (x *TrunkConnectionTicketSpec) GetJoint() isTrunkConnectionTicketSpec_Joint {
+	if x != nil {
+		return x.Joint
+	}
+	return nil
+}
+
+func (x *TrunkConnectionTicketSpec) GetSinglePortDirectJoint() *TrunkConnectionTicketSpec_SinglePortDirectJoint {
+	if x != nil {
+		if x, ok := x.Joint.(*TrunkConnectionTicketSpec_SinglePortDirectJoint_); ok {
+			return x.SinglePortDirectJoint
+		}
+	}
+	return nil
+}
+
+func (x *TrunkConnectionTicketSpec) GetLagDirectJoint() *TrunkConnectionTicketSpec_LagDirectJoint {
+	if x != nil {
+		if x, ok := x.Joint.(*TrunkConnectionTicketSpec_LagDirectJoint_); ok {
+			return x.LagDirectJoint
+		}
+	}
+	return nil
+}
+
+func (x *TrunkConnectionTicketSpec) GetPartnerJoint() *TrunkConnectionTicketSpec_PartnerJoint {
+	if x != nil {
+		if x, ok := x.Joint.(*TrunkConnectionTicketSpec_PartnerJoint_); ok {
+			return x.PartnerJoint
+		}
+	}
+	return nil
+}
+
+type isTrunkConnectionTicketSpec_Joint interface {
+	isTrunkConnectionTicketSpec_Joint()
+}
+
+type TrunkConnectionTicketSpec_SinglePortDirectJoint_ struct {
+	// Single-port joint config.
+	SinglePortDirectJoint *TrunkConnectionTicketSpec_SinglePortDirectJoint `protobuf:"bytes,10,opt,name=single_port_direct_joint,json=singlePortDirectJoint,proto3,oneof"`
+}
+
+type TrunkConnectionTicketSpec_LagDirectJoint_ struct {
+	// LAG joint config.
+	LagDirectJoint *TrunkConnectionTicketSpec_LagDirectJoint `protobuf:"bytes,11,opt,name=lag_direct_joint,json=lagDirectJoint,proto3,oneof"`
+}
+
+type TrunkConnectionTicketSpec_PartnerJoint_ struct {
+	// Partner-managed joint config.
+	PartnerJoint *TrunkConnectionTicketSpec_PartnerJoint `protobuf:"bytes,12,opt,name=partner_joint,json=partnerJoint,proto3,oneof"`
+}
+
+func (*TrunkConnectionTicketSpec_SinglePortDirectJoint_) isTrunkConnectionTicketSpec_Joint() {}
+
+func (*TrunkConnectionTicketSpec_LagDirectJoint_) isTrunkConnectionTicketSpec_Joint() {}
+
+func (*TrunkConnectionTicketSpec_PartnerJoint_) isTrunkConnectionTicketSpec_Joint() {}
 
 type TrunkConnectionTicketSpec_SinglePortDirectJoint struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -485,7 +550,8 @@ const file_yandex_cloud_cic_v1_trunk_connection_ticket_proto_rawDesc = "" +
 	"\x0fSTATUS_APPROVED\x10\x02\x12\x13\n" +
 	"\x0fSTATUS_REJECTED\x10\x03\x12\x12\n" +
 	"\x0eSTATUS_REVOKED\x10\x04\x12\x12\n" +
-	"\x0eSTATUS_EXPIRED\x10\x05J\x04\b\x04\x10\x06\"\x91\b\n" +
+	"\x0eSTATUS_EXPIRED\x10\x05J\x04\b\x04\x10\x06\"\xf0\n" +
+	"\n" +
 	"\x19TrunkConnectionTicketSpec\x12A\n" +
 	"\x04name\x18\x01 \x01(\tB-\xf2\xc71)[a-zA-Z]([-_a-zA-Z0-9]{0,61}[a-zA-Z0-9])?R\x04name\x12+\n" +
 	"\vdescription\x18\x02 \x01(\tB\t\x8a\xc81\x05<=256R\vdescription\x12O\n" +
@@ -494,7 +560,11 @@ const file_yandex_cloud_cic_v1_trunk_connection_ticket_proto_rawDesc = "" +
 	"\fuser_message\x18\x05 \x01(\tB\n" +
 	"\x8a\xc81\x06<=2000R\vuserMessage\x12\x8f\x01\n" +
 	"\x06labels\x18\x06 \x03(\v2:.yandex.cloud.cic.v1.TrunkConnectionTicketSpec.LabelsEntryB;\xf2\xc71\v[-_0-9a-z]*\x82\xc81\x04<=64\x8a\xc81\x04<=63\xb2\xc81\x18\x12\x10[a-z][-_0-9a-z]*\x1a\x041-63R\x06labels\x12/\n" +
-	"\x13deletion_protection\x18\a \x01(\bR\x12deletionProtection\x1au\n" +
+	"\x13deletion_protection\x18\a \x01(\bR\x12deletionProtection\x12\x7f\n" +
+	"\x18single_port_direct_joint\x18\n" +
+	" \x01(\v2D.yandex.cloud.cic.v1.TrunkConnectionTicketSpec.SinglePortDirectJointH\x00R\x15singlePortDirectJoint\x12i\n" +
+	"\x10lag_direct_joint\x18\v \x01(\v2=.yandex.cloud.cic.v1.TrunkConnectionTicketSpec.LagDirectJointH\x00R\x0elagDirectJoint\x12b\n" +
+	"\rpartner_joint\x18\f \x01(\v2;.yandex.cloud.cic.v1.TrunkConnectionTicketSpec.PartnerJointH\x00R\fpartnerJoint\x1au\n" +
 	"\x15SinglePortDirectJoint\x12\\\n" +
 	"\x10transceiver_type\x18\x01 \x01(\x0e2+.yandex.cloud.cic.v1.common.TransceiverTypeB\x04\xe8\xc71\x01R\x0ftransceiverType\x1a\xe6\x01\n" +
 	"\x0eLagDirectJoint\x12\\\n" +
@@ -505,7 +575,9 @@ const file_yandex_cloud_cic_v1_trunk_connection_ticket_proto_rawDesc = "" +
 	"partner_id\x18\x01 \x01(\v2\x1c.google.protobuf.StringValueB\x04\xe8\xc71\x01R\tpartnerId\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01BV\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\a\n" +
+	"\x05jointJ\x04\b\b\x10\n" +
+	"BV\n" +
 	"\x17yandex.cloud.api.cic.v1Z;github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1;cicb\x06proto3"
 
 var (
@@ -545,15 +617,18 @@ var file_yandex_cloud_cic_v1_trunk_connection_ticket_proto_depIdxs = []int32{
 	8,  // 5: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.capacity:type_name -> yandex.cloud.cic.v1.TrunkConnection.Capacity
 	9,  // 6: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.point_of_presence_id:type_name -> google.protobuf.StringValue
 	6,  // 7: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.labels:type_name -> yandex.cloud.cic.v1.TrunkConnectionTicketSpec.LabelsEntry
-	10, // 8: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.SinglePortDirectJoint.transceiver_type:type_name -> yandex.cloud.cic.v1.common.TransceiverType
-	10, // 9: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.LagDirectJoint.transceiver_type:type_name -> yandex.cloud.cic.v1.common.TransceiverType
-	11, // 10: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.LagDirectJoint.lag_allocation_settings:type_name -> yandex.cloud.cic.v1.common.LagAllocationSettingsRequest
-	9,  // 11: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.PartnerJoint.partner_id:type_name -> google.protobuf.StringValue
-	12, // [12:12] is the sub-list for method output_type
-	12, // [12:12] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	3,  // 8: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.single_port_direct_joint:type_name -> yandex.cloud.cic.v1.TrunkConnectionTicketSpec.SinglePortDirectJoint
+	4,  // 9: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.lag_direct_joint:type_name -> yandex.cloud.cic.v1.TrunkConnectionTicketSpec.LagDirectJoint
+	5,  // 10: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.partner_joint:type_name -> yandex.cloud.cic.v1.TrunkConnectionTicketSpec.PartnerJoint
+	10, // 11: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.SinglePortDirectJoint.transceiver_type:type_name -> yandex.cloud.cic.v1.common.TransceiverType
+	10, // 12: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.LagDirectJoint.transceiver_type:type_name -> yandex.cloud.cic.v1.common.TransceiverType
+	11, // 13: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.LagDirectJoint.lag_allocation_settings:type_name -> yandex.cloud.cic.v1.common.LagAllocationSettingsRequest
+	9,  // 14: yandex.cloud.cic.v1.TrunkConnectionTicketSpec.PartnerJoint.partner_id:type_name -> google.protobuf.StringValue
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_cic_v1_trunk_connection_ticket_proto_init() }
@@ -562,6 +637,11 @@ func file_yandex_cloud_cic_v1_trunk_connection_ticket_proto_init() {
 		return
 	}
 	file_yandex_cloud_cic_v1_trunk_connection_proto_init()
+	file_yandex_cloud_cic_v1_trunk_connection_ticket_proto_msgTypes[1].OneofWrappers = []any{
+		(*TrunkConnectionTicketSpec_SinglePortDirectJoint_)(nil),
+		(*TrunkConnectionTicketSpec_LagDirectJoint_)(nil),
+		(*TrunkConnectionTicketSpec_PartnerJoint_)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

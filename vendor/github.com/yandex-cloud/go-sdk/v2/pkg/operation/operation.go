@@ -17,6 +17,7 @@ var _ AbstractOperation = (*Operation)(nil)
 type Operation struct {
 	proto          YCOperation
 	concretization *Concretization
+	untyped        bool
 
 	metadata      proto.Message
 	response      proto.Message
@@ -43,34 +44,33 @@ type PollIntervalFunc func(attempt int) time.Duration
 // NewOperation creates a new Operation instance based on the provided YCOperation and Concretization parameters.
 // Returns an Operation instance and an error if the metadata type does not match or other issues arise.
 func NewOperation(pb YCOperation, concretization *Concretization) (*Operation, error) {
+	return newOperation(pb, concretization, false)
+}
+
+func newOperation(pb YCOperation, concretization *Concretization, untyped bool) (*Operation, error) {
 	var data proto.Message
-	var err error
-
-	if pb.GetMetadata() != nil {
-		data, err = pb.GetMetadata().UnmarshalNew()
-
+	if metadata := pb.GetMetadata(); metadata != nil {
+		var err error
+		data, err = decodePayload(metadata, untyped)
 		if err != nil {
 			return nil, err
 		}
-
-	}
-
-	if pb.GetMetadata() != nil && reflect.TypeOf(data) != reflect.TypeOf(concretization.MetadataType) {
-		return nil, fmt.Errorf("expected operation metadata to be '%s', but got '%s'",
-			proto.MessageName(concretization.MetadataType),
-			proto.MessageName(data),
-		)
+		if !untyped && reflect.TypeOf(data) != reflect.TypeOf(concretization.MetadataType) {
+			return nil, fmt.Errorf("expected operation metadata to be '%s', but got '%s'",
+				proto.MessageName(concretization.MetadataType), proto.MessageName(data))
+		}
 	}
 
 	op := &Operation{
 		proto:          pb,
 		concretization: concretization,
+		untyped:        untyped,
 		metadata:       data,
 		response:       nil,
 		responseError:  nil,
 	}
 
-	if op.Done() {
+	if op.Done() && Error(pb) == nil {
 		resp, err := op.parseResponse()
 		if err != nil {
 			return nil, err
@@ -126,7 +126,7 @@ func (o *Operation) PollOnce(ctx context.Context, opts ...grpc.CallOption) error
 		return err
 	}
 
-	next, err := NewOperation(pb, o.concretization)
+	next, err := newOperation(pb, o.concretization, o.untyped)
 	if err != nil {
 		return err
 	}
@@ -152,34 +152,23 @@ func (o *Operation) WaitInterval(
 	pollInterval PollIntervalFunc,
 	opts ...grpc.CallOption,
 ) (proto.Message, error) {
-	if o.Done() {
-		if o.responseError != nil {
-			return nil, o.responseError
+	if !o.Done() {
+		pb, err := PollUntilDone(ctx, o.ID(), o.concretization.Poll, pollInterval, opts...)
+		if err != nil {
+			return nil, err
 		}
-
-		if err := Error(o.proto); err != nil {
-			return nil, fmt.Errorf("operation (id=%s) failed: %w", o.ID(), err)
+		next, err := newOperation(pb, o.concretization, o.untyped)
+		if err != nil {
+			return nil, err
 		}
-
-		return o.response, nil
+		*o = *next
 	}
-
-	op, err := waitInterval(ctx, o.proto.GetId(), o.concretization.Poll, pollInterval, opts...)
-	if err != nil {
-		return nil, err
+	if err := Error(o.proto); err != nil {
+		return nil, fmt.Errorf("operation (id=%s) failed: %w", o.ID(), err)
 	}
-
-	next, err := NewOperation(op, o.concretization)
-	if err != nil {
-		return nil, err
-	}
-
-	*o = *next
-
 	if o.responseError != nil {
 		return nil, o.responseError
 	}
-
 	return o.response, nil
 }
 
@@ -225,13 +214,17 @@ func (o *Operation) parseResponse() (proto.Message, error) {
 		return nil, nil
 	}
 
-	return raw.UnmarshalNew()
+	return decodePayload(raw, o.untyped)
 }
 
 // fillResponse sets the operation's response and validates its type against the expected ResponseType.
 // Returns an error if the provided response type does not match the expected type.
 // If the expected ResponseType is *emptypb.Empty, it initializes the response as such.
 func (o *Operation) fillResponse(response proto.Message) error {
+	if o.untyped {
+		o.response = response
+		return nil
+	}
 	if reflect.TypeOf(o.concretization.ResponseType) == reflect.TypeOf((*emptypb.Empty)(nil)) {
 		response = &emptypb.Empty{}
 	} else if reflect.TypeOf(response) != reflect.TypeOf(o.concretization.ResponseType) {

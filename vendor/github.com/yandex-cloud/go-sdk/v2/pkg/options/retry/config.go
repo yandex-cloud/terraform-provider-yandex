@@ -74,7 +74,7 @@ func parseThrottlingMode(v string) ThrottlingMode {
 }
 
 func DefaultRetryConfig() *RetryConfig {
-	return &RetryConfig{}
+	return defaultRetryConfig()
 }
 
 func DefaultNameConfig() nameConfig {
@@ -89,56 +89,53 @@ func NewNameConfig(service, method string) nameConfig {
 }
 
 func WithDefaultRetryConfig() RetryOption {
-	return func(c *RetryConfig) { // nolint:staticcheck,ineffassign
-		c = defaultRetryConfig() // nolint:ineffassign,staticcheck
+	return func(c *RetryConfig) {
+		if c != nil {
+			*c = *defaultRetryConfig()
+		}
 	}
+}
+
+func configure(change func(*RetryConfig)) RetryOption {
+	return func(c *RetryConfig) {
+		if c == nil {
+			return
+		}
+		if c.mc == nil {
+			*c = *defaultRetryConfig()
+		}
+		change(c)
+	}
+}
+
+func (c *RetryConfig) policy(name nameConfig) *retryPolicy {
+	if _, ok := c.mc[name]; !ok {
+		c.mc[name] = defaultMethodConfig()
+		c.mc[name].NameConfig = []nameConfig{name}
+	}
+	return &c.mc[name].RetryPolicy
 }
 
 func WithRetries(nm nameConfig, n int) RetryOption {
-	return func(c *RetryConfig) {
-		if c == nil {
-			c = defaultRetryConfig()
-		}
-
-		if _, ok := c.mc[nm]; !ok {
-			c.mc[nm] = defaultMethodConfig()
-			c.mc[nm].NameConfig = []nameConfig{nm}
-		}
-
-		c.mc[nm].RetryPolicy.MaxAttempts = n
-	}
+	return configure(func(c *RetryConfig) {
+		c.policy(nm).MaxAttempts = n
+	})
 }
 
 func WithRetryableStatusCodes(nm nameConfig, codes ...codes.Code) RetryOption {
-	return func(c *RetryConfig) {
-		if c == nil {
-			c = defaultRetryConfig()
-		}
-
+	return configure(func(c *RetryConfig) {
 		names := make([]string, len(codes))
 		for i, code := range codes {
 			names[i] = canonicalString(code)
 		}
-
-		if _, ok := c.mc[nm]; !ok {
-			c.mc[nm] = defaultMethodConfig()
-			c.mc[nm].NameConfig = []nameConfig{nm}
-		}
-
-		c.mc[nm].RetryPolicy.RetryableStatusCodes = names
-	}
+		c.policy(nm).RetryableStatusCodes = names
+	})
 }
 
 func WithThrottlingMode(mode ThrottlingMode) RetryOption {
-	return func(c *RetryConfig) {
-		if c == nil {
-			c = defaultRetryConfig()
-		}
-
-		tm := parseThrottlingMode(string(mode))
-
-		c.retryThrottling = defaultRetryThrottling(tm)
-	}
+	return configure(func(c *RetryConfig) {
+		c.retryThrottling = defaultRetryThrottling(parseThrottlingMode(string(mode)))
+	})
 }
 
 func canonicalString(c codes.Code) string {

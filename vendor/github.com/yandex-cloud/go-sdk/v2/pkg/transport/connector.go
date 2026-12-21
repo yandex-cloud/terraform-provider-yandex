@@ -43,22 +43,25 @@ func (c *ConnectorImpl) GetConnection(ctx context.Context, method protoreflect.F
 
 // SingleConnector provides a gRPC connection handler using a single predefined endpoint resolver.
 type SingleConnector struct {
-	endpointsResolver endpoints.EndpointsResolver
+	ep   *endpoints.Endpoint
+	pool *transportgrpc.ConnPool
 }
 
-// NewSingleConnector creates a SingleConnector that utilizes a single gRPC endpoint with the specified address and options.
-func NewSingleConnector(add string, opts ...grpc.DialOption) *SingleConnector {
+// NewSingleConnector reuses one gRPC connection to the specified address.
+// Call Shutdown when the connector is no longer needed.
+func NewSingleConnector(addr string, opts ...grpc.DialOption) *SingleConnector {
 	return &SingleConnector{
-		endpointsResolver: endpoints.NewSingleEndpointResolver(add, opts...),
+		ep:   &endpoints.Endpoint{Addr: addr, DialOptions: opts},
+		pool: transportgrpc.NewConnPool(nil),
 	}
 }
 
 // GetConnection retrieves a gRPC client connection for the specified method and options, resolving the appropriate endpoint.
 func (s *SingleConnector) GetConnection(ctx context.Context, method protoreflect.FullName, opts ...grpc.CallOption) (grpc.ClientConnInterface, error) {
-	ep, err := s.endpointsResolver.Endpoint(ctx, method, opts...)
-	if err != nil {
-		return nil, err
-	}
+	return s.pool.GetConn(ctx, s.ep)
+}
 
-	return grpc.NewClient(ep.Addr, ep.DialOptions...)
+// Shutdown closes the connection shared by all requests to this endpoint.
+func (s *SingleConnector) Shutdown(ctx context.Context) error {
+	return s.pool.Shutdown(ctx)
 }

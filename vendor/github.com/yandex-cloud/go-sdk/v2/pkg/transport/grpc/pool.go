@@ -78,11 +78,7 @@ func (cc *ConnPool) makeDial(ep *endpoints.Endpoint) (*grpc.ClientConn, error) {
 		return conn, err
 	}
 
-	opts := make([]grpc.DialOption, 0, len(cc.dialOptions)+len(ep.DialOptions))
-	opts = append(opts, cc.dialOptions...)
-	opts = append(opts, ep.DialOptions...)
-
-	conn, err := grpc.NewClient(ep.Addr, opts...)
+	conn, err := grpc.NewClient(ep.Addr, ep.ClientOptions(cc.dialOptions...)...)
 	if err != nil {
 		if cc.ctx.Err() != nil {
 			return nil, pkgerrors.ErrConnContextClosed
@@ -91,17 +87,24 @@ func (cc *ConnPool) makeDial(ep *endpoints.Endpoint) (*grpc.ClientConn, error) {
 		return nil, &pkgerrors.DialError{Err: err, Addr: ep.Addr}
 	}
 
-	cc.mu.Lock()
-	defer cc.mu.Unlock()
+	return cc.registerConn(ep, conn)
+}
 
+// Another dial or Shutdown can finish while grpc.NewClient is running.
+func (cc *ConnPool) registerConn(ep *endpoints.Endpoint, conn *grpc.ClientConn) (*grpc.ClientConn, error) {
+	cc.mu.RLock()
 	if cc.closed {
+		cc.mu.RUnlock()
 		_ = conn.Close()
-		return nil, nil
+		return nil, pkgerrors.ErrConnContextClosed
 	}
+	actual, loaded := cc.conns.LoadOrStore(ep, conn)
+	cc.mu.RUnlock()
 
-	cc.conns.Store(ep, conn)
-
-	return conn, nil
+	if loaded {
+		_ = conn.Close()
+	}
+	return actual.(*grpc.ClientConn), nil
 }
 
 // pooledConn retrieves a gRPC client connection from the pool for the given endpoint if available, else returns nil.

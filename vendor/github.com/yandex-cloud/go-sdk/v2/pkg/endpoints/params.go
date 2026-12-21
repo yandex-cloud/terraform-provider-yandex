@@ -44,7 +44,7 @@ func (ep *EndpointParams) Build() *Endpoint {
 	// Use default TLS credentials if none provided.
 	if creds == nil {
 		// grpc.DialOption for TLS using the default system roots.
-		creds = grpc.WithTransportCredentials(credentials.NewTLS(&tls.Config{}))
+		creds = defaultTLS{grpc.WithTransportCredentials(credentials.NewTLS(&tls.Config{}))}
 	}
 	// Prepend the transport credentials.
 	dialOptions = append([]grpc.DialOption{creds}, dialOptions...)

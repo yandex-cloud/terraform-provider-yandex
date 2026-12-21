@@ -19,3 +19,6 @@ type DialError struct {
 func (d *DialError) Error() string {
 	return fmt.Sprintf("error dialing to endpoint '%s': %s", d.Addr, d.Err.Error())
 }
+
+// Unwrap makes the connection failure available to errors.Is and errors.As.
+func (d *DialError) Unwrap() error { return d.Err }

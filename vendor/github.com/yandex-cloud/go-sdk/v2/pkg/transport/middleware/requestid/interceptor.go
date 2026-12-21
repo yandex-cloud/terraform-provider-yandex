@@ -112,6 +112,10 @@ func (e *ErrorWithRequestIDs) Unwrap() error {
 // RequestIDsFromError extracts RequestIDs from an error if it contains request-related context. Returns ok as true if successful.
 // Returns a copy of RequestIDs to prevent mutation of the error's internal state.
 func RequestIDsFromError(err error) (*RequestIDs, bool) {
+	if legacy, ok := err.(*legacyRequestError); ok {
+		ids := legacy.ids
+		return &ids, true
+	}
 	if withID, ok := err.(*ErrorWithRequestIDs); ok {
 		ids := withID.IDs
 		return &ids, true

@@ -28,6 +28,7 @@ var DynamicEndpoints = map[protoreflect.FullName]string{
 	protoreflect.FullName("yandex.cloud.backup.v1"):                                                     "backup",
 	protoreflect.FullName("yandex.cloud.baremetal.v1alpha"):                                             "baremetal",
 	protoreflect.FullName("yandex.cloud.baremetal.v2"):                                                  "baremetal",
+	protoreflect.FullName("yandex.cloud.billing.configuration_manager.v1"):                              "billing",
 	protoreflect.FullName("yandex.cloud.billing.usage_records.v1"):                                      "billing",
 	protoreflect.FullName("yandex.cloud.billing.v1"):                                                    "billing",
 	protoreflect.FullName("yandex.cloud.cdn.v1"):                                                        "cdn",

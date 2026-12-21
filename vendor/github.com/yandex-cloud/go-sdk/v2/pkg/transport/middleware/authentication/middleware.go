@@ -161,6 +161,9 @@ func (c *IamTokenMiddleware) GetIAMToken(ctx context.Context, originalSubject bo
 
 	token, err = c.updateTokenSingleFlight(ctx, subject, state)
 	if err != nil {
+		if ctx.Err() != nil {
+			return "", status.FromContextError(ctx.Err()).Err()
+		}
 		st, ok := status.FromError(err)
 		if ok && st.Code() == codes.Unauthenticated {
 			c.logger.Error("Authentication failed", zap.Error(err))
@@ -178,17 +181,26 @@ func (c *IamTokenMiddleware) GetIAMToken(ctx context.Context, originalSubject bo
 // It attempts to update the IAM token and returns the updated token string or an error if the operation fails.
 func (c *IamTokenMiddleware) updateTokenSingleFlight(ctx context.Context, subject authSubject, state iamTokenState) (string, error) {
 	c.logger.Debug("Starting token update with singleflight")
-	rawResult, err, _ := c.singleFlight.Do(subject.hash(), func() (interface{}, error) {
-		token, err := c.updateToken(ctx, subject, state.version)
-		return token, err
-	})
-	if err != nil {
-		c.logger.Error("Token update failed in singleflight", zap.Error(err))
+	if err := ctx.Err(); err != nil {
 		return "", err
 	}
 
-	c.logger.Debug("Token update completed successfully")
-	return rawResult.(string), nil
+	result := c.singleFlight.DoChan(subject.flightKey(), func() (any, error) {
+		// The first caller can leave while other calls still need this token.
+		refreshCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+		defer cancel()
+		return c.updateToken(refreshCtx, subject, state.version)
+	})
+
+	select {
+	case <-ctx.Done():
+		return "", ctx.Err()
+	case res := <-result:
+		if res.Err != nil {
+			return "", res.Err
+		}
+		return res.Val.(string), nil
+	}
 }
 
 // updateToken generates or updates an IAM token for the provided subject if the current version matches the stored version.
@@ -243,10 +255,6 @@ func needAuth(method string) bool {
 
 // needOriginalSubject determines whether the original subject is required for the specified gRPC method.
 func needOriginalSubject(method string) bool {
-	switch {
-	case strings.HasSuffix(method, "iam.v1.IamTokenService/CreateForServiceAccount"):
-		return false
-	default:
-		return true
-	}
+	return method == "/yandex.cloud.iam.v1.IamTokenService/CreateForServiceAccount" ||
+		method == "/yandex.cloud.priv.iam.v1.IamTokenService/CreateForServiceAccount"
 }

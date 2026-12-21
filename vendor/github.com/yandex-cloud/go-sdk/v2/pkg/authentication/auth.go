@@ -29,6 +29,31 @@ type AuthenticatorImpl struct {
 	creds          credentials.Credentials
 	iamTokenClient iamsdk.IamTokenClient
 	logger         *zap.Logger
+	connector      *transport.SingleConnector
+}
+
+// A pre-issued token can be read locally. Exchange and impersonation require IAM.
+func newIAMConnector(logger *zap.Logger, creds credentials.Credentials, endpoint *endpoints.Endpoint) (*transport.SingleConnector, error) {
+	if endpoint == nil {
+		_, exchange := creds.(credentials.ExchangeableCredentials)
+		if _, ok := creds.(credentials.NonExchangeableCredentials); !ok || exchange {
+			return nil, fmt.Errorf("token exchange requires an IAM endpoint")
+		}
+		return nil, nil
+	}
+	opts := append([]grpc.DialOption(nil), endpoint.DialOptions...)
+	opts = append(opts, grpc.WithChainUnaryInterceptor(requestid.Interceptor(), grpcdebug.UnaryClientInterceptor(logger)))
+	return transport.NewSingleConnector(endpoint.Addr, opts...), nil
+}
+
+// Replace any incoming caller authorization instead of sending two identities to IAM.
+func withOriginalToken(ctx context.Context, token IamToken) context.Context {
+	md, _ := metadata.FromOutgoingContext(ctx)
+	if md == nil {
+		md = metadata.MD{}
+	}
+	md.Set("authorization", "Bearer "+token.GetIamToken())
+	return metadata.NewOutgoingContext(ctx, md)
 }
 
 // NewAuthenticatorFromEndpoint creates a new AuthenticatorImpl using provided credentials and endpoint configuration.
@@ -37,12 +62,24 @@ type AuthenticatorImpl struct {
 // x-server-trace-id all the way up to error reporting, and the grpcdebug interceptor so the call is
 // logged when the supplied logger is at Debug level (i.e. when --debug is on).
 func NewAuthenticatorFromEndpoint(logger *zap.Logger, creds credentials.Credentials, endpoint *endpoints.Endpoint) (*AuthenticatorImpl, error) {
-	dialOpts := append([]grpc.DialOption{}, endpoint.DialOptions...)
-	dialOpts = append(dialOpts, grpc.WithChainUnaryInterceptor(
-		requestid.Interceptor(),
-		grpcdebug.UnaryClientInterceptor(logger),
-	))
-	return NewAuthenticator(logger, creds, iamsdk.NewIamTokenClient(transport.NewSingleConnector(endpoint.Addr, dialOpts...))), nil
+	conn, err := newIAMConnector(logger, creds, endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if conn == nil {
+		return NewAuthenticator(logger, creds, nil), nil
+	}
+	auth := NewAuthenticator(logger, creds, iamsdk.NewIamTokenClient(conn))
+	auth.connector = conn
+	return auth, nil
+}
+
+// Shutdown releases only the connection created by NewAuthenticatorFromEndpoint.
+func (a *AuthenticatorImpl) Shutdown(ctx context.Context) error {
+	if a.connector == nil {
+		return nil
+	}
+	return a.connector.Shutdown(ctx)
 }
 
 // NewAuthenticator creates and returns a new instance of AuthenticatorImpl using the provided credentials and IamTokenClient.
@@ -113,6 +150,9 @@ func (a *AuthenticatorImpl) createTokenFromNonExchangeable(ctx context.Context, 
 
 // CreateIAMTokenForServiceAccount generates a new IAM token for the provided service account ID using the IAM token client.
 func (a *AuthenticatorImpl) CreateIAMTokenForServiceAccount(ctx context.Context, serviceAccountID string) (IamToken, error) {
+	if a.iamTokenClient == nil {
+		return nil, &errors.AuthError{Err: fmt.Errorf("service account impersonation requires an IAM endpoint")}
+	}
 	a.logger.Debug("Creating IAM token for service account", zap.String("serviceAccountID", serviceAccountID))
 	token, err := a.CreateIAMToken(ctx)
 	if err != nil {
@@ -120,7 +160,7 @@ func (a *AuthenticatorImpl) CreateIAMTokenForServiceAccount(ctx context.Context,
 		return nil, &errors.AuthError{Err: err}
 	}
 	a.logger.Debug("Successfully created IAM token")
-	authctx := metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer "+token.GetIamToken())
+	authctx := withOriginalToken(ctx, token)
 	tokenResp, err := a.iamTokenClient.CreateForServiceAccount(authctx,
 		&iampb.CreateIamTokenForServiceAccountRequest{
 			ServiceAccountId: serviceAccountID,

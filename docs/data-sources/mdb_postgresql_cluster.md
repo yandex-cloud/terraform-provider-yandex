@@ -37,7 +37,7 @@ output "fqdn" {
   - `backup_window_start` . 
     - `hours` . 
     - `minutes` . 
-  - `client_tls_mode` (*Read-Only*) (String). TLS mode for client connections returned by the API. CLIENT_TLS_MODE_REQUIRE requires TLS for all connections. CLIENT_TLS_MODE_ALLOW permits connections without TLS only to hosts without public access. The API value is preserved in state. CLIENT_TLS_MODE_UNSPECIFIED means that no mode is explicitly set and the existing cluster follows the CLIENT_TLS_MODE_ALLOW rules.
+  - `client_tls_mode` . 
   - `connection_manager` . 
     - `connections_folder_id` . 
     - `enabled` . 

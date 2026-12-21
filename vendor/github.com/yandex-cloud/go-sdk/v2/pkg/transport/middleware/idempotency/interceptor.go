@@ -21,14 +21,14 @@ func Interceptor() grpc.UnaryClientInterceptor {
 		invoker grpc.UnaryInvoker,
 		opts ...grpc.CallOption,
 	) error {
-		ctx = addIdempotencyToken(ctx)
+		ctx = EnsureToken(ctx)
 		return invoker(ctx, method, req, reply, cc, opts...)
 	}
 }
 
-// addIdempotencyToken ensures an idempotency token is present in the outgoing context metadata.
+// EnsureToken ensures an idempotency token is present in the outgoing context metadata.
 // If not present, it generates a new token and appends it to the context.
-func addIdempotencyToken(ctx context.Context) context.Context {
+func EnsureToken(ctx context.Context) context.Context {
 	idempotencyTokenPresent := false
 	md, ok := metadata.FromOutgoingContext(ctx)
 
