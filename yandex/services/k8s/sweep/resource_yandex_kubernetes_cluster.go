@@ -32,7 +32,7 @@ func sweepAllKubernetesClusters(_ string) error {
 	}
 
 	var serviceAccountID string
-	var depsCreated bool
+	var clusterUpdateAttempted bool
 
 	req := &k8s.ListClustersRequest{FolderId: conf.FolderID}
 	client := k8ssdk.NewClusterClient(conf.SDK)
@@ -40,8 +40,7 @@ func sweepAllKubernetesClusters(_ string) error {
 	it := client.Iterator(conf.Context(), req)
 	result := &multierror.Error{}
 	for it.Next() {
-		if !depsCreated {
-			depsCreated = true
+		if !clusterUpdateAttempted {
 			serviceAccountID, err = iamsweep.CreateIAMServiceAccountForSweeper(conf)
 			if err != nil {
 				result = multierror.Append(result, err)
@@ -50,6 +49,7 @@ func sweepAllKubernetesClusters(_ string) error {
 		}
 
 		id := it.Value().GetId()
+		clusterUpdateAttempted = true
 		if !updateKubernetesClusterWithSweeperDeps(conf, id, serviceAccountID) {
 			result = multierror.Append(result,
 				fmt.Errorf("failed to sweep (update with dependencies) Kubernetes Cluster %q", id))
@@ -59,6 +59,14 @@ func sweepAllKubernetesClusters(_ string) error {
 		if !sweepKubernetesCluster(conf, id) {
 			result = multierror.Append(result, fmt.Errorf("failed to sweep Kubernetes Cluster %q", id))
 		}
+	}
+
+	if err := it.Error(); err != nil {
+		result = multierror.Append(result, fmt.Errorf("listing Kubernetes clusters: %w", err))
+	}
+	if serviceAccountID != "" && (!clusterUpdateAttempted || result.ErrorOrNil() == nil) &&
+		!iamsweep.SweepIAMServiceAccount(conf, serviceAccountID) {
+		result = multierror.Append(result, fmt.Errorf("failed to sweep temporary IAM service account %q", serviceAccountID))
 	}
 
 	return result.ErrorOrNil()

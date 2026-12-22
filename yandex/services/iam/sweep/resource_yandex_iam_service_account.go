@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"time"
 
+	"google.golang.org/grpc/codes"
+
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -11,6 +13,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
 	resourcemanagersdk "github.com/yandex-cloud/go-sdk/v2/services/resourcemanager/v1"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	svc_iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/pluginsdk"
@@ -127,10 +130,34 @@ func sweepAllIAMServiceAccounts(_ string) error {
 	result := &multierror.Error{}
 	for it.Next() {
 		id := it.Value().GetId()
+		if it.Value().GetStatus() == iam.ServiceAccount_DELETING {
+			if !sweep.SweepWithRetry(checkIAMServiceAccountDeleted, conf, "deleting IAM Service Account", id) {
+				result = multierror.Append(result, fmt.Errorf("could not confirm deletion of IAM service account %q", id))
+			}
+			continue
+		}
 		if !SweepIAMServiceAccount(conf, id) {
 			result = multierror.Append(result, fmt.Errorf("failed to sweep IAM service account %q", id))
 		}
 	}
 
+	if err := it.Error(); err != nil {
+		result = multierror.Append(result, fmt.Errorf("listing IAM service accounts: %w", err))
+	}
 	return result.ErrorOrNil()
+}
+
+func checkIAMServiceAccountDeleted(conf *providerconfig.Config, id string) error {
+	ctx, cancel := conf.ContextWithTimeout(time.Minute)
+	defer cancel()
+
+	client := iamsdk.NewServiceAccountClient(conf.SDK)
+	account, err := client.Get(ctx, &iam.GetServiceAccountRequest{ServiceAccountId: id})
+	if sdkcommon.IsStatusWithCode(err, codes.NotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return fmt.Errorf("IAM service account %q still exists with status %s", id, account.GetStatus())
 }
