@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.270.0 (December 22, 2026)
+
+##### FEATURES:
+* kafka: support dedicated Iceberg Sink
+
+
+
 ## 0.269.0 (December 21, 2026)
 
 ##### FEATURES:

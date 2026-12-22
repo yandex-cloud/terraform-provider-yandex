@@ -262,8 +262,8 @@ require (
 	github.com/vmihailenco/tagparser/v2 v2.0.0 // indirect
 	github.com/xen0n/gosmopolitan v1.2.1 // indirect
 	github.com/yagipy/maintidx v1.0.0 // indirect
-	github.com/yandex-cloud/go-genproto v0.0.0-tf.888fd57de3f0dc851418cc71856cb5eda0e4ebf5
-	github.com/yandex-cloud/go-sdk/v2 v2.0.0-tf.888fd57de3f0dc851418cc71856cb5eda0e4ebf5
+	github.com/yandex-cloud/go-genproto v0.0.0-tf.362e7d9617696d407a7ef3e06c683c5436ba74eb
+	github.com/yandex-cloud/go-sdk/v2 v2.0.0-tf.362e7d9617696d407a7ef3e06c683c5436ba74eb
 	github.com/ydb-platform/ydb-go-sdk/v3 v3.115.7 // indirect
 	github.com/yeya24/promlinter v0.2.0 // indirect
 	github.com/ykadowak/zerologlint v0.1.2 // indirect

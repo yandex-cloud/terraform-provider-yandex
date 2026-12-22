@@ -1179,7 +1179,7 @@ github.com/xen0n/gosmopolitan
 github.com/yagipy/maintidx
 github.com/yagipy/maintidx/pkg/cyc
 github.com/yagipy/maintidx/pkg/halstvol
-# github.com/yandex-cloud/go-genproto v0.0.0-tf.888fd57de3f0dc851418cc71856cb5eda0e4ebf5
+# github.com/yandex-cloud/go-genproto v0.0.0-tf.362e7d9617696d407a7ef3e06c683c5436ba74eb
 ## explicit; go 1.26.10
 github.com/yandex-cloud/go-genproto/yandex/cloud
 github.com/yandex-cloud/go-genproto/yandex/cloud/access
@@ -1272,7 +1272,7 @@ github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1
 github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1/privatelink
 github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1
 github.com/yandex-cloud/go-genproto/yandex/cloud/ytsaurus/v1
-# github.com/yandex-cloud/go-sdk/v2 v2.0.0-tf.888fd57de3f0dc851418cc71856cb5eda0e4ebf5
+# github.com/yandex-cloud/go-sdk/v2 v2.0.0-tf.362e7d9617696d407a7ef3e06c683c5436ba74eb
 ## explicit; go 1.26.10
 github.com/yandex-cloud/go-sdk/v2
 github.com/yandex-cloud/go-sdk/v2/credentials

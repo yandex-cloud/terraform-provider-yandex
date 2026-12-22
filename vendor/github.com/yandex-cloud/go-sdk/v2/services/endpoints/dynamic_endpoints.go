@@ -106,7 +106,7 @@ var DynamicEndpoints = map[protoreflect.FullName]string{
 	protoreflect.FullName("yandex.cloud.serverless.containers.v1"):                                      "serverless-containers",
 	protoreflect.FullName("yandex.cloud.serverless.eventrouter.v1"):                                     "serverless-eventrouter",
 	protoreflect.FullName("yandex.cloud.serverless.functions.v1"):                                       "serverless-functions",
-	protoreflect.FullName("yandex.cloud.serverless.mcpgateway.v1"):                                      "mcp-gateway",
+	protoreflect.FullName("yandex.cloud.serverless.mcpgateway.v1"):                                      "serverless-mcp-gateway",
 	protoreflect.FullName("yandex.cloud.serverless.mdbproxy.v1"):                                        "mdbproxy",
 	protoreflect.FullName("yandex.cloud.serverless.triggers.v1"):                                        "serverless-triggers",
 	protoreflect.FullName("yandex.cloud.serverless.triggers.v2"):                                        "serverless-triggers",
