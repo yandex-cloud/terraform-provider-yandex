@@ -1358,6 +1358,7 @@
   "pkg/testhelpers/sweeper_helpers_test.go":"opensource/terraform-provider-yandex-mirror/pkg/testhelpers/sweeper_helpers_test.go",
   "pkg/testhelpers/test_utils.go":"opensource/terraform-provider-yandex-mirror/pkg/testhelpers/test_utils.go",
   "pkg/testhelpers/test_utils_compat.go":"opensource/terraform-provider-yandex-mirror/pkg/testhelpers/test_utils_compat.go",
+  "pkg/testhelpers/vcr.go":"opensource/terraform-provider-yandex-mirror/pkg/testhelpers/vcr.go",
   "pkg/testhelpers/yq_compat.go":"opensource/terraform-provider-yandex-mirror/pkg/testhelpers/yq_compat.go",
   "pkg/timestamp/timestsamp.go":"opensource/terraform-provider-yandex-mirror/pkg/timestamp/timestsamp.go",
   "pkg/validate/grpc.go":"opensource/terraform-provider-yandex-mirror/pkg/validate/grpc.go",

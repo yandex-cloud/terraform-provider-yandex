@@ -2,11 +2,8 @@ package testhelpers
 
 import (
 	"context"
-	"flag"
 	"fmt"
 	"os"
-	"regexp"
-	"slices"
 	"strings"
 	"testing"
 
@@ -70,51 +67,27 @@ func NewFrameworkProviderServer(ctx context.Context) (func() tfprotov6.ProviderS
 }
 
 // The private overlay registers the shared acceptance replay adapter.
-var acceptanceReplayMain func(*testing.M, string) int
 var acceptanceReplayTest func(*testing.T, []string, func(func(int) string) resource.TestCase)
 
 func acceptanceTransferRequested() bool {
-	return acceptanceReplayMain != nil &&
+	return vcrTest != nil &&
 		(os.Getenv("TF_REPLAY_MODE") != "" || os.Getenv("TF_REPLAY_SA") != "")
 }
 
-// RunAcceptanceReplay is the shared TestMain for a package's opt-in tests.
-func RunAcceptanceReplay(m *testing.M, test string, other ...string) {
-	if AcceptanceReplayMode() != "" || acceptanceTransferRequested() {
-		if len(other) != 0 {
-			test = selectRegisteredAcceptanceTest(append([]string{test}, other...))
-		}
-		os.Exit(acceptanceReplayMain(m, test))
+// RunAcceptanceReplay preserves the existing package TestMain. Each opted-in
+// test attaches to its own session.
+func RunAcceptanceReplay(m *testing.M, _ string, _ ...string) {
+	if acceptanceTransferRequested() {
+		fmt.Fprintln(os.Stderr, "Acceptance tests cannot run with a storage transfer")
+		os.Exit(1)
 	}
 	m.Run()
-}
-
-// Leave all validation of flags and mode to the overlay once the registered
-// test name is known. The hook remains compatible with older overlays.
-func selectRegisteredAcceptanceTest(tests []string) string {
-	if acceptanceTransferRequested() {
-		test := os.Getenv("TF_REPLAY_TEST")
-		if slices.Contains(tests, test) {
-			return test
-		}
-		return ""
-	}
-	if !flag.Parsed() {
-		flag.Parse()
-	}
-	selection := flag.Lookup("test.run").Value.String()
-	for _, test := range tests {
-		if selection == "^"+regexp.QuoteMeta(test)+"$" {
-			return test
-		}
-	}
-	return ""
 }
 
 // RunReplayableAcceptance runs one test case with random or recorded inputs.
 func RunReplayableAcceptance(t *testing.T, methods []string, testCase func(func(int) string) resource.TestCase) {
 	t.Helper()
-	if AcceptanceReplayMode() != "" {
+	if acceptanceReplayEnabled(t) {
 		acceptanceReplayTest(t, methods, testCase)
 		return
 	}
@@ -123,9 +96,6 @@ func RunReplayableAcceptance(t *testing.T, methods []string, testCase func(func(
 
 func init() {
 	mode := AcceptanceReplayMode()
-	if mode != "" && acceptanceReplayMain == nil {
-		panic("Acceptance Record/Replay requires the internal overlay")
-	}
 	if mode != "" && mode != "record" && mode != "replay" {
 		panic("Acceptance requires record or replay mode")
 	}
@@ -144,7 +114,7 @@ func init() {
 
 	if mode != "" || acceptanceTransferRequested() {
 		// Replay-enabled tests use the configured folder without live discovery.
-		// The internal TestMain validates the test before preparing the SDK.
+		// The selected test prepares the SDK when it attaches to the session.
 		folderID = os.Getenv("YC_FOLDER_ID")
 	} else if os.Getenv("TF_ACC") != "" {
 		if err := setTestIDs(); err != nil {
