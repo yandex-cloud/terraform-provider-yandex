@@ -72,6 +72,8 @@ In order to run the full suite of [Acceptance tests](https://www.terraform.io/do
 $ make testacc
 ```
 
+See [Acceptance test specs](TEST_SPECS.md) for writing tests with Sample YAML and Terraform templates.
+
 ---
 
 ### Documentation Guide

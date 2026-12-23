@@ -26,6 +26,7 @@ website/node_modules
 .idea
 *.iml
 *.test
+/yandex/services/**/acceptance/**/generated_test.go
 *.env
 .envrc
 .vscode

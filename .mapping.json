@@ -176,6 +176,7 @@
   "GNUmakefile":"opensource/terraform-provider-yandex-mirror/GNUmakefile",
   "LICENSE":"opensource/terraform-provider-yandex-mirror/LICENSE",
   "README.md":"opensource/terraform-provider-yandex-mirror/README.md",
+  "TEST_SPECS.md":"opensource/terraform-provider-yandex-mirror/TEST_SPECS.md",
   "catalog.yaml":"opensource/terraform-provider-yandex-mirror/catalog.yaml",
   "common/defaultschema/defaulschema.go":"opensource/terraform-provider-yandex-mirror/common/defaultschema/defaulschema.go",
   "common/defaultschema/defaulschema_compat.go":"opensource/terraform-provider-yandex-mirror/common/defaultschema/defaulschema_compat.go",
