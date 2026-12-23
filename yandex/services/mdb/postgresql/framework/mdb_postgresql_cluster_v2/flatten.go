@@ -95,12 +95,13 @@ func flattenDiskSizeAutoscaling(ctx context.Context, pgDiskSizeAutoscaling *post
 	return obj
 }
 
-func flattenConfig(ctx context.Context, statePGCfg mdbcommon.SettingsMapValue, c *postgresql.ClusterConfig, diags *diag.Diagnostics) types.Object {
+func flattenConfig(ctx context.Context, state Config, c *postgresql.ClusterConfig, diags *diag.Diagnostics) types.Object {
 	if c == nil {
 		diags.AddError("Failed to flatten config.", "Config of cluster can't be nil. It's error in provider")
 		return types.ObjectNull(ConfigAttrTypes)
 	}
 
+	statePGCfg := state.PostgtgreSQLConfig
 	if statePGCfg.IsNull() || statePGCfg.IsUnknown() {
 		statePGCfg = flattenPostgresqlConfig(ctx, c.PostgresqlConfig, diags)
 	}
@@ -116,6 +117,7 @@ func flattenConfig(ctx context.Context, statePGCfg mdbcommon.SettingsMapValue, c
 		DiskSizeAutoscaling:    flattenDiskSizeAutoscaling(ctx, c.GetDiskSizeAutoscaling(), diags),
 		PostgtgreSQLConfig:     statePGCfg,
 		ConnectionManager:      mdbcommon.FlattenClusterConnectionManagerFramework(ctx, c.GetConnectionManager(), diags),
+		BalancerConfig:         flattenBalancerConfig(ctx, state.BalancerConfig, c.GetBalancerConfig(), diags),
 		ManagedRepack:          flattenManagedRepack(ctx, c.GetManagedRepack(), diags),
 		ClientTLSMode:          flattenClientTLSMode(c.GetClientTlsMode()),
 	})

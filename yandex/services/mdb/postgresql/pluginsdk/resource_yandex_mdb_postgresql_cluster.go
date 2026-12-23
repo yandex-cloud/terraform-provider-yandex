@@ -31,6 +31,7 @@ import (
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/postgresql/internal/balancer"
 )
 
 const (
@@ -399,6 +400,7 @@ func resourceYandexMDBPostgreSQLClusterConfig() *schema.Resource {
 				},
 			},
 			"connection_manager": mdbcommon.ClusterConnectionManagerSchema(),
+			"balancer_config":    pgBalancerSchema(),
 			"managed_repack": {
 				Type:        schema.TypeList,
 				Description: "Managed pg_repack settings.",
@@ -687,8 +689,9 @@ func resourceYandexMDBPostgreSQLClusterRead(d *schema.ResourceData, meta interfa
 	if err != nil {
 		return err
 	}
+	pgClusterConf["balancer_config"] = flattenPGBalancerConfig(cluster.Config.GetBalancerConfig(), pgBalancerPortTypes(d))
 
-	if err := d.Set("config", pgClusterConf); err != nil {
+	if err := d.Set("config", []interface{}{pgClusterConf}); err != nil {
 		return err
 	}
 
@@ -1050,11 +1053,27 @@ func PrepareCreatePostgreSQLRequest(d *schema.ResourceData, meta *providerconfig
 func resourceYandexMDBPostgreSQLClusterUpdate(d *schema.ResourceData, meta interface{}) error {
 	d.Partial(true)
 
-	if err := setPGFolderID(d, meta); err != nil {
+	config := meta.(*providerconfig.Config)
+	request, err := PrepareUpdatePostgreSQLClusterParamsRequest(d, config)
+	if err != nil {
 		return err
 	}
 
-	if err := updatePGClusterParams(d, meta); err != nil {
+	ctx, cancel := config.ContextWithTimeout(d.Timeout(schema.TimeoutRead))
+	defer cancel()
+	cluster, err := postgresqlsdk.NewClusterClient(config.SDK).Get(ctx, &postgresql.GetClusterRequest{ClusterId: d.Id()})
+	if err != nil {
+		return sdkcommon.HandleNotFoundError(err, d, fmt.Sprintf("Cluster %q", d.Id()))
+	}
+	if err := balancer.ReconcileUpdate(request, cluster.GetConfig().GetBalancerConfig()); err != nil {
+		return err
+	}
+
+	if err := setPGFolderID(ctx, d, config, cluster); err != nil {
+		return err
+	}
+
+	if err := updatePGClusterParams(d, config, request); err != nil {
 		return err
 	}
 
@@ -1067,7 +1086,6 @@ func resourceYandexMDBPostgreSQLClusterUpdate(d *schema.ResourceData, meta inter
 
 	stateDatabase := d.Get("database").([]any)
 	var deletedDatabases []string
-	var err error
 	if d.HasChange("database") && len(stateDatabase) > 0 {
 		deletedDatabases, err = updatePGClusterDatabases(d, meta)
 		if err != nil {
@@ -1096,14 +1114,8 @@ func resourceYandexMDBPostgreSQLClusterUpdate(d *schema.ResourceData, meta inter
 	return resourceYandexMDBPostgreSQLClusterRead(d, meta)
 }
 
-func updatePGClusterParams(d *schema.ResourceData, meta interface{}) error {
+func updatePGClusterParams(d *schema.ResourceData, config *providerconfig.Config, request *postgresql.UpdateClusterRequest) error {
 	log.Println("[DEBUG] updatePGClusterParams")
-	config := meta.(*providerconfig.Config)
-	request, err := PrepareUpdatePostgreSQLClusterParamsRequest(d, config)
-	if err != nil {
-		return err
-	}
-
 	if len(request.UpdateMask.Paths) == 0 {
 		return nil
 	}
@@ -1157,6 +1169,13 @@ func PrepareUpdatePostgreSQLClusterParamsRequest(d *schema.ResourceData, config 
 	if err != nil {
 		return nil, fmt.Errorf("error expanding update paths while updating PostgreSQL cluster: %s", err)
 	}
+
+	patch, paths, err := changedPGBalancerConfig(d, configSpec.GetBalancerConfig())
+	if err != nil {
+		return nil, err
+	}
+	configSpec.BalancerConfig = patch
+	updatePaths = append(updatePaths, paths...)
 
 	return &postgresql.UpdateClusterRequest{
 		ClusterId:          d.Id(),
@@ -1529,6 +1548,9 @@ func resourceYandexMDBPostgreSQLClusterDelete(d *schema.ResourceData, meta inter
 
 func resourceYandexMDBPostgreSQLClusterCustomizeDiff(ctx context.Context, d *schema.ResourceDiff, meta interface{}) error {
 	if err := validatePGHostPriorityRequiresName(d); err != nil {
+		return err
+	}
+	if err := customizePGBalancerDiff(d); err != nil {
 		return err
 	}
 	if err := maintenancesdk.CustomizeDiff(d); err != nil {
@@ -1994,19 +2016,7 @@ func waitPGHostRole(ctx context.Context, list func(context.Context) ([]*postgres
 	return role, nil
 }
 
-func setPGFolderID(d *schema.ResourceData, meta interface{}) error {
-	config := meta.(*providerconfig.Config)
-
-	ctx, cancel := config.ContextWithTimeout(d.Timeout(schema.TimeoutRead))
-	defer cancel()
-
-	cluster, err := postgresqlsdk.NewClusterClient(config.SDK).Get(ctx, &postgresql.GetClusterRequest{
-		ClusterId: d.Id(),
-	})
-	if err != nil {
-		return sdkcommon.HandleNotFoundError(err, d, fmt.Sprintf("Cluster %q", d.Id()))
-	}
-
+func setPGFolderID(ctx context.Context, d *schema.ResourceData, config *providerconfig.Config, cluster *postgresql.Cluster) error {
 	folderID, ok := d.GetOk("folder_id")
 	if !ok {
 		return nil

@@ -650,6 +650,7 @@ func TestYandexProvider_MDBPostgresClusterConfigFlatten(t *testing.T) {
 						"planned_usage_threshold":   types.Int64Value(30),
 					}),
 					"connection_manager": types.ObjectNull(mdbcommon.ClusterConnectionManagerAttrTypes),
+					"balancer_config":    types.ObjectNull(balancerConfigType.AttrTypes),
 					"managed_repack": types.ObjectValueMust(ManagedRepackAttrTypes, map[string]attr.Value{
 						"enabled": types.BoolValue(false),
 					}),
@@ -691,6 +692,7 @@ func TestYandexProvider_MDBPostgresClusterConfigFlatten(t *testing.T) {
 						"emergency_usage_threshold": types.Int64Value(0),
 					}),
 					"connection_manager": types.ObjectNull(mdbcommon.ClusterConnectionManagerAttrTypes),
+					"balancer_config":    types.ObjectNull(balancerConfigType.AttrTypes),
 					"managed_repack": types.ObjectValueMust(ManagedRepackAttrTypes, map[string]attr.Value{
 						"enabled": types.BoolValue(false),
 					}),
@@ -708,7 +710,7 @@ func TestYandexProvider_MDBPostgresClusterConfigFlatten(t *testing.T) {
 	for _, c := range cases {
 		diags := diag.Diagnostics{}
 
-		conf := flattenConfig(ctx, mdbcommon.SettingsMapValue{MapValue: types.MapNull(types.StringType)}, c.reqVal, &diags)
+		conf := flattenConfig(ctx, Config{PostgtgreSQLConfig: mdbcommon.SettingsMapValue{MapValue: types.MapNull(types.StringType)}}, c.reqVal, &diags)
 		if diags.HasError() != c.expectedError {
 			if !c.expectedError {
 				t.Errorf(
@@ -783,7 +785,7 @@ func TestYandexProvider_MDBPostgresClusterConfigFlattenPgConfig(t *testing.T) {
 
 	var diags diag.Diagnostics
 	conf := flattenConfig(
-		ctx, expectedVal,
+		ctx, Config{PostgtgreSQLConfig: expectedVal},
 		reqVal, &diags,
 	)
 

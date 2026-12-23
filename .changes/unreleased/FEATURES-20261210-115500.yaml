@@ -1,0 +1,3 @@
+kind: FEATURES
+body: 'postgresql: add `balancer_config` to `yandex_mdb_postgresql_cluster` and `yandex_mdb_postgresql_cluster_v2`'
+time: 2026-12-10T11:55:00+03:00

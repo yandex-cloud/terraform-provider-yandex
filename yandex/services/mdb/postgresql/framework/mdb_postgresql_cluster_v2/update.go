@@ -12,6 +12,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/postgresql/internal/balancer"
 	mdbcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/shared"
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/proto"
@@ -240,6 +241,14 @@ func prepareConfigChange(ctx context.Context, plan, state *Config) (*postgresql.
 		cmPaths, d := mdbcommon.ClusterConnectionManagerUpdateMaskPaths(ctx, plan.ConnectionManager, state.ConnectionManager, "config_spec.connection_manager.")
 		diags.Append(d...)
 		updateMaskPaths = append(updateMaskPaths, cmPaths...)
+	}
+
+	if !plan.BalancerConfig.Equal(state.BalancerConfig) {
+		target := expandBalancerConfig(ctx, plan.BalancerConfig, &diags)
+		prior := expandBalancerConfig(ctx, state.BalancerConfig, &diags)
+		patch, paths := balancer.ChangedConfig(prior, target)
+		config.SetBalancerConfig(patch)
+		updateMaskPaths = append(updateMaskPaths, paths...)
 	}
 
 	if !plan.ManagedRepack.Equal(state.ManagedRepack) {

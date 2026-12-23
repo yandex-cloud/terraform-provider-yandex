@@ -40,7 +40,7 @@ type PGAuditSettings struct {
 	Log []string `json:"log"`
 }
 
-func flattenPGClusterConfig(c *postgresql.ClusterConfig) ([]interface{}, error) {
+func flattenPGClusterConfig(c *postgresql.ClusterConfig) (map[string]interface{}, error) {
 	settings, err := flattenPGSettings(c)
 	if err != nil {
 		return nil, err
@@ -60,7 +60,7 @@ func flattenPGClusterConfig(c *postgresql.ClusterConfig) ([]interface{}, error) 
 	out["managed_repack"] = flattenPGManagedRepack(c.ManagedRepack)
 	out["client_tls_mode"] = flattenPGClientTLSMode(c.GetClientTlsMode())
 
-	return []interface{}{out}, nil
+	return out, nil
 }
 
 func flattenPGPoolerConfig(c *postgresql.ConnectionPoolerConfig) []interface{} {
@@ -1141,7 +1141,13 @@ func expandPGConfigSpec(d *schema.ResourceData) (*postgresql.ConfigSpec, []strin
 		return nil, nil, err
 	}
 
+	balancerConfig, err := expandPGBalancerConfig(d)
+	if err != nil {
+		return nil, nil, err
+	}
+
 	cs := &postgresql.ConfigSpec{
+		BalancerConfig:         balancerConfig,
 		Version:                d.Get("config.0.version").(string),
 		BackupRetainPeriodDays: expandPGBackupRetainPeriodDays(d),
 		PoolerConfig:           poolerConfig,

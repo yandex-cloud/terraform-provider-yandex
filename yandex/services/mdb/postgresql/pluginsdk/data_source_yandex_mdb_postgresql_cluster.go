@@ -422,6 +422,7 @@ func dataSourceYandexMDBPostgreSQLClusterConfigBlock() *schema.Resource {
 				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
 			"connection_manager": mdbcommon.ClusterConnectionManagerDataSourceSchema(),
+			"balancer_config":    pgBalancerDataSourceSchema(),
 			"managed_repack": {
 				Type:        schema.TypeList,
 				Description: resourceYandexMDBPostgreSQLClusterConfig().Schema["managed_repack"].Description,
@@ -574,7 +575,8 @@ func dataSourceYandexMDBPostgreSQLClusterRead(d *schema.ResourceData, meta inter
 	if err != nil {
 		return err
 	}
-	if err := d.Set("config", pgClusterConfig); err != nil {
+	pgClusterConfig["balancer_config"] = flattenPGBalancerConfig(cluster.Config.GetBalancerConfig(), nil)
+	if err := d.Set("config", []interface{}{pgClusterConfig}); err != nil {
 		return err
 	}
 

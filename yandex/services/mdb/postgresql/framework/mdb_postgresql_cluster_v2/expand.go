@@ -181,6 +181,7 @@ func expandConfig(ctx context.Context, c types.Object, diags *diag.Diagnostics) 
 		PoolerConfig:           expandPoolerConfig(ctx, configSpec.PoolerConfig, diags),
 		DiskSizeAutoscaling:    expandDiskSizeAutoscaling(ctx, configSpec.DiskSizeAutoscaling, diags),
 		ConnectionManager:      mdbcommon.ExpandClusterConnectionManagerFramework(ctx, configSpec.ConnectionManager, diags),
+		BalancerConfig:         expandBalancerConfig(ctx, configSpec.BalancerConfig, diags),
 		ManagedRepack:          expandManagedRepack(ctx, configSpec.ManagedRepack, diags),
 		ClientTlsMode:          expandClientTLSMode(configSpec.ClientTLSMode, diags),
 	}

@@ -33,6 +33,7 @@ var (
 		"pooler_config":             types.ObjectType{AttrTypes: expectedPCAttrTypes},
 		"disk_size_autoscaling":     types.ObjectType{AttrTypes: expectedDiskSizeAutoscalingAttrs},
 		"connection_manager":        types.ObjectType{AttrTypes: mdbcommon.ClusterConnectionManagerAttrTypes},
+		"balancer_config":           balancerConfigType,
 		"managed_repack":            types.ObjectType{AttrTypes: ManagedRepackAttrTypes},
 		"client_tls_mode":           types.StringType,
 	}
@@ -111,6 +112,7 @@ var (
 				"emergency_usage_threshold": types.Int64Value(20),
 			}),
 			"connection_manager": types.ObjectNull(mdbcommon.ClusterConnectionManagerAttrTypes),
+			"balancer_config":    types.ObjectNull(balancerConfigType.AttrTypes),
 			"managed_repack":     types.ObjectNull(ManagedRepackAttrTypes),
 			"client_tls_mode":    types.StringUnknown(),
 		},

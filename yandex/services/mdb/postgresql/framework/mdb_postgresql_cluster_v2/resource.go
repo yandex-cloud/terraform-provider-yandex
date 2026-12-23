@@ -37,6 +37,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/mdbcommon/maintenance"
 
 	utils "github.com/yandex-cloud/terraform-provider-yandex/pkg/wrappers"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/postgresql/internal/balancer"
 	"golang.org/x/exp/maps"
 )
 
@@ -385,6 +386,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 							},
 						},
 					},
+					"balancer_config": balancerSchema(),
 					"managed_repack": schema.SingleNestedAttribute{
 						Description: "Managed pg_repack settings.",
 						Optional:    true,
@@ -549,6 +551,14 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 func (r *clusterResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	validateMaintenanceConfig(ctx, req, resp)
 	mdbcommon.ValidateClusterConnectionManagerFromConfig(ctx, req.Config, path.Root("config").AtName("connection_manager"), &resp.Diagnostics)
+
+	balancerPath := path.Root("config").AtName("balancer_config")
+	var value types.Object
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, balancerPath, &value)...)
+	_, ports := balancerModel(ctx, value, &resp.Diagnostics)
+	if err := validateBalancerPorts(ports); err != nil {
+		resp.Diagnostics.AddAttributeError(balancerPath.AtName("port_config"), "Invalid PostgreSQL balancer settings", err.Error())
+	}
 }
 
 func (r *clusterResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -845,17 +855,34 @@ func (r *clusterResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
+	updateRequest, d := prepareUpdateRequest(ctx, &state, &plan)
+	resp.Diagnostics.Append(d...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if updateRequest.GetConfigSpec().GetBalancerConfig() != nil {
+		cluster := postgresqlApi.GetCluster(ctx, r.providerConfig.SDKv2, &resp.Diagnostics, state.Id.ValueString())
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		var value types.Object
+		resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("config").AtName("balancer_config"), &value)...)
+		planned := expandBalancerConfig(ctx, value, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		if err := balancer.ReconcilePlannedUpdate(updateRequest, cluster.GetConfig().GetBalancerConfig(), planned); err != nil {
+			resp.Diagnostics.AddError("Error preparing PostgreSQL balancer update", err.Error())
+			return
+		}
+	}
+
 	if updateVersionRequest != nil && len(updateVersionRequest.UpdateMask.GetPaths()) > 0 {
 		postgresqlApi.UpdateCluster(ctx, r.providerConfig.SDKv2, &resp.Diagnostics, updateVersionRequest)
 		if resp.Diagnostics.HasError() {
 			return
 		}
-	}
-
-	updateRequest, d := prepareUpdateRequest(ctx, &state, &plan)
-	resp.Diagnostics.Append(d...)
-	if resp.Diagnostics.HasError() {
-		return
 	}
 
 	if updateRequest != nil && len(updateRequest.UpdateMask.GetPaths()) > 0 {
@@ -958,7 +985,7 @@ func (r *clusterResource) refreshResourceState(ctx context.Context, state *Clust
 	state.Environment = types.StringValue(cluster.Environment.String())
 	state.Labels = flattenMapString(ctx, cluster.Labels, &diags)
 
-	state.Config = flattenConfig(ctx, cfgState.PostgtgreSQLConfig, cluster.GetConfig(), respDiagnostics)
+	state.Config = flattenConfig(ctx, cfgState, cluster.GetConfig(), respDiagnostics)
 
 	state.DeletionProtection = types.BoolValue(cluster.GetDeletionProtection())
 	state.MaintenanceWindows, state.MaintenanceWindow = maintenance.Flatten(ctx, state.MaintenanceWindows, cluster.GetMaintenanceWindows(), false, respDiagnostics)
