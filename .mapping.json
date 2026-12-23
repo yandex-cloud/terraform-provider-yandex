@@ -1171,6 +1171,7 @@
   "examples/sws_security_profile/import.sh":"opensource/terraform-provider-yandex-mirror/examples/sws_security_profile/import.sh",
   "examples/sws_security_profile/r_sws_security_profile_1.tf":"opensource/terraform-provider-yandex-mirror/examples/sws_security_profile/r_sws_security_profile_1.tf",
   "examples/sws_security_profile/r_sws_security_profile_2.tf":"opensource/terraform-provider-yandex-mirror/examples/sws_security_profile/r_sws_security_profile_2.tf",
+  "examples/sws_security_profile/r_sws_security_profile_3.tf":"opensource/terraform-provider-yandex-mirror/examples/sws_security_profile/r_sws_security_profile_3.tf",
   "examples/sws_security_profile_advanced_rate_limiter_profile_attachment/import.sh":"opensource/terraform-provider-yandex-mirror/examples/sws_security_profile_advanced_rate_limiter_profile_attachment/import.sh",
   "examples/sws_security_profile_advanced_rate_limiter_profile_attachment/r_sws_security_profile_advanced_rate_limiter_profile_attachment_1.tf":"opensource/terraform-provider-yandex-mirror/examples/sws_security_profile_advanced_rate_limiter_profile_attachment/r_sws_security_profile_advanced_rate_limiter_profile_attachment_1.tf",
   "examples/sws_security_profile_waf_profile_attachment/import.sh":"opensource/terraform-provider-yandex-mirror/examples/sws_security_profile_waf_profile_attachment/import.sh",

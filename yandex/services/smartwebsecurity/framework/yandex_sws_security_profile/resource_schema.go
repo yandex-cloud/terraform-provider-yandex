@@ -6642,8 +6642,8 @@ func YandexSwsSecurityProfileResourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 
 									"mode": schema.StringAttribute{
-										MarkdownDescription: "Mode of protection.",
-										Description: "Mode of protection." +
+										MarkdownDescription: "Mode of protection. Supported values: `FULL` (ML and behavioral analysis with SmartCaptcha or other browser checks for suspicious requests) and `API` (the same analysis without SmartCaptcha or JS Challenge). Blocking policies still apply in `API` mode, but requests that would be challenged in `FULL` mode may be allowed.",
+										Description: "Mode of protection. Supported values: `FULL` (ML and behavioral analysis with SmartCaptcha or other browser checks for suspicious requests) and `API` (the same analysis without SmartCaptcha or JS Challenge). Blocking policies still apply in `API` mode, but requests that would be challenged in `FULL` mode may be allowed." +
 											// proto paths: +
 											// -> yandex.cloud.smartwebsecurity.v1.CreateSecurityProfileRequest.security_rules -> yandex.cloud.smartwebsecurity.v1.SecurityRule.smart_protection -> yandex.cloud.smartwebsecurity.v1.SecurityRule.SmartProtection.mode
 											// -> yandex.cloud.smartwebsecurity.v1.SecurityProfile.security_rules -> yandex.cloud.smartwebsecurity.v1.SecurityRule.smart_protection -> yandex.cloud.smartwebsecurity.v1.SecurityRule.SmartProtection.mode
@@ -12620,8 +12620,8 @@ func YandexSwsSecurityProfileResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 										},
-										MarkdownDescription: "The condition for matching the rule.",
-										Description: "The condition for matching the rule." +
+										MarkdownDescription: "Conditions for selecting requests for Smart Protection analysis. If omitted or empty, all requests match. All configured conditions must match (AND); IP ranges in one `ip_ranges_match` check are alternatives (OR). A match does not by itself block requests or send them to SmartCaptcha.",
+										Description: "Conditions for selecting requests for Smart Protection analysis. If omitted or empty, all requests match. All configured conditions must match (AND); IP ranges in one `ip_ranges_match` check are alternatives (OR). A match does not by itself block requests or send them to SmartCaptcha." +
 											// proto paths: +
 											// -> yandex.cloud.smartwebsecurity.v1.CreateSecurityProfileRequest.security_rules -> yandex.cloud.smartwebsecurity.v1.SecurityRule.smart_protection -> yandex.cloud.smartwebsecurity.v1.SecurityRule.SmartProtection.condition
 											// -> yandex.cloud.smartwebsecurity.v1.SecurityProfile.security_rules -> yandex.cloud.smartwebsecurity.v1.SecurityRule.smart_protection -> yandex.cloud.smartwebsecurity.v1.SecurityRule.SmartProtection.condition
