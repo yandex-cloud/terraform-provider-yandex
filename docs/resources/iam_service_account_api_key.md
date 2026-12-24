@@ -15,9 +15,6 @@ API keys do not expire. This means that this authentication method is simpler, b
 // Create a new IAM Service Account API Key.
 //
 resource "yandex_iam_service_account_api_key" "sa-api-key" {
-  lifecycle {
-    ignore_changes = [scope]
-  }
   service_account_id = "aje5a**********qspd3"
   description        = "api key for authorization"
   scopes             = ["yc.ydb.topics.manage", "yc.ydb.tables.manage"]
@@ -36,12 +33,11 @@ resource "yandex_iam_service_account_api_key" "sa-api-key" {
 - `key_fingerprint` (*Read-Only*) (String). The fingerprint of the PGP key used to encrypt the secret key. This is only populated when `pgp_key` is supplied.
 - `output_to_lockbox_version_id` (*Read-Only*) (String). ID of the Lockbox secret version that contains the value of `secret_key`. This is only populated when `output_to_lockbox` is supplied. This version will be destroyed when the IAM key is destroyed, or when `output_to_lockbox` is removed.
 - `pgp_key` (String). An optional PGP key to encrypt the resulting secret key material. May either be a base64-encoded public key or a keybase username in the form `keybase:keybaseusername`.
-- `scope` (String). The scope of the key. Use `lifecycle {ignore_changes = [scope]}` directive to avoid false changes on apply.
+- `scope` (String). The scope of the key. Use `scopes` instead.
 - `scopes` (List Of String). The list of scopes of the key.
 - `secret_key` (*Read-Only*) (String). The secret key. This is only populated when neither `pgp_key` nor `output_to_lockbox` are provided.
 - `service_account_id` (**Required**)(String). ID of the service account to an API key for.
 - `output_to_lockbox` [Block]. option to create a Lockbox secret version from sensitive outputs
   - `entry_for_secret_key` (**Required**)(String). entry that will store the value of secret_key
   - `secret_id` (**Required**)(String). ID of the Lockbox secret where to store the sensible values.
-
 
