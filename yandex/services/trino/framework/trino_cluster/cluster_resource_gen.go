@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/planmodifiers"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -347,6 +348,67 @@ func ClusterResourceSchema(ctx context.Context) schema.Schema {
 								Required:            true,
 								Description:         "The minimum number of worker instances.",
 								MarkdownDescription: "The minimum number of worker instances.",
+							},
+							"scaling_config": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"cpu_utilization_target": schema.Int64Attribute{
+										Optional:            true,
+										Description:         "Target average CPU utilization of workers, in percent. Allowed values: from 10 to 100.",
+										MarkdownDescription: "Target average CPU utilization of workers, in percent. Allowed values: from 10 to 100.",
+										Validators: []validator.Int64{
+											cpuUtilizationTargetValidator(),
+										},
+									},
+									"drain_timeout": schema.StringAttribute{
+										Optional:            true,
+										Description:         "How long a worker selected for removal is given to finish its tasks, for example `20m`. Allowed values: from 1 minute to 24 hours.",
+										MarkdownDescription: "How long a worker selected for removal is given to finish its tasks, for example `20m`. Allowed values: from 1 minute to 24 hours.",
+										PlanModifiers: []planmodifier.String{
+											planmodifiers.DurationPlanModifier(),
+										},
+										Validators: []validator.String{
+											drainTimeoutValidator(),
+										},
+									},
+									"query_memory_utilization_target": schema.Int64Attribute{
+										Optional:            true,
+										Description:         "Target utilization of the worker query memory pool, in percent. Allowed values: from 30 to 100.",
+										MarkdownDescription: "Target utilization of the worker query memory pool, in percent. Allowed values: from 30 to 100.",
+										Validators: []validator.Int64{
+											queryMemoryUtilizationTargetValidator(),
+										},
+									},
+									"scale_down_stabilization_window": schema.StringAttribute{
+										Optional:            true,
+										Description:         "How long the load must stay low before the number of workers is reduced, for example `10m`. Allowed values: from 1 minute to 1 hour.",
+										MarkdownDescription: "How long the load must stay low before the number of workers is reduced, for example `10m`. Allowed values: from 1 minute to 1 hour.",
+										PlanModifiers: []planmodifier.String{
+											planmodifiers.DurationPlanModifier(),
+										},
+										Validators: []validator.String{
+											scaleDownStabilizationWindowValidator(),
+										},
+									},
+									"scale_to_zero_idle_timeout": schema.StringAttribute{
+										Optional:            true,
+										Description:         "How long the last worker stays after the last query, for example `30m`. Applies only when `min_count` is 0. The last worker never stops earlier than `scale_down_stabilization_window` allows. Allowed values: from 1 minute to 24 hours.",
+										MarkdownDescription: "How long the last worker stays after the last query, for example `30m`. Applies only when `min_count` is 0. The last worker never stops earlier than `scale_down_stabilization_window` allows. Allowed values: from 1 minute to 24 hours.",
+										PlanModifiers: []planmodifier.String{
+											planmodifiers.DurationPlanModifier(),
+										},
+										Validators: []validator.String{
+											scaleToZeroIdleTimeoutValidator(),
+										},
+									},
+								},
+								CustomType: ScalingConfigType{
+									ObjectType: types.ObjectType{
+										AttrTypes: ScalingConfigValue{}.AttributeTypes(ctx),
+									},
+								},
+								Optional:            true,
+								Description:         "Autoscaling settings. Settings that are not specified use the service defaults. Remove the block to reset all settings to the defaults.",
+								MarkdownDescription: "Autoscaling settings. Settings that are not specified use the service defaults. Remove the block to reset all settings to the defaults.",
 							},
 						},
 						CustomType: AutoScaleType{
@@ -4959,14 +5021,33 @@ func (t AutoScaleType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 			fmt.Sprintf(`min_count expected to be basetypes.Int64Value, was: %T`, minCountAttribute))
 	}
 
+	scalingConfigAttribute, ok := attributes["scaling_config"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`scaling_config is missing from object`)
+
+		return nil, diags
+	}
+
+	scalingConfigVal, ok := scalingConfigAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`scaling_config expected to be basetypes.ObjectValue, was: %T`, scalingConfigAttribute))
+	}
+
 	if diags.HasError() {
 		return nil, diags
 	}
 
 	return AutoScaleValue{
-		MaxCount: maxCountVal,
-		MinCount: minCountVal,
-		state:    attr.ValueStateKnown,
+		MaxCount:      maxCountVal,
+		MinCount:      minCountVal,
+		ScalingConfig: scalingConfigVal,
+		state:         attr.ValueStateKnown,
 	}, diags
 }
 
@@ -5069,14 +5150,33 @@ func NewAutoScaleValue(attributeTypes map[string]attr.Type, attributes map[strin
 			fmt.Sprintf(`min_count expected to be basetypes.Int64Value, was: %T`, minCountAttribute))
 	}
 
+	scalingConfigAttribute, ok := attributes["scaling_config"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`scaling_config is missing from object`)
+
+		return NewAutoScaleValueUnknown(), diags
+	}
+
+	scalingConfigVal, ok := scalingConfigAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`scaling_config expected to be basetypes.ObjectValue, was: %T`, scalingConfigAttribute))
+	}
+
 	if diags.HasError() {
 		return NewAutoScaleValueUnknown(), diags
 	}
 
 	return AutoScaleValue{
-		MaxCount: maxCountVal,
-		MinCount: minCountVal,
-		state:    attr.ValueStateKnown,
+		MaxCount:      maxCountVal,
+		MinCount:      minCountVal,
+		ScalingConfig: scalingConfigVal,
+		state:         attr.ValueStateKnown,
 	}, diags
 }
 
@@ -5148,25 +5248,29 @@ func (t AutoScaleType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = AutoScaleValue{}
 
 type AutoScaleValue struct {
-	MaxCount basetypes.Int64Value `tfsdk:"max_count"`
-	MinCount basetypes.Int64Value `tfsdk:"min_count"`
-	state    attr.ValueState
+	MaxCount      basetypes.Int64Value  `tfsdk:"max_count"`
+	MinCount      basetypes.Int64Value  `tfsdk:"min_count"`
+	ScalingConfig basetypes.ObjectValue `tfsdk:"scaling_config"`
+	state         attr.ValueState
 }
 
 func (v AutoScaleValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["max_count"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["min_count"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["scaling_config"] = basetypes.ObjectType{
+		AttrTypes: ScalingConfigValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
+		vals := make(map[string]tftypes.Value, 3)
 
 		val, err = v.MaxCount.ToTerraformValue(ctx)
 
@@ -5183,6 +5287,14 @@ func (v AutoScaleValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 		}
 
 		vals["min_count"] = val
+
+		val, err = v.ScalingConfig.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["scaling_config"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -5213,9 +5325,33 @@ func (v AutoScaleValue) String() string {
 func (v AutoScaleValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
+	var scalingConfig basetypes.ObjectValue
+
+	if v.ScalingConfig.IsNull() {
+		scalingConfig = types.ObjectNull(
+			ScalingConfigValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.ScalingConfig.IsUnknown() {
+		scalingConfig = types.ObjectUnknown(
+			ScalingConfigValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.ScalingConfig.IsNull() && !v.ScalingConfig.IsUnknown() {
+		scalingConfig = types.ObjectValueMust(
+			ScalingConfigValue{}.AttributeTypes(ctx),
+			v.ScalingConfig.Attributes(),
+		)
+	}
+
 	attributeTypes := map[string]attr.Type{
 		"max_count": basetypes.Int64Type{},
 		"min_count": basetypes.Int64Type{},
+		"scaling_config": basetypes.ObjectType{
+			AttrTypes: ScalingConfigValue{}.AttributeTypes(ctx),
+		},
 	}
 
 	if v.IsNull() {
@@ -5229,8 +5365,9 @@ func (v AutoScaleValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"max_count": v.MaxCount,
-			"min_count": v.MinCount,
+			"max_count":      v.MaxCount,
+			"min_count":      v.MinCount,
+			"scaling_config": scalingConfig,
 		})
 
 	return objVal, diags
@@ -5259,6 +5396,10 @@ func (v AutoScaleValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.ScalingConfig.Equal(other.ScalingConfig) {
+		return false
+	}
+
 	return true
 }
 
@@ -5274,6 +5415,553 @@ func (v AutoScaleValue) AttributeTypes(ctx context.Context) map[string]attr.Type
 	return map[string]attr.Type{
 		"max_count": basetypes.Int64Type{},
 		"min_count": basetypes.Int64Type{},
+		"scaling_config": basetypes.ObjectType{
+			AttrTypes: ScalingConfigValue{}.AttributeTypes(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = ScalingConfigType{}
+
+type ScalingConfigType struct {
+	basetypes.ObjectType
+}
+
+func (t ScalingConfigType) Equal(o attr.Type) bool {
+	other, ok := o.(ScalingConfigType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t ScalingConfigType) String() string {
+	return "ScalingConfigType"
+}
+
+func (t ScalingConfigType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	cpuUtilizationTargetAttribute, ok := attributes["cpu_utilization_target"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`cpu_utilization_target is missing from object`)
+
+		return nil, diags
+	}
+
+	cpuUtilizationTargetVal, ok := cpuUtilizationTargetAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`cpu_utilization_target expected to be basetypes.Int64Value, was: %T`, cpuUtilizationTargetAttribute))
+	}
+
+	drainTimeoutAttribute, ok := attributes["drain_timeout"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`drain_timeout is missing from object`)
+
+		return nil, diags
+	}
+
+	drainTimeoutVal, ok := drainTimeoutAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`drain_timeout expected to be basetypes.StringValue, was: %T`, drainTimeoutAttribute))
+	}
+
+	queryMemoryUtilizationTargetAttribute, ok := attributes["query_memory_utilization_target"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`query_memory_utilization_target is missing from object`)
+
+		return nil, diags
+	}
+
+	queryMemoryUtilizationTargetVal, ok := queryMemoryUtilizationTargetAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`query_memory_utilization_target expected to be basetypes.Int64Value, was: %T`, queryMemoryUtilizationTargetAttribute))
+	}
+
+	scaleDownStabilizationWindowAttribute, ok := attributes["scale_down_stabilization_window"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`scale_down_stabilization_window is missing from object`)
+
+		return nil, diags
+	}
+
+	scaleDownStabilizationWindowVal, ok := scaleDownStabilizationWindowAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`scale_down_stabilization_window expected to be basetypes.StringValue, was: %T`, scaleDownStabilizationWindowAttribute))
+	}
+
+	scaleToZeroIdleTimeoutAttribute, ok := attributes["scale_to_zero_idle_timeout"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`scale_to_zero_idle_timeout is missing from object`)
+
+		return nil, diags
+	}
+
+	scaleToZeroIdleTimeoutVal, ok := scaleToZeroIdleTimeoutAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`scale_to_zero_idle_timeout expected to be basetypes.StringValue, was: %T`, scaleToZeroIdleTimeoutAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return ScalingConfigValue{
+		CpuUtilizationTarget:         cpuUtilizationTargetVal,
+		DrainTimeout:                 drainTimeoutVal,
+		QueryMemoryUtilizationTarget: queryMemoryUtilizationTargetVal,
+		ScaleDownStabilizationWindow: scaleDownStabilizationWindowVal,
+		ScaleToZeroIdleTimeout:       scaleToZeroIdleTimeoutVal,
+		state:                        attr.ValueStateKnown,
+	}, diags
+}
+
+func NewScalingConfigValueNull() ScalingConfigValue {
+	return ScalingConfigValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewScalingConfigValueUnknown() ScalingConfigValue {
+	return ScalingConfigValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewScalingConfigValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ScalingConfigValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing ScalingConfigValue Attribute Value",
+				"While creating a ScalingConfigValue value, a missing attribute value was detected. "+
+					"A ScalingConfigValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("ScalingConfigValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid ScalingConfigValue Attribute Type",
+				"While creating a ScalingConfigValue value, an invalid attribute value was detected. "+
+					"A ScalingConfigValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("ScalingConfigValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("ScalingConfigValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra ScalingConfigValue Attribute Value",
+				"While creating a ScalingConfigValue value, an extra attribute value was detected. "+
+					"A ScalingConfigValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra ScalingConfigValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewScalingConfigValueUnknown(), diags
+	}
+
+	cpuUtilizationTargetAttribute, ok := attributes["cpu_utilization_target"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`cpu_utilization_target is missing from object`)
+
+		return NewScalingConfigValueUnknown(), diags
+	}
+
+	cpuUtilizationTargetVal, ok := cpuUtilizationTargetAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`cpu_utilization_target expected to be basetypes.Int64Value, was: %T`, cpuUtilizationTargetAttribute))
+	}
+
+	drainTimeoutAttribute, ok := attributes["drain_timeout"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`drain_timeout is missing from object`)
+
+		return NewScalingConfigValueUnknown(), diags
+	}
+
+	drainTimeoutVal, ok := drainTimeoutAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`drain_timeout expected to be basetypes.StringValue, was: %T`, drainTimeoutAttribute))
+	}
+
+	queryMemoryUtilizationTargetAttribute, ok := attributes["query_memory_utilization_target"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`query_memory_utilization_target is missing from object`)
+
+		return NewScalingConfigValueUnknown(), diags
+	}
+
+	queryMemoryUtilizationTargetVal, ok := queryMemoryUtilizationTargetAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`query_memory_utilization_target expected to be basetypes.Int64Value, was: %T`, queryMemoryUtilizationTargetAttribute))
+	}
+
+	scaleDownStabilizationWindowAttribute, ok := attributes["scale_down_stabilization_window"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`scale_down_stabilization_window is missing from object`)
+
+		return NewScalingConfigValueUnknown(), diags
+	}
+
+	scaleDownStabilizationWindowVal, ok := scaleDownStabilizationWindowAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`scale_down_stabilization_window expected to be basetypes.StringValue, was: %T`, scaleDownStabilizationWindowAttribute))
+	}
+
+	scaleToZeroIdleTimeoutAttribute, ok := attributes["scale_to_zero_idle_timeout"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`scale_to_zero_idle_timeout is missing from object`)
+
+		return NewScalingConfigValueUnknown(), diags
+	}
+
+	scaleToZeroIdleTimeoutVal, ok := scaleToZeroIdleTimeoutAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`scale_to_zero_idle_timeout expected to be basetypes.StringValue, was: %T`, scaleToZeroIdleTimeoutAttribute))
+	}
+
+	if diags.HasError() {
+		return NewScalingConfigValueUnknown(), diags
+	}
+
+	return ScalingConfigValue{
+		CpuUtilizationTarget:         cpuUtilizationTargetVal,
+		DrainTimeout:                 drainTimeoutVal,
+		QueryMemoryUtilizationTarget: queryMemoryUtilizationTargetVal,
+		ScaleDownStabilizationWindow: scaleDownStabilizationWindowVal,
+		ScaleToZeroIdleTimeout:       scaleToZeroIdleTimeoutVal,
+		state:                        attr.ValueStateKnown,
+	}, diags
+}
+
+func NewScalingConfigValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ScalingConfigValue {
+	object, diags := NewScalingConfigValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewScalingConfigValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t ScalingConfigType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewScalingConfigValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewScalingConfigValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewScalingConfigValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewScalingConfigValueMust(ScalingConfigValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t ScalingConfigType) ValueType(ctx context.Context) attr.Value {
+	return ScalingConfigValue{}
+}
+
+var _ basetypes.ObjectValuable = ScalingConfigValue{}
+
+type ScalingConfigValue struct {
+	CpuUtilizationTarget         basetypes.Int64Value  `tfsdk:"cpu_utilization_target"`
+	DrainTimeout                 basetypes.StringValue `tfsdk:"drain_timeout"`
+	QueryMemoryUtilizationTarget basetypes.Int64Value  `tfsdk:"query_memory_utilization_target"`
+	ScaleDownStabilizationWindow basetypes.StringValue `tfsdk:"scale_down_stabilization_window"`
+	ScaleToZeroIdleTimeout       basetypes.StringValue `tfsdk:"scale_to_zero_idle_timeout"`
+	state                        attr.ValueState
+}
+
+func (v ScalingConfigValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 5)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["cpu_utilization_target"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["drain_timeout"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["query_memory_utilization_target"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["scale_down_stabilization_window"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["scale_to_zero_idle_timeout"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 5)
+
+		val, err = v.CpuUtilizationTarget.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["cpu_utilization_target"] = val
+
+		val, err = v.DrainTimeout.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["drain_timeout"] = val
+
+		val, err = v.QueryMemoryUtilizationTarget.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["query_memory_utilization_target"] = val
+
+		val, err = v.ScaleDownStabilizationWindow.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["scale_down_stabilization_window"] = val
+
+		val, err = v.ScaleToZeroIdleTimeout.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["scale_to_zero_idle_timeout"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v ScalingConfigValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v ScalingConfigValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v ScalingConfigValue) String() string {
+	return "ScalingConfigValue"
+}
+
+func (v ScalingConfigValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"cpu_utilization_target":          basetypes.Int64Type{},
+		"drain_timeout":                   basetypes.StringType{},
+		"query_memory_utilization_target": basetypes.Int64Type{},
+		"scale_down_stabilization_window": basetypes.StringType{},
+		"scale_to_zero_idle_timeout":      basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"cpu_utilization_target":          v.CpuUtilizationTarget,
+			"drain_timeout":                   v.DrainTimeout,
+			"query_memory_utilization_target": v.QueryMemoryUtilizationTarget,
+			"scale_down_stabilization_window": v.ScaleDownStabilizationWindow,
+			"scale_to_zero_idle_timeout":      v.ScaleToZeroIdleTimeout,
+		})
+
+	return objVal, diags
+}
+
+func (v ScalingConfigValue) Equal(o attr.Value) bool {
+	other, ok := o.(ScalingConfigValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.CpuUtilizationTarget.Equal(other.CpuUtilizationTarget) {
+		return false
+	}
+
+	if !v.DrainTimeout.Equal(other.DrainTimeout) {
+		return false
+	}
+
+	if !v.QueryMemoryUtilizationTarget.Equal(other.QueryMemoryUtilizationTarget) {
+		return false
+	}
+
+	if !v.ScaleDownStabilizationWindow.Equal(other.ScaleDownStabilizationWindow) {
+		return false
+	}
+
+	if !v.ScaleToZeroIdleTimeout.Equal(other.ScaleToZeroIdleTimeout) {
+		return false
+	}
+
+	return true
+}
+
+func (v ScalingConfigValue) Type(ctx context.Context) attr.Type {
+	return ScalingConfigType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v ScalingConfigValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"cpu_utilization_target":          basetypes.Int64Type{},
+		"drain_timeout":                   basetypes.StringType{},
+		"query_memory_utilization_target": basetypes.Int64Type{},
+		"scale_down_stabilization_window": basetypes.StringType{},
+		"scale_to_zero_idle_timeout":      basetypes.StringType{},
 	}
 }
 

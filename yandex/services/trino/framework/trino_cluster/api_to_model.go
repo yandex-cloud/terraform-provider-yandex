@@ -77,7 +77,7 @@ func clusterToState(ctx context.Context, cluster *trino.Cluster, state *ClusterM
 
 	state.Coordinator = coordinatorValueFromAPI(cluster.GetTrino().GetCoordinatorConfig())
 
-	worker, diags := workerValueFromAPI(ctx, cluster.GetTrino().GetWorkerConfig())
+	worker, diags := workerValueFromAPI(ctx, cluster.GetTrino().GetWorkerConfig(), state.Worker)
 	if diags.HasError() {
 		return diags
 	}
@@ -157,7 +157,7 @@ func coordinatorValueFromAPI(cfg *trino.CoordinatorConfig) CoordinatorValue {
 	}
 }
 
-func workerValueFromAPI(ctx context.Context, cfg *trino.WorkerConfig) (WorkerValue, diag.Diagnostics) {
+func workerValueFromAPI(ctx context.Context, cfg *trino.WorkerConfig, prior WorkerValue) (WorkerValue, diag.Diagnostics) {
 	if cfg == nil {
 		return NewWorkerValueNull(), diag.Diagnostics{}
 	}
@@ -180,10 +180,15 @@ func workerValueFromAPI(ctx context.Context, cfg *trino.WorkerConfig) (WorkerVal
 		}
 		value.FixedScale = object
 	case *trino.WorkerConfig_WorkerScalePolicy_AutoScale:
+		scalingConfig, diags := scalingConfigFromAPI(ctx, scale.AutoScale.GetScalingConfig(), scalingConfigFromWorker(prior))
+		if diags.HasError() {
+			return NewWorkerValueNull(), diags
+		}
 		object, diags := AutoScaleValue{
-			MaxCount: types.Int64Value(scale.AutoScale.GetMaxCount()),
-			MinCount: types.Int64Value(scale.AutoScale.GetMinCount()),
-			state:    attr.ValueStateKnown,
+			MaxCount:      types.Int64Value(scale.AutoScale.GetMaxCount()),
+			MinCount:      types.Int64Value(scale.AutoScale.GetMinCount()),
+			ScalingConfig: scalingConfig,
+			state:         attr.ValueStateKnown,
 		}.ToObjectValue(ctx)
 		if diags.HasError() {
 			return NewWorkerValueNull(), diags

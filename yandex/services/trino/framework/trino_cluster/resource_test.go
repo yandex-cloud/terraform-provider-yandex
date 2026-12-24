@@ -152,8 +152,9 @@ type FixedScaleParams struct {
 }
 
 type AutoScaleParams struct {
-	MinCount int
-	MaxCount int
+	MinCount      int
+	MaxCount      int
+	ScalingConfig string // HCL attributes of the scaling_config block; empty means no block
 }
 
 type RetryPolicyParams struct {
@@ -187,6 +188,11 @@ resource "yandex_trino_cluster" "trino_cluster" {
     auto_scale = {
       min_count = {{ .Worker.AutoScale.MinCount }}
       max_count = {{ .Worker.AutoScale.MaxCount }}
+      {{ if .Worker.AutoScale.ScalingConfig }}
+      scaling_config = {
+        {{ .Worker.AutoScale.ScalingConfig }}
+      }
+      {{ end }}
     }
     {{ end }}
   }
@@ -623,6 +629,73 @@ resource "yandex_resourcemanager_folder_iam_member" "trino-monium-writer" {
 			})),
 			trinoClusterImportStep(resourceName),
 			step(withoutLogging, knownvalue.Null()),
+		},
+	})
+}
+
+func TestAccMDBTrinoCluster_autoScaling(t *testing.T) {
+	t.Parallel()
+
+	const resourceName = "yandex_trino_cluster.trino_cluster"
+	randSuffix := fmt.Sprintf("%d", acctest.RandInt())
+	sameCluster := statecheck.CompareValue(compare.ValuesSame())
+	step := func(scalingConfig string, expected knownvalue.Check) resource.TestStep {
+		return resource.TestStep{
+			Config: trinoClusterConfig(t, trinoClusterConfigParams{
+				RandSuffix:  randSuffix,
+				FolderID:    os.Getenv("YC_FOLDER_ID"),
+				Coordinator: trinoComponentParams{ResourcePresetID: "v4a-c4-m16"},
+				Worker: trinoWorkerParams{
+					ResourcePresetID: "v4a-c4-m16",
+					AutoScale:        &AutoScaleParams{MinCount: 0, MaxCount: 2, ScalingConfig: scalingConfig},
+				},
+				Version: "483",
+			}),
+			ConfigStateChecks: []statecheck.StateCheck{
+				sameCluster.AddStateValue(resourceName, tfjsonpath.New("id")),
+				statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("worker").AtMapKey("auto_scale"), knownvalue.ObjectExact(map[string]knownvalue.Check{
+					"min_count":      knownvalue.Int64Exact(0),
+					"max_count":      knownvalue.Int64Exact(2),
+					"scaling_config": expected,
+				})),
+			},
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
+		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
+		CheckDestroy:             testAccCheckTrinoClusterDestroy,
+		Steps: []resource.TestStep{
+			step(`
+        cpu_utilization_target          = 70
+        query_memory_utilization_target = 80
+        scale_down_stabilization_window = "10m0s"
+        scale_to_zero_idle_timeout      = "30m0s"
+        drain_timeout                   = "20m0s"`,
+				knownvalue.ObjectExact(map[string]knownvalue.Check{
+					"cpu_utilization_target":          knownvalue.Int64Exact(70),
+					"query_memory_utilization_target": knownvalue.Int64Exact(80),
+					"scale_down_stabilization_window": knownvalue.StringExact("10m0s"),
+					"scale_to_zero_idle_timeout":      knownvalue.StringExact("30m0s"),
+					"drain_timeout":                   knownvalue.StringExact("20m0s"),
+				})),
+			trinoClusterImportStep(resourceName),
+			// Equal durations in another format keep the representation from the state.
+			step(`
+        cpu_utilization_target          = 60
+        query_memory_utilization_target = 80
+        scale_down_stabilization_window = "10m"
+        scale_to_zero_idle_timeout      = "30m"`,
+				knownvalue.ObjectExact(map[string]knownvalue.Check{
+					"cpu_utilization_target":          knownvalue.Int64Exact(60),
+					"query_memory_utilization_target": knownvalue.Int64Exact(80),
+					"scale_down_stabilization_window": knownvalue.StringExact("10m0s"),
+					"scale_to_zero_idle_timeout":      knownvalue.StringExact("30m0s"),
+					"drain_timeout":                   knownvalue.Null(),
+				})),
+			step("", knownvalue.Null()),
+			trinoClusterImportStep(resourceName),
 		},
 	})
 }

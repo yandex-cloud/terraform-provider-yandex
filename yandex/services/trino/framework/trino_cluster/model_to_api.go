@@ -212,11 +212,21 @@ func buildCommonForCreateAndUpdate(ctx context.Context, plan, state *ClusterMode
 		}
 		autoScale := autoScaleObject.(AutoScaleValue)
 		if !autoScale.IsNull() {
+			scalingConfig, dd := scalingConfigToAPI(ctx, autoScale.ScalingConfig)
+			diags.Append(dd...)
+			if diags.HasError() {
+				return nil, nil, diags
+			}
+			// The API keeps the current settings if scaling_config is absent, an empty message resets them.
+			if scalingConfig == nil && state != nil && !scalingConfigFromWorker(state.Worker).IsNull() {
+				scalingConfig = &trino.AutoScalePolicy_ScalingConfig{}
+			}
 			workerConfig.ScalePolicy = &trino.WorkerConfig_WorkerScalePolicy{
 				ScaleType: &trino.WorkerConfig_WorkerScalePolicy_AutoScale{
 					AutoScale: &trino.AutoScalePolicy{
-						MinCount: autoScale.MinCount.ValueInt64(),
-						MaxCount: autoScale.MaxCount.ValueInt64(),
+						MinCount:      autoScale.MinCount.ValueInt64(),
+						MaxCount:      autoScale.MaxCount.ValueInt64(),
+						ScalingConfig: scalingConfig,
 					},
 				},
 			}

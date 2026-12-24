@@ -268,6 +268,37 @@ func ClusterDataSourceSchema(ctx context.Context) schema.Schema {
 								Computed:            true,
 								MarkdownDescription: "The minimum number of worker instances.",
 							},
+							"scaling_config": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"cpu_utilization_target": schema.Int64Attribute{
+										Computed:            true,
+										MarkdownDescription: "Target average CPU utilization of workers, in percent.",
+									},
+									"drain_timeout": schema.StringAttribute{
+										Computed:            true,
+										MarkdownDescription: "How long a worker selected for removal is given to finish its tasks.",
+									},
+									"query_memory_utilization_target": schema.Int64Attribute{
+										Computed:            true,
+										MarkdownDescription: "Target utilization of the worker query memory pool, in percent.",
+									},
+									"scale_down_stabilization_window": schema.StringAttribute{
+										Computed:            true,
+										MarkdownDescription: "How long the load must stay low before the number of workers is reduced.",
+									},
+									"scale_to_zero_idle_timeout": schema.StringAttribute{
+										Computed:            true,
+										MarkdownDescription: "How long the last worker stays after the last query. Applies only when `min_count` is 0. The last worker never stops earlier than `scale_down_stabilization_window` allows.",
+									},
+								},
+								CustomType: ScalingConfigType{
+									ObjectType: types.ObjectType{
+										AttrTypes: ScalingConfigValue{}.AttributeTypes(ctx),
+									},
+								},
+								Computed:            true,
+								MarkdownDescription: "Autoscaling settings. Settings that are not specified use the service defaults.",
+							},
 						},
 						CustomType: AutoScaleType{
 							ObjectType: types.ObjectType{
