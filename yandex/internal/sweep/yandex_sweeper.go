@@ -61,7 +61,7 @@ func ConfigForSweepers() (*providerconfig.Config, error) {
 
 const (
 	defaultZoneForSweepers = "ru-central1-a"
-	SweepRetryTimeout      = 5 * time.Second
+	sweepRetryTimeout      = 5 * time.Second
 )
 
 func SweepWithRetry(sf sweeperFunc, conf *providerconfig.Config, resource, id string) bool {
@@ -79,10 +79,10 @@ func SweepWithRetryByFunc(conf *providerconfig.Config, message string, sf func(c
 		if err != nil {
 			DebugLog("[%s] delete try #%d: %v", message, i, err)
 		} else {
-			DebugLog("[%s] delete try #%d: success", message, i)
+			DebugLog("[%s] delete try #%d: deleted", message, i)
 			return true
 		}
-		time.Sleep(SweepRetryTimeout)
+		time.Sleep(sweepRetryTimeout)
 	}
 
 	DebugLog("failed to sweep %s", message)
