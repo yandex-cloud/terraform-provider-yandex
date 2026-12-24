@@ -43,6 +43,10 @@ func (m *User) SetDeletionProtectionMode(v DeletionProtectionMode) {
 	m.DeletionProtectionMode = v
 }
 
+func (m *User) SetConstraints(v map[string]*SettingConstraint) {
+	m.Constraints = v
+}
+
 func (m *Permission) SetDatabaseName(v string) {
 	m.DatabaseName = v
 }
@@ -827,6 +831,18 @@ func (m *ConnectionManager) SetConnectionId(v string) {
 	m.ConnectionId = v
 }
 
+func (m *SettingConstraint) SetMin(v *wrapperspb.StringValue) {
+	m.Min = v
+}
+
+func (m *SettingConstraint) SetMax(v *wrapperspb.StringValue) {
+	m.Max = v
+}
+
+func (m *SettingConstraint) SetReadonly(v bool) {
+	m.Readonly = v
+}
+
 func (m *UserSpec) SetName(v string) {
 	m.Name = v
 }
@@ -861,4 +877,8 @@ func (m *UserSpec) SetUserConnectionManager(v *v1.UserConnectionManager) {
 
 func (m *UserSpec) SetDeletionProtectionMode(v DeletionProtectionMode) {
 	m.DeletionProtectionMode = v
+}
+
+func (m *UserSpec) SetConstraints(v map[string]*SettingConstraint) {
+	m.Constraints = v
 }

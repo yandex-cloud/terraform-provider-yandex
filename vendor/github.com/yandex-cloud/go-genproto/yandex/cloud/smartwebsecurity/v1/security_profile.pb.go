@@ -362,11 +362,11 @@ type SecurityRule_SmartProtection_Mode int32
 
 const (
 	SecurityRule_SmartProtection_MODE_UNSPECIFIED SecurityRule_SmartProtection_Mode = 0
-	// Full protection means that the traffic will be checked based on ML models and behavioral analysis,
-	// with suspicious requests being sent to SmartCaptcha.
+	// Full protection using ML models and behavioral analysis.
+	// Suspicious requests may be sent to SmartCaptcha or other browser checks.
 	SecurityRule_SmartProtection_FULL SecurityRule_SmartProtection_Mode = 1
-	// API protection means checking the traffic based on ML models and behavioral analysis without sending suspicious
-	// requests to SmartCaptcha. The suspicious requests will be blocked.
+	// API protection using ML models and behavioral analysis without SmartCaptcha or JS Challenge.
+	// Blocking policies still apply, but requests that would be challenged in FULL mode may be allowed.
 	SecurityRule_SmartProtection_API SecurityRule_SmartProtection_Mode = 2
 )
 
@@ -1156,9 +1156,9 @@ func (x *SecurityRule_RuleCondition) GetCondition() *Condition {
 // SmartProtection object.
 type SecurityRule_SmartProtection struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Mode of protection.
+	// Mode of protection. Supported values: `FULL` (ML and behavioral analysis with SmartCaptcha or other browser checks for suspicious requests) and `API` (the same analysis without SmartCaptcha or JS Challenge). Blocking policies still apply in `API` mode, but requests that would be challenged in `FULL` mode may be allowed.
 	Mode SecurityRule_SmartProtection_Mode `protobuf:"varint,1,opt,name=mode,proto3,enum=yandex.cloud.smartwebsecurity.v1.SecurityRule_SmartProtection_Mode" json:"mode,omitempty"`
-	// The condition for matching the rule.
+	// Conditions for selecting requests for Smart Protection analysis. If omitted or empty, all requests match. All configured conditions must match (AND); IP ranges in one `ip_ranges_match` check are alternatives (OR). A match does not by itself block requests or send them to SmartCaptcha.
 	Condition     *Condition `protobuf:"bytes,2,opt,name=condition,proto3" json:"condition,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

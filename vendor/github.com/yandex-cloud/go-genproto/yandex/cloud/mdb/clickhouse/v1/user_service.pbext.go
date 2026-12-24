@@ -96,6 +96,10 @@ func (m *UpdateUserRequest) SetDeletionProtectionMode(v DeletionProtectionMode) 
 	m.DeletionProtectionMode = v
 }
 
+func (m *UpdateUserRequest) SetConstraints(v map[string]*SettingConstraint) {
+	m.Constraints = v
+}
+
 func (m *UpdateUserMetadata) SetClusterId(v string) {
 	m.ClusterId = v
 }

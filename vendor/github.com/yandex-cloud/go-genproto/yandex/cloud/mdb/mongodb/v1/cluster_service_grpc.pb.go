@@ -48,6 +48,7 @@ const (
 	ClusterService_ResetupHosts_FullMethodName          = "/yandex.cloud.mdb.mongodb.v1.ClusterService/ResetupHosts"
 	ClusterService_RestartHosts_FullMethodName          = "/yandex.cloud.mdb.mongodb.v1.ClusterService/RestartHosts"
 	ClusterService_StepdownHosts_FullMethodName         = "/yandex.cloud.mdb.mongodb.v1.ClusterService/StepdownHosts"
+	ClusterService_PromoteHosts_FullMethodName          = "/yandex.cloud.mdb.mongodb.v1.ClusterService/PromoteHosts"
 	ClusterService_ListAccessBindings_FullMethodName    = "/yandex.cloud.mdb.mongodb.v1.ClusterService/ListAccessBindings"
 	ClusterService_SetAccessBindings_FullMethodName     = "/yandex.cloud.mdb.mongodb.v1.ClusterService/SetAccessBindings"
 	ClusterService_UpdateAccessBindings_FullMethodName  = "/yandex.cloud.mdb.mongodb.v1.ClusterService/UpdateAccessBindings"
@@ -126,6 +127,9 @@ type ClusterServiceClient interface {
 	// Stepdown hosts.
 	// (-- api-linter: yc::1702::method-verb-prefix=disabled --)
 	StepdownHosts(ctx context.Context, in *StepdownHostsRequest, opts ...grpc.CallOption) (*operation.Operation, error)
+	// Switches primary to the specified hosts.
+	// (-- api-linter: yc::1702::method-verb-prefix=disabled --)
+	PromoteHosts(ctx context.Context, in *PromoteHostsRequest, opts ...grpc.CallOption) (*operation.Operation, error)
 	// Retrieves a list of access bindings for the specified StoreDoc cluster.
 	ListAccessBindings(ctx context.Context, in *access.ListAccessBindingsRequest, opts ...grpc.CallOption) (*access.ListAccessBindingsResponse, error)
 	// Sets access bindings for the specified StoreDoc cluster.
@@ -423,6 +427,16 @@ func (c *clusterServiceClient) StepdownHosts(ctx context.Context, in *StepdownHo
 	return out, nil
 }
 
+func (c *clusterServiceClient) PromoteHosts(ctx context.Context, in *PromoteHostsRequest, opts ...grpc.CallOption) (*operation.Operation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operation.Operation)
+	err := c.cc.Invoke(ctx, ClusterService_PromoteHosts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *clusterServiceClient) ListAccessBindings(ctx context.Context, in *access.ListAccessBindingsRequest, opts ...grpc.CallOption) (*access.ListAccessBindingsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(access.ListAccessBindingsResponse)
@@ -535,6 +549,9 @@ type ClusterServiceServer interface {
 	// Stepdown hosts.
 	// (-- api-linter: yc::1702::method-verb-prefix=disabled --)
 	StepdownHosts(context.Context, *StepdownHostsRequest) (*operation.Operation, error)
+	// Switches primary to the specified hosts.
+	// (-- api-linter: yc::1702::method-verb-prefix=disabled --)
+	PromoteHosts(context.Context, *PromoteHostsRequest) (*operation.Operation, error)
 	// Retrieves a list of access bindings for the specified StoreDoc cluster.
 	ListAccessBindings(context.Context, *access.ListAccessBindingsRequest) (*access.ListAccessBindingsResponse, error)
 	// Sets access bindings for the specified StoreDoc cluster.
@@ -632,6 +649,9 @@ func (UnimplementedClusterServiceServer) RestartHosts(context.Context, *RestartH
 }
 func (UnimplementedClusterServiceServer) StepdownHosts(context.Context, *StepdownHostsRequest) (*operation.Operation, error) {
 	return nil, status.Error(codes.Unimplemented, "method StepdownHosts not implemented")
+}
+func (UnimplementedClusterServiceServer) PromoteHosts(context.Context, *PromoteHostsRequest) (*operation.Operation, error) {
+	return nil, status.Error(codes.Unimplemented, "method PromoteHosts not implemented")
 }
 func (UnimplementedClusterServiceServer) ListAccessBindings(context.Context, *access.ListAccessBindingsRequest) (*access.ListAccessBindingsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListAccessBindings not implemented")
@@ -1144,6 +1164,24 @@ func _ClusterService_StepdownHosts_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ClusterService_PromoteHosts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PromoteHostsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClusterServiceServer).PromoteHosts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ClusterService_PromoteHosts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClusterServiceServer).PromoteHosts(ctx, req.(*PromoteHostsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ClusterService_ListAccessBindings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(access.ListAccessBindingsRequest)
 	if err := dec(in); err != nil {
@@ -1326,6 +1364,10 @@ var ClusterService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "StepdownHosts",
 			Handler:    _ClusterService_StepdownHosts_Handler,
+		},
+		{
+			MethodName: "PromoteHosts",
+			Handler:    _ClusterService_PromoteHosts_Handler,
 		},
 		{
 			MethodName: "ListAccessBindings",

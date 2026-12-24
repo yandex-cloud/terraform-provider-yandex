@@ -22,6 +22,7 @@ type SignatureCertificateClient interface {
 	Create(context.Context, *saml.CreateSignatureCertificateRequest, ...grpc.CallOption) (*SignatureCertificateCreateOperation, error)
 	Update(context.Context, *saml.UpdateSignatureCertificateRequest, ...grpc.CallOption) (*SignatureCertificateUpdateOperation, error)
 	Delete(context.Context, *saml.DeleteSignatureCertificateRequest, ...grpc.CallOption) (*SignatureCertificateDeleteOperation, error)
+	Upload(context.Context, *saml.UploadSignatureCertificateRequest, ...grpc.CallOption) (*SignatureCertificateUploadOperation, error)
 }
 
 var _ SignatureCertificateClient = signatureCertificateClient{}
@@ -221,6 +222,62 @@ func (c signatureCertificateClient) Delete(ctx context.Context, in *saml.DeleteS
 	return &SignatureCertificateDeleteOperation{*op}, nil
 }
 
+// SignatureCertificateUploadOperation is used to monitor the state of Upload operations.
+type SignatureCertificateUploadOperation struct {
+	sdkop.Operation
+}
+
+// Metadata retrieves the operation metadata.
+func (o *SignatureCertificateUploadOperation) Metadata() *saml.UploadSignatureCertificateMetadata {
+	metadata, _ := o.Operation.Metadata().(*saml.UploadSignatureCertificateMetadata)
+	return metadata
+}
+
+// Response retrieves the operation response.
+func (o *SignatureCertificateUploadOperation) Response() *saml.SignatureCertificate {
+	return o.Operation.Response().(*saml.SignatureCertificate)
+}
+
+// Wait polls the operation until it's done.
+func (o *SignatureCertificateUploadOperation) Wait(ctx context.Context, opts ...grpc.CallOption) (*saml.SignatureCertificate, error) {
+	abstract, err := o.Operation.Wait(ctx, opts...)
+	response, _ := abstract.(*saml.SignatureCertificate)
+	return response, err
+}
+
+// WaitInterval polls the operation until it's done with custom interval.
+func (o *SignatureCertificateUploadOperation) WaitInterval(ctx context.Context, pollInterval sdkop.PollIntervalFunc, opts ...grpc.CallOption) (*saml.SignatureCertificate, error) {
+	abstract, err := o.Operation.WaitInterval(ctx, pollInterval, opts...)
+	response, _ := abstract.(*saml.SignatureCertificate)
+	return response, err
+}
+
+// Upload is an operation of Yandex.Cloud Saml SignatureCertificate service.
+// It returns an object which should be used to monitor the operation state.
+func (c signatureCertificateClient) Upload(ctx context.Context, in *saml.UploadSignatureCertificateRequest, opts ...grpc.CallOption) (*SignatureCertificateUploadOperation, error) {
+	connection, err := c.connector.GetConnection(ctx, SignatureCertificateUpload, opts...)
+	if err != nil {
+		return nil, err
+	}
+	pb, err := saml.NewSignatureCertificateServiceClient(connection).Upload(ctx, in, opts...)
+	if err != nil {
+		return nil, err
+	}
+	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*saml.UploadSignatureCertificateMetadata)
+			return typed.GetSignatureCertificateId()
+		},
+		MetadataType: (*saml.UploadSignatureCertificateMetadata)(nil),
+		ResponseType: (*saml.SignatureCertificate)(nil),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &SignatureCertificateUploadOperation{*op}, nil
+}
+
 // pollOperation returns the current state of the polled operation.
 func (c signatureCertificateClient) pollOperation(ctx context.Context, operationId string, opts ...grpc.CallOption) (sdkop.YCOperation, error) {
 	connection, err := c.connector.GetConnection(ctx, SignatureCertificateOperationPoller, opts...)
@@ -236,5 +293,6 @@ var (
 	SignatureCertificateCreate          = protoreflect.FullName("yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Create")
 	SignatureCertificateUpdate          = protoreflect.FullName("yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Update")
 	SignatureCertificateDelete          = protoreflect.FullName("yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Delete")
+	SignatureCertificateUpload          = protoreflect.FullName("yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Upload")
 	SignatureCertificateOperationPoller = protoreflect.FullName("yandex.cloud.operation.OperationService.Get")
 )

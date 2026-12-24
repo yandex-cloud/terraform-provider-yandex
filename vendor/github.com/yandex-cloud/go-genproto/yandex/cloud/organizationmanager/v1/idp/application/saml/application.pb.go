@@ -309,6 +309,112 @@ func (SecuritySettings_SignatureMode) EnumDescriptor() ([]byte, []int) {
 	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{5, 0}
 }
 
+// Algorithms for encrypting SAML assertions.
+type ResponseEncryption_DataEncryptionAlgorithm int32
+
+const (
+	// The data encryption algorithm is not specified.
+	ResponseEncryption_DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED ResponseEncryption_DataEncryptionAlgorithm = 0
+	// AES in CBC mode with a 128-bit key.
+	ResponseEncryption_AES_128_CBC ResponseEncryption_DataEncryptionAlgorithm = 1
+	// AES in CBC mode with a 256-bit key.
+	ResponseEncryption_AES_256_CBC ResponseEncryption_DataEncryptionAlgorithm = 2
+)
+
+// Enum value maps for ResponseEncryption_DataEncryptionAlgorithm.
+var (
+	ResponseEncryption_DataEncryptionAlgorithm_name = map[int32]string{
+		0: "DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED",
+		1: "AES_128_CBC",
+		2: "AES_256_CBC",
+	}
+	ResponseEncryption_DataEncryptionAlgorithm_value = map[string]int32{
+		"DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED": 0,
+		"AES_128_CBC":                           1,
+		"AES_256_CBC":                           2,
+	}
+)
+
+func (x ResponseEncryption_DataEncryptionAlgorithm) Enum() *ResponseEncryption_DataEncryptionAlgorithm {
+	p := new(ResponseEncryption_DataEncryptionAlgorithm)
+	*p = x
+	return p
+}
+
+func (x ResponseEncryption_DataEncryptionAlgorithm) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ResponseEncryption_DataEncryptionAlgorithm) Descriptor() protoreflect.EnumDescriptor {
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_enumTypes[5].Descriptor()
+}
+
+func (ResponseEncryption_DataEncryptionAlgorithm) Type() protoreflect.EnumType {
+	return &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_enumTypes[5]
+}
+
+func (x ResponseEncryption_DataEncryptionAlgorithm) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ResponseEncryption_DataEncryptionAlgorithm.Descriptor instead.
+func (ResponseEncryption_DataEncryptionAlgorithm) EnumDescriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{6, 0}
+}
+
+// Algorithms for encrypting the data encryption key.
+type ResponseEncryption_KeyEncryptionAlgorithm int32
+
+const (
+	// The key encryption algorithm is not specified.
+	ResponseEncryption_KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED ResponseEncryption_KeyEncryptionAlgorithm = 0
+	// RSA-OAEP with SHA-1.
+	ResponseEncryption_RSA_OAEP_SHA1 ResponseEncryption_KeyEncryptionAlgorithm = 1
+	// RSA-OAEP with SHA-256.
+	ResponseEncryption_RSA_OAEP_SHA256 ResponseEncryption_KeyEncryptionAlgorithm = 2
+)
+
+// Enum value maps for ResponseEncryption_KeyEncryptionAlgorithm.
+var (
+	ResponseEncryption_KeyEncryptionAlgorithm_name = map[int32]string{
+		0: "KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED",
+		1: "RSA_OAEP_SHA1",
+		2: "RSA_OAEP_SHA256",
+	}
+	ResponseEncryption_KeyEncryptionAlgorithm_value = map[string]int32{
+		"KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED": 0,
+		"RSA_OAEP_SHA1":                        1,
+		"RSA_OAEP_SHA256":                      2,
+	}
+)
+
+func (x ResponseEncryption_KeyEncryptionAlgorithm) Enum() *ResponseEncryption_KeyEncryptionAlgorithm {
+	p := new(ResponseEncryption_KeyEncryptionAlgorithm)
+	*p = x
+	return p
+}
+
+func (x ResponseEncryption_KeyEncryptionAlgorithm) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ResponseEncryption_KeyEncryptionAlgorithm) Descriptor() protoreflect.EnumDescriptor {
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_enumTypes[6].Descriptor()
+}
+
+func (ResponseEncryption_KeyEncryptionAlgorithm) Type() protoreflect.EnumType {
+	return &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_enumTypes[6]
+}
+
+func (x ResponseEncryption_KeyEncryptionAlgorithm) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ResponseEncryption_KeyEncryptionAlgorithm.Descriptor instead.
+func (ResponseEncryption_KeyEncryptionAlgorithm) EnumDescriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{6, 1}
+}
+
 // NameID formats supported by SAML.
 type NameId_Format int32
 
@@ -348,11 +454,11 @@ func (x NameId_Format) String() string {
 }
 
 func (NameId_Format) Descriptor() protoreflect.EnumDescriptor {
-	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_enumTypes[5].Descriptor()
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_enumTypes[7].Descriptor()
 }
 
 func (NameId_Format) Type() protoreflect.EnumType {
-	return &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_enumTypes[5]
+	return &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_enumTypes[7]
 }
 
 func (x NameId_Format) Number() protoreflect.EnumNumber {
@@ -361,7 +467,7 @@ func (x NameId_Format) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use NameId_Format.Descriptor instead.
 func (NameId_Format) EnumDescriptor() ([]byte, []int) {
-	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{7, 0}
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{8, 0}
 }
 
 // A SAML application resource.
@@ -809,8 +915,10 @@ type SecuritySettings struct {
 	SignatureMode SecuritySettings_SignatureMode `protobuf:"varint,1,opt,name=signature_mode,json=signatureMode,proto3,enum=yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings_SignatureMode" json:"signature_mode,omitempty"`
 	// ID of the signature certificate to use.
 	SignatureCertificateId string `protobuf:"bytes,2,opt,name=signature_certificate_id,json=signatureCertificateId,proto3" json:"signature_certificate_id,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Settings for encrypting responses.
+	ResponseEncryption *ResponseEncryption `protobuf:"bytes,4,opt,name=response_encryption,json=responseEncryption,proto3" json:"response_encryption,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *SecuritySettings) Reset() {
@@ -857,6 +965,89 @@ func (x *SecuritySettings) GetSignatureCertificateId() string {
 	return ""
 }
 
+func (x *SecuritySettings) GetResponseEncryption() *ResponseEncryption {
+	if x != nil {
+		return x.ResponseEncryption
+	}
+	return nil
+}
+
+// Settings for encrypting assertions in SAML responses.
+type ResponseEncryption struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Whether to encrypt assertions in SAML responses. Disabled by default.
+	RequireResponseEncryption bool `protobuf:"varint,1,opt,name=require_response_encryption,json=requireResponseEncryption,proto3" json:"require_response_encryption,omitempty"`
+	// ID of the service provider certificate uploaded for this application with type ENCRYPT_RESPONSE.
+	// Required when encryption is enabled.
+	EncryptionCertificateId string `protobuf:"bytes,2,opt,name=encryption_certificate_id,json=encryptionCertificateId,proto3" json:"encryption_certificate_id,omitempty"`
+	// Algorithm for encrypting SAML assertions.
+	// Defaults to AES_128_CBC.
+	DataEncryptionAlgorithm ResponseEncryption_DataEncryptionAlgorithm `protobuf:"varint,3,opt,name=data_encryption_algorithm,json=dataEncryptionAlgorithm,proto3,enum=yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption_DataEncryptionAlgorithm" json:"data_encryption_algorithm,omitempty"`
+	// Algorithm for encrypting the data encryption key.
+	// Defaults to RSA_OAEP_SHA1.
+	KeyEncryptionAlgorithm ResponseEncryption_KeyEncryptionAlgorithm `protobuf:"varint,4,opt,name=key_encryption_algorithm,json=keyEncryptionAlgorithm,proto3,enum=yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption_KeyEncryptionAlgorithm" json:"key_encryption_algorithm,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ResponseEncryption) Reset() {
+	*x = ResponseEncryption{}
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResponseEncryption) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResponseEncryption) ProtoMessage() {}
+
+func (x *ResponseEncryption) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResponseEncryption.ProtoReflect.Descriptor instead.
+func (*ResponseEncryption) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ResponseEncryption) GetRequireResponseEncryption() bool {
+	if x != nil {
+		return x.RequireResponseEncryption
+	}
+	return false
+}
+
+func (x *ResponseEncryption) GetEncryptionCertificateId() string {
+	if x != nil {
+		return x.EncryptionCertificateId
+	}
+	return ""
+}
+
+func (x *ResponseEncryption) GetDataEncryptionAlgorithm() ResponseEncryption_DataEncryptionAlgorithm {
+	if x != nil {
+		return x.DataEncryptionAlgorithm
+	}
+	return ResponseEncryption_DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED
+}
+
+func (x *ResponseEncryption) GetKeyEncryptionAlgorithm() ResponseEncryption_KeyEncryptionAlgorithm {
+	if x != nil {
+		return x.KeyEncryptionAlgorithm
+	}
+	return ResponseEncryption_KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED
+}
+
 // Attribute mapping configuration for SAML applications.
 type AttributeMapping struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -870,7 +1061,7 @@ type AttributeMapping struct {
 
 func (x *AttributeMapping) Reset() {
 	*x = AttributeMapping{}
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[6]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -882,7 +1073,7 @@ func (x *AttributeMapping) String() string {
 func (*AttributeMapping) ProtoMessage() {}
 
 func (x *AttributeMapping) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[6]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -895,7 +1086,7 @@ func (x *AttributeMapping) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttributeMapping.ProtoReflect.Descriptor instead.
 func (*AttributeMapping) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{6}
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *AttributeMapping) GetNameId() *NameId {
@@ -925,7 +1116,7 @@ type NameId struct {
 
 func (x *NameId) Reset() {
 	*x = NameId{}
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[7]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -937,7 +1128,7 @@ func (x *NameId) String() string {
 func (*NameId) ProtoMessage() {}
 
 func (x *NameId) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[7]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -950,7 +1141,7 @@ func (x *NameId) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NameId.ProtoReflect.Descriptor instead.
 func (*NameId) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{7}
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *NameId) GetFormat() NameId_Format {
@@ -980,7 +1171,7 @@ type Attribute struct {
 
 func (x *Attribute) Reset() {
 	*x = Attribute{}
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[8]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -992,7 +1183,7 @@ func (x *Attribute) String() string {
 func (*Attribute) ProtoMessage() {}
 
 func (x *Attribute) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[8]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1005,7 +1196,7 @@ func (x *Attribute) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Attribute.ProtoReflect.Descriptor instead.
 func (*Attribute) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{8}
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Attribute) GetName() string {
@@ -1037,7 +1228,7 @@ type GroupClaimsSettings struct {
 
 func (x *GroupClaimsSettings) Reset() {
 	*x = GroupClaimsSettings{}
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[9]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1049,7 +1240,7 @@ func (x *GroupClaimsSettings) String() string {
 func (*GroupClaimsSettings) ProtoMessage() {}
 
 func (x *GroupClaimsSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[9]
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1062,7 +1253,7 @@ func (x *GroupClaimsSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GroupClaimsSettings.ProtoReflect.Descriptor instead.
 func (*GroupClaimsSettings) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{9}
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GroupClaimsSettings) GetGroupDistributionType() GroupDistributionType {
@@ -1143,16 +1334,30 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_
 	"\x0fProtocolBinding\x12 \n" +
 	"\x1cPROTOCOL_BINDING_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tHTTP_POST\x10\x01\x12\x11\n" +
-	"\rHTTP_REDIRECT\x10\x02\"\xb9\x02\n" +
+	"\rHTTP_REDIRECT\x10\x02\"\xbe\x03\n" +
 	"\x10SecuritySettings\x12\x7f\n" +
 	"\x0esignature_mode\x18\x01 \x01(\x0e2X.yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.SignatureModeR\rsignatureMode\x128\n" +
-	"\x18signature_certificate_id\x18\x02 \x01(\tR\x16signatureCertificateId\"j\n" +
+	"\x18signature_certificate_id\x18\x02 \x01(\tR\x16signatureCertificateId\x12}\n" +
+	"\x13response_encryption\x18\x04 \x01(\v2L.yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryptionR\x12responseEncryption\"j\n" +
 	"\rSignatureMode\x12\x1e\n" +
 	"\x1aSIGNATURE_MODE_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
 	"ASSERTIONS\x10\x01\x12\f\n" +
 	"\bRESPONSE\x10\x02\x12\x1b\n" +
-	"\x17RESPONSE_AND_ASSERTIONS\x10\x03\"\xe2\x01\n" +
+	"\x17RESPONSE_AND_ASSERTIONS\x10\x03J\x04\b\x03\x10\x04\"\xa7\x05\n" +
+	"\x12ResponseEncryption\x12>\n" +
+	"\x1brequire_response_encryption\x18\x01 \x01(\bR\x19requireResponseEncryption\x12:\n" +
+	"\x19encryption_certificate_id\x18\x02 \x01(\tR\x17encryptionCertificateId\x12\xa0\x01\n" +
+	"\x19data_encryption_algorithm\x18\x03 \x01(\x0e2d.yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.DataEncryptionAlgorithmR\x17dataEncryptionAlgorithm\x12\x9d\x01\n" +
+	"\x18key_encryption_algorithm\x18\x04 \x01(\x0e2c.yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.KeyEncryptionAlgorithmR\x16keyEncryptionAlgorithm\"f\n" +
+	"\x17DataEncryptionAlgorithm\x12)\n" +
+	"%DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED\x10\x00\x12\x0f\n" +
+	"\vAES_128_CBC\x10\x01\x12\x0f\n" +
+	"\vAES_256_CBC\x10\x02\"j\n" +
+	"\x16KeyEncryptionAlgorithm\x12(\n" +
+	"$KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED\x10\x00\x12\x11\n" +
+	"\rRSA_OAEP_SHA1\x10\x01\x12\x13\n" +
+	"\x0fRSA_OAEP_SHA256\x10\x02\"\xe2\x01\n" +
 	"\x10AttributeMapping\x12_\n" +
 	"\aname_id\x18\x01 \x01(\v2@.yandex.cloud.organizationmanager.v1.idp.application.saml.NameIdB\x04\xe8\xc71\x01R\x06nameId\x12m\n" +
 	"\n" +
@@ -1199,54 +1404,60 @@ func file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_p
 	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescData
 }
 
-var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
+var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_goTypes = []any{
-	(GroupDistributionType)(0),                  // 0: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupDistributionType
-	(GroupAttributeValue)(0),                    // 1: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupAttributeValue
-	(Application_Status)(0),                     // 2: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.Status
-	(SingleLogoutServiceURL_ProtocolBinding)(0), // 3: yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURL.ProtocolBinding
-	(SecuritySettings_SignatureMode)(0),         // 4: yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.SignatureMode
-	(NameId_Format)(0),                          // 5: yandex.cloud.organizationmanager.v1.idp.application.saml.NameId.Format
-	(*Application)(nil),                         // 6: yandex.cloud.organizationmanager.v1.idp.application.saml.Application
-	(*IdentityProviderMetadata)(nil),            // 7: yandex.cloud.organizationmanager.v1.idp.application.saml.IdentityProviderMetadata
-	(*ServiceProvider)(nil),                     // 8: yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider
-	(*AssertionConsumerServiceURL)(nil),         // 9: yandex.cloud.organizationmanager.v1.idp.application.saml.AssertionConsumerServiceURL
-	(*SingleLogoutServiceURL)(nil),              // 10: yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURL
-	(*SecuritySettings)(nil),                    // 11: yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings
-	(*AttributeMapping)(nil),                    // 12: yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMapping
-	(*NameId)(nil),                              // 13: yandex.cloud.organizationmanager.v1.idp.application.saml.NameId
-	(*Attribute)(nil),                           // 14: yandex.cloud.organizationmanager.v1.idp.application.saml.Attribute
-	(*GroupClaimsSettings)(nil),                 // 15: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings
-	nil,                                         // 16: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.LabelsEntry
-	(*timestamppb.Timestamp)(nil),               // 17: google.protobuf.Timestamp
-	(*wrapperspb.Int64Value)(nil),               // 18: google.protobuf.Int64Value
+	(GroupDistributionType)(0),                      // 0: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupDistributionType
+	(GroupAttributeValue)(0),                        // 1: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupAttributeValue
+	(Application_Status)(0),                         // 2: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.Status
+	(SingleLogoutServiceURL_ProtocolBinding)(0),     // 3: yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURL.ProtocolBinding
+	(SecuritySettings_SignatureMode)(0),             // 4: yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.SignatureMode
+	(ResponseEncryption_DataEncryptionAlgorithm)(0), // 5: yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.DataEncryptionAlgorithm
+	(ResponseEncryption_KeyEncryptionAlgorithm)(0),  // 6: yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.KeyEncryptionAlgorithm
+	(NameId_Format)(0),                              // 7: yandex.cloud.organizationmanager.v1.idp.application.saml.NameId.Format
+	(*Application)(nil),                             // 8: yandex.cloud.organizationmanager.v1.idp.application.saml.Application
+	(*IdentityProviderMetadata)(nil),                // 9: yandex.cloud.organizationmanager.v1.idp.application.saml.IdentityProviderMetadata
+	(*ServiceProvider)(nil),                         // 10: yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider
+	(*AssertionConsumerServiceURL)(nil),             // 11: yandex.cloud.organizationmanager.v1.idp.application.saml.AssertionConsumerServiceURL
+	(*SingleLogoutServiceURL)(nil),                  // 12: yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURL
+	(*SecuritySettings)(nil),                        // 13: yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings
+	(*ResponseEncryption)(nil),                      // 14: yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption
+	(*AttributeMapping)(nil),                        // 15: yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMapping
+	(*NameId)(nil),                                  // 16: yandex.cloud.organizationmanager.v1.idp.application.saml.NameId
+	(*Attribute)(nil),                               // 17: yandex.cloud.organizationmanager.v1.idp.application.saml.Attribute
+	(*GroupClaimsSettings)(nil),                     // 18: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings
+	nil,                                             // 19: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.LabelsEntry
+	(*timestamppb.Timestamp)(nil),                   // 20: google.protobuf.Timestamp
+	(*wrapperspb.Int64Value)(nil),                   // 21: google.protobuf.Int64Value
 }
 var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_depIdxs = []int32{
 	2,  // 0: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.status:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.Status
-	16, // 1: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.labels:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.LabelsEntry
-	17, // 2: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.created_at:type_name -> google.protobuf.Timestamp
-	17, // 3: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.updated_at:type_name -> google.protobuf.Timestamp
-	8,  // 4: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.service_provider:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider
-	11, // 5: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.security_settings:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings
-	12, // 6: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.attribute_mapping:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMapping
-	15, // 7: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.group_claims_settings:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings
-	7,  // 8: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.identity_provider_metadata:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.IdentityProviderMetadata
-	9,  // 9: yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider.acs_urls:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.AssertionConsumerServiceURL
-	10, // 10: yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider.slo_urls:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURL
-	18, // 11: yandex.cloud.organizationmanager.v1.idp.application.saml.AssertionConsumerServiceURL.index:type_name -> google.protobuf.Int64Value
+	19, // 1: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.labels:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.LabelsEntry
+	20, // 2: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.created_at:type_name -> google.protobuf.Timestamp
+	20, // 3: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.updated_at:type_name -> google.protobuf.Timestamp
+	10, // 4: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.service_provider:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider
+	13, // 5: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.security_settings:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings
+	15, // 6: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.attribute_mapping:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMapping
+	18, // 7: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.group_claims_settings:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings
+	9,  // 8: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.identity_provider_metadata:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.IdentityProviderMetadata
+	11, // 9: yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider.acs_urls:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.AssertionConsumerServiceURL
+	12, // 10: yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider.slo_urls:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURL
+	21, // 11: yandex.cloud.organizationmanager.v1.idp.application.saml.AssertionConsumerServiceURL.index:type_name -> google.protobuf.Int64Value
 	3,  // 12: yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURL.protocol_binding:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURL.ProtocolBinding
 	4,  // 13: yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.signature_mode:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.SignatureMode
-	13, // 14: yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMapping.name_id:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.NameId
-	14, // 15: yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMapping.attributes:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.Attribute
-	5,  // 16: yandex.cloud.organizationmanager.v1.idp.application.saml.NameId.format:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.NameId.Format
-	0,  // 17: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.group_distribution_type:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupDistributionType
-	1,  // 18: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.group_attribute_value:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupAttributeValue
-	19, // [19:19] is the sub-list for method output_type
-	19, // [19:19] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	14, // 14: yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption
+	5,  // 15: yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.data_encryption_algorithm:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.DataEncryptionAlgorithm
+	6,  // 16: yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.key_encryption_algorithm:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.KeyEncryptionAlgorithm
+	16, // 17: yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMapping.name_id:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.NameId
+	17, // 18: yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMapping.attributes:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.Attribute
+	7,  // 19: yandex.cloud.organizationmanager.v1.idp.application.saml.NameId.format:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.NameId.Format
+	0,  // 20: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.group_distribution_type:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupDistributionType
+	1,  // 21: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.group_attribute_value:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupAttributeValue
+	22, // [22:22] is the sub-list for method output_type
+	22, // [22:22] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_init() }
@@ -1259,8 +1470,8 @@ func file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_p
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDesc), len(file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDesc)),
-			NumEnums:      6,
-			NumMessages:   11,
+			NumEnums:      8,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -45,6 +45,7 @@ type ClusterClient interface {
 	ResetupHosts(context.Context, *mongodb.ResetupHostsRequest, ...grpc.CallOption) (*ClusterResetupHostsOperation, error)
 	RestartHosts(context.Context, *mongodb.RestartHostsRequest, ...grpc.CallOption) (*ClusterRestartHostsOperation, error)
 	StepdownHosts(context.Context, *mongodb.StepdownHostsRequest, ...grpc.CallOption) (*ClusterStepdownHostsOperation, error)
+	PromoteHosts(context.Context, *mongodb.PromoteHostsRequest, ...grpc.CallOption) (*ClusterPromoteHostsOperation, error)
 	ListAccessBindings(context.Context, *access.ListAccessBindingsRequest, ...grpc.CallOption) (*access.ListAccessBindingsResponse, error)
 	SetAccessBindings(context.Context, *access.SetAccessBindingsRequest, ...grpc.CallOption) (*ClusterSetAccessBindingsOperation, error)
 	UpdateAccessBindings(context.Context, *access.UpdateAccessBindingsRequest, ...grpc.CallOption) (*ClusterUpdateAccessBindingsOperation, error)
@@ -1151,6 +1152,62 @@ func (c clusterClient) StepdownHosts(ctx context.Context, in *mongodb.StepdownHo
 	return &ClusterStepdownHostsOperation{*op}, nil
 }
 
+// ClusterPromoteHostsOperation is used to monitor the state of PromoteHosts operations.
+type ClusterPromoteHostsOperation struct {
+	sdkop.Operation
+}
+
+// Metadata retrieves the operation metadata.
+func (o *ClusterPromoteHostsOperation) Metadata() *mongodb.PromoteHostsMetadata {
+	metadata, _ := o.Operation.Metadata().(*mongodb.PromoteHostsMetadata)
+	return metadata
+}
+
+// Response retrieves the operation response.
+func (o *ClusterPromoteHostsOperation) Response() *emptypb.Empty {
+	return o.Operation.Response().(*emptypb.Empty)
+}
+
+// Wait polls the operation until it's done.
+func (o *ClusterPromoteHostsOperation) Wait(ctx context.Context, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	abstract, err := o.Operation.Wait(ctx, opts...)
+	response, _ := abstract.(*emptypb.Empty)
+	return response, err
+}
+
+// WaitInterval polls the operation until it's done with custom interval.
+func (o *ClusterPromoteHostsOperation) WaitInterval(ctx context.Context, pollInterval sdkop.PollIntervalFunc, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	abstract, err := o.Operation.WaitInterval(ctx, pollInterval, opts...)
+	response, _ := abstract.(*emptypb.Empty)
+	return response, err
+}
+
+// PromoteHosts is an operation of Yandex.Cloud MongoDB Cluster service.
+// It returns an object which should be used to monitor the operation state.
+func (c clusterClient) PromoteHosts(ctx context.Context, in *mongodb.PromoteHostsRequest, opts ...grpc.CallOption) (*ClusterPromoteHostsOperation, error) {
+	connection, err := c.connector.GetConnection(ctx, ClusterPromoteHosts, opts...)
+	if err != nil {
+		return nil, err
+	}
+	pb, err := mongodb.NewClusterServiceClient(connection).PromoteHosts(ctx, in, opts...)
+	if err != nil {
+		return nil, err
+	}
+	op, err := sdkop.NewOperation(pb, &sdkop.Concretization{
+		Poll: c.pollOperation,
+		GetResourceID: func(metadata proto.Message) string {
+			typed, _ := metadata.(*mongodb.PromoteHostsMetadata)
+			return typed.GetClusterId()
+		},
+		MetadataType: (*mongodb.PromoteHostsMetadata)(nil),
+		ResponseType: (*emptypb.Empty)(nil),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &ClusterPromoteHostsOperation{*op}, nil
+}
+
 // ListAccessBindings is an operation of Yandex.Cloud MongoDB Cluster service.
 func (c clusterClient) ListAccessBindings(ctx context.Context, in *access.ListAccessBindingsRequest, opts ...grpc.CallOption) (*access.ListAccessBindingsResponse, error) {
 	connection, err := c.connector.GetConnection(ctx, ClusterListAccessBindings, opts...)
@@ -1365,6 +1422,7 @@ var (
 	ClusterResetupHosts          = protoreflect.FullName("yandex.cloud.mdb.mongodb.v1.ClusterService.ResetupHosts")
 	ClusterRestartHosts          = protoreflect.FullName("yandex.cloud.mdb.mongodb.v1.ClusterService.RestartHosts")
 	ClusterStepdownHosts         = protoreflect.FullName("yandex.cloud.mdb.mongodb.v1.ClusterService.StepdownHosts")
+	ClusterPromoteHosts          = protoreflect.FullName("yandex.cloud.mdb.mongodb.v1.ClusterService.PromoteHosts")
 	ClusterListAccessBindings    = protoreflect.FullName("yandex.cloud.mdb.mongodb.v1.ClusterService.ListAccessBindings")
 	ClusterSetAccessBindings     = protoreflect.FullName("yandex.cloud.mdb.mongodb.v1.ClusterService.SetAccessBindings")
 	ClusterUpdateAccessBindings  = protoreflect.FullName("yandex.cloud.mdb.mongodb.v1.ClusterService.UpdateAccessBindings")

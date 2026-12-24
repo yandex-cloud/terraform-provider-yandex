@@ -5,7 +5,9 @@ package trino
 import (
 	v11 "github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	v1 "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 func (m *Cluster) SetId(v string) {
@@ -294,4 +296,28 @@ func (m *AutoScalePolicy) SetMinCount(v int64) {
 
 func (m *AutoScalePolicy) SetMaxCount(v int64) {
 	m.MaxCount = v
+}
+
+func (m *AutoScalePolicy) SetScalingConfig(v *AutoScalePolicy_ScalingConfig) {
+	m.ScalingConfig = v
+}
+
+func (m *AutoScalePolicy_ScalingConfig) SetCpuUtilizationTarget(v *wrapperspb.Int64Value) {
+	m.CpuUtilizationTarget = v
+}
+
+func (m *AutoScalePolicy_ScalingConfig) SetQueryMemoryUtilizationTarget(v *wrapperspb.Int64Value) {
+	m.QueryMemoryUtilizationTarget = v
+}
+
+func (m *AutoScalePolicy_ScalingConfig) SetScaleDownStabilizationWindow(v *durationpb.Duration) {
+	m.ScaleDownStabilizationWindow = v
+}
+
+func (m *AutoScalePolicy_ScalingConfig) SetScaleToZeroIdleTimeout(v *durationpb.Duration) {
+	m.ScaleToZeroIdleTimeout = v
+}
+
+func (m *AutoScalePolicy_ScalingConfig) SetDrainTimeout(v *durationpb.Duration) {
+	m.DrainTimeout = v
 }

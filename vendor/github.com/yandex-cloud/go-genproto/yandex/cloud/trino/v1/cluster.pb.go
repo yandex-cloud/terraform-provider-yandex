@@ -12,7 +12,9 @@ import (
 	v1 "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -1571,7 +1573,11 @@ type AutoScalePolicy struct {
 	// Minimum number of worker instances.
 	MinCount int64 `protobuf:"varint,1,opt,name=min_count,json=minCount,proto3" json:"min_count,omitempty"`
 	// Maximum number of worker instances.
-	MaxCount      int64 `protobuf:"varint,2,opt,name=max_count,json=maxCount,proto3" json:"max_count,omitempty"`
+	MaxCount int64 `protobuf:"varint,2,opt,name=max_count,json=maxCount,proto3" json:"max_count,omitempty"`
+	// Settings of worker autoscaling.
+	// On update of the whole policy an omitted value keeps the current settings
+	// and an empty value resets every setting to its default.
+	ScalingConfig *AutoScalePolicy_ScalingConfig `protobuf:"bytes,3,opt,name=scaling_config,json=scalingConfig,proto3" json:"scaling_config,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1618,6 +1624,13 @@ func (x *AutoScalePolicy) GetMaxCount() int64 {
 		return x.MaxCount
 	}
 	return 0
+}
+
+func (x *AutoScalePolicy) GetScalingConfig() *AutoScalePolicy_ScalingConfig {
+	if x != nil {
+		return x.ScalingConfig
+	}
+	return nil
 }
 
 // Monium logging configuration.
@@ -1827,11 +1840,105 @@ func (x *ExchangeManagerStorage_S3) GetBucket() string {
 	return ""
 }
 
+type AutoScalePolicy_ScalingConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Target average CPU utilization of workers, as a percentage of requested CPU.
+	// The autoscaler does not scale on CPU while the utilization stays close to the target.
+	// If not set, the service default is used.
+	CpuUtilizationTarget *wrapperspb.Int64Value `protobuf:"bytes,1,opt,name=cpu_utilization_target,json=cpuUtilizationTarget,proto3" json:"cpu_utilization_target,omitempty"`
+	// Target utilization of the worker query memory pool, in percent.
+	// The autoscaler considers both average utilization and memory pressure on individual workers.
+	// If not set, the service default is used.
+	QueryMemoryUtilizationTarget *wrapperspb.Int64Value `protobuf:"bytes,2,opt,name=query_memory_utilization_target,json=queryMemoryUtilizationTarget,proto3" json:"query_memory_utilization_target,omitempty"`
+	// How long the load must stay low before the number of workers is reduced.
+	// During this period the pool keeps the highest number of workers the load required.
+	// After that the pool shrinks gradually, and each removed worker first gets drain_timeout to finish its tasks.
+	// If not set, the service default is used.
+	ScaleDownStabilizationWindow *durationpb.Duration `protobuf:"bytes,3,opt,name=scale_down_stabilization_window,json=scaleDownStabilizationWindow,proto3" json:"scale_down_stabilization_window,omitempty"`
+	// How long the last worker stays after the last query before the pool scales to zero.
+	// Applies only when min_count is 0.
+	// The last worker never stops earlier than scale_down_stabilization_window allows.
+	// If not set, the service default is used.
+	ScaleToZeroIdleTimeout *durationpb.Duration `protobuf:"bytes,4,opt,name=scale_to_zero_idle_timeout,json=scaleToZeroIdleTimeout,proto3" json:"scale_to_zero_idle_timeout,omitempty"`
+	// How long a worker selected for removal is given to finish its tasks.
+	// After the timeout the worker starts to shut down, but its unfinished tasks
+	// keep running until the shutdown grace period of the worker ends, so they can outlive the timeout.
+	// If not set, the service default is used.
+	DrainTimeout  *durationpb.Duration `protobuf:"bytes,5,opt,name=drain_timeout,json=drainTimeout,proto3" json:"drain_timeout,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AutoScalePolicy_ScalingConfig) Reset() {
+	*x = AutoScalePolicy_ScalingConfig{}
+	mi := &file_yandex_cloud_trino_v1_cluster_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AutoScalePolicy_ScalingConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AutoScalePolicy_ScalingConfig) ProtoMessage() {}
+
+func (x *AutoScalePolicy_ScalingConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_trino_v1_cluster_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AutoScalePolicy_ScalingConfig.ProtoReflect.Descriptor instead.
+func (*AutoScalePolicy_ScalingConfig) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_trino_v1_cluster_proto_rawDescGZIP(), []int{16, 0}
+}
+
+func (x *AutoScalePolicy_ScalingConfig) GetCpuUtilizationTarget() *wrapperspb.Int64Value {
+	if x != nil {
+		return x.CpuUtilizationTarget
+	}
+	return nil
+}
+
+func (x *AutoScalePolicy_ScalingConfig) GetQueryMemoryUtilizationTarget() *wrapperspb.Int64Value {
+	if x != nil {
+		return x.QueryMemoryUtilizationTarget
+	}
+	return nil
+}
+
+func (x *AutoScalePolicy_ScalingConfig) GetScaleDownStabilizationWindow() *durationpb.Duration {
+	if x != nil {
+		return x.ScaleDownStabilizationWindow
+	}
+	return nil
+}
+
+func (x *AutoScalePolicy_ScalingConfig) GetScaleToZeroIdleTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.ScaleToZeroIdleTimeout
+	}
+	return nil
+}
+
+func (x *AutoScalePolicy_ScalingConfig) GetDrainTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.DrainTimeout
+	}
+	return nil
+}
+
 var File_yandex_cloud_trino_v1_cluster_proto protoreflect.FileDescriptor
 
 const file_yandex_cloud_trino_v1_cluster_proto_rawDesc = "" +
 	"\n" +
-	"#yandex/cloud/trino/v1/cluster.proto\x12\x15yandex.cloud.trino.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'yandex/cloud/logging/v1/log_entry.proto\x1a%yandex/cloud/mdb/v1/maintenance.proto\x1a*yandex/cloud/trino/v1/access_control.proto\x1a*yandex/cloud/trino/v1/event_listener.proto\x1a'yandex/cloud/trino/v1/maintenance.proto\x1a/yandex/cloud/trino/v1/resource_management.proto\x1a\x1dyandex/cloud/validation.proto\"\xbd\t\n" +
+	"#yandex/cloud/trino/v1/cluster.proto\x12\x15yandex.cloud.trino.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a'yandex/cloud/logging/v1/log_entry.proto\x1a%yandex/cloud/mdb/v1/maintenance.proto\x1a*yandex/cloud/trino/v1/access_control.proto\x1a*yandex/cloud/trino/v1/event_listener.proto\x1a'yandex/cloud/trino/v1/maintenance.proto\x1a/yandex/cloud/trino/v1/resource_management.proto\x1a\x1dyandex/cloud/validation.proto\"\xbd\t\n" +
 	"\aCluster\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tfolder_id\x18\x02 \x01(\tR\bfolderId\x129\n" +
@@ -1971,10 +2078,21 @@ const file_yandex_cloud_trino_v1_cluster_proto_rawDesc = "" +
 	"\tResources\x12:\n" +
 	"\x12resource_preset_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x10resourcePresetId\"3\n" +
 	"\x10FixedScalePolicy\x12\x1f\n" +
-	"\x05count\x18\x01 \x01(\x03B\t\xfa\xc71\x051-512R\x05count\"a\n" +
+	"\x05count\x18\x01 \x01(\x03B\t\xfa\xc71\x051-512R\x05count\"\xbb\x05\n" +
 	"\x0fAutoScalePolicy\x12&\n" +
 	"\tmin_count\x18\x01 \x01(\x03B\t\xfa\xc71\x050-512R\bminCount\x12&\n" +
-	"\tmax_count\x18\x02 \x01(\x03B\t\xfa\xc71\x051-512R\bmaxCount*?\n" +
+	"\tmax_count\x18\x02 \x01(\x03B\t\xfa\xc71\x051-512R\bmaxCount\x12[\n" +
+	"\x0escaling_config\x18\x03 \x01(\v24.yandex.cloud.trino.v1.AutoScalePolicy.ScalingConfigR\rscalingConfig\x1a\xfa\x03\n" +
+	"\rScalingConfig\x12]\n" +
+	"\x16cpu_utilization_target\x18\x01 \x01(\v2\x1b.google.protobuf.Int64ValueB\n" +
+	"\xfa\xc71\x0610-100R\x14cpuUtilizationTarget\x12n\n" +
+	"\x1fquery_memory_utilization_target\x18\x02 \x01(\v2\x1b.google.protobuf.Int64ValueB\n" +
+	"\xfa\xc71\x0630-100R\x1cqueryMemoryUtilizationTarget\x12k\n" +
+	"\x1fscale_down_stabilization_window\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\t\xfa\xc71\x051m-1hR\x1cscaleDownStabilizationWindow\x12a\n" +
+	"\x1ascale_to_zero_idle_timeout\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\n" +
+	"\xfa\xc71\x061m-24hR\x16scaleToZeroIdleTimeout\x12J\n" +
+	"\rdrain_timeout\x18\x05 \x01(\v2\x19.google.protobuf.DurationB\n" +
+	"\xfa\xc71\x061m-24hR\fdrainTimeout*?\n" +
 	"\x06Health\x12\x12\n" +
 	"\x0eHEALTH_UNKNOWN\x10\x00\x12\t\n" +
 	"\x05ALIVE\x10\x01\x12\b\n" +
@@ -1995,7 +2113,7 @@ func file_yandex_cloud_trino_v1_cluster_proto_rawDescGZIP() []byte {
 }
 
 var file_yandex_cloud_trino_v1_cluster_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_yandex_cloud_trino_v1_cluster_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_yandex_cloud_trino_v1_cluster_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_yandex_cloud_trino_v1_cluster_proto_goTypes = []any{
 	(Health)(0),                               // 0: yandex.cloud.trino.v1.Health
 	(Cluster_Status)(0),                       // 1: yandex.cloud.trino.v1.Cluster.Status
@@ -2029,17 +2147,20 @@ var file_yandex_cloud_trino_v1_cluster_proto_goTypes = []any{
 	(*ExchangeManagerStorage_ServiceS3)(nil), // 29: yandex.cloud.trino.v1.ExchangeManagerStorage.ServiceS3
 	(*ExchangeManagerStorage_S3)(nil),        // 30: yandex.cloud.trino.v1.ExchangeManagerStorage.S3
 	nil,                                      // 31: yandex.cloud.trino.v1.ExchangeManagerConfig.AdditionalPropertiesEntry
-	(*timestamppb.Timestamp)(nil),            // 32: google.protobuf.Timestamp
-	(*MaintenanceWindow)(nil),                // 33: yandex.cloud.trino.v1.MaintenanceWindow
-	(*MaintenanceOperation)(nil),             // 34: yandex.cloud.trino.v1.MaintenanceOperation
-	(*v1.MaintenanceWindows)(nil),            // 35: yandex.cloud.mdb.v1.MaintenanceWindows
-	(v11.LogLevel_Level)(0),                  // 36: yandex.cloud.logging.v1.LogLevel.Level
-	(*AccessControlConfig)(nil),              // 37: yandex.cloud.trino.v1.AccessControlConfig
-	(*ResourceManagementConfig)(nil),         // 38: yandex.cloud.trino.v1.ResourceManagementConfig
-	(*EventListenersConfig)(nil),             // 39: yandex.cloud.trino.v1.EventListenersConfig
+	(*AutoScalePolicy_ScalingConfig)(nil),    // 32: yandex.cloud.trino.v1.AutoScalePolicy.ScalingConfig
+	(*timestamppb.Timestamp)(nil),            // 33: google.protobuf.Timestamp
+	(*MaintenanceWindow)(nil),                // 34: yandex.cloud.trino.v1.MaintenanceWindow
+	(*MaintenanceOperation)(nil),             // 35: yandex.cloud.trino.v1.MaintenanceOperation
+	(*v1.MaintenanceWindows)(nil),            // 36: yandex.cloud.mdb.v1.MaintenanceWindows
+	(v11.LogLevel_Level)(0),                  // 37: yandex.cloud.logging.v1.LogLevel.Level
+	(*AccessControlConfig)(nil),              // 38: yandex.cloud.trino.v1.AccessControlConfig
+	(*ResourceManagementConfig)(nil),         // 39: yandex.cloud.trino.v1.ResourceManagementConfig
+	(*EventListenersConfig)(nil),             // 40: yandex.cloud.trino.v1.EventListenersConfig
+	(*wrapperspb.Int64Value)(nil),            // 41: google.protobuf.Int64Value
+	(*durationpb.Duration)(nil),              // 42: google.protobuf.Duration
 }
 var file_yandex_cloud_trino_v1_cluster_proto_depIdxs = []int32{
-	32, // 0: yandex.cloud.trino.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
+	33, // 0: yandex.cloud.trino.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
 	23, // 1: yandex.cloud.trino.v1.Cluster.labels:type_name -> yandex.cloud.trino.v1.Cluster.LabelsEntry
 	9,  // 2: yandex.cloud.trino.v1.Cluster.monitoring:type_name -> yandex.cloud.trino.v1.Monitoring
 	13, // 3: yandex.cloud.trino.v1.Cluster.trino:type_name -> yandex.cloud.trino.v1.TrinoConfig
@@ -2047,24 +2168,24 @@ var file_yandex_cloud_trino_v1_cluster_proto_depIdxs = []int32{
 	1,  // 5: yandex.cloud.trino.v1.Cluster.status:type_name -> yandex.cloud.trino.v1.Cluster.Status
 	12, // 6: yandex.cloud.trino.v1.Cluster.network:type_name -> yandex.cloud.trino.v1.NetworkConfig
 	10, // 7: yandex.cloud.trino.v1.Cluster.logging:type_name -> yandex.cloud.trino.v1.LoggingConfig
-	33, // 8: yandex.cloud.trino.v1.Cluster.maintenance_window:type_name -> yandex.cloud.trino.v1.MaintenanceWindow
-	34, // 9: yandex.cloud.trino.v1.Cluster.planned_operation:type_name -> yandex.cloud.trino.v1.MaintenanceOperation
-	35, // 10: yandex.cloud.trino.v1.Cluster.maintenance_windows:type_name -> yandex.cloud.mdb.v1.MaintenanceWindows
+	34, // 8: yandex.cloud.trino.v1.Cluster.maintenance_window:type_name -> yandex.cloud.trino.v1.MaintenanceWindow
+	35, // 9: yandex.cloud.trino.v1.Cluster.planned_operation:type_name -> yandex.cloud.trino.v1.MaintenanceOperation
+	36, // 10: yandex.cloud.trino.v1.Cluster.maintenance_windows:type_name -> yandex.cloud.mdb.v1.MaintenanceWindows
 	2,  // 11: yandex.cloud.trino.v1.DetailedHealthCheck.status:type_name -> yandex.cloud.trino.v1.DetailedHealthCheck.Status
 	24, // 12: yandex.cloud.trino.v1.DetailedHealthCheck.details:type_name -> yandex.cloud.trino.v1.DetailedHealthCheck.DetailsEntry
 	3,  // 13: yandex.cloud.trino.v1.HealthDetail.status:type_name -> yandex.cloud.trino.v1.HealthDetail.Status
 	4,  // 14: yandex.cloud.trino.v1.HealthDetail.cause_type:type_name -> yandex.cloud.trino.v1.HealthDetail.CauseType
 	7,  // 15: yandex.cloud.trino.v1.HealthDetail.checks:type_name -> yandex.cloud.trino.v1.DetailedHealthCheck
 	25, // 16: yandex.cloud.trino.v1.LoggingConfig.monium:type_name -> yandex.cloud.trino.v1.LoggingConfig.MoniumLoggingConfig
-	36, // 17: yandex.cloud.trino.v1.LoggingConfig.min_level:type_name -> yandex.cloud.logging.v1.LogLevel.Level
+	37, // 17: yandex.cloud.trino.v1.LoggingConfig.min_level:type_name -> yandex.cloud.logging.v1.LogLevel.Level
 	11, // 18: yandex.cloud.trino.v1.NetworkConfig.private_access:type_name -> yandex.cloud.trino.v1.PrivateAccessConfig
 	14, // 19: yandex.cloud.trino.v1.TrinoConfig.coordinator_config:type_name -> yandex.cloud.trino.v1.CoordinatorConfig
 	15, // 20: yandex.cloud.trino.v1.TrinoConfig.worker_config:type_name -> yandex.cloud.trino.v1.WorkerConfig
 	16, // 21: yandex.cloud.trino.v1.TrinoConfig.retry_policy:type_name -> yandex.cloud.trino.v1.RetryPolicyConfig
-	37, // 22: yandex.cloud.trino.v1.TrinoConfig.access_control:type_name -> yandex.cloud.trino.v1.AccessControlConfig
-	38, // 23: yandex.cloud.trino.v1.TrinoConfig.resource_management:type_name -> yandex.cloud.trino.v1.ResourceManagementConfig
+	38, // 22: yandex.cloud.trino.v1.TrinoConfig.access_control:type_name -> yandex.cloud.trino.v1.AccessControlConfig
+	39, // 23: yandex.cloud.trino.v1.TrinoConfig.resource_management:type_name -> yandex.cloud.trino.v1.ResourceManagementConfig
 	17, // 24: yandex.cloud.trino.v1.TrinoConfig.tls:type_name -> yandex.cloud.trino.v1.TLSConfig
-	39, // 25: yandex.cloud.trino.v1.TrinoConfig.event_listeners:type_name -> yandex.cloud.trino.v1.EventListenersConfig
+	40, // 25: yandex.cloud.trino.v1.TrinoConfig.event_listeners:type_name -> yandex.cloud.trino.v1.EventListenersConfig
 	26, // 26: yandex.cloud.trino.v1.TrinoConfig.additional_properties:type_name -> yandex.cloud.trino.v1.TrinoConfig.AdditionalPropertiesEntry
 	20, // 27: yandex.cloud.trino.v1.CoordinatorConfig.resources:type_name -> yandex.cloud.trino.v1.Resources
 	20, // 28: yandex.cloud.trino.v1.WorkerConfig.resources:type_name -> yandex.cloud.trino.v1.Resources
@@ -2076,13 +2197,19 @@ var file_yandex_cloud_trino_v1_cluster_proto_depIdxs = []int32{
 	30, // 34: yandex.cloud.trino.v1.ExchangeManagerStorage.s3:type_name -> yandex.cloud.trino.v1.ExchangeManagerStorage.S3
 	31, // 35: yandex.cloud.trino.v1.ExchangeManagerConfig.additional_properties:type_name -> yandex.cloud.trino.v1.ExchangeManagerConfig.AdditionalPropertiesEntry
 	18, // 36: yandex.cloud.trino.v1.ExchangeManagerConfig.storage:type_name -> yandex.cloud.trino.v1.ExchangeManagerStorage
-	21, // 37: yandex.cloud.trino.v1.WorkerConfig.WorkerScalePolicy.fixed_scale:type_name -> yandex.cloud.trino.v1.FixedScalePolicy
-	22, // 38: yandex.cloud.trino.v1.WorkerConfig.WorkerScalePolicy.auto_scale:type_name -> yandex.cloud.trino.v1.AutoScalePolicy
-	39, // [39:39] is the sub-list for method output_type
-	39, // [39:39] is the sub-list for method input_type
-	39, // [39:39] is the sub-list for extension type_name
-	39, // [39:39] is the sub-list for extension extendee
-	0,  // [0:39] is the sub-list for field type_name
+	32, // 37: yandex.cloud.trino.v1.AutoScalePolicy.scaling_config:type_name -> yandex.cloud.trino.v1.AutoScalePolicy.ScalingConfig
+	21, // 38: yandex.cloud.trino.v1.WorkerConfig.WorkerScalePolicy.fixed_scale:type_name -> yandex.cloud.trino.v1.FixedScalePolicy
+	22, // 39: yandex.cloud.trino.v1.WorkerConfig.WorkerScalePolicy.auto_scale:type_name -> yandex.cloud.trino.v1.AutoScalePolicy
+	41, // 40: yandex.cloud.trino.v1.AutoScalePolicy.ScalingConfig.cpu_utilization_target:type_name -> google.protobuf.Int64Value
+	41, // 41: yandex.cloud.trino.v1.AutoScalePolicy.ScalingConfig.query_memory_utilization_target:type_name -> google.protobuf.Int64Value
+	42, // 42: yandex.cloud.trino.v1.AutoScalePolicy.ScalingConfig.scale_down_stabilization_window:type_name -> google.protobuf.Duration
+	42, // 43: yandex.cloud.trino.v1.AutoScalePolicy.ScalingConfig.scale_to_zero_idle_timeout:type_name -> google.protobuf.Duration
+	42, // 44: yandex.cloud.trino.v1.AutoScalePolicy.ScalingConfig.drain_timeout:type_name -> google.protobuf.Duration
+	45, // [45:45] is the sub-list for method output_type
+	45, // [45:45] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_trino_v1_cluster_proto_init() }
@@ -2113,7 +2240,7 @@ func file_yandex_cloud_trino_v1_cluster_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_trino_v1_cluster_proto_rawDesc), len(file_yandex_cloud_trino_v1_cluster_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   26,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

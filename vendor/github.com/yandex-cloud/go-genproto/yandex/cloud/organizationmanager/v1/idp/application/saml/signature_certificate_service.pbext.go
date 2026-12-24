@@ -26,6 +26,10 @@ func (m *ListSignatureCertificatesRequest) SetFilter(v string) {
 	m.Filter = v
 }
 
+func (m *ListSignatureCertificatesRequest) SetType(v SignatureCertificateType) {
+	m.Type = v
+}
+
 func (m *ListSignatureCertificatesResponse) SetSignatureCertificates(v []*SignatureCertificate) {
 	m.SignatureCertificates = v
 }
@@ -75,5 +79,21 @@ func (m *DeleteSignatureCertificateRequest) SetSignatureCertificateId(v string) 
 }
 
 func (m *DeleteSignatureCertificateMetadata) SetSignatureCertificateId(v string) {
+	m.SignatureCertificateId = v
+}
+
+func (m *UploadSignatureCertificateRequest) SetApplicationId(v string) {
+	m.ApplicationId = v
+}
+
+func (m *UploadSignatureCertificateRequest) SetType(v SignatureCertificateType) {
+	m.Type = v
+}
+
+func (m *UploadSignatureCertificateRequest) SetContent(v string) {
+	m.Content = v
+}
+
+func (m *UploadSignatureCertificateMetadata) SetSignatureCertificateId(v string) {
 	m.SignatureCertificateId = v
 }

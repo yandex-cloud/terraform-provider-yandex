@@ -709,6 +709,22 @@ func (m *StepdownHostsMetadata) SetZoneId(v string) {
 	m.ZoneId = v
 }
 
+func (m *PromoteHostsRequest) SetClusterId(v string) {
+	m.ClusterId = v
+}
+
+func (m *PromoteHostsRequest) SetHostNames(v []string) {
+	m.HostNames = v
+}
+
+func (m *PromoteHostsMetadata) SetClusterId(v string) {
+	m.ClusterId = v
+}
+
+func (m *PromoteHostsMetadata) SetHostNames(v []string) {
+	m.HostNames = v
+}
+
 func (m *HostSpec) SetZoneId(v string) {
 	m.ZoneId = v
 }

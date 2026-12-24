@@ -343,8 +343,11 @@ type UpdateUserRequest struct {
 	UserConnectionManager *v1.UserConnectionManager `protobuf:"bytes,10,opt,name=user_connection_manager,json=userConnectionManager,proto3" json:"user_connection_manager,omitempty"`
 	// Deletion protection mode.
 	DeletionProtectionMode DeletionProtectionMode `protobuf:"varint,11,opt,name=deletion_protection_mode,json=deletionProtectionMode,proto3,enum=yandex.cloud.mdb.clickhouse.v1.DeletionProtectionMode" json:"deletion_protection_mode,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Constraints keyed by the REST field name in UserSettings.
+	// Including constraints in update_mask replaces all rules. An empty map clears them.
+	Constraints   map[string]*SettingConstraint `protobuf:"bytes,12,rep,name=constraints,proto3" json:"constraints,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateUserRequest) Reset() {
@@ -452,6 +455,13 @@ func (x *UpdateUserRequest) GetDeletionProtectionMode() DeletionProtectionMode {
 		return x.DeletionProtectionMode
 	}
 	return DeletionProtectionMode_DELETION_PROTECTION_MODE_UNSPECIFIED
+}
+
+func (x *UpdateUserRequest) GetConstraints() map[string]*SettingConstraint {
+	if x != nil {
+		return x.Constraints
+	}
+	return nil
 }
 
 type UpdateUserMetadata struct {
@@ -882,7 +892,7 @@ const file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_rawDesc = "" +
 	"\x12CreateUserMetadata\x12#\n" +
 	"\n" +
 	"cluster_id\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\tclusterId\x12!\n" +
-	"\tuser_name\x18\x02 \x01(\tB\x04\xe8\xc71\x01R\buserName\"\x96\x06\n" +
+	"\tuser_name\x18\x02 \x01(\tB\x04\xe8\xc71\x01R\buserName\"\xef\a\n" +
 	"\x11UpdateUserRequest\x12+\n" +
 	"\n" +
 	"cluster_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\tclusterId\x12)\n" +
@@ -898,7 +908,11 @@ const file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_rawDesc = "" +
 	"authMethod\x12b\n" +
 	"\x17user_connection_manager\x18\n" +
 	" \x01(\v2*.yandex.cloud.mdb.v1.UserConnectionManagerR\x15userConnectionManager\x12p\n" +
-	"\x18deletion_protection_mode\x18\v \x01(\x0e26.yandex.cloud.mdb.clickhouse.v1.DeletionProtectionModeR\x16deletionProtectionMode\"\\\n" +
+	"\x18deletion_protection_mode\x18\v \x01(\x0e26.yandex.cloud.mdb.clickhouse.v1.DeletionProtectionModeR\x16deletionProtectionMode\x12d\n" +
+	"\vconstraints\x18\f \x03(\v2B.yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.ConstraintsEntryR\vconstraints\x1aq\n" +
+	"\x10ConstraintsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12G\n" +
+	"\x05value\x18\x02 \x01(\v21.yandex.cloud.mdb.clickhouse.v1.SettingConstraintR\x05value:\x028\x01\"\\\n" +
 	"\x12UpdateUserMetadata\x12#\n" +
 	"\n" +
 	"cluster_id\x18\x01 \x01(\tB\x04\xe8\xc71\x01R\tclusterId\x12!\n" +
@@ -958,7 +972,7 @@ func file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_rawDescGZIP() []byte
 	return file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_rawDescData
 }
 
-var file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_goTypes = []any{
 	(*GetUserRequest)(nil),               // 0: yandex.cloud.mdb.clickhouse.v1.GetUserRequest
 	(*ListUsersRequest)(nil),             // 1: yandex.cloud.mdb.clickhouse.v1.ListUsersRequest
@@ -973,49 +987,53 @@ var file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_goTypes = []any{
 	(*GrantUserPermissionMetadata)(nil),  // 10: yandex.cloud.mdb.clickhouse.v1.GrantUserPermissionMetadata
 	(*RevokeUserPermissionRequest)(nil),  // 11: yandex.cloud.mdb.clickhouse.v1.RevokeUserPermissionRequest
 	(*RevokeUserPermissionMetadata)(nil), // 12: yandex.cloud.mdb.clickhouse.v1.RevokeUserPermissionMetadata
-	(*User)(nil),                         // 13: yandex.cloud.mdb.clickhouse.v1.User
-	(*UserSpec)(nil),                     // 14: yandex.cloud.mdb.clickhouse.v1.UserSpec
-	(*fieldmaskpb.FieldMask)(nil),        // 15: google.protobuf.FieldMask
-	(*Permission)(nil),                   // 16: yandex.cloud.mdb.clickhouse.v1.Permission
-	(*UserSettings)(nil),                 // 17: yandex.cloud.mdb.clickhouse.v1.UserSettings
-	(*UserQuota)(nil),                    // 18: yandex.cloud.mdb.clickhouse.v1.UserQuota
-	(*wrapperspb.BoolValue)(nil),         // 19: google.protobuf.BoolValue
-	(AuthMethod)(0),                      // 20: yandex.cloud.mdb.clickhouse.v1.AuthMethod
-	(*v1.UserConnectionManager)(nil),     // 21: yandex.cloud.mdb.v1.UserConnectionManager
-	(DeletionProtectionMode)(0),          // 22: yandex.cloud.mdb.clickhouse.v1.DeletionProtectionMode
-	(*operation.Operation)(nil),          // 23: yandex.cloud.operation.Operation
+	nil,                                  // 13: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.ConstraintsEntry
+	(*User)(nil),                         // 14: yandex.cloud.mdb.clickhouse.v1.User
+	(*UserSpec)(nil),                     // 15: yandex.cloud.mdb.clickhouse.v1.UserSpec
+	(*fieldmaskpb.FieldMask)(nil),        // 16: google.protobuf.FieldMask
+	(*Permission)(nil),                   // 17: yandex.cloud.mdb.clickhouse.v1.Permission
+	(*UserSettings)(nil),                 // 18: yandex.cloud.mdb.clickhouse.v1.UserSettings
+	(*UserQuota)(nil),                    // 19: yandex.cloud.mdb.clickhouse.v1.UserQuota
+	(*wrapperspb.BoolValue)(nil),         // 20: google.protobuf.BoolValue
+	(AuthMethod)(0),                      // 21: yandex.cloud.mdb.clickhouse.v1.AuthMethod
+	(*v1.UserConnectionManager)(nil),     // 22: yandex.cloud.mdb.v1.UserConnectionManager
+	(DeletionProtectionMode)(0),          // 23: yandex.cloud.mdb.clickhouse.v1.DeletionProtectionMode
+	(*SettingConstraint)(nil),            // 24: yandex.cloud.mdb.clickhouse.v1.SettingConstraint
+	(*operation.Operation)(nil),          // 25: yandex.cloud.operation.Operation
 }
 var file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_depIdxs = []int32{
-	13, // 0: yandex.cloud.mdb.clickhouse.v1.ListUsersResponse.users:type_name -> yandex.cloud.mdb.clickhouse.v1.User
-	14, // 1: yandex.cloud.mdb.clickhouse.v1.CreateUserRequest.user_spec:type_name -> yandex.cloud.mdb.clickhouse.v1.UserSpec
-	15, // 2: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
-	16, // 3: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.permissions:type_name -> yandex.cloud.mdb.clickhouse.v1.Permission
-	17, // 4: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.settings:type_name -> yandex.cloud.mdb.clickhouse.v1.UserSettings
-	18, // 5: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.quotas:type_name -> yandex.cloud.mdb.clickhouse.v1.UserQuota
-	19, // 6: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.generate_password:type_name -> google.protobuf.BoolValue
-	20, // 7: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.auth_method:type_name -> yandex.cloud.mdb.clickhouse.v1.AuthMethod
-	21, // 8: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.user_connection_manager:type_name -> yandex.cloud.mdb.v1.UserConnectionManager
-	22, // 9: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.deletion_protection_mode:type_name -> yandex.cloud.mdb.clickhouse.v1.DeletionProtectionMode
-	16, // 10: yandex.cloud.mdb.clickhouse.v1.GrantUserPermissionRequest.permission:type_name -> yandex.cloud.mdb.clickhouse.v1.Permission
-	0,  // 11: yandex.cloud.mdb.clickhouse.v1.UserService.Get:input_type -> yandex.cloud.mdb.clickhouse.v1.GetUserRequest
-	1,  // 12: yandex.cloud.mdb.clickhouse.v1.UserService.List:input_type -> yandex.cloud.mdb.clickhouse.v1.ListUsersRequest
-	3,  // 13: yandex.cloud.mdb.clickhouse.v1.UserService.Create:input_type -> yandex.cloud.mdb.clickhouse.v1.CreateUserRequest
-	5,  // 14: yandex.cloud.mdb.clickhouse.v1.UserService.Update:input_type -> yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest
-	7,  // 15: yandex.cloud.mdb.clickhouse.v1.UserService.Delete:input_type -> yandex.cloud.mdb.clickhouse.v1.DeleteUserRequest
-	9,  // 16: yandex.cloud.mdb.clickhouse.v1.UserService.GrantPermission:input_type -> yandex.cloud.mdb.clickhouse.v1.GrantUserPermissionRequest
-	11, // 17: yandex.cloud.mdb.clickhouse.v1.UserService.RevokePermission:input_type -> yandex.cloud.mdb.clickhouse.v1.RevokeUserPermissionRequest
-	13, // 18: yandex.cloud.mdb.clickhouse.v1.UserService.Get:output_type -> yandex.cloud.mdb.clickhouse.v1.User
-	2,  // 19: yandex.cloud.mdb.clickhouse.v1.UserService.List:output_type -> yandex.cloud.mdb.clickhouse.v1.ListUsersResponse
-	23, // 20: yandex.cloud.mdb.clickhouse.v1.UserService.Create:output_type -> yandex.cloud.operation.Operation
-	23, // 21: yandex.cloud.mdb.clickhouse.v1.UserService.Update:output_type -> yandex.cloud.operation.Operation
-	23, // 22: yandex.cloud.mdb.clickhouse.v1.UserService.Delete:output_type -> yandex.cloud.operation.Operation
-	23, // 23: yandex.cloud.mdb.clickhouse.v1.UserService.GrantPermission:output_type -> yandex.cloud.operation.Operation
-	23, // 24: yandex.cloud.mdb.clickhouse.v1.UserService.RevokePermission:output_type -> yandex.cloud.operation.Operation
-	18, // [18:25] is the sub-list for method output_type
-	11, // [11:18] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	14, // 0: yandex.cloud.mdb.clickhouse.v1.ListUsersResponse.users:type_name -> yandex.cloud.mdb.clickhouse.v1.User
+	15, // 1: yandex.cloud.mdb.clickhouse.v1.CreateUserRequest.user_spec:type_name -> yandex.cloud.mdb.clickhouse.v1.UserSpec
+	16, // 2: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
+	17, // 3: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.permissions:type_name -> yandex.cloud.mdb.clickhouse.v1.Permission
+	18, // 4: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.settings:type_name -> yandex.cloud.mdb.clickhouse.v1.UserSettings
+	19, // 5: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.quotas:type_name -> yandex.cloud.mdb.clickhouse.v1.UserQuota
+	20, // 6: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.generate_password:type_name -> google.protobuf.BoolValue
+	21, // 7: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.auth_method:type_name -> yandex.cloud.mdb.clickhouse.v1.AuthMethod
+	22, // 8: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.user_connection_manager:type_name -> yandex.cloud.mdb.v1.UserConnectionManager
+	23, // 9: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.deletion_protection_mode:type_name -> yandex.cloud.mdb.clickhouse.v1.DeletionProtectionMode
+	13, // 10: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.constraints:type_name -> yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.ConstraintsEntry
+	17, // 11: yandex.cloud.mdb.clickhouse.v1.GrantUserPermissionRequest.permission:type_name -> yandex.cloud.mdb.clickhouse.v1.Permission
+	24, // 12: yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest.ConstraintsEntry.value:type_name -> yandex.cloud.mdb.clickhouse.v1.SettingConstraint
+	0,  // 13: yandex.cloud.mdb.clickhouse.v1.UserService.Get:input_type -> yandex.cloud.mdb.clickhouse.v1.GetUserRequest
+	1,  // 14: yandex.cloud.mdb.clickhouse.v1.UserService.List:input_type -> yandex.cloud.mdb.clickhouse.v1.ListUsersRequest
+	3,  // 15: yandex.cloud.mdb.clickhouse.v1.UserService.Create:input_type -> yandex.cloud.mdb.clickhouse.v1.CreateUserRequest
+	5,  // 16: yandex.cloud.mdb.clickhouse.v1.UserService.Update:input_type -> yandex.cloud.mdb.clickhouse.v1.UpdateUserRequest
+	7,  // 17: yandex.cloud.mdb.clickhouse.v1.UserService.Delete:input_type -> yandex.cloud.mdb.clickhouse.v1.DeleteUserRequest
+	9,  // 18: yandex.cloud.mdb.clickhouse.v1.UserService.GrantPermission:input_type -> yandex.cloud.mdb.clickhouse.v1.GrantUserPermissionRequest
+	11, // 19: yandex.cloud.mdb.clickhouse.v1.UserService.RevokePermission:input_type -> yandex.cloud.mdb.clickhouse.v1.RevokeUserPermissionRequest
+	14, // 20: yandex.cloud.mdb.clickhouse.v1.UserService.Get:output_type -> yandex.cloud.mdb.clickhouse.v1.User
+	2,  // 21: yandex.cloud.mdb.clickhouse.v1.UserService.List:output_type -> yandex.cloud.mdb.clickhouse.v1.ListUsersResponse
+	25, // 22: yandex.cloud.mdb.clickhouse.v1.UserService.Create:output_type -> yandex.cloud.operation.Operation
+	25, // 23: yandex.cloud.mdb.clickhouse.v1.UserService.Update:output_type -> yandex.cloud.operation.Operation
+	25, // 24: yandex.cloud.mdb.clickhouse.v1.UserService.Delete:output_type -> yandex.cloud.operation.Operation
+	25, // 25: yandex.cloud.mdb.clickhouse.v1.UserService.GrantPermission:output_type -> yandex.cloud.operation.Operation
+	25, // 26: yandex.cloud.mdb.clickhouse.v1.UserService.RevokePermission:output_type -> yandex.cloud.operation.Operation
+	20, // [20:27] is the sub-list for method output_type
+	13, // [13:20] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_init() }
@@ -1031,7 +1049,7 @@ func file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_rawDesc), len(file_yandex_cloud_mdb_clickhouse_v1_user_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

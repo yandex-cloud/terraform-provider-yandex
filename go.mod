@@ -262,8 +262,8 @@ require (
 	github.com/vmihailenco/tagparser/v2 v2.0.0 // indirect
 	github.com/xen0n/gosmopolitan v1.2.1 // indirect
 	github.com/yagipy/maintidx v1.0.0 // indirect
-	github.com/yandex-cloud/go-genproto v0.0.0-tf.362e7d9617696d407a7ef3e06c683c5436ba74eb
-	github.com/yandex-cloud/go-sdk/v2 v2.0.0-tf.362e7d9617696d407a7ef3e06c683c5436ba74eb
+	github.com/yandex-cloud/go-genproto v0.0.0-tf.e5c70ec67769d41004f5f8975b7a88cc80bd0028
+	github.com/yandex-cloud/go-sdk/v2 v2.0.0-tf.e5c70ec67769d41004f5f8975b7a88cc80bd0028
 	github.com/ydb-platform/ydb-go-sdk/v3 v3.115.7 // indirect
 	github.com/yeya24/promlinter v0.2.0 // indirect
 	github.com/ykadowak/zerologlint v0.1.2 // indirect
@@ -276,7 +276,7 @@ require (
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/exp/typeparams v0.0.0-20230224173230-c95f2b4c22f2 // indirect
 	golang.org/x/mod v0.38.0 // indirect
-	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.47.0 // indirect
 	golang.org/x/term v0.45.0 // indirect
 	golang.org/x/tools/go/expect v0.1.1-deprecated // indirect

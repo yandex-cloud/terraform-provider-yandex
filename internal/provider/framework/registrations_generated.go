@@ -111,6 +111,8 @@ import (
 	yandex_organizationmanager_idp_user "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_idp_user"
 	yandex_organizationmanager_idp_userpool "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_idp_userpool"
 	yandex_organizationmanager_idp_userpool_domain "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_idp_userpool_domain"
+	yandex_organizationmanager_idp_userpool_iam_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_idp_userpool_iam_binding"
+	yandex_organizationmanager_idp_userpool_iam_member "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_idp_userpool_iam_member"
 	yandex_organizationmanager_mfa_enforcement "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_mfa_enforcement"
 	yandex_organizationmanager_organization_iam_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_organization_iam_binding"
 	yandex_organizationmanager_organization_iam_member "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/framework/yandex_organizationmanager_organization_iam_member"
@@ -357,6 +359,10 @@ func generatedResources() []func() resource.Resource {
 		yandex_organizationmanager_idp_userpool.NewResource,
 		// tfgen:target=yandex_organizationmanager_idp_userpool_domain
 		yandex_organizationmanager_idp_userpool_domain.NewResource,
+		// tfgen:target=yandex_organizationmanager_idp_userpool
+		yandex_organizationmanager_idp_userpool_iam_binding.NewResource,
+		// tfgen:target=yandex_organizationmanager_idp_userpool
+		yandex_organizationmanager_idp_userpool_iam_member.NewResource,
 		// tfgen:target=yandex_organizationmanager_mfa_enforcement
 		yandex_organizationmanager_mfa_enforcement.NewResource,
 		// tfgen:target=yandex_organizationmanager_organization

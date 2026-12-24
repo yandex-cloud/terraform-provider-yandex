@@ -417,6 +417,31 @@ func (r *yandexOrganizationmanagerIdpApplicationSamlApplicationResource) Update(
 			return
 		}
 
+		if (yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsPlan.ResponseEncryption.IsNull() || yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsState.ResponseEncryption.IsNull()) &&
+			!(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsPlan.ResponseEncryption.IsNull() && yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsState.ResponseEncryption.IsNull()) &&
+			!yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsPlan.ResponseEncryption.IsUnknown() {
+			updatePaths = append(updatePaths, "security_settings.response_encryption")
+		} else if !yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsPlan.ResponseEncryption.IsUnknown() {
+			var yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionPlan yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel
+			resp.Diagnostics.Append(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsPlan.ResponseEncryption.As(ctx, &yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionPlan, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
+			resp.Diagnostics.Append(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsState.ResponseEncryption.As(ctx, &yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
+			if resp.Diagnostics.HasError() {
+				return
+			}
+
+			if !yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionPlan.DataEncryptionAlgorithm.IsUnknown() && !yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionPlan.DataEncryptionAlgorithm.Equal(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState.DataEncryptionAlgorithm) {
+				updatePaths = append(updatePaths, "security_settings.response_encryption.data_encryption_algorithm")
+			}
+			if !yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionPlan.EncryptionCertificateId.IsUnknown() && !yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionPlan.EncryptionCertificateId.Equal(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState.EncryptionCertificateId) {
+				updatePaths = append(updatePaths, "security_settings.response_encryption.encryption_certificate_id")
+			}
+			if !yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionPlan.KeyEncryptionAlgorithm.IsUnknown() && !yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionPlan.KeyEncryptionAlgorithm.Equal(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState.KeyEncryptionAlgorithm) {
+				updatePaths = append(updatePaths, "security_settings.response_encryption.key_encryption_algorithm")
+			}
+			if !yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionPlan.RequireResponseEncryption.IsUnknown() && !yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionPlan.RequireResponseEncryption.Equal(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState.RequireResponseEncryption) {
+				updatePaths = append(updatePaths, "security_settings.response_encryption.require_response_encryption")
+			}
+		}
 		if !yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsPlan.SignatureCertificateId.IsUnknown() && !yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsPlan.SignatureCertificateId.Equal(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsState.SignatureCertificateId) {
 			updatePaths = append(updatePaths, "security_settings.signature_certificate_id")
 		}

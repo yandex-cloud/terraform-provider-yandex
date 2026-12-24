@@ -1059,10 +1059,14 @@ func expandYandexOrganizationmanagerIdpApplicationSamlApplicationLabels(ctx cont
 }
 
 type yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel struct {
+	ResponseEncryption     types.Object `tfsdk:"response_encryption"`
 	SignatureCertificateId types.String `tfsdk:"signature_certificate_id"`
 	SignatureMode          types.String `tfsdk:"signature_mode"`
 }
 
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel) GetResponseEncryption() types.Object {
+	return m.ResponseEncryption
+}
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel) GetSignatureCertificateId() types.String {
 	return m.SignatureCertificateId
 }
@@ -1070,6 +1074,9 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsM
 	return m.SignatureMode
 }
 
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel) SetResponseEncryption(target types.Object) {
+	m.ResponseEncryption = target
+}
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel) SetSignatureCertificateId(target types.String) {
 	m.SignatureCertificateId = target
 }
@@ -1079,12 +1086,16 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsM
 
 func NewYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel() yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel {
 	return yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel{
+		ResponseEncryption:     types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModelType.AttrTypes),
 		SignatureCertificateId: types.StringNull(),
 		SignatureMode:          types.StringNull(),
 	}
 }
 
 func yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModelFillUnknown(target yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel) yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel {
+	if target.ResponseEncryption.IsUnknown() || target.ResponseEncryption.IsNull() {
+		target.ResponseEncryption = types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModelType.AttrTypes)
+	}
 	if target.SignatureCertificateId.IsUnknown() || target.SignatureCertificateId.IsNull() {
 		target.SignatureCertificateId = types.StringNull()
 	}
@@ -1096,6 +1107,7 @@ func yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel
 
 var yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModelType = types.ObjectType{
 	AttrTypes: map[string]attr.Type{
+		"response_encryption":      yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModelType,
 		"signature_certificate_id": types.StringType,
 		"signature_mode":           types.StringType,
 	},
@@ -1108,6 +1120,7 @@ func flattenYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettin
 		return types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModelType.AttrTypes)
 	}
 	value, diag := types.ObjectValueFrom(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModelType.AttrTypes, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel{
+		ResponseEncryption:     flattenYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettings.GetResponseEncryption(), diags),
 		SignatureCertificateId: types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettings.GetSignatureCertificateId()),
 		SignatureMode:          types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettings.GetSignatureMode().String()),
 	})
@@ -1140,6 +1153,7 @@ func expandYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySetting
 
 func expandYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel(ctx context.Context, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsState yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel, diags *diag.Diagnostics) *saml.SecuritySettings {
 	value := &saml.SecuritySettings{}
+	value.SetResponseEncryption(expandYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsState.ResponseEncryption, diags))
 	value.SetSignatureCertificateId(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsState.SignatureCertificateId.ValueString())
 	value.SetSignatureMode(saml.SecuritySettings_SignatureMode(saml.SecuritySettings_SignatureMode_value[yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsState.SignatureMode.ValueString()]))
 	if diags.HasError() {
@@ -1150,6 +1164,113 @@ func expandYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySetting
 func expandYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel_create(ctx context.Context, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsState yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsModel, diags *diag.Diagnostics) *saml.SecuritySettingsSpec {
 	value := &saml.SecuritySettingsSpec{}
 	value.SetSignatureMode(saml.SecuritySettings_SignatureMode(saml.SecuritySettings_SignatureMode_value[yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsState.SignatureMode.ValueString()]))
+	if diags.HasError() {
+		return nil
+	}
+	return value
+}
+
+type yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel struct {
+	DataEncryptionAlgorithm   types.String `tfsdk:"data_encryption_algorithm"`
+	EncryptionCertificateId   types.String `tfsdk:"encryption_certificate_id"`
+	KeyEncryptionAlgorithm    types.String `tfsdk:"key_encryption_algorithm"`
+	RequireResponseEncryption types.Bool   `tfsdk:"require_response_encryption"`
+}
+
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel) GetDataEncryptionAlgorithm() types.String {
+	return m.DataEncryptionAlgorithm
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel) GetEncryptionCertificateId() types.String {
+	return m.EncryptionCertificateId
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel) GetKeyEncryptionAlgorithm() types.String {
+	return m.KeyEncryptionAlgorithm
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel) GetRequireResponseEncryption() types.Bool {
+	return m.RequireResponseEncryption
+}
+
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel) SetDataEncryptionAlgorithm(target types.String) {
+	m.DataEncryptionAlgorithm = target
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel) SetEncryptionCertificateId(target types.String) {
+	m.EncryptionCertificateId = target
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel) SetKeyEncryptionAlgorithm(target types.String) {
+	m.KeyEncryptionAlgorithm = target
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel) SetRequireResponseEncryption(target types.Bool) {
+	m.RequireResponseEncryption = target
+}
+
+func NewYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel() yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel {
+	return yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel{
+		DataEncryptionAlgorithm:   types.StringNull(),
+		EncryptionCertificateId:   types.StringNull(),
+		KeyEncryptionAlgorithm:    types.StringNull(),
+		RequireResponseEncryption: types.BoolNull(),
+	}
+}
+
+func yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModelFillUnknown(target yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel) yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel {
+	if target.DataEncryptionAlgorithm.IsUnknown() || target.DataEncryptionAlgorithm.IsNull() {
+		target.DataEncryptionAlgorithm = types.StringNull()
+	}
+	if target.EncryptionCertificateId.IsUnknown() || target.EncryptionCertificateId.IsNull() {
+		target.EncryptionCertificateId = types.StringNull()
+	}
+	if target.KeyEncryptionAlgorithm.IsUnknown() || target.KeyEncryptionAlgorithm.IsNull() {
+		target.KeyEncryptionAlgorithm = types.StringNull()
+	}
+	if target.RequireResponseEncryption.IsUnknown() || target.RequireResponseEncryption.IsNull() {
+		target.RequireResponseEncryption = types.BoolNull()
+	}
+	return target
+}
+
+var yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModelType = types.ObjectType{
+	AttrTypes: map[string]attr.Type{
+		"data_encryption_algorithm":   types.StringType,
+		"encryption_certificate_id":   types.StringType,
+		"key_encryption_algorithm":    types.StringType,
+		"require_response_encryption": types.BoolType,
+	},
+}
+
+func flattenYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption(ctx context.Context,
+	yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption *saml.ResponseEncryption,
+	diags *diag.Diagnostics) types.Object {
+	if yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption == nil {
+		return types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModelType.AttrTypes)
+	}
+	value, diag := types.ObjectValueFrom(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModelType.AttrTypes, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel{
+		DataEncryptionAlgorithm:   types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption.GetDataEncryptionAlgorithm().String()),
+		EncryptionCertificateId:   types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption.GetEncryptionCertificateId()),
+		KeyEncryptionAlgorithm:    types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption.GetKeyEncryptionAlgorithm().String()),
+		RequireResponseEncryption: types.BoolValue(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption.GetRequireResponseEncryption()),
+	})
+	diags.Append(diag...)
+	return value
+}
+
+func expandYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption(ctx context.Context, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState types.Object, diags *diag.Diagnostics) *saml.ResponseEncryption {
+	if yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState.IsNull() || yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState.IsUnknown() {
+		return nil
+	}
+	var yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel
+	diags.Append(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState.As(ctx, &yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
+	if diags.HasError() {
+		return nil
+	}
+	return expandYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryption, diags)
+}
+
+func expandYandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel(ctx context.Context, yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionModel, diags *diag.Diagnostics) *saml.ResponseEncryption {
+	value := &saml.ResponseEncryption{}
+	value.SetDataEncryptionAlgorithm(saml.ResponseEncryption_DataEncryptionAlgorithm(saml.ResponseEncryption_DataEncryptionAlgorithm_value[yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState.DataEncryptionAlgorithm.ValueString()]))
+	value.SetEncryptionCertificateId(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState.EncryptionCertificateId.ValueString())
+	value.SetKeyEncryptionAlgorithm(saml.ResponseEncryption_KeyEncryptionAlgorithm(saml.ResponseEncryption_KeyEncryptionAlgorithm_value[yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState.KeyEncryptionAlgorithm.ValueString()]))
+	value.SetRequireResponseEncryption(yandexOrganizationmanagerIdpApplicationSamlApplicationSecuritySettingsResponseEncryptionState.RequireResponseEncryption.ValueBool())
 	if diags.HasError() {
 		return nil
 	}

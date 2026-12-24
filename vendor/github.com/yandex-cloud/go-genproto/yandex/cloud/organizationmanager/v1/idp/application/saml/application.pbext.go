@@ -127,6 +127,26 @@ func (m *SecuritySettings) SetSignatureCertificateId(v string) {
 	m.SignatureCertificateId = v
 }
 
+func (m *SecuritySettings) SetResponseEncryption(v *ResponseEncryption) {
+	m.ResponseEncryption = v
+}
+
+func (m *ResponseEncryption) SetRequireResponseEncryption(v bool) {
+	m.RequireResponseEncryption = v
+}
+
+func (m *ResponseEncryption) SetEncryptionCertificateId(v string) {
+	m.EncryptionCertificateId = v
+}
+
+func (m *ResponseEncryption) SetDataEncryptionAlgorithm(v ResponseEncryption_DataEncryptionAlgorithm) {
+	m.DataEncryptionAlgorithm = v
+}
+
+func (m *ResponseEncryption) SetKeyEncryptionAlgorithm(v ResponseEncryption_KeyEncryptionAlgorithm) {
+	m.KeyEncryptionAlgorithm = v
+}
+
 func (m *AttributeMapping) SetNameId(v *NameId) {
 	m.NameId = v
 }

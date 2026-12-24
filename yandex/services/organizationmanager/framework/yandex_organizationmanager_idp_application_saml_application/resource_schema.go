@@ -466,6 +466,95 @@ func YandexOrganizationmanagerIdpApplicationSamlApplicationResourceSchema(ctx co
 
 				Attributes: map[string]schema.Attribute{
 
+					"response_encryption": schema.SingleNestedAttribute{
+
+						Attributes: map[string]schema.Attribute{
+
+							"data_encryption_algorithm": schema.StringAttribute{
+								MarkdownDescription: "Algorithm for encrypting SAML assertions.\n Defaults to AES_128_CBC.",
+								Description: "Algorithm for encrypting SAML assertions.\n Defaults to AES_128_CBC." +
+									// proto paths: +
+									// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.security_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.data_encryption_algorithm
+									// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.security_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.data_encryption_algorithm
+									"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+									"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+								Optional: true,
+								Computed: true,
+
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
+								Validators: []validator.String{
+									stringvalidator.OneOf(converter.MapKeys(saml.ResponseEncryption_DataEncryptionAlgorithm_value)...),
+								},
+							},
+
+							"encryption_certificate_id": schema.StringAttribute{
+								MarkdownDescription: "ID of the service provider certificate uploaded for this application with type ENCRYPT_RESPONSE.\n Required when encryption is enabled.",
+								Description: "ID of the service provider certificate uploaded for this application with type ENCRYPT_RESPONSE.\n Required when encryption is enabled." +
+									// proto paths: +
+									// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.security_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.encryption_certificate_id
+									// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.security_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.encryption_certificate_id
+									"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+									"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+								Optional: true,
+								Computed: true,
+
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
+							},
+
+							"key_encryption_algorithm": schema.StringAttribute{
+								MarkdownDescription: "Algorithm for encrypting the data encryption key.\n Defaults to RSA_OAEP_SHA1.",
+								Description: "Algorithm for encrypting the data encryption key.\n Defaults to RSA_OAEP_SHA1." +
+									// proto paths: +
+									// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.security_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.key_encryption_algorithm
+									// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.security_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.key_encryption_algorithm
+									"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+									"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+								Optional: true,
+								Computed: true,
+
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
+								Validators: []validator.String{
+									stringvalidator.OneOf(converter.MapKeys(saml.ResponseEncryption_KeyEncryptionAlgorithm_value)...),
+								},
+							},
+
+							"require_response_encryption": schema.BoolAttribute{
+								MarkdownDescription: "Whether to encrypt assertions in SAML responses. Disabled by default.",
+								Description: "Whether to encrypt assertions in SAML responses. Disabled by default." +
+									// proto paths: +
+									// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.security_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.require_response_encryption
+									// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.security_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption.require_response_encryption
+									"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+									"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+								Optional: true,
+								Computed: true,
+
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
+							},
+						},
+						MarkdownDescription: "Settings for encrypting responses.",
+						Description: "Settings for encrypting responses." +
+							// proto paths: +
+							// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.security_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption
+							// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.security_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption
+							"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+							"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+						Optional: true,
+						Computed: true,
+
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
+					},
+
 					"signature_certificate_id": schema.StringAttribute{
 						MarkdownDescription: "ID of the signature certificate to use.",
 						Description: "ID of the signature certificate to use." +

@@ -26,6 +26,59 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Intended use of a SAML application certificate.
+type SignatureCertificateType int32
+
+const (
+	// The certificate type is not specified.
+	SignatureCertificateType_SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED SignatureCertificateType = 0
+	// Sign SAML responses.
+	SignatureCertificateType_SIGN_RESPONSE SignatureCertificateType = 1
+	// Encrypt assertions in SAML responses.
+	SignatureCertificateType_ENCRYPT_RESPONSE SignatureCertificateType = 2
+)
+
+// Enum value maps for SignatureCertificateType.
+var (
+	SignatureCertificateType_name = map[int32]string{
+		0: "SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED",
+		1: "SIGN_RESPONSE",
+		2: "ENCRYPT_RESPONSE",
+	}
+	SignatureCertificateType_value = map[string]int32{
+		"SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED": 0,
+		"SIGN_RESPONSE":                          1,
+		"ENCRYPT_RESPONSE":                       2,
+	}
+)
+
+func (x SignatureCertificateType) Enum() *SignatureCertificateType {
+	p := new(SignatureCertificateType)
+	*p = x
+	return p
+}
+
+func (x SignatureCertificateType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SignatureCertificateType) Descriptor() protoreflect.EnumDescriptor {
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_enumTypes[0].Descriptor()
+}
+
+func (SignatureCertificateType) Type() protoreflect.EnumType {
+	return &file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_enumTypes[0]
+}
+
+func (x SignatureCertificateType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SignatureCertificateType.Descriptor instead.
+func (SignatureCertificateType) EnumDescriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_rawDescGZIP(), []int{0}
+}
+
 // Request to get a signature certificate by ID.
 type GetSignatureCertificateRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -82,7 +135,9 @@ type ListSignatureCertificatesRequest struct {
 	// Page token for pagination.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// A filter expression that filters resources listed in the response.
-	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
+	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Type of certificates to list.
+	Type          SignatureCertificateType `protobuf:"varint,5,opt,name=type,proto3,enum=yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateType" json:"type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -143,6 +198,13 @@ func (x *ListSignatureCertificatesRequest) GetFilter() string {
 		return x.Filter
 	}
 	return ""
+}
+
+func (x *ListSignatureCertificatesRequest) GetType() SignatureCertificateType {
+	if x != nil {
+		return x.Type
+	}
+	return SignatureCertificateType_SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED
 }
 
 // Response message for [SignatureCertificateService.List].
@@ -522,13 +584,123 @@ func (x *DeleteSignatureCertificateMetadata) GetSignatureCertificateId() string 
 	return ""
 }
 
+// Request to upload a service provider certificate.
+type UploadSignatureCertificateRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the SAML application to upload the certificate for.
+	ApplicationId string `protobuf:"bytes,1,opt,name=application_id,json=applicationId,proto3" json:"application_id,omitempty"`
+	// Intended use of the certificate.
+	Type SignatureCertificateType `protobuf:"varint,2,opt,name=type,proto3,enum=yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateType" json:"type,omitempty"`
+	// Raw content of certificate file.
+	Content       string `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadSignatureCertificateRequest) Reset() {
+	*x = UploadSignatureCertificateRequest{}
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadSignatureCertificateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadSignatureCertificateRequest) ProtoMessage() {}
+
+func (x *UploadSignatureCertificateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadSignatureCertificateRequest.ProtoReflect.Descriptor instead.
+func (*UploadSignatureCertificateRequest) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UploadSignatureCertificateRequest) GetApplicationId() string {
+	if x != nil {
+		return x.ApplicationId
+	}
+	return ""
+}
+
+func (x *UploadSignatureCertificateRequest) GetType() SignatureCertificateType {
+	if x != nil {
+		return x.Type
+	}
+	return SignatureCertificateType_SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED
+}
+
+func (x *UploadSignatureCertificateRequest) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+// Metadata for the [SignatureCertificateService.Upload] operation.
+type UploadSignatureCertificateMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the uploaded certificate.
+	SignatureCertificateId string `protobuf:"bytes,1,opt,name=signature_certificate_id,json=signatureCertificateId,proto3" json:"signature_certificate_id,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *UploadSignatureCertificateMetadata) Reset() {
+	*x = UploadSignatureCertificateMetadata{}
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadSignatureCertificateMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadSignatureCertificateMetadata) ProtoMessage() {}
+
+func (x *UploadSignatureCertificateMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadSignatureCertificateMetadata.ProtoReflect.Descriptor instead.
+func (*UploadSignatureCertificateMetadata) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *UploadSignatureCertificateMetadata) GetSignatureCertificateId() string {
+	if x != nil {
+		return x.SignatureCertificateId
+	}
+	return ""
+}
+
 var File_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto protoreflect.FileDescriptor
 
 const file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_rawDesc = "" +
 	"\n" +
 	"\\yandex/cloud/organizationmanager/v1/idp/application/saml/signature_certificate_service.proto\x128yandex.cloud.organizationmanager.v1.idp.application.saml\x1a\x1cgoogle/api/annotations.proto\x1a google/protobuf/field_mask.proto\x1a yandex/cloud/api/operation.proto\x1a&yandex/cloud/operation/operation.proto\x1aTyandex/cloud/organizationmanager/v1/idp/application/saml/signature_certificate.proto\x1a\x1dyandex/cloud/validation.proto\"h\n" +
 	"\x1eGetSignatureCertificateRequest\x12F\n" +
-	"\x18signature_certificate_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x16signatureCertificateId\"\xcf\x01\n" +
+	"\x18signature_certificate_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x16signatureCertificateId\"\xb7\x02\n" +
 	" ListSignatureCertificatesRequest\x123\n" +
 	"\x0eapplication_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\rapplicationId\x12'\n" +
 	"\tpage_size\x18\x02 \x01(\x03B\n" +
@@ -537,7 +709,8 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_ce
 	"page_token\x18\x03 \x01(\tB\n" +
 	"\x8a\xc81\x06<=2000R\tpageToken\x12\"\n" +
 	"\x06filter\x18\x04 \x01(\tB\n" +
-	"\x8a\xc81\x06<=1000R\x06filter\"\xd3\x01\n" +
+	"\x8a\xc81\x06<=1000R\x06filter\x12f\n" +
+	"\x04type\x18\x05 \x01(\x0e2R.yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateTypeR\x04type\"\xd3\x01\n" +
 	"!ListSignatureCertificatesResponse\x12\x85\x01\n" +
 	"\x16signature_certificates\x18\x01 \x03(\v2N.yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateR\x15signatureCertificates\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc1\x01\n" +
@@ -558,7 +731,17 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_ce
 	"!DeleteSignatureCertificateRequest\x12B\n" +
 	"\x18signature_certificate_id\x18\x01 \x01(\tB\b\x8a\xc81\x04<=50R\x16signatureCertificateId\"^\n" +
 	"\"DeleteSignatureCertificateMetadata\x128\n" +
-	"\x18signature_certificate_id\x18\x01 \x01(\tR\x16signatureCertificateId2\xcd\v\n" +
+	"\x18signature_certificate_id\x18\x01 \x01(\tR\x16signatureCertificateId\"\xf0\x01\n" +
+	"!UploadSignatureCertificateRequest\x123\n" +
+	"\x0eapplication_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\rapplicationId\x12l\n" +
+	"\x04type\x18\x02 \x01(\x0e2R.yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateTypeB\x04\xe8\xc71\x01R\x04type\x12(\n" +
+	"\acontent\x18\x03 \x01(\tB\x0e\xe8\xc71\x01\x8a\xc81\x06<=8000R\acontent\"^\n" +
+	"\"UploadSignatureCertificateMetadata\x128\n" +
+	"\x18signature_certificate_id\x18\x01 \x01(\tR\x16signatureCertificateId*o\n" +
+	"\x18SignatureCertificateType\x12*\n" +
+	"&SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED\x10\x00\x12\x11\n" +
+	"\rSIGN_RESPONSE\x10\x01\x12\x14\n" +
+	"\x10ENCRYPT_RESPONSE\x10\x022\xef\r\n" +
 	"\x1bSignatureCertificateService\x12\x98\x02\n" +
 	"\x03Get\x12X.yandex.cloud.organizationmanager.v1.idp.application.saml.GetSignatureCertificateRequest\x1aN.yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificate\"g\x82\xd3\xe4\x93\x02a\x12_/organization-manager/v1/idp/application/saml/signature-certificates/{signature_certificate_id}\x12\x8d\x02\n" +
 	"\x04List\x12Z.yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesRequest\x1a[.yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesResponse\"L\x82\xd3\xe4\x93\x02F\x12D/organization-manager/v1/idp/application/saml/signature-certificates\x12\x98\x02\n" +
@@ -567,7 +750,9 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_ce
 	"\x06Update\x12[.yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateSignatureCertificateRequest\x1a!.yandex.cloud.operation.Operation\"\xa8\x01\xb2\xd2*:\n" +
 	"\"UpdateSignatureCertificateMetadata\x12\x14SignatureCertificate\x82\xd3\xe4\x93\x02d:\x01*2_/organization-manager/v1/idp/application/saml/signature-certificates/{signature_certificate_id}\x12\xb1\x02\n" +
 	"\x06Delete\x12[.yandex.cloud.organizationmanager.v1.idp.application.saml.DeleteSignatureCertificateRequest\x1a!.yandex.cloud.operation.Operation\"\xa6\x01\xb2\xd2*;\n" +
-	"\"DeleteSignatureCertificateMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x02a*_/organization-manager/v1/idp/application/saml/signature-certificates/{signature_certificate_id}B\xa1\x01\n" +
+	"\"DeleteSignatureCertificateMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x02a*_/organization-manager/v1/idp/application/saml/signature-certificates/{signature_certificate_id}\x12\x9f\x02\n" +
+	"\x06Upload\x12[.yandex.cloud.organizationmanager.v1.idp.application.saml.UploadSignatureCertificateRequest\x1a!.yandex.cloud.operation.Operation\"\x94\x01\xb2\xd2*:\n" +
+	"\"UploadSignatureCertificateMetadata\x12\x14SignatureCertificate\x82\xd3\xe4\x93\x02P:\x01*\"K/organization-manager/v1/idp/application/saml/signature-certificates:uploadB\xa1\x01\n" +
 	"<yandex.cloud.api.organizationmanager.v1.idp.application.samlZagithub.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/saml;samlb\x06proto3"
 
 var (
@@ -582,39 +767,47 @@ func file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_cer
 	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_rawDescData
 }
 
-var file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_goTypes = []any{
-	(*GetSignatureCertificateRequest)(nil),     // 0: yandex.cloud.organizationmanager.v1.idp.application.saml.GetSignatureCertificateRequest
-	(*ListSignatureCertificatesRequest)(nil),   // 1: yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesRequest
-	(*ListSignatureCertificatesResponse)(nil),  // 2: yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesResponse
-	(*CreateSignatureCertificateRequest)(nil),  // 3: yandex.cloud.organizationmanager.v1.idp.application.saml.CreateSignatureCertificateRequest
-	(*CreateSignatureCertificateMetadata)(nil), // 4: yandex.cloud.organizationmanager.v1.idp.application.saml.CreateSignatureCertificateMetadata
-	(*UpdateSignatureCertificateRequest)(nil),  // 5: yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateSignatureCertificateRequest
-	(*UpdateSignatureCertificateMetadata)(nil), // 6: yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateSignatureCertificateMetadata
-	(*DeleteSignatureCertificateRequest)(nil),  // 7: yandex.cloud.organizationmanager.v1.idp.application.saml.DeleteSignatureCertificateRequest
-	(*DeleteSignatureCertificateMetadata)(nil), // 8: yandex.cloud.organizationmanager.v1.idp.application.saml.DeleteSignatureCertificateMetadata
-	(*SignatureCertificate)(nil),               // 9: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificate
-	(*fieldmaskpb.FieldMask)(nil),              // 10: google.protobuf.FieldMask
-	(*operation.Operation)(nil),                // 11: yandex.cloud.operation.Operation
+	(SignatureCertificateType)(0),              // 0: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateType
+	(*GetSignatureCertificateRequest)(nil),     // 1: yandex.cloud.organizationmanager.v1.idp.application.saml.GetSignatureCertificateRequest
+	(*ListSignatureCertificatesRequest)(nil),   // 2: yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesRequest
+	(*ListSignatureCertificatesResponse)(nil),  // 3: yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesResponse
+	(*CreateSignatureCertificateRequest)(nil),  // 4: yandex.cloud.organizationmanager.v1.idp.application.saml.CreateSignatureCertificateRequest
+	(*CreateSignatureCertificateMetadata)(nil), // 5: yandex.cloud.organizationmanager.v1.idp.application.saml.CreateSignatureCertificateMetadata
+	(*UpdateSignatureCertificateRequest)(nil),  // 6: yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateSignatureCertificateRequest
+	(*UpdateSignatureCertificateMetadata)(nil), // 7: yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateSignatureCertificateMetadata
+	(*DeleteSignatureCertificateRequest)(nil),  // 8: yandex.cloud.organizationmanager.v1.idp.application.saml.DeleteSignatureCertificateRequest
+	(*DeleteSignatureCertificateMetadata)(nil), // 9: yandex.cloud.organizationmanager.v1.idp.application.saml.DeleteSignatureCertificateMetadata
+	(*UploadSignatureCertificateRequest)(nil),  // 10: yandex.cloud.organizationmanager.v1.idp.application.saml.UploadSignatureCertificateRequest
+	(*UploadSignatureCertificateMetadata)(nil), // 11: yandex.cloud.organizationmanager.v1.idp.application.saml.UploadSignatureCertificateMetadata
+	(*SignatureCertificate)(nil),               // 12: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificate
+	(*fieldmaskpb.FieldMask)(nil),              // 13: google.protobuf.FieldMask
+	(*operation.Operation)(nil),                // 14: yandex.cloud.operation.Operation
 }
 var file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_depIdxs = []int32{
-	9,  // 0: yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesResponse.signature_certificates:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificate
-	10, // 1: yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateSignatureCertificateRequest.update_mask:type_name -> google.protobuf.FieldMask
-	0,  // 2: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Get:input_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.GetSignatureCertificateRequest
-	1,  // 3: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.List:input_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesRequest
-	3,  // 4: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Create:input_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.CreateSignatureCertificateRequest
-	5,  // 5: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Update:input_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateSignatureCertificateRequest
-	7,  // 6: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Delete:input_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.DeleteSignatureCertificateRequest
-	9,  // 7: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Get:output_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificate
-	2,  // 8: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.List:output_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesResponse
-	11, // 9: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Create:output_type -> yandex.cloud.operation.Operation
-	11, // 10: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Update:output_type -> yandex.cloud.operation.Operation
-	11, // 11: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Delete:output_type -> yandex.cloud.operation.Operation
-	7,  // [7:12] is the sub-list for method output_type
-	2,  // [2:7] is the sub-list for method input_type
-	2,  // [2:2] is the sub-list for extension type_name
-	2,  // [2:2] is the sub-list for extension extendee
-	0,  // [0:2] is the sub-list for field type_name
+	0,  // 0: yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesRequest.type:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateType
+	12, // 1: yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesResponse.signature_certificates:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificate
+	13, // 2: yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateSignatureCertificateRequest.update_mask:type_name -> google.protobuf.FieldMask
+	0,  // 3: yandex.cloud.organizationmanager.v1.idp.application.saml.UploadSignatureCertificateRequest.type:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateType
+	1,  // 4: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Get:input_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.GetSignatureCertificateRequest
+	2,  // 5: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.List:input_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesRequest
+	4,  // 6: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Create:input_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.CreateSignatureCertificateRequest
+	6,  // 7: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Update:input_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateSignatureCertificateRequest
+	8,  // 8: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Delete:input_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.DeleteSignatureCertificateRequest
+	10, // 9: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Upload:input_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.UploadSignatureCertificateRequest
+	12, // 10: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Get:output_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificate
+	3,  // 11: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.List:output_type -> yandex.cloud.organizationmanager.v1.idp.application.saml.ListSignatureCertificatesResponse
+	14, // 12: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Create:output_type -> yandex.cloud.operation.Operation
+	14, // 13: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Update:output_type -> yandex.cloud.operation.Operation
+	14, // 14: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Delete:output_type -> yandex.cloud.operation.Operation
+	14, // 15: yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService.Upload:output_type -> yandex.cloud.operation.Operation
+	10, // [10:16] is the sub-list for method output_type
+	4,  // [4:10] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() {
@@ -630,13 +823,14 @@ func file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_cer
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_rawDesc), len(file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   9,
+			NumEnums:      1,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_goTypes,
 		DependencyIndexes: file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_depIdxs,
+		EnumInfos:         file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_enumTypes,
 		MessageInfos:      file_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto_msgTypes,
 	}.Build()
 	File_yandex_cloud_organizationmanager_v1_idp_application_saml_signature_certificate_service_proto = out.File

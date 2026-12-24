@@ -25,6 +25,7 @@ const (
 	SignatureCertificateService_Create_FullMethodName = "/yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService/Create"
 	SignatureCertificateService_Update_FullMethodName = "/yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService/Update"
 	SignatureCertificateService_Delete_FullMethodName = "/yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService/Delete"
+	SignatureCertificateService_Upload_FullMethodName = "/yandex.cloud.organizationmanager.v1.idp.application.saml.SignatureCertificateService/Upload"
 )
 
 // SignatureCertificateServiceClient is the client API for SignatureCertificateService service.
@@ -44,6 +45,9 @@ type SignatureCertificateServiceClient interface {
 	Update(ctx context.Context, in *UpdateSignatureCertificateRequest, opts ...grpc.CallOption) (*operation.Operation, error)
 	// Deletes the specified signature certificate.
 	Delete(ctx context.Context, in *DeleteSignatureCertificateRequest, opts ...grpc.CallOption) (*operation.Operation, error)
+	// Uploads a service provider certificate for encrypting SAML responses.
+	// For SIGN_RESPONSE, use [SignatureCertificateService.Create].
+	Upload(ctx context.Context, in *UploadSignatureCertificateRequest, opts ...grpc.CallOption) (*operation.Operation, error)
 }
 
 type signatureCertificateServiceClient struct {
@@ -104,6 +108,16 @@ func (c *signatureCertificateServiceClient) Delete(ctx context.Context, in *Dele
 	return out, nil
 }
 
+func (c *signatureCertificateServiceClient) Upload(ctx context.Context, in *UploadSignatureCertificateRequest, opts ...grpc.CallOption) (*operation.Operation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operation.Operation)
+	err := c.cc.Invoke(ctx, SignatureCertificateService_Upload_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SignatureCertificateServiceServer is the server API for SignatureCertificateService service.
 // All implementations should embed UnimplementedSignatureCertificateServiceServer
 // for forward compatibility.
@@ -121,6 +135,9 @@ type SignatureCertificateServiceServer interface {
 	Update(context.Context, *UpdateSignatureCertificateRequest) (*operation.Operation, error)
 	// Deletes the specified signature certificate.
 	Delete(context.Context, *DeleteSignatureCertificateRequest) (*operation.Operation, error)
+	// Uploads a service provider certificate for encrypting SAML responses.
+	// For SIGN_RESPONSE, use [SignatureCertificateService.Create].
+	Upload(context.Context, *UploadSignatureCertificateRequest) (*operation.Operation, error)
 }
 
 // UnimplementedSignatureCertificateServiceServer should be embedded to have
@@ -144,6 +161,9 @@ func (UnimplementedSignatureCertificateServiceServer) Update(context.Context, *U
 }
 func (UnimplementedSignatureCertificateServiceServer) Delete(context.Context, *DeleteSignatureCertificateRequest) (*operation.Operation, error) {
 	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
+}
+func (UnimplementedSignatureCertificateServiceServer) Upload(context.Context, *UploadSignatureCertificateRequest) (*operation.Operation, error) {
+	return nil, status.Error(codes.Unimplemented, "method Upload not implemented")
 }
 func (UnimplementedSignatureCertificateServiceServer) testEmbeddedByValue() {}
 
@@ -255,6 +275,24 @@ func _SignatureCertificateService_Delete_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SignatureCertificateService_Upload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UploadSignatureCertificateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SignatureCertificateServiceServer).Upload(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SignatureCertificateService_Upload_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SignatureCertificateServiceServer).Upload(ctx, req.(*UploadSignatureCertificateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SignatureCertificateService_ServiceDesc is the grpc.ServiceDesc for SignatureCertificateService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -281,6 +319,10 @@ var SignatureCertificateService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Delete",
 			Handler:    _SignatureCertificateService_Delete_Handler,
+		},
+		{
+			MethodName: "Upload",
+			Handler:    _SignatureCertificateService_Upload_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

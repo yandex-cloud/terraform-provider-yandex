@@ -3769,6 +3769,114 @@ func (x *StepdownHostsMetadata) GetZoneId() string {
 	return ""
 }
 
+type PromoteHostsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the StoreDoc cluster.
+	ClusterId string `protobuf:"bytes,1,opt,name=cluster_id,json=clusterId,proto3" json:"cluster_id,omitempty"`
+	// Target hosts for primary promotion. Currently exactly one host is supported.
+	HostNames     []string `protobuf:"bytes,2,rep,name=host_names,json=hostNames,proto3" json:"host_names,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PromoteHostsRequest) Reset() {
+	*x = PromoteHostsRequest{}
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PromoteHostsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PromoteHostsRequest) ProtoMessage() {}
+
+func (x *PromoteHostsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PromoteHostsRequest.ProtoReflect.Descriptor instead.
+func (*PromoteHostsRequest) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *PromoteHostsRequest) GetClusterId() string {
+	if x != nil {
+		return x.ClusterId
+	}
+	return ""
+}
+
+func (x *PromoteHostsRequest) GetHostNames() []string {
+	if x != nil {
+		return x.HostNames
+	}
+	return nil
+}
+
+type PromoteHostsMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the StoreDoc cluster.
+	ClusterId string `protobuf:"bytes,1,opt,name=cluster_id,json=clusterId,proto3" json:"cluster_id,omitempty"`
+	// Target hosts for primary promotion.
+	HostNames     []string `protobuf:"bytes,2,rep,name=host_names,json=hostNames,proto3" json:"host_names,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PromoteHostsMetadata) Reset() {
+	*x = PromoteHostsMetadata{}
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PromoteHostsMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PromoteHostsMetadata) ProtoMessage() {}
+
+func (x *PromoteHostsMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PromoteHostsMetadata.ProtoReflect.Descriptor instead.
+func (*PromoteHostsMetadata) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *PromoteHostsMetadata) GetClusterId() string {
+	if x != nil {
+		return x.ClusterId
+	}
+	return ""
+}
+
+func (x *PromoteHostsMetadata) GetHostNames() []string {
+	if x != nil {
+		return x.HostNames
+	}
+	return nil
+}
+
 type HostSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// ID of the availability zone where the host resides.
@@ -3805,7 +3913,7 @@ type HostSpec struct {
 
 func (x *HostSpec) Reset() {
 	*x = HostSpec{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[54]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3817,7 +3925,7 @@ func (x *HostSpec) String() string {
 func (*HostSpec) ProtoMessage() {}
 
 func (x *HostSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[54]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3830,7 +3938,7 @@ func (x *HostSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostSpec.ProtoReflect.Descriptor instead.
 func (*HostSpec) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{54}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *HostSpec) GetZoneId() string {
@@ -3920,7 +4028,7 @@ type MongodbSpec3_6 struct {
 
 func (x *MongodbSpec3_6) Reset() {
 	*x = MongodbSpec3_6{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[55]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3932,7 +4040,7 @@ func (x *MongodbSpec3_6) String() string {
 func (*MongodbSpec3_6) ProtoMessage() {}
 
 func (x *MongodbSpec3_6) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[55]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3945,7 +4053,7 @@ func (x *MongodbSpec3_6) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec3_6.ProtoReflect.Descriptor instead.
 func (*MongodbSpec3_6) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{55}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *MongodbSpec3_6) GetMongod() *MongodbSpec3_6_Mongod {
@@ -3993,7 +4101,7 @@ type MongodbSpec4_0 struct {
 
 func (x *MongodbSpec4_0) Reset() {
 	*x = MongodbSpec4_0{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[56]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4005,7 +4113,7 @@ func (x *MongodbSpec4_0) String() string {
 func (*MongodbSpec4_0) ProtoMessage() {}
 
 func (x *MongodbSpec4_0) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[56]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4018,7 +4126,7 @@ func (x *MongodbSpec4_0) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_0.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_0) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{56}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *MongodbSpec4_0) GetMongod() *MongodbSpec4_0_Mongod {
@@ -4066,7 +4174,7 @@ type MongodbSpec4_2 struct {
 
 func (x *MongodbSpec4_2) Reset() {
 	*x = MongodbSpec4_2{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[57]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4078,7 +4186,7 @@ func (x *MongodbSpec4_2) String() string {
 func (*MongodbSpec4_2) ProtoMessage() {}
 
 func (x *MongodbSpec4_2) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[57]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4091,7 +4199,7 @@ func (x *MongodbSpec4_2) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_2.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_2) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{57}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *MongodbSpec4_2) GetMongod() *MongodbSpec4_2_Mongod {
@@ -4139,7 +4247,7 @@ type MongodbSpec4_4 struct {
 
 func (x *MongodbSpec4_4) Reset() {
 	*x = MongodbSpec4_4{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[58]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4151,7 +4259,7 @@ func (x *MongodbSpec4_4) String() string {
 func (*MongodbSpec4_4) ProtoMessage() {}
 
 func (x *MongodbSpec4_4) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[58]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4164,7 +4272,7 @@ func (x *MongodbSpec4_4) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_4.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_4) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{58}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *MongodbSpec4_4) GetMongod() *MongodbSpec4_4_Mongod {
@@ -4212,7 +4320,7 @@ type MongodbSpec4_4Enterprise struct {
 
 func (x *MongodbSpec4_4Enterprise) Reset() {
 	*x = MongodbSpec4_4Enterprise{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[59]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4224,7 +4332,7 @@ func (x *MongodbSpec4_4Enterprise) String() string {
 func (*MongodbSpec4_4Enterprise) ProtoMessage() {}
 
 func (x *MongodbSpec4_4Enterprise) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[59]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4237,7 +4345,7 @@ func (x *MongodbSpec4_4Enterprise) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_4Enterprise.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_4Enterprise) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{59}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *MongodbSpec4_4Enterprise) GetMongod() *MongodbSpec4_4Enterprise_Mongod {
@@ -4285,7 +4393,7 @@ type MongodbSpec5_0 struct {
 
 func (x *MongodbSpec5_0) Reset() {
 	*x = MongodbSpec5_0{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[60]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4297,7 +4405,7 @@ func (x *MongodbSpec5_0) String() string {
 func (*MongodbSpec5_0) ProtoMessage() {}
 
 func (x *MongodbSpec5_0) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[60]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4310,7 +4418,7 @@ func (x *MongodbSpec5_0) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec5_0.ProtoReflect.Descriptor instead.
 func (*MongodbSpec5_0) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{60}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *MongodbSpec5_0) GetMongod() *MongodbSpec5_0_Mongod {
@@ -4358,7 +4466,7 @@ type MongodbSpec5_0Enterprise struct {
 
 func (x *MongodbSpec5_0Enterprise) Reset() {
 	*x = MongodbSpec5_0Enterprise{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[61]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4370,7 +4478,7 @@ func (x *MongodbSpec5_0Enterprise) String() string {
 func (*MongodbSpec5_0Enterprise) ProtoMessage() {}
 
 func (x *MongodbSpec5_0Enterprise) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[61]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4383,7 +4491,7 @@ func (x *MongodbSpec5_0Enterprise) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec5_0Enterprise.ProtoReflect.Descriptor instead.
 func (*MongodbSpec5_0Enterprise) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{61}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *MongodbSpec5_0Enterprise) GetMongod() *MongodbSpec5_0Enterprise_Mongod {
@@ -4431,7 +4539,7 @@ type MongodbSpec6_0 struct {
 
 func (x *MongodbSpec6_0) Reset() {
 	*x = MongodbSpec6_0{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[62]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4443,7 +4551,7 @@ func (x *MongodbSpec6_0) String() string {
 func (*MongodbSpec6_0) ProtoMessage() {}
 
 func (x *MongodbSpec6_0) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[62]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4456,7 +4564,7 @@ func (x *MongodbSpec6_0) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec6_0.ProtoReflect.Descriptor instead.
 func (*MongodbSpec6_0) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{62}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *MongodbSpec6_0) GetMongod() *MongodbSpec6_0_Mongod {
@@ -4504,7 +4612,7 @@ type MongodbSpec6_0Enterprise struct {
 
 func (x *MongodbSpec6_0Enterprise) Reset() {
 	*x = MongodbSpec6_0Enterprise{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[63]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4516,7 +4624,7 @@ func (x *MongodbSpec6_0Enterprise) String() string {
 func (*MongodbSpec6_0Enterprise) ProtoMessage() {}
 
 func (x *MongodbSpec6_0Enterprise) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[63]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4529,7 +4637,7 @@ func (x *MongodbSpec6_0Enterprise) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec6_0Enterprise.ProtoReflect.Descriptor instead.
 func (*MongodbSpec6_0Enterprise) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{63}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *MongodbSpec6_0Enterprise) GetMongod() *MongodbSpec6_0Enterprise_Mongod {
@@ -4576,7 +4684,7 @@ type MongodbSpec struct {
 
 func (x *MongodbSpec) Reset() {
 	*x = MongodbSpec{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[64]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4588,7 +4696,7 @@ func (x *MongodbSpec) String() string {
 func (*MongodbSpec) ProtoMessage() {}
 
 func (x *MongodbSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[64]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4601,7 +4709,7 @@ func (x *MongodbSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec.ProtoReflect.Descriptor instead.
 func (*MongodbSpec) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{64}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *MongodbSpec) GetMongod() *MongodbSpec_Mongod {
@@ -4675,7 +4783,7 @@ type ConfigSpec struct {
 
 func (x *ConfigSpec) Reset() {
 	*x = ConfigSpec{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[65]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4687,7 +4795,7 @@ func (x *ConfigSpec) String() string {
 func (*ConfigSpec) ProtoMessage() {}
 
 func (x *ConfigSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[65]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4700,7 +4808,7 @@ func (x *ConfigSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigSpec.ProtoReflect.Descriptor instead.
 func (*ConfigSpec) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{65}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ConfigSpec) GetVersion() string {
@@ -4969,7 +5077,7 @@ type SetBalancerStatusRequest struct {
 
 func (x *SetBalancerStatusRequest) Reset() {
 	*x = SetBalancerStatusRequest{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[66]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4981,7 +5089,7 @@ func (x *SetBalancerStatusRequest) String() string {
 func (*SetBalancerStatusRequest) ProtoMessage() {}
 
 func (x *SetBalancerStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[66]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4994,7 +5102,7 @@ func (x *SetBalancerStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBalancerStatusRequest.ProtoReflect.Descriptor instead.
 func (*SetBalancerStatusRequest) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{66}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *SetBalancerStatusRequest) GetClusterId() string {
@@ -5022,7 +5130,7 @@ type SetBalancerStatusMetadata struct {
 
 func (x *SetBalancerStatusMetadata) Reset() {
 	*x = SetBalancerStatusMetadata{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[67]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5034,7 +5142,7 @@ func (x *SetBalancerStatusMetadata) String() string {
 func (*SetBalancerStatusMetadata) ProtoMessage() {}
 
 func (x *SetBalancerStatusMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[67]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5047,7 +5155,7 @@ func (x *SetBalancerStatusMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBalancerStatusMetadata.ProtoReflect.Descriptor instead.
 func (*SetBalancerStatusMetadata) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{67}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *SetBalancerStatusMetadata) GetClusterId() string {
@@ -5067,7 +5175,7 @@ type RestoreClusterRequest_RecoveryTargetSpec struct {
 
 func (x *RestoreClusterRequest_RecoveryTargetSpec) Reset() {
 	*x = RestoreClusterRequest_RecoveryTargetSpec{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[71]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5079,7 +5187,7 @@ func (x *RestoreClusterRequest_RecoveryTargetSpec) String() string {
 func (*RestoreClusterRequest_RecoveryTargetSpec) ProtoMessage() {}
 
 func (x *RestoreClusterRequest_RecoveryTargetSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[71]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5114,7 +5222,7 @@ type RestoreClusterRequest_PartialRestoreSpec struct {
 
 func (x *RestoreClusterRequest_PartialRestoreSpec) Reset() {
 	*x = RestoreClusterRequest_PartialRestoreSpec{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[72]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5126,7 +5234,7 @@ func (x *RestoreClusterRequest_PartialRestoreSpec) String() string {
 func (*RestoreClusterRequest_PartialRestoreSpec) ProtoMessage() {}
 
 func (x *RestoreClusterRequest_PartialRestoreSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[72]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5166,7 +5274,7 @@ type EnableClusterShardingRequest_MongoCfg struct {
 
 func (x *EnableClusterShardingRequest_MongoCfg) Reset() {
 	*x = EnableClusterShardingRequest_MongoCfg{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[75]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5178,7 +5286,7 @@ func (x *EnableClusterShardingRequest_MongoCfg) String() string {
 func (*EnableClusterShardingRequest_MongoCfg) ProtoMessage() {}
 
 func (x *EnableClusterShardingRequest_MongoCfg) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[75]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5211,7 +5319,7 @@ type EnableClusterShardingRequest_Mongos struct {
 
 func (x *EnableClusterShardingRequest_Mongos) Reset() {
 	*x = EnableClusterShardingRequest_Mongos{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[76]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5223,7 +5331,7 @@ func (x *EnableClusterShardingRequest_Mongos) String() string {
 func (*EnableClusterShardingRequest_Mongos) ProtoMessage() {}
 
 func (x *EnableClusterShardingRequest_Mongos) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[76]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5256,7 +5364,7 @@ type EnableClusterShardingRequest_MongoInfra struct {
 
 func (x *EnableClusterShardingRequest_MongoInfra) Reset() {
 	*x = EnableClusterShardingRequest_MongoInfra{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[77]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5268,7 +5376,7 @@ func (x *EnableClusterShardingRequest_MongoInfra) String() string {
 func (*EnableClusterShardingRequest_MongoInfra) ProtoMessage() {}
 
 func (x *EnableClusterShardingRequest_MongoInfra) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[77]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5305,7 +5413,7 @@ type MongodbSpec3_6_Mongod struct {
 
 func (x *MongodbSpec3_6_Mongod) Reset() {
 	*x = MongodbSpec3_6_Mongod{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[79]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5317,7 +5425,7 @@ func (x *MongodbSpec3_6_Mongod) String() string {
 func (*MongodbSpec3_6_Mongod) ProtoMessage() {}
 
 func (x *MongodbSpec3_6_Mongod) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[79]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5330,7 +5438,7 @@ func (x *MongodbSpec3_6_Mongod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec3_6_Mongod.ProtoReflect.Descriptor instead.
 func (*MongodbSpec3_6_Mongod) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{55, 0}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{57, 0}
 }
 
 func (x *MongodbSpec3_6_Mongod) GetConfig() *config.MongodConfig3_6 {
@@ -5368,7 +5476,7 @@ type MongodbSpec3_6_MongoCfg struct {
 
 func (x *MongodbSpec3_6_MongoCfg) Reset() {
 	*x = MongodbSpec3_6_MongoCfg{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[80]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5380,7 +5488,7 @@ func (x *MongodbSpec3_6_MongoCfg) String() string {
 func (*MongodbSpec3_6_MongoCfg) ProtoMessage() {}
 
 func (x *MongodbSpec3_6_MongoCfg) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[80]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5393,7 +5501,7 @@ func (x *MongodbSpec3_6_MongoCfg) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec3_6_MongoCfg.ProtoReflect.Descriptor instead.
 func (*MongodbSpec3_6_MongoCfg) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{55, 1}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{57, 1}
 }
 
 func (x *MongodbSpec3_6_MongoCfg) GetConfig() *config.MongoCfgConfig3_6 {
@@ -5431,7 +5539,7 @@ type MongodbSpec3_6_Mongos struct {
 
 func (x *MongodbSpec3_6_Mongos) Reset() {
 	*x = MongodbSpec3_6_Mongos{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[81]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5443,7 +5551,7 @@ func (x *MongodbSpec3_6_Mongos) String() string {
 func (*MongodbSpec3_6_Mongos) ProtoMessage() {}
 
 func (x *MongodbSpec3_6_Mongos) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[81]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5456,7 +5564,7 @@ func (x *MongodbSpec3_6_Mongos) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec3_6_Mongos.ProtoReflect.Descriptor instead.
 func (*MongodbSpec3_6_Mongos) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{55, 2}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{57, 2}
 }
 
 func (x *MongodbSpec3_6_Mongos) GetConfig() *config.MongosConfig3_6 {
@@ -5496,7 +5604,7 @@ type MongodbSpec3_6_MongoInfra struct {
 
 func (x *MongodbSpec3_6_MongoInfra) Reset() {
 	*x = MongodbSpec3_6_MongoInfra{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[82]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5508,7 +5616,7 @@ func (x *MongodbSpec3_6_MongoInfra) String() string {
 func (*MongodbSpec3_6_MongoInfra) ProtoMessage() {}
 
 func (x *MongodbSpec3_6_MongoInfra) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[82]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5521,7 +5629,7 @@ func (x *MongodbSpec3_6_MongoInfra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec3_6_MongoInfra.ProtoReflect.Descriptor instead.
 func (*MongodbSpec3_6_MongoInfra) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{55, 3}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{57, 3}
 }
 
 func (x *MongodbSpec3_6_MongoInfra) GetConfigMongos() *config.MongosConfig3_6 {
@@ -5566,7 +5674,7 @@ type MongodbSpec4_0_Mongod struct {
 
 func (x *MongodbSpec4_0_Mongod) Reset() {
 	*x = MongodbSpec4_0_Mongod{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[83]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5578,7 +5686,7 @@ func (x *MongodbSpec4_0_Mongod) String() string {
 func (*MongodbSpec4_0_Mongod) ProtoMessage() {}
 
 func (x *MongodbSpec4_0_Mongod) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[83]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5591,7 +5699,7 @@ func (x *MongodbSpec4_0_Mongod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_0_Mongod.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_0_Mongod) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{56, 0}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{58, 0}
 }
 
 func (x *MongodbSpec4_0_Mongod) GetConfig() *config.MongodConfig4_0 {
@@ -5629,7 +5737,7 @@ type MongodbSpec4_0_MongoCfg struct {
 
 func (x *MongodbSpec4_0_MongoCfg) Reset() {
 	*x = MongodbSpec4_0_MongoCfg{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[84]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5641,7 +5749,7 @@ func (x *MongodbSpec4_0_MongoCfg) String() string {
 func (*MongodbSpec4_0_MongoCfg) ProtoMessage() {}
 
 func (x *MongodbSpec4_0_MongoCfg) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[84]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5654,7 +5762,7 @@ func (x *MongodbSpec4_0_MongoCfg) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_0_MongoCfg.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_0_MongoCfg) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{56, 1}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{58, 1}
 }
 
 func (x *MongodbSpec4_0_MongoCfg) GetConfig() *config.MongoCfgConfig4_0 {
@@ -5692,7 +5800,7 @@ type MongodbSpec4_0_Mongos struct {
 
 func (x *MongodbSpec4_0_Mongos) Reset() {
 	*x = MongodbSpec4_0_Mongos{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[85]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5704,7 +5812,7 @@ func (x *MongodbSpec4_0_Mongos) String() string {
 func (*MongodbSpec4_0_Mongos) ProtoMessage() {}
 
 func (x *MongodbSpec4_0_Mongos) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[85]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5717,7 +5825,7 @@ func (x *MongodbSpec4_0_Mongos) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_0_Mongos.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_0_Mongos) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{56, 2}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{58, 2}
 }
 
 func (x *MongodbSpec4_0_Mongos) GetConfig() *config.MongosConfig4_0 {
@@ -5757,7 +5865,7 @@ type MongodbSpec4_0_MongoInfra struct {
 
 func (x *MongodbSpec4_0_MongoInfra) Reset() {
 	*x = MongodbSpec4_0_MongoInfra{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[86]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5769,7 +5877,7 @@ func (x *MongodbSpec4_0_MongoInfra) String() string {
 func (*MongodbSpec4_0_MongoInfra) ProtoMessage() {}
 
 func (x *MongodbSpec4_0_MongoInfra) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[86]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5782,7 +5890,7 @@ func (x *MongodbSpec4_0_MongoInfra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_0_MongoInfra.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_0_MongoInfra) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{56, 3}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{58, 3}
 }
 
 func (x *MongodbSpec4_0_MongoInfra) GetConfigMongos() *config.MongosConfig4_0 {
@@ -5827,7 +5935,7 @@ type MongodbSpec4_2_Mongod struct {
 
 func (x *MongodbSpec4_2_Mongod) Reset() {
 	*x = MongodbSpec4_2_Mongod{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[87]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5839,7 +5947,7 @@ func (x *MongodbSpec4_2_Mongod) String() string {
 func (*MongodbSpec4_2_Mongod) ProtoMessage() {}
 
 func (x *MongodbSpec4_2_Mongod) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[87]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5852,7 +5960,7 @@ func (x *MongodbSpec4_2_Mongod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_2_Mongod.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_2_Mongod) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{57, 0}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{59, 0}
 }
 
 func (x *MongodbSpec4_2_Mongod) GetConfig() *config.MongodConfig4_2 {
@@ -5890,7 +5998,7 @@ type MongodbSpec4_2_MongoCfg struct {
 
 func (x *MongodbSpec4_2_MongoCfg) Reset() {
 	*x = MongodbSpec4_2_MongoCfg{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[88]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5902,7 +6010,7 @@ func (x *MongodbSpec4_2_MongoCfg) String() string {
 func (*MongodbSpec4_2_MongoCfg) ProtoMessage() {}
 
 func (x *MongodbSpec4_2_MongoCfg) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[88]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5915,7 +6023,7 @@ func (x *MongodbSpec4_2_MongoCfg) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_2_MongoCfg.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_2_MongoCfg) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{57, 1}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{59, 1}
 }
 
 func (x *MongodbSpec4_2_MongoCfg) GetConfig() *config.MongoCfgConfig4_2 {
@@ -5953,7 +6061,7 @@ type MongodbSpec4_2_Mongos struct {
 
 func (x *MongodbSpec4_2_Mongos) Reset() {
 	*x = MongodbSpec4_2_Mongos{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[89]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5965,7 +6073,7 @@ func (x *MongodbSpec4_2_Mongos) String() string {
 func (*MongodbSpec4_2_Mongos) ProtoMessage() {}
 
 func (x *MongodbSpec4_2_Mongos) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[89]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5978,7 +6086,7 @@ func (x *MongodbSpec4_2_Mongos) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_2_Mongos.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_2_Mongos) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{57, 2}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{59, 2}
 }
 
 func (x *MongodbSpec4_2_Mongos) GetConfig() *config.MongosConfig4_2 {
@@ -6018,7 +6126,7 @@ type MongodbSpec4_2_MongoInfra struct {
 
 func (x *MongodbSpec4_2_MongoInfra) Reset() {
 	*x = MongodbSpec4_2_MongoInfra{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[90]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6030,7 +6138,7 @@ func (x *MongodbSpec4_2_MongoInfra) String() string {
 func (*MongodbSpec4_2_MongoInfra) ProtoMessage() {}
 
 func (x *MongodbSpec4_2_MongoInfra) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[90]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6043,7 +6151,7 @@ func (x *MongodbSpec4_2_MongoInfra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_2_MongoInfra.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_2_MongoInfra) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{57, 3}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{59, 3}
 }
 
 func (x *MongodbSpec4_2_MongoInfra) GetConfigMongos() *config.MongosConfig4_2 {
@@ -6088,7 +6196,7 @@ type MongodbSpec4_4_Mongod struct {
 
 func (x *MongodbSpec4_4_Mongod) Reset() {
 	*x = MongodbSpec4_4_Mongod{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[91]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6100,7 +6208,7 @@ func (x *MongodbSpec4_4_Mongod) String() string {
 func (*MongodbSpec4_4_Mongod) ProtoMessage() {}
 
 func (x *MongodbSpec4_4_Mongod) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[91]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6113,7 +6221,7 @@ func (x *MongodbSpec4_4_Mongod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_4_Mongod.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_4_Mongod) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{58, 0}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{60, 0}
 }
 
 func (x *MongodbSpec4_4_Mongod) GetConfig() *config.MongodConfig4_4 {
@@ -6151,7 +6259,7 @@ type MongodbSpec4_4_MongoCfg struct {
 
 func (x *MongodbSpec4_4_MongoCfg) Reset() {
 	*x = MongodbSpec4_4_MongoCfg{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[92]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6163,7 +6271,7 @@ func (x *MongodbSpec4_4_MongoCfg) String() string {
 func (*MongodbSpec4_4_MongoCfg) ProtoMessage() {}
 
 func (x *MongodbSpec4_4_MongoCfg) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[92]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6176,7 +6284,7 @@ func (x *MongodbSpec4_4_MongoCfg) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_4_MongoCfg.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_4_MongoCfg) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{58, 1}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{60, 1}
 }
 
 func (x *MongodbSpec4_4_MongoCfg) GetConfig() *config.MongoCfgConfig4_4 {
@@ -6214,7 +6322,7 @@ type MongodbSpec4_4_Mongos struct {
 
 func (x *MongodbSpec4_4_Mongos) Reset() {
 	*x = MongodbSpec4_4_Mongos{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[93]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6226,7 +6334,7 @@ func (x *MongodbSpec4_4_Mongos) String() string {
 func (*MongodbSpec4_4_Mongos) ProtoMessage() {}
 
 func (x *MongodbSpec4_4_Mongos) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[93]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6239,7 +6347,7 @@ func (x *MongodbSpec4_4_Mongos) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_4_Mongos.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_4_Mongos) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{58, 2}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{60, 2}
 }
 
 func (x *MongodbSpec4_4_Mongos) GetConfig() *config.MongosConfig4_4 {
@@ -6279,7 +6387,7 @@ type MongodbSpec4_4_MongoInfra struct {
 
 func (x *MongodbSpec4_4_MongoInfra) Reset() {
 	*x = MongodbSpec4_4_MongoInfra{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[94]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6291,7 +6399,7 @@ func (x *MongodbSpec4_4_MongoInfra) String() string {
 func (*MongodbSpec4_4_MongoInfra) ProtoMessage() {}
 
 func (x *MongodbSpec4_4_MongoInfra) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[94]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6304,7 +6412,7 @@ func (x *MongodbSpec4_4_MongoInfra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_4_MongoInfra.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_4_MongoInfra) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{58, 3}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{60, 3}
 }
 
 func (x *MongodbSpec4_4_MongoInfra) GetConfigMongos() *config.MongosConfig4_4 {
@@ -6349,7 +6457,7 @@ type MongodbSpec4_4Enterprise_Mongod struct {
 
 func (x *MongodbSpec4_4Enterprise_Mongod) Reset() {
 	*x = MongodbSpec4_4Enterprise_Mongod{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[95]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6361,7 +6469,7 @@ func (x *MongodbSpec4_4Enterprise_Mongod) String() string {
 func (*MongodbSpec4_4Enterprise_Mongod) ProtoMessage() {}
 
 func (x *MongodbSpec4_4Enterprise_Mongod) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[95]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6374,7 +6482,7 @@ func (x *MongodbSpec4_4Enterprise_Mongod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_4Enterprise_Mongod.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_4Enterprise_Mongod) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{59, 0}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{61, 0}
 }
 
 func (x *MongodbSpec4_4Enterprise_Mongod) GetConfig() *config.MongodConfig4_4Enterprise {
@@ -6412,7 +6520,7 @@ type MongodbSpec4_4Enterprise_MongoCfg struct {
 
 func (x *MongodbSpec4_4Enterprise_MongoCfg) Reset() {
 	*x = MongodbSpec4_4Enterprise_MongoCfg{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[96]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6424,7 +6532,7 @@ func (x *MongodbSpec4_4Enterprise_MongoCfg) String() string {
 func (*MongodbSpec4_4Enterprise_MongoCfg) ProtoMessage() {}
 
 func (x *MongodbSpec4_4Enterprise_MongoCfg) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[96]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6437,7 +6545,7 @@ func (x *MongodbSpec4_4Enterprise_MongoCfg) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use MongodbSpec4_4Enterprise_MongoCfg.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_4Enterprise_MongoCfg) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{59, 1}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{61, 1}
 }
 
 func (x *MongodbSpec4_4Enterprise_MongoCfg) GetConfig() *config.MongoCfgConfig4_4Enterprise {
@@ -6475,7 +6583,7 @@ type MongodbSpec4_4Enterprise_Mongos struct {
 
 func (x *MongodbSpec4_4Enterprise_Mongos) Reset() {
 	*x = MongodbSpec4_4Enterprise_Mongos{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[97]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6487,7 +6595,7 @@ func (x *MongodbSpec4_4Enterprise_Mongos) String() string {
 func (*MongodbSpec4_4Enterprise_Mongos) ProtoMessage() {}
 
 func (x *MongodbSpec4_4Enterprise_Mongos) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[97]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6500,7 +6608,7 @@ func (x *MongodbSpec4_4Enterprise_Mongos) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec4_4Enterprise_Mongos.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_4Enterprise_Mongos) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{59, 2}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{61, 2}
 }
 
 func (x *MongodbSpec4_4Enterprise_Mongos) GetConfig() *config.MongosConfig4_4Enterprise {
@@ -6540,7 +6648,7 @@ type MongodbSpec4_4Enterprise_MongoInfra struct {
 
 func (x *MongodbSpec4_4Enterprise_MongoInfra) Reset() {
 	*x = MongodbSpec4_4Enterprise_MongoInfra{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[98]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6552,7 +6660,7 @@ func (x *MongodbSpec4_4Enterprise_MongoInfra) String() string {
 func (*MongodbSpec4_4Enterprise_MongoInfra) ProtoMessage() {}
 
 func (x *MongodbSpec4_4Enterprise_MongoInfra) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[98]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6565,7 +6673,7 @@ func (x *MongodbSpec4_4Enterprise_MongoInfra) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use MongodbSpec4_4Enterprise_MongoInfra.ProtoReflect.Descriptor instead.
 func (*MongodbSpec4_4Enterprise_MongoInfra) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{59, 3}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{61, 3}
 }
 
 func (x *MongodbSpec4_4Enterprise_MongoInfra) GetConfigMongos() *config.MongosConfig4_4Enterprise {
@@ -6610,7 +6718,7 @@ type MongodbSpec5_0_Mongod struct {
 
 func (x *MongodbSpec5_0_Mongod) Reset() {
 	*x = MongodbSpec5_0_Mongod{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[99]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6622,7 +6730,7 @@ func (x *MongodbSpec5_0_Mongod) String() string {
 func (*MongodbSpec5_0_Mongod) ProtoMessage() {}
 
 func (x *MongodbSpec5_0_Mongod) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[99]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6635,7 +6743,7 @@ func (x *MongodbSpec5_0_Mongod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec5_0_Mongod.ProtoReflect.Descriptor instead.
 func (*MongodbSpec5_0_Mongod) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{60, 0}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{62, 0}
 }
 
 func (x *MongodbSpec5_0_Mongod) GetConfig() *config.MongodConfig5_0 {
@@ -6673,7 +6781,7 @@ type MongodbSpec5_0_MongoCfg struct {
 
 func (x *MongodbSpec5_0_MongoCfg) Reset() {
 	*x = MongodbSpec5_0_MongoCfg{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[100]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6685,7 +6793,7 @@ func (x *MongodbSpec5_0_MongoCfg) String() string {
 func (*MongodbSpec5_0_MongoCfg) ProtoMessage() {}
 
 func (x *MongodbSpec5_0_MongoCfg) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[100]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6698,7 +6806,7 @@ func (x *MongodbSpec5_0_MongoCfg) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec5_0_MongoCfg.ProtoReflect.Descriptor instead.
 func (*MongodbSpec5_0_MongoCfg) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{60, 1}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{62, 1}
 }
 
 func (x *MongodbSpec5_0_MongoCfg) GetConfig() *config.MongoCfgConfig5_0 {
@@ -6736,7 +6844,7 @@ type MongodbSpec5_0_Mongos struct {
 
 func (x *MongodbSpec5_0_Mongos) Reset() {
 	*x = MongodbSpec5_0_Mongos{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[101]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6748,7 +6856,7 @@ func (x *MongodbSpec5_0_Mongos) String() string {
 func (*MongodbSpec5_0_Mongos) ProtoMessage() {}
 
 func (x *MongodbSpec5_0_Mongos) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[101]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6761,7 +6869,7 @@ func (x *MongodbSpec5_0_Mongos) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec5_0_Mongos.ProtoReflect.Descriptor instead.
 func (*MongodbSpec5_0_Mongos) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{60, 2}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{62, 2}
 }
 
 func (x *MongodbSpec5_0_Mongos) GetConfig() *config.MongosConfig5_0 {
@@ -6801,7 +6909,7 @@ type MongodbSpec5_0_MongoInfra struct {
 
 func (x *MongodbSpec5_0_MongoInfra) Reset() {
 	*x = MongodbSpec5_0_MongoInfra{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[102]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6813,7 +6921,7 @@ func (x *MongodbSpec5_0_MongoInfra) String() string {
 func (*MongodbSpec5_0_MongoInfra) ProtoMessage() {}
 
 func (x *MongodbSpec5_0_MongoInfra) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[102]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6826,7 +6934,7 @@ func (x *MongodbSpec5_0_MongoInfra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec5_0_MongoInfra.ProtoReflect.Descriptor instead.
 func (*MongodbSpec5_0_MongoInfra) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{60, 3}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{62, 3}
 }
 
 func (x *MongodbSpec5_0_MongoInfra) GetConfigMongos() *config.MongosConfig5_0 {
@@ -6871,7 +6979,7 @@ type MongodbSpec5_0Enterprise_Mongod struct {
 
 func (x *MongodbSpec5_0Enterprise_Mongod) Reset() {
 	*x = MongodbSpec5_0Enterprise_Mongod{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[103]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6883,7 +6991,7 @@ func (x *MongodbSpec5_0Enterprise_Mongod) String() string {
 func (*MongodbSpec5_0Enterprise_Mongod) ProtoMessage() {}
 
 func (x *MongodbSpec5_0Enterprise_Mongod) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[103]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6896,7 +7004,7 @@ func (x *MongodbSpec5_0Enterprise_Mongod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec5_0Enterprise_Mongod.ProtoReflect.Descriptor instead.
 func (*MongodbSpec5_0Enterprise_Mongod) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{61, 0}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{63, 0}
 }
 
 func (x *MongodbSpec5_0Enterprise_Mongod) GetConfig() *config.MongodConfig5_0Enterprise {
@@ -6934,7 +7042,7 @@ type MongodbSpec5_0Enterprise_MongoCfg struct {
 
 func (x *MongodbSpec5_0Enterprise_MongoCfg) Reset() {
 	*x = MongodbSpec5_0Enterprise_MongoCfg{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[104]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6946,7 +7054,7 @@ func (x *MongodbSpec5_0Enterprise_MongoCfg) String() string {
 func (*MongodbSpec5_0Enterprise_MongoCfg) ProtoMessage() {}
 
 func (x *MongodbSpec5_0Enterprise_MongoCfg) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[104]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6959,7 +7067,7 @@ func (x *MongodbSpec5_0Enterprise_MongoCfg) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use MongodbSpec5_0Enterprise_MongoCfg.ProtoReflect.Descriptor instead.
 func (*MongodbSpec5_0Enterprise_MongoCfg) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{61, 1}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{63, 1}
 }
 
 func (x *MongodbSpec5_0Enterprise_MongoCfg) GetConfig() *config.MongoCfgConfig5_0Enterprise {
@@ -6997,7 +7105,7 @@ type MongodbSpec5_0Enterprise_Mongos struct {
 
 func (x *MongodbSpec5_0Enterprise_Mongos) Reset() {
 	*x = MongodbSpec5_0Enterprise_Mongos{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[105]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7009,7 +7117,7 @@ func (x *MongodbSpec5_0Enterprise_Mongos) String() string {
 func (*MongodbSpec5_0Enterprise_Mongos) ProtoMessage() {}
 
 func (x *MongodbSpec5_0Enterprise_Mongos) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[105]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7022,7 +7130,7 @@ func (x *MongodbSpec5_0Enterprise_Mongos) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec5_0Enterprise_Mongos.ProtoReflect.Descriptor instead.
 func (*MongodbSpec5_0Enterprise_Mongos) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{61, 2}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{63, 2}
 }
 
 func (x *MongodbSpec5_0Enterprise_Mongos) GetConfig() *config.MongosConfig5_0Enterprise {
@@ -7062,7 +7170,7 @@ type MongodbSpec5_0Enterprise_MongoInfra struct {
 
 func (x *MongodbSpec5_0Enterprise_MongoInfra) Reset() {
 	*x = MongodbSpec5_0Enterprise_MongoInfra{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[106]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7074,7 +7182,7 @@ func (x *MongodbSpec5_0Enterprise_MongoInfra) String() string {
 func (*MongodbSpec5_0Enterprise_MongoInfra) ProtoMessage() {}
 
 func (x *MongodbSpec5_0Enterprise_MongoInfra) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[106]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7087,7 +7195,7 @@ func (x *MongodbSpec5_0Enterprise_MongoInfra) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use MongodbSpec5_0Enterprise_MongoInfra.ProtoReflect.Descriptor instead.
 func (*MongodbSpec5_0Enterprise_MongoInfra) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{61, 3}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{63, 3}
 }
 
 func (x *MongodbSpec5_0Enterprise_MongoInfra) GetConfigMongos() *config.MongosConfig5_0Enterprise {
@@ -7132,7 +7240,7 @@ type MongodbSpec6_0_Mongod struct {
 
 func (x *MongodbSpec6_0_Mongod) Reset() {
 	*x = MongodbSpec6_0_Mongod{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[107]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7144,7 +7252,7 @@ func (x *MongodbSpec6_0_Mongod) String() string {
 func (*MongodbSpec6_0_Mongod) ProtoMessage() {}
 
 func (x *MongodbSpec6_0_Mongod) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[107]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7157,7 +7265,7 @@ func (x *MongodbSpec6_0_Mongod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec6_0_Mongod.ProtoReflect.Descriptor instead.
 func (*MongodbSpec6_0_Mongod) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{62, 0}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{64, 0}
 }
 
 func (x *MongodbSpec6_0_Mongod) GetConfig() *config.MongodConfig6_0 {
@@ -7195,7 +7303,7 @@ type MongodbSpec6_0_MongoCfg struct {
 
 func (x *MongodbSpec6_0_MongoCfg) Reset() {
 	*x = MongodbSpec6_0_MongoCfg{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[108]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7207,7 +7315,7 @@ func (x *MongodbSpec6_0_MongoCfg) String() string {
 func (*MongodbSpec6_0_MongoCfg) ProtoMessage() {}
 
 func (x *MongodbSpec6_0_MongoCfg) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[108]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7220,7 +7328,7 @@ func (x *MongodbSpec6_0_MongoCfg) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec6_0_MongoCfg.ProtoReflect.Descriptor instead.
 func (*MongodbSpec6_0_MongoCfg) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{62, 1}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{64, 1}
 }
 
 func (x *MongodbSpec6_0_MongoCfg) GetConfig() *config.MongoCfgConfig6_0 {
@@ -7258,7 +7366,7 @@ type MongodbSpec6_0_Mongos struct {
 
 func (x *MongodbSpec6_0_Mongos) Reset() {
 	*x = MongodbSpec6_0_Mongos{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[109]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7270,7 +7378,7 @@ func (x *MongodbSpec6_0_Mongos) String() string {
 func (*MongodbSpec6_0_Mongos) ProtoMessage() {}
 
 func (x *MongodbSpec6_0_Mongos) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[109]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7283,7 +7391,7 @@ func (x *MongodbSpec6_0_Mongos) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec6_0_Mongos.ProtoReflect.Descriptor instead.
 func (*MongodbSpec6_0_Mongos) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{62, 2}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{64, 2}
 }
 
 func (x *MongodbSpec6_0_Mongos) GetConfig() *config.MongosConfig6_0 {
@@ -7323,7 +7431,7 @@ type MongodbSpec6_0_MongoInfra struct {
 
 func (x *MongodbSpec6_0_MongoInfra) Reset() {
 	*x = MongodbSpec6_0_MongoInfra{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[110]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7335,7 +7443,7 @@ func (x *MongodbSpec6_0_MongoInfra) String() string {
 func (*MongodbSpec6_0_MongoInfra) ProtoMessage() {}
 
 func (x *MongodbSpec6_0_MongoInfra) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[110]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7348,7 +7456,7 @@ func (x *MongodbSpec6_0_MongoInfra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec6_0_MongoInfra.ProtoReflect.Descriptor instead.
 func (*MongodbSpec6_0_MongoInfra) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{62, 3}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{64, 3}
 }
 
 func (x *MongodbSpec6_0_MongoInfra) GetConfigMongos() *config.MongosConfig6_0 {
@@ -7393,7 +7501,7 @@ type MongodbSpec6_0Enterprise_Mongod struct {
 
 func (x *MongodbSpec6_0Enterprise_Mongod) Reset() {
 	*x = MongodbSpec6_0Enterprise_Mongod{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[111]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7405,7 +7513,7 @@ func (x *MongodbSpec6_0Enterprise_Mongod) String() string {
 func (*MongodbSpec6_0Enterprise_Mongod) ProtoMessage() {}
 
 func (x *MongodbSpec6_0Enterprise_Mongod) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[111]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7418,7 +7526,7 @@ func (x *MongodbSpec6_0Enterprise_Mongod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec6_0Enterprise_Mongod.ProtoReflect.Descriptor instead.
 func (*MongodbSpec6_0Enterprise_Mongod) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{63, 0}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{65, 0}
 }
 
 func (x *MongodbSpec6_0Enterprise_Mongod) GetConfig() *config.MongodConfig6_0Enterprise {
@@ -7456,7 +7564,7 @@ type MongodbSpec6_0Enterprise_MongoCfg struct {
 
 func (x *MongodbSpec6_0Enterprise_MongoCfg) Reset() {
 	*x = MongodbSpec6_0Enterprise_MongoCfg{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[112]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7468,7 +7576,7 @@ func (x *MongodbSpec6_0Enterprise_MongoCfg) String() string {
 func (*MongodbSpec6_0Enterprise_MongoCfg) ProtoMessage() {}
 
 func (x *MongodbSpec6_0Enterprise_MongoCfg) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[112]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7481,7 +7589,7 @@ func (x *MongodbSpec6_0Enterprise_MongoCfg) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use MongodbSpec6_0Enterprise_MongoCfg.ProtoReflect.Descriptor instead.
 func (*MongodbSpec6_0Enterprise_MongoCfg) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{63, 1}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{65, 1}
 }
 
 func (x *MongodbSpec6_0Enterprise_MongoCfg) GetConfig() *config.MongoCfgConfig6_0Enterprise {
@@ -7519,7 +7627,7 @@ type MongodbSpec6_0Enterprise_Mongos struct {
 
 func (x *MongodbSpec6_0Enterprise_Mongos) Reset() {
 	*x = MongodbSpec6_0Enterprise_Mongos{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[113]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7531,7 +7639,7 @@ func (x *MongodbSpec6_0Enterprise_Mongos) String() string {
 func (*MongodbSpec6_0Enterprise_Mongos) ProtoMessage() {}
 
 func (x *MongodbSpec6_0Enterprise_Mongos) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[113]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7544,7 +7652,7 @@ func (x *MongodbSpec6_0Enterprise_Mongos) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec6_0Enterprise_Mongos.ProtoReflect.Descriptor instead.
 func (*MongodbSpec6_0Enterprise_Mongos) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{63, 2}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{65, 2}
 }
 
 func (x *MongodbSpec6_0Enterprise_Mongos) GetConfig() *config.MongosConfig6_0Enterprise {
@@ -7584,7 +7692,7 @@ type MongodbSpec6_0Enterprise_MongoInfra struct {
 
 func (x *MongodbSpec6_0Enterprise_MongoInfra) Reset() {
 	*x = MongodbSpec6_0Enterprise_MongoInfra{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[114]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7596,7 +7704,7 @@ func (x *MongodbSpec6_0Enterprise_MongoInfra) String() string {
 func (*MongodbSpec6_0Enterprise_MongoInfra) ProtoMessage() {}
 
 func (x *MongodbSpec6_0Enterprise_MongoInfra) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[114]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7609,7 +7717,7 @@ func (x *MongodbSpec6_0Enterprise_MongoInfra) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use MongodbSpec6_0Enterprise_MongoInfra.ProtoReflect.Descriptor instead.
 func (*MongodbSpec6_0Enterprise_MongoInfra) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{63, 3}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{65, 3}
 }
 
 func (x *MongodbSpec6_0Enterprise_MongoInfra) GetConfigMongos() *config.MongosConfig6_0Enterprise {
@@ -7654,7 +7762,7 @@ type MongodbSpec_Mongod struct {
 
 func (x *MongodbSpec_Mongod) Reset() {
 	*x = MongodbSpec_Mongod{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[115]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7666,7 +7774,7 @@ func (x *MongodbSpec_Mongod) String() string {
 func (*MongodbSpec_Mongod) ProtoMessage() {}
 
 func (x *MongodbSpec_Mongod) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[115]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7679,7 +7787,7 @@ func (x *MongodbSpec_Mongod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec_Mongod.ProtoReflect.Descriptor instead.
 func (*MongodbSpec_Mongod) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{64, 0}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{66, 0}
 }
 
 func (x *MongodbSpec_Mongod) GetConfig() *config.MongodConfig {
@@ -7717,7 +7825,7 @@ type MongodbSpec_MongoCfg struct {
 
 func (x *MongodbSpec_MongoCfg) Reset() {
 	*x = MongodbSpec_MongoCfg{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[116]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7729,7 +7837,7 @@ func (x *MongodbSpec_MongoCfg) String() string {
 func (*MongodbSpec_MongoCfg) ProtoMessage() {}
 
 func (x *MongodbSpec_MongoCfg) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[116]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7742,7 +7850,7 @@ func (x *MongodbSpec_MongoCfg) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec_MongoCfg.ProtoReflect.Descriptor instead.
 func (*MongodbSpec_MongoCfg) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{64, 1}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{66, 1}
 }
 
 func (x *MongodbSpec_MongoCfg) GetConfig() *config.MongoCfgConfig {
@@ -7780,7 +7888,7 @@ type MongodbSpec_Mongos struct {
 
 func (x *MongodbSpec_Mongos) Reset() {
 	*x = MongodbSpec_Mongos{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[117]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7792,7 +7900,7 @@ func (x *MongodbSpec_Mongos) String() string {
 func (*MongodbSpec_Mongos) ProtoMessage() {}
 
 func (x *MongodbSpec_Mongos) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[117]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7805,7 +7913,7 @@ func (x *MongodbSpec_Mongos) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec_Mongos.ProtoReflect.Descriptor instead.
 func (*MongodbSpec_Mongos) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{64, 2}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{66, 2}
 }
 
 func (x *MongodbSpec_Mongos) GetConfig() *config.MongosConfig {
@@ -7845,7 +7953,7 @@ type MongodbSpec_MongoInfra struct {
 
 func (x *MongodbSpec_MongoInfra) Reset() {
 	*x = MongodbSpec_MongoInfra{}
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[118]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7857,7 +7965,7 @@ func (x *MongodbSpec_MongoInfra) String() string {
 func (*MongodbSpec_MongoInfra) ProtoMessage() {}
 
 func (x *MongodbSpec_MongoInfra) ProtoReflect() protoreflect.Message {
-	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[118]
+	mi := &file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7870,7 +7978,7 @@ func (x *MongodbSpec_MongoInfra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MongodbSpec_MongoInfra.ProtoReflect.Descriptor instead.
 func (*MongodbSpec_MongoInfra) Descriptor() ([]byte, []int) {
-	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{64, 3}
+	return file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP(), []int{66, 3}
 }
 
 func (x *MongodbSpec_MongoInfra) GetConfigMongos() *config.MongosConfig {
@@ -8270,7 +8378,17 @@ const file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDesc = "" +
 	"cluster_id\x18\x01 \x01(\tR\tclusterId\x12\x1d\n" +
 	"\n" +
 	"host_names\x18\x02 \x03(\tR\thostNames\x12\x17\n" +
-	"\azone_id\x18\x03 \x01(\tR\x06zoneId\"\xec\x04\n" +
+	"\azone_id\x18\x03 \x01(\tR\x06zoneId\"r\n" +
+	"\x13PromoteHostsRequest\x12+\n" +
+	"\n" +
+	"cluster_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\tclusterId\x12.\n" +
+	"\n" +
+	"host_names\x18\x02 \x03(\tB\x0f\x82\xc81\x02>0\x8a\xc81\x05<=253R\thostNames\"T\n" +
+	"\x14PromoteHostsMetadata\x12\x1d\n" +
+	"\n" +
+	"cluster_id\x18\x01 \x01(\tR\tclusterId\x12\x1d\n" +
+	"\n" +
+	"host_names\x18\x02 \x03(\tR\thostNames\"\xec\x04\n" +
 	"\bHostSpec\x12!\n" +
 	"\azone_id\x18\x01 \x01(\tB\b\x8a\xc81\x04<=50R\x06zoneId\x12%\n" +
 	"\tsubnet_id\x18\x02 \x01(\tB\b\x8a\xc81\x04<=50R\bsubnetId\x12(\n" +
@@ -8566,7 +8684,7 @@ const file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDesc = "" +
 	"\aenabled\x18\x02 \x01(\v2\x1a.google.protobuf.BoolValueB\x04\xe8\xc71\x01R\aenabled\":\n" +
 	"\x19SetBalancerStatusMetadata\x12\x1d\n" +
 	"\n" +
-	"cluster_id\x18\x01 \x01(\tR\tclusterId2\x871\n" +
+	"cluster_id\x18\x01 \x01(\tR\tclusterId2\xe12\n" +
 	"\x0eClusterService\x12\x8e\x01\n" +
 	"\x03Get\x12..yandex.cloud.mdb.mongodb.v1.GetClusterRequest\x1a$.yandex.cloud.mdb.mongodb.v1.Cluster\"1\x82\xd3\xe4\x93\x02+\x12)/managed-mongodb/v1/clusters/{cluster_id}\x12\x91\x01\n" +
 	"\x04List\x120.yandex.cloud.mdb.mongodb.v1.ListClustersRequest\x1a1.yandex.cloud.mdb.mongodb.v1.ListClustersResponse\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/managed-mongodb/v1/clusters\x12\xab\x01\n" +
@@ -8614,7 +8732,9 @@ const file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDesc = "" +
 	"\fRestartHosts\x120.yandex.cloud.mdb.mongodb.v1.RestartHostsRequest\x1a!.yandex.cloud.operation.Operation\"r\xb2\xd2*-\n" +
 	"\x14RestartHostsMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x02;:\x01*\"6/managed-mongodb/v1/clusters/{cluster_id}:restartHosts\x12\xdb\x01\n" +
 	"\rStepdownHosts\x121.yandex.cloud.mdb.mongodb.v1.StepdownHostsRequest\x1a!.yandex.cloud.operation.Operation\"t\xb2\xd2*.\n" +
-	"\x15StepdownHostsMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x02<:\x01*\"7/managed-mongodb/v1/clusters/{cluster_id}:stepdownHosts\x12\xbc\x01\n" +
+	"\x15StepdownHostsMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x02<:\x01*\"7/managed-mongodb/v1/clusters/{cluster_id}:stepdownHosts\x12\xd7\x01\n" +
+	"\fPromoteHosts\x120.yandex.cloud.mdb.mongodb.v1.PromoteHostsRequest\x1a!.yandex.cloud.operation.Operation\"r\xb2\xd2*-\n" +
+	"\x14PromoteHostsMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x02;:\x01*\"6/managed-mongodb/v1/clusters/{cluster_id}:promoteHosts\x12\xbc\x01\n" +
 	"\x12ListAccessBindings\x12..yandex.cloud.access.ListAccessBindingsRequest\x1a/.yandex.cloud.access.ListAccessBindingsResponse\"E\x82\xd3\xe4\x93\x02?\x12=/managed-mongodb/v1/clusters/{resource_id}:listAccessBindings\x12\xfb\x01\n" +
 	"\x11SetAccessBindings\x12-.yandex.cloud.access.SetAccessBindingsRequest\x1a!.yandex.cloud.operation.Operation\"\x93\x01\xb2\xd2*H\n" +
 	" access.SetAccessBindingsMetadata\x12$access.AccessBindingsOperationResult\x82\xd3\xe4\x93\x02A:\x01*\"</managed-mongodb/v1/clusters/{resource_id}:setAccessBindings\x12\x87\x02\n" +
@@ -8637,7 +8757,7 @@ func file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDescGZIP() []byte
 }
 
 var file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes = make([]protoimpl.MessageInfo, 119)
+var file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes = make([]protoimpl.MessageInfo, 121)
 var file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_goTypes = []any{
 	(RescheduleMaintenanceRequest_RescheduleType)(0), // 0: yandex.cloud.mdb.mongodb.v1.RescheduleMaintenanceRequest.RescheduleType
 	(ListClusterLogsRequest_ServiceType)(0),          // 1: yandex.cloud.mdb.mongodb.v1.ListClusterLogsRequest.ServiceType
@@ -8696,386 +8816,388 @@ var file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_goTypes = []any{
 	(*RestartHostsMetadata)(nil),                     // 54: yandex.cloud.mdb.mongodb.v1.RestartHostsMetadata
 	(*StepdownHostsRequest)(nil),                     // 55: yandex.cloud.mdb.mongodb.v1.StepdownHostsRequest
 	(*StepdownHostsMetadata)(nil),                    // 56: yandex.cloud.mdb.mongodb.v1.StepdownHostsMetadata
-	(*HostSpec)(nil),                                 // 57: yandex.cloud.mdb.mongodb.v1.HostSpec
-	(*MongodbSpec3_6)(nil),                           // 58: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6
-	(*MongodbSpec4_0)(nil),                           // 59: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0
-	(*MongodbSpec4_2)(nil),                           // 60: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2
-	(*MongodbSpec4_4)(nil),                           // 61: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4
-	(*MongodbSpec4_4Enterprise)(nil),                 // 62: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise
-	(*MongodbSpec5_0)(nil),                           // 63: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0
-	(*MongodbSpec5_0Enterprise)(nil),                 // 64: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise
-	(*MongodbSpec6_0)(nil),                           // 65: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0
-	(*MongodbSpec6_0Enterprise)(nil),                 // 66: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise
-	(*MongodbSpec)(nil),                              // 67: yandex.cloud.mdb.mongodb.v1.MongodbSpec
-	(*ConfigSpec)(nil),                               // 68: yandex.cloud.mdb.mongodb.v1.ConfigSpec
-	(*SetBalancerStatusRequest)(nil),                 // 69: yandex.cloud.mdb.mongodb.v1.SetBalancerStatusRequest
-	(*SetBalancerStatusMetadata)(nil),                // 70: yandex.cloud.mdb.mongodb.v1.SetBalancerStatusMetadata
-	nil,                                              // 71: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.LabelsEntry
-	nil,                                              // 72: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.LabelsEntry
-	nil,                                              // 73: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.LabelsEntry
-	(*RestoreClusterRequest_RecoveryTargetSpec)(nil), // 74: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.RecoveryTargetSpec
-	(*RestoreClusterRequest_PartialRestoreSpec)(nil), // 75: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.PartialRestoreSpec
-	nil, // 76: yandex.cloud.mdb.mongodb.v1.LogRecord.MessageEntry
-	nil, // 77: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.TagsEntry
-	(*EnableClusterShardingRequest_MongoCfg)(nil),   // 78: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoCfg
-	(*EnableClusterShardingRequest_Mongos)(nil),     // 79: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.Mongos
-	(*EnableClusterShardingRequest_MongoInfra)(nil), // 80: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoInfra
-	nil,                                         // 81: yandex.cloud.mdb.mongodb.v1.HostSpec.TagsEntry
-	(*MongodbSpec3_6_Mongod)(nil),               // 82: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongod
-	(*MongodbSpec3_6_MongoCfg)(nil),             // 83: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoCfg
-	(*MongodbSpec3_6_Mongos)(nil),               // 84: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongos
-	(*MongodbSpec3_6_MongoInfra)(nil),           // 85: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra
-	(*MongodbSpec4_0_Mongod)(nil),               // 86: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongod
-	(*MongodbSpec4_0_MongoCfg)(nil),             // 87: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoCfg
-	(*MongodbSpec4_0_Mongos)(nil),               // 88: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongos
-	(*MongodbSpec4_0_MongoInfra)(nil),           // 89: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra
-	(*MongodbSpec4_2_Mongod)(nil),               // 90: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongod
-	(*MongodbSpec4_2_MongoCfg)(nil),             // 91: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoCfg
-	(*MongodbSpec4_2_Mongos)(nil),               // 92: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongos
-	(*MongodbSpec4_2_MongoInfra)(nil),           // 93: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra
-	(*MongodbSpec4_4_Mongod)(nil),               // 94: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongod
-	(*MongodbSpec4_4_MongoCfg)(nil),             // 95: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoCfg
-	(*MongodbSpec4_4_Mongos)(nil),               // 96: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongos
-	(*MongodbSpec4_4_MongoInfra)(nil),           // 97: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra
-	(*MongodbSpec4_4Enterprise_Mongod)(nil),     // 98: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongod
-	(*MongodbSpec4_4Enterprise_MongoCfg)(nil),   // 99: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoCfg
-	(*MongodbSpec4_4Enterprise_Mongos)(nil),     // 100: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongos
-	(*MongodbSpec4_4Enterprise_MongoInfra)(nil), // 101: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra
-	(*MongodbSpec5_0_Mongod)(nil),               // 102: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongod
-	(*MongodbSpec5_0_MongoCfg)(nil),             // 103: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoCfg
-	(*MongodbSpec5_0_Mongos)(nil),               // 104: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongos
-	(*MongodbSpec5_0_MongoInfra)(nil),           // 105: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra
-	(*MongodbSpec5_0Enterprise_Mongod)(nil),     // 106: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongod
-	(*MongodbSpec5_0Enterprise_MongoCfg)(nil),   // 107: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoCfg
-	(*MongodbSpec5_0Enterprise_Mongos)(nil),     // 108: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongos
-	(*MongodbSpec5_0Enterprise_MongoInfra)(nil), // 109: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra
-	(*MongodbSpec6_0_Mongod)(nil),               // 110: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongod
-	(*MongodbSpec6_0_MongoCfg)(nil),             // 111: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoCfg
-	(*MongodbSpec6_0_Mongos)(nil),               // 112: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongos
-	(*MongodbSpec6_0_MongoInfra)(nil),           // 113: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra
-	(*MongodbSpec6_0Enterprise_Mongod)(nil),     // 114: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongod
-	(*MongodbSpec6_0Enterprise_MongoCfg)(nil),   // 115: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoCfg
-	(*MongodbSpec6_0Enterprise_Mongos)(nil),     // 116: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongos
-	(*MongodbSpec6_0Enterprise_MongoInfra)(nil), // 117: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra
-	(*MongodbSpec_Mongod)(nil),                  // 118: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongod
-	(*MongodbSpec_MongoCfg)(nil),                // 119: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoCfg
-	(*MongodbSpec_Mongos)(nil),                  // 120: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongos
-	(*MongodbSpec_MongoInfra)(nil),              // 121: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra
-	(*Cluster)(nil),                             // 122: yandex.cloud.mdb.mongodb.v1.Cluster
-	(Cluster_Environment)(0),                    // 123: yandex.cloud.mdb.mongodb.v1.Cluster.Environment
-	(*DatabaseSpec)(nil),                        // 124: yandex.cloud.mdb.mongodb.v1.DatabaseSpec
-	(*UserSpec)(nil),                            // 125: yandex.cloud.mdb.mongodb.v1.UserSpec
-	(*MaintenanceWindow)(nil),                   // 126: yandex.cloud.mdb.mongodb.v1.MaintenanceWindow
-	(*wrapperspb.StringValue)(nil),              // 127: google.protobuf.StringValue
-	(*v1.BackupRetentionPolicySpec)(nil),        // 128: yandex.cloud.mdb.v1.BackupRetentionPolicySpec
-	(*v1.MaintenanceWindows)(nil),               // 129: yandex.cloud.mdb.v1.MaintenanceWindows
-	(*v11.OperationLog)(nil),                    // 130: yandex.cloud.mdb.operationlog.v1.OperationLog
-	(*fieldmaskpb.FieldMask)(nil),               // 131: google.protobuf.FieldMask
-	(*timestamppb.Timestamp)(nil),               // 132: google.protobuf.Timestamp
-	(*operation.Operation)(nil),                 // 133: yandex.cloud.operation.Operation
-	(*Backup)(nil),                              // 134: yandex.cloud.mdb.mongodb.v1.Backup
-	(*Host)(nil),                                // 135: yandex.cloud.mdb.mongodb.v1.Host
-	(*wrapperspb.BoolValue)(nil),                // 136: google.protobuf.BoolValue
-	(*wrapperspb.Int64Value)(nil),               // 137: google.protobuf.Int64Value
-	(*wrapperspb.DoubleValue)(nil),              // 138: google.protobuf.DoubleValue
-	(*Shard)(nil),                               // 139: yandex.cloud.mdb.mongodb.v1.Shard
-	(Host_Type)(0),                              // 140: yandex.cloud.mdb.mongodb.v1.Host.Type
-	(*timeofday.TimeOfDay)(nil),                 // 141: google.type.TimeOfDay
-	(*PerformanceDiagnosticsConfig)(nil),        // 142: yandex.cloud.mdb.mongodb.v1.PerformanceDiagnosticsConfig
-	(*Access)(nil),                              // 143: yandex.cloud.mdb.mongodb.v1.Access
-	(*AutoCompactConfig)(nil),                   // 144: yandex.cloud.mdb.mongodb.v1.AutoCompactConfig
-	(*MoniumLogs)(nil),                          // 145: yandex.cloud.mdb.mongodb.v1.MoniumLogs
-	(*Resources)(nil),                           // 146: yandex.cloud.mdb.mongodb.v1.Resources
-	(*config.MongodConfig3_6)(nil),              // 147: yandex.cloud.mdb.mongodb.v1.config.MongodConfig3_6
-	(*DiskSizeAutoscaling)(nil),                 // 148: yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	(*config.MongoCfgConfig3_6)(nil),            // 149: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig3_6
-	(*config.MongosConfig3_6)(nil),              // 150: yandex.cloud.mdb.mongodb.v1.config.MongosConfig3_6
-	(*config.MongodConfig4_0)(nil),              // 151: yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_0
-	(*config.MongoCfgConfig4_0)(nil),            // 152: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_0
-	(*config.MongosConfig4_0)(nil),              // 153: yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_0
-	(*config.MongodConfig4_2)(nil),              // 154: yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_2
-	(*config.MongoCfgConfig4_2)(nil),            // 155: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_2
-	(*config.MongosConfig4_2)(nil),              // 156: yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_2
-	(*config.MongodConfig4_4)(nil),              // 157: yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_4
-	(*config.MongoCfgConfig4_4)(nil),            // 158: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4
-	(*config.MongosConfig4_4)(nil),              // 159: yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4
-	(*config.MongodConfig4_4Enterprise)(nil),    // 160: yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_4_enterprise
-	(*config.MongoCfgConfig4_4Enterprise)(nil),  // 161: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4_enterprise
-	(*config.MongosConfig4_4Enterprise)(nil),    // 162: yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4_enterprise
-	(*config.MongodConfig5_0)(nil),              // 163: yandex.cloud.mdb.mongodb.v1.config.MongodConfig5_0
-	(*config.MongoCfgConfig5_0)(nil),            // 164: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0
-	(*config.MongosConfig5_0)(nil),              // 165: yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0
-	(*config.MongodConfig5_0Enterprise)(nil),    // 166: yandex.cloud.mdb.mongodb.v1.config.MongodConfig5_0_enterprise
-	(*config.MongoCfgConfig5_0Enterprise)(nil),  // 167: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0_enterprise
-	(*config.MongosConfig5_0Enterprise)(nil),    // 168: yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0_enterprise
-	(*config.MongodConfig6_0)(nil),              // 169: yandex.cloud.mdb.mongodb.v1.config.MongodConfig6_0
-	(*config.MongoCfgConfig6_0)(nil),            // 170: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0
-	(*config.MongosConfig6_0)(nil),              // 171: yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0
-	(*config.MongodConfig6_0Enterprise)(nil),    // 172: yandex.cloud.mdb.mongodb.v1.config.MongodConfig6_0_enterprise
-	(*config.MongoCfgConfig6_0Enterprise)(nil),  // 173: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0_enterprise
-	(*config.MongosConfig6_0Enterprise)(nil),    // 174: yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0_enterprise
-	(*config.MongodConfig)(nil),                 // 175: yandex.cloud.mdb.mongodb.v1.config.MongodConfig
-	(*config.MongoCfgConfig)(nil),               // 176: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig
-	(*config.MongosConfig)(nil),                 // 177: yandex.cloud.mdb.mongodb.v1.config.MongosConfig
-	(*access.ListAccessBindingsRequest)(nil),    // 178: yandex.cloud.access.ListAccessBindingsRequest
-	(*access.SetAccessBindingsRequest)(nil),     // 179: yandex.cloud.access.SetAccessBindingsRequest
-	(*access.UpdateAccessBindingsRequest)(nil),  // 180: yandex.cloud.access.UpdateAccessBindingsRequest
-	(*access.ListAccessBindingsResponse)(nil),   // 181: yandex.cloud.access.ListAccessBindingsResponse
+	(*PromoteHostsRequest)(nil),                      // 57: yandex.cloud.mdb.mongodb.v1.PromoteHostsRequest
+	(*PromoteHostsMetadata)(nil),                     // 58: yandex.cloud.mdb.mongodb.v1.PromoteHostsMetadata
+	(*HostSpec)(nil),                                 // 59: yandex.cloud.mdb.mongodb.v1.HostSpec
+	(*MongodbSpec3_6)(nil),                           // 60: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6
+	(*MongodbSpec4_0)(nil),                           // 61: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0
+	(*MongodbSpec4_2)(nil),                           // 62: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2
+	(*MongodbSpec4_4)(nil),                           // 63: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4
+	(*MongodbSpec4_4Enterprise)(nil),                 // 64: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise
+	(*MongodbSpec5_0)(nil),                           // 65: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0
+	(*MongodbSpec5_0Enterprise)(nil),                 // 66: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise
+	(*MongodbSpec6_0)(nil),                           // 67: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0
+	(*MongodbSpec6_0Enterprise)(nil),                 // 68: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise
+	(*MongodbSpec)(nil),                              // 69: yandex.cloud.mdb.mongodb.v1.MongodbSpec
+	(*ConfigSpec)(nil),                               // 70: yandex.cloud.mdb.mongodb.v1.ConfigSpec
+	(*SetBalancerStatusRequest)(nil),                 // 71: yandex.cloud.mdb.mongodb.v1.SetBalancerStatusRequest
+	(*SetBalancerStatusMetadata)(nil),                // 72: yandex.cloud.mdb.mongodb.v1.SetBalancerStatusMetadata
+	nil,                                              // 73: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.LabelsEntry
+	nil,                                              // 74: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.LabelsEntry
+	nil,                                              // 75: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.LabelsEntry
+	(*RestoreClusterRequest_RecoveryTargetSpec)(nil), // 76: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.RecoveryTargetSpec
+	(*RestoreClusterRequest_PartialRestoreSpec)(nil), // 77: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.PartialRestoreSpec
+	nil, // 78: yandex.cloud.mdb.mongodb.v1.LogRecord.MessageEntry
+	nil, // 79: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.TagsEntry
+	(*EnableClusterShardingRequest_MongoCfg)(nil),   // 80: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoCfg
+	(*EnableClusterShardingRequest_Mongos)(nil),     // 81: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.Mongos
+	(*EnableClusterShardingRequest_MongoInfra)(nil), // 82: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoInfra
+	nil,                                         // 83: yandex.cloud.mdb.mongodb.v1.HostSpec.TagsEntry
+	(*MongodbSpec3_6_Mongod)(nil),               // 84: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongod
+	(*MongodbSpec3_6_MongoCfg)(nil),             // 85: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoCfg
+	(*MongodbSpec3_6_Mongos)(nil),               // 86: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongos
+	(*MongodbSpec3_6_MongoInfra)(nil),           // 87: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra
+	(*MongodbSpec4_0_Mongod)(nil),               // 88: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongod
+	(*MongodbSpec4_0_MongoCfg)(nil),             // 89: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoCfg
+	(*MongodbSpec4_0_Mongos)(nil),               // 90: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongos
+	(*MongodbSpec4_0_MongoInfra)(nil),           // 91: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra
+	(*MongodbSpec4_2_Mongod)(nil),               // 92: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongod
+	(*MongodbSpec4_2_MongoCfg)(nil),             // 93: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoCfg
+	(*MongodbSpec4_2_Mongos)(nil),               // 94: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongos
+	(*MongodbSpec4_2_MongoInfra)(nil),           // 95: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra
+	(*MongodbSpec4_4_Mongod)(nil),               // 96: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongod
+	(*MongodbSpec4_4_MongoCfg)(nil),             // 97: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoCfg
+	(*MongodbSpec4_4_Mongos)(nil),               // 98: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongos
+	(*MongodbSpec4_4_MongoInfra)(nil),           // 99: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra
+	(*MongodbSpec4_4Enterprise_Mongod)(nil),     // 100: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongod
+	(*MongodbSpec4_4Enterprise_MongoCfg)(nil),   // 101: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoCfg
+	(*MongodbSpec4_4Enterprise_Mongos)(nil),     // 102: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongos
+	(*MongodbSpec4_4Enterprise_MongoInfra)(nil), // 103: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra
+	(*MongodbSpec5_0_Mongod)(nil),               // 104: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongod
+	(*MongodbSpec5_0_MongoCfg)(nil),             // 105: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoCfg
+	(*MongodbSpec5_0_Mongos)(nil),               // 106: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongos
+	(*MongodbSpec5_0_MongoInfra)(nil),           // 107: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra
+	(*MongodbSpec5_0Enterprise_Mongod)(nil),     // 108: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongod
+	(*MongodbSpec5_0Enterprise_MongoCfg)(nil),   // 109: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoCfg
+	(*MongodbSpec5_0Enterprise_Mongos)(nil),     // 110: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongos
+	(*MongodbSpec5_0Enterprise_MongoInfra)(nil), // 111: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra
+	(*MongodbSpec6_0_Mongod)(nil),               // 112: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongod
+	(*MongodbSpec6_0_MongoCfg)(nil),             // 113: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoCfg
+	(*MongodbSpec6_0_Mongos)(nil),               // 114: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongos
+	(*MongodbSpec6_0_MongoInfra)(nil),           // 115: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra
+	(*MongodbSpec6_0Enterprise_Mongod)(nil),     // 116: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongod
+	(*MongodbSpec6_0Enterprise_MongoCfg)(nil),   // 117: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoCfg
+	(*MongodbSpec6_0Enterprise_Mongos)(nil),     // 118: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongos
+	(*MongodbSpec6_0Enterprise_MongoInfra)(nil), // 119: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra
+	(*MongodbSpec_Mongod)(nil),                  // 120: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongod
+	(*MongodbSpec_MongoCfg)(nil),                // 121: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoCfg
+	(*MongodbSpec_Mongos)(nil),                  // 122: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongos
+	(*MongodbSpec_MongoInfra)(nil),              // 123: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra
+	(*Cluster)(nil),                             // 124: yandex.cloud.mdb.mongodb.v1.Cluster
+	(Cluster_Environment)(0),                    // 125: yandex.cloud.mdb.mongodb.v1.Cluster.Environment
+	(*DatabaseSpec)(nil),                        // 126: yandex.cloud.mdb.mongodb.v1.DatabaseSpec
+	(*UserSpec)(nil),                            // 127: yandex.cloud.mdb.mongodb.v1.UserSpec
+	(*MaintenanceWindow)(nil),                   // 128: yandex.cloud.mdb.mongodb.v1.MaintenanceWindow
+	(*wrapperspb.StringValue)(nil),              // 129: google.protobuf.StringValue
+	(*v1.BackupRetentionPolicySpec)(nil),        // 130: yandex.cloud.mdb.v1.BackupRetentionPolicySpec
+	(*v1.MaintenanceWindows)(nil),               // 131: yandex.cloud.mdb.v1.MaintenanceWindows
+	(*v11.OperationLog)(nil),                    // 132: yandex.cloud.mdb.operationlog.v1.OperationLog
+	(*fieldmaskpb.FieldMask)(nil),               // 133: google.protobuf.FieldMask
+	(*timestamppb.Timestamp)(nil),               // 134: google.protobuf.Timestamp
+	(*operation.Operation)(nil),                 // 135: yandex.cloud.operation.Operation
+	(*Backup)(nil),                              // 136: yandex.cloud.mdb.mongodb.v1.Backup
+	(*Host)(nil),                                // 137: yandex.cloud.mdb.mongodb.v1.Host
+	(*wrapperspb.BoolValue)(nil),                // 138: google.protobuf.BoolValue
+	(*wrapperspb.Int64Value)(nil),               // 139: google.protobuf.Int64Value
+	(*wrapperspb.DoubleValue)(nil),              // 140: google.protobuf.DoubleValue
+	(*Shard)(nil),                               // 141: yandex.cloud.mdb.mongodb.v1.Shard
+	(Host_Type)(0),                              // 142: yandex.cloud.mdb.mongodb.v1.Host.Type
+	(*timeofday.TimeOfDay)(nil),                 // 143: google.type.TimeOfDay
+	(*PerformanceDiagnosticsConfig)(nil),        // 144: yandex.cloud.mdb.mongodb.v1.PerformanceDiagnosticsConfig
+	(*Access)(nil),                              // 145: yandex.cloud.mdb.mongodb.v1.Access
+	(*AutoCompactConfig)(nil),                   // 146: yandex.cloud.mdb.mongodb.v1.AutoCompactConfig
+	(*MoniumLogs)(nil),                          // 147: yandex.cloud.mdb.mongodb.v1.MoniumLogs
+	(*Resources)(nil),                           // 148: yandex.cloud.mdb.mongodb.v1.Resources
+	(*config.MongodConfig3_6)(nil),              // 149: yandex.cloud.mdb.mongodb.v1.config.MongodConfig3_6
+	(*DiskSizeAutoscaling)(nil),                 // 150: yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	(*config.MongoCfgConfig3_6)(nil),            // 151: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig3_6
+	(*config.MongosConfig3_6)(nil),              // 152: yandex.cloud.mdb.mongodb.v1.config.MongosConfig3_6
+	(*config.MongodConfig4_0)(nil),              // 153: yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_0
+	(*config.MongoCfgConfig4_0)(nil),            // 154: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_0
+	(*config.MongosConfig4_0)(nil),              // 155: yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_0
+	(*config.MongodConfig4_2)(nil),              // 156: yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_2
+	(*config.MongoCfgConfig4_2)(nil),            // 157: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_2
+	(*config.MongosConfig4_2)(nil),              // 158: yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_2
+	(*config.MongodConfig4_4)(nil),              // 159: yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_4
+	(*config.MongoCfgConfig4_4)(nil),            // 160: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4
+	(*config.MongosConfig4_4)(nil),              // 161: yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4
+	(*config.MongodConfig4_4Enterprise)(nil),    // 162: yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_4_enterprise
+	(*config.MongoCfgConfig4_4Enterprise)(nil),  // 163: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4_enterprise
+	(*config.MongosConfig4_4Enterprise)(nil),    // 164: yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4_enterprise
+	(*config.MongodConfig5_0)(nil),              // 165: yandex.cloud.mdb.mongodb.v1.config.MongodConfig5_0
+	(*config.MongoCfgConfig5_0)(nil),            // 166: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0
+	(*config.MongosConfig5_0)(nil),              // 167: yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0
+	(*config.MongodConfig5_0Enterprise)(nil),    // 168: yandex.cloud.mdb.mongodb.v1.config.MongodConfig5_0_enterprise
+	(*config.MongoCfgConfig5_0Enterprise)(nil),  // 169: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0_enterprise
+	(*config.MongosConfig5_0Enterprise)(nil),    // 170: yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0_enterprise
+	(*config.MongodConfig6_0)(nil),              // 171: yandex.cloud.mdb.mongodb.v1.config.MongodConfig6_0
+	(*config.MongoCfgConfig6_0)(nil),            // 172: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0
+	(*config.MongosConfig6_0)(nil),              // 173: yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0
+	(*config.MongodConfig6_0Enterprise)(nil),    // 174: yandex.cloud.mdb.mongodb.v1.config.MongodConfig6_0_enterprise
+	(*config.MongoCfgConfig6_0Enterprise)(nil),  // 175: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0_enterprise
+	(*config.MongosConfig6_0Enterprise)(nil),    // 176: yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0_enterprise
+	(*config.MongodConfig)(nil),                 // 177: yandex.cloud.mdb.mongodb.v1.config.MongodConfig
+	(*config.MongoCfgConfig)(nil),               // 178: yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig
+	(*config.MongosConfig)(nil),                 // 179: yandex.cloud.mdb.mongodb.v1.config.MongosConfig
+	(*access.ListAccessBindingsRequest)(nil),    // 180: yandex.cloud.access.ListAccessBindingsRequest
+	(*access.SetAccessBindingsRequest)(nil),     // 181: yandex.cloud.access.SetAccessBindingsRequest
+	(*access.UpdateAccessBindingsRequest)(nil),  // 182: yandex.cloud.access.UpdateAccessBindingsRequest
+	(*access.ListAccessBindingsResponse)(nil),   // 183: yandex.cloud.access.ListAccessBindingsResponse
 }
 var file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_depIdxs = []int32{
-	122, // 0: yandex.cloud.mdb.mongodb.v1.ListClustersResponse.clusters:type_name -> yandex.cloud.mdb.mongodb.v1.Cluster
-	71,  // 1: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.labels:type_name -> yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.LabelsEntry
-	123, // 2: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.environment:type_name -> yandex.cloud.mdb.mongodb.v1.Cluster.Environment
-	68,  // 3: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.config_spec:type_name -> yandex.cloud.mdb.mongodb.v1.ConfigSpec
-	124, // 4: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.database_specs:type_name -> yandex.cloud.mdb.mongodb.v1.DatabaseSpec
-	125, // 5: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.user_specs:type_name -> yandex.cloud.mdb.mongodb.v1.UserSpec
-	57,  // 6: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.host_specs:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec
-	126, // 7: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.maintenance_window:type_name -> yandex.cloud.mdb.mongodb.v1.MaintenanceWindow
-	127, // 8: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.disk_encryption_key_id:type_name -> google.protobuf.StringValue
-	128, // 9: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.retention_policies:type_name -> yandex.cloud.mdb.v1.BackupRetentionPolicySpec
-	129, // 10: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.maintenance_windows:type_name -> yandex.cloud.mdb.v1.MaintenanceWindows
-	130, // 11: yandex.cloud.mdb.mongodb.v1.CreateClusterMetadata.operation_log:type_name -> yandex.cloud.mdb.operationlog.v1.OperationLog
-	131, // 12: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.update_mask:type_name -> google.protobuf.FieldMask
-	72,  // 13: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.labels:type_name -> yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.LabelsEntry
-	68,  // 14: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.config_spec:type_name -> yandex.cloud.mdb.mongodb.v1.ConfigSpec
-	126, // 15: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.maintenance_window:type_name -> yandex.cloud.mdb.mongodb.v1.MaintenanceWindow
-	129, // 16: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.maintenance_windows:type_name -> yandex.cloud.mdb.v1.MaintenanceWindows
-	130, // 17: yandex.cloud.mdb.mongodb.v1.UpdateClusterMetadata.operation_log:type_name -> yandex.cloud.mdb.operationlog.v1.OperationLog
-	73,  // 18: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.labels:type_name -> yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.LabelsEntry
-	123, // 19: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.environment:type_name -> yandex.cloud.mdb.mongodb.v1.Cluster.Environment
-	68,  // 20: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.config_spec:type_name -> yandex.cloud.mdb.mongodb.v1.ConfigSpec
-	57,  // 21: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.host_specs:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec
-	74,  // 22: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.recovery_target_spec:type_name -> yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.RecoveryTargetSpec
-	126, // 23: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.maintenance_window:type_name -> yandex.cloud.mdb.mongodb.v1.MaintenanceWindow
-	127, // 24: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.disk_encryption_key_id:type_name -> google.protobuf.StringValue
-	75,  // 25: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.partial_restore_spec:type_name -> yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.PartialRestoreSpec
-	129, // 26: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.maintenance_windows:type_name -> yandex.cloud.mdb.v1.MaintenanceWindows
+	124, // 0: yandex.cloud.mdb.mongodb.v1.ListClustersResponse.clusters:type_name -> yandex.cloud.mdb.mongodb.v1.Cluster
+	73,  // 1: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.labels:type_name -> yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.LabelsEntry
+	125, // 2: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.environment:type_name -> yandex.cloud.mdb.mongodb.v1.Cluster.Environment
+	70,  // 3: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.config_spec:type_name -> yandex.cloud.mdb.mongodb.v1.ConfigSpec
+	126, // 4: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.database_specs:type_name -> yandex.cloud.mdb.mongodb.v1.DatabaseSpec
+	127, // 5: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.user_specs:type_name -> yandex.cloud.mdb.mongodb.v1.UserSpec
+	59,  // 6: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.host_specs:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec
+	128, // 7: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.maintenance_window:type_name -> yandex.cloud.mdb.mongodb.v1.MaintenanceWindow
+	129, // 8: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.disk_encryption_key_id:type_name -> google.protobuf.StringValue
+	130, // 9: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.retention_policies:type_name -> yandex.cloud.mdb.v1.BackupRetentionPolicySpec
+	131, // 10: yandex.cloud.mdb.mongodb.v1.CreateClusterRequest.maintenance_windows:type_name -> yandex.cloud.mdb.v1.MaintenanceWindows
+	132, // 11: yandex.cloud.mdb.mongodb.v1.CreateClusterMetadata.operation_log:type_name -> yandex.cloud.mdb.operationlog.v1.OperationLog
+	133, // 12: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.update_mask:type_name -> google.protobuf.FieldMask
+	74,  // 13: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.labels:type_name -> yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.LabelsEntry
+	70,  // 14: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.config_spec:type_name -> yandex.cloud.mdb.mongodb.v1.ConfigSpec
+	128, // 15: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.maintenance_window:type_name -> yandex.cloud.mdb.mongodb.v1.MaintenanceWindow
+	131, // 16: yandex.cloud.mdb.mongodb.v1.UpdateClusterRequest.maintenance_windows:type_name -> yandex.cloud.mdb.v1.MaintenanceWindows
+	132, // 17: yandex.cloud.mdb.mongodb.v1.UpdateClusterMetadata.operation_log:type_name -> yandex.cloud.mdb.operationlog.v1.OperationLog
+	75,  // 18: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.labels:type_name -> yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.LabelsEntry
+	125, // 19: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.environment:type_name -> yandex.cloud.mdb.mongodb.v1.Cluster.Environment
+	70,  // 20: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.config_spec:type_name -> yandex.cloud.mdb.mongodb.v1.ConfigSpec
+	59,  // 21: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.host_specs:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec
+	76,  // 22: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.recovery_target_spec:type_name -> yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.RecoveryTargetSpec
+	128, // 23: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.maintenance_window:type_name -> yandex.cloud.mdb.mongodb.v1.MaintenanceWindow
+	129, // 24: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.disk_encryption_key_id:type_name -> google.protobuf.StringValue
+	77,  // 25: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.partial_restore_spec:type_name -> yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.PartialRestoreSpec
+	131, // 26: yandex.cloud.mdb.mongodb.v1.RestoreClusterRequest.maintenance_windows:type_name -> yandex.cloud.mdb.v1.MaintenanceWindows
 	0,   // 27: yandex.cloud.mdb.mongodb.v1.RescheduleMaintenanceRequest.reschedule_type:type_name -> yandex.cloud.mdb.mongodb.v1.RescheduleMaintenanceRequest.RescheduleType
-	132, // 28: yandex.cloud.mdb.mongodb.v1.RescheduleMaintenanceRequest.delayed_until:type_name -> google.protobuf.Timestamp
-	132, // 29: yandex.cloud.mdb.mongodb.v1.RescheduleMaintenanceMetadata.delayed_until:type_name -> google.protobuf.Timestamp
-	132, // 30: yandex.cloud.mdb.mongodb.v1.LogRecord.timestamp:type_name -> google.protobuf.Timestamp
-	76,  // 31: yandex.cloud.mdb.mongodb.v1.LogRecord.message:type_name -> yandex.cloud.mdb.mongodb.v1.LogRecord.MessageEntry
+	134, // 28: yandex.cloud.mdb.mongodb.v1.RescheduleMaintenanceRequest.delayed_until:type_name -> google.protobuf.Timestamp
+	134, // 29: yandex.cloud.mdb.mongodb.v1.RescheduleMaintenanceMetadata.delayed_until:type_name -> google.protobuf.Timestamp
+	134, // 30: yandex.cloud.mdb.mongodb.v1.LogRecord.timestamp:type_name -> google.protobuf.Timestamp
+	78,  // 31: yandex.cloud.mdb.mongodb.v1.LogRecord.message:type_name -> yandex.cloud.mdb.mongodb.v1.LogRecord.MessageEntry
 	1,   // 32: yandex.cloud.mdb.mongodb.v1.ListClusterLogsRequest.service_type:type_name -> yandex.cloud.mdb.mongodb.v1.ListClusterLogsRequest.ServiceType
-	132, // 33: yandex.cloud.mdb.mongodb.v1.ListClusterLogsRequest.from_time:type_name -> google.protobuf.Timestamp
-	132, // 34: yandex.cloud.mdb.mongodb.v1.ListClusterLogsRequest.to_time:type_name -> google.protobuf.Timestamp
+	134, // 33: yandex.cloud.mdb.mongodb.v1.ListClusterLogsRequest.from_time:type_name -> google.protobuf.Timestamp
+	134, // 34: yandex.cloud.mdb.mongodb.v1.ListClusterLogsRequest.to_time:type_name -> google.protobuf.Timestamp
 	24,  // 35: yandex.cloud.mdb.mongodb.v1.ListClusterLogsResponse.logs:type_name -> yandex.cloud.mdb.mongodb.v1.LogRecord
 	24,  // 36: yandex.cloud.mdb.mongodb.v1.StreamLogRecord.record:type_name -> yandex.cloud.mdb.mongodb.v1.LogRecord
 	2,   // 37: yandex.cloud.mdb.mongodb.v1.StreamClusterLogsRequest.service_type:type_name -> yandex.cloud.mdb.mongodb.v1.StreamClusterLogsRequest.ServiceType
-	132, // 38: yandex.cloud.mdb.mongodb.v1.StreamClusterLogsRequest.from_time:type_name -> google.protobuf.Timestamp
-	132, // 39: yandex.cloud.mdb.mongodb.v1.StreamClusterLogsRequest.to_time:type_name -> google.protobuf.Timestamp
-	133, // 40: yandex.cloud.mdb.mongodb.v1.ListClusterOperationsResponse.operations:type_name -> yandex.cloud.operation.Operation
-	134, // 41: yandex.cloud.mdb.mongodb.v1.ListClusterBackupsResponse.backups:type_name -> yandex.cloud.mdb.mongodb.v1.Backup
-	135, // 42: yandex.cloud.mdb.mongodb.v1.ListClusterHostsResponse.hosts:type_name -> yandex.cloud.mdb.mongodb.v1.Host
-	57,  // 43: yandex.cloud.mdb.mongodb.v1.AddClusterHostsRequest.host_specs:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec
+	134, // 38: yandex.cloud.mdb.mongodb.v1.StreamClusterLogsRequest.from_time:type_name -> google.protobuf.Timestamp
+	134, // 39: yandex.cloud.mdb.mongodb.v1.StreamClusterLogsRequest.to_time:type_name -> google.protobuf.Timestamp
+	135, // 40: yandex.cloud.mdb.mongodb.v1.ListClusterOperationsResponse.operations:type_name -> yandex.cloud.operation.Operation
+	136, // 41: yandex.cloud.mdb.mongodb.v1.ListClusterBackupsResponse.backups:type_name -> yandex.cloud.mdb.mongodb.v1.Backup
+	137, // 42: yandex.cloud.mdb.mongodb.v1.ListClusterHostsResponse.hosts:type_name -> yandex.cloud.mdb.mongodb.v1.Host
+	59,  // 43: yandex.cloud.mdb.mongodb.v1.AddClusterHostsRequest.host_specs:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec
 	41,  // 44: yandex.cloud.mdb.mongodb.v1.UpdateClusterHostsRequest.update_host_specs:type_name -> yandex.cloud.mdb.mongodb.v1.UpdateHostSpec
-	136, // 45: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.hidden:type_name -> google.protobuf.BoolValue
-	137, // 46: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.secondary_delay_secs:type_name -> google.protobuf.Int64Value
-	138, // 47: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.priority:type_name -> google.protobuf.DoubleValue
-	131, // 48: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.update_mask:type_name -> google.protobuf.FieldMask
-	77,  // 49: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.tags:type_name -> yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.TagsEntry
-	137, // 50: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.votes:type_name -> google.protobuf.Int64Value
-	78,  // 51: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoCfg
-	79,  // 52: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.Mongos
-	57,  // 53: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.host_specs:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec
-	80,  // 54: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoInfra
-	139, // 55: yandex.cloud.mdb.mongodb.v1.ListClusterShardsResponse.shards:type_name -> yandex.cloud.mdb.mongodb.v1.Shard
-	57,  // 56: yandex.cloud.mdb.mongodb.v1.AddClusterShardRequest.host_specs:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec
-	140, // 57: yandex.cloud.mdb.mongodb.v1.HostSpec.type:type_name -> yandex.cloud.mdb.mongodb.v1.Host.Type
-	136, // 58: yandex.cloud.mdb.mongodb.v1.HostSpec.hidden:type_name -> google.protobuf.BoolValue
-	137, // 59: yandex.cloud.mdb.mongodb.v1.HostSpec.secondary_delay_secs:type_name -> google.protobuf.Int64Value
-	138, // 60: yandex.cloud.mdb.mongodb.v1.HostSpec.priority:type_name -> google.protobuf.DoubleValue
-	81,  // 61: yandex.cloud.mdb.mongodb.v1.HostSpec.tags:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec.TagsEntry
-	137, // 62: yandex.cloud.mdb.mongodb.v1.HostSpec.votes:type_name -> google.protobuf.Int64Value
-	82,  // 63: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongod
-	83,  // 64: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoCfg
-	84,  // 65: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongos
-	85,  // 66: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra
-	86,  // 67: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongod
-	87,  // 68: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoCfg
-	88,  // 69: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongos
-	89,  // 70: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra
-	90,  // 71: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongod
-	91,  // 72: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoCfg
-	92,  // 73: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongos
-	93,  // 74: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra
-	94,  // 75: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongod
-	95,  // 76: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoCfg
-	96,  // 77: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongos
-	97,  // 78: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra
-	98,  // 79: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongod
-	99,  // 80: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoCfg
-	100, // 81: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongos
-	101, // 82: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra
-	102, // 83: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongod
-	103, // 84: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoCfg
-	104, // 85: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongos
-	105, // 86: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra
-	106, // 87: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongod
-	107, // 88: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoCfg
-	108, // 89: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongos
-	109, // 90: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra
-	110, // 91: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongod
-	111, // 92: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoCfg
-	112, // 93: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongos
-	113, // 94: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra
-	114, // 95: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongod
-	115, // 96: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoCfg
-	116, // 97: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongos
-	117, // 98: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra
-	118, // 99: yandex.cloud.mdb.mongodb.v1.MongodbSpec.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongod
-	119, // 100: yandex.cloud.mdb.mongodb.v1.MongodbSpec.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoCfg
-	120, // 101: yandex.cloud.mdb.mongodb.v1.MongodbSpec.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongos
-	121, // 102: yandex.cloud.mdb.mongodb.v1.MongodbSpec.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra
-	58,  // 103: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_3_6:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6
-	59,  // 104: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_4_0:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0
-	60,  // 105: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_4_2:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2
-	61,  // 106: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_4_4:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4
-	63,  // 107: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_5_0:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0
-	65,  // 108: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_6_0:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0
-	62,  // 109: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_4_4_enterprise:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise
-	64,  // 110: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_5_0_enterprise:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise
-	66,  // 111: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_6_0_enterprise:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise
-	141, // 112: yandex.cloud.mdb.mongodb.v1.ConfigSpec.backup_window_start:type_name -> google.type.TimeOfDay
-	137, // 113: yandex.cloud.mdb.mongodb.v1.ConfigSpec.backup_retain_period_days:type_name -> google.protobuf.Int64Value
-	142, // 114: yandex.cloud.mdb.mongodb.v1.ConfigSpec.performance_diagnostics:type_name -> yandex.cloud.mdb.mongodb.v1.PerformanceDiagnosticsConfig
-	143, // 115: yandex.cloud.mdb.mongodb.v1.ConfigSpec.access:type_name -> yandex.cloud.mdb.mongodb.v1.Access
-	67,  // 116: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec
-	144, // 117: yandex.cloud.mdb.mongodb.v1.ConfigSpec.autocompact_config:type_name -> yandex.cloud.mdb.mongodb.v1.AutoCompactConfig
-	145, // 118: yandex.cloud.mdb.mongodb.v1.ConfigSpec.monium_logs:type_name -> yandex.cloud.mdb.mongodb.v1.MoniumLogs
-	136, // 119: yandex.cloud.mdb.mongodb.v1.SetBalancerStatusRequest.enabled:type_name -> google.protobuf.BoolValue
-	146, // 120: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	146, // 121: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	146, // 122: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	147, // 123: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig3_6
-	146, // 124: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 125: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	149, // 126: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig3_6
-	146, // 127: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 128: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	150, // 129: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig3_6
-	146, // 130: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 131: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	150, // 132: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig3_6
-	149, // 133: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig3_6
-	146, // 134: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 135: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	151, // 136: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_0
-	146, // 137: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 138: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	152, // 139: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_0
-	146, // 140: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 141: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	153, // 142: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_0
-	146, // 143: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 144: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	153, // 145: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_0
-	152, // 146: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_0
-	146, // 147: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 148: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	154, // 149: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_2
-	146, // 150: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 151: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	155, // 152: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_2
-	146, // 153: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 154: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	156, // 155: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_2
-	146, // 156: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 157: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	156, // 158: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_2
-	155, // 159: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_2
-	146, // 160: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 161: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	157, // 162: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_4
-	146, // 163: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 164: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	158, // 165: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4
-	146, // 166: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 167: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	159, // 168: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4
-	146, // 169: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 170: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	159, // 171: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4
-	158, // 172: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4
-	146, // 173: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 174: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	160, // 175: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_4_enterprise
-	146, // 176: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 177: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	161, // 178: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4_enterprise
-	146, // 179: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 180: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	162, // 181: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4_enterprise
-	146, // 182: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 183: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	162, // 184: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4_enterprise
-	161, // 185: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4_enterprise
-	146, // 186: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 187: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	163, // 188: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig5_0
-	146, // 189: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 190: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	164, // 191: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0
-	146, // 192: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 193: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	165, // 194: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0
-	146, // 195: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 196: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	165, // 197: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0
-	164, // 198: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0
-	146, // 199: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 200: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	166, // 201: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig5_0_enterprise
-	146, // 202: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 203: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	167, // 204: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0_enterprise
-	146, // 205: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 206: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	168, // 207: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0_enterprise
-	146, // 208: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 209: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	168, // 210: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0_enterprise
-	167, // 211: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0_enterprise
-	146, // 212: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 213: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	169, // 214: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig6_0
-	146, // 215: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 216: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	170, // 217: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0
-	146, // 218: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 219: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	171, // 220: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0
-	146, // 221: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 222: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	171, // 223: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0
-	170, // 224: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0
-	146, // 225: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 226: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	172, // 227: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig6_0_enterprise
-	146, // 228: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 229: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	173, // 230: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0_enterprise
-	146, // 231: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 232: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	174, // 233: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0_enterprise
-	146, // 234: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 235: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	174, // 236: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0_enterprise
-	173, // 237: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0_enterprise
-	146, // 238: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 239: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	175, // 240: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig
-	146, // 241: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 242: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	176, // 243: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig
-	146, // 244: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 245: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	177, // 246: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig
-	146, // 247: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 248: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
-	177, // 249: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig
-	176, // 250: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig
-	146, // 251: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
-	148, // 252: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	138, // 45: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.hidden:type_name -> google.protobuf.BoolValue
+	139, // 46: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.secondary_delay_secs:type_name -> google.protobuf.Int64Value
+	140, // 47: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.priority:type_name -> google.protobuf.DoubleValue
+	133, // 48: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.update_mask:type_name -> google.protobuf.FieldMask
+	79,  // 49: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.tags:type_name -> yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.TagsEntry
+	139, // 50: yandex.cloud.mdb.mongodb.v1.UpdateHostSpec.votes:type_name -> google.protobuf.Int64Value
+	80,  // 51: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoCfg
+	81,  // 52: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.Mongos
+	59,  // 53: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.host_specs:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec
+	82,  // 54: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoInfra
+	141, // 55: yandex.cloud.mdb.mongodb.v1.ListClusterShardsResponse.shards:type_name -> yandex.cloud.mdb.mongodb.v1.Shard
+	59,  // 56: yandex.cloud.mdb.mongodb.v1.AddClusterShardRequest.host_specs:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec
+	142, // 57: yandex.cloud.mdb.mongodb.v1.HostSpec.type:type_name -> yandex.cloud.mdb.mongodb.v1.Host.Type
+	138, // 58: yandex.cloud.mdb.mongodb.v1.HostSpec.hidden:type_name -> google.protobuf.BoolValue
+	139, // 59: yandex.cloud.mdb.mongodb.v1.HostSpec.secondary_delay_secs:type_name -> google.protobuf.Int64Value
+	140, // 60: yandex.cloud.mdb.mongodb.v1.HostSpec.priority:type_name -> google.protobuf.DoubleValue
+	83,  // 61: yandex.cloud.mdb.mongodb.v1.HostSpec.tags:type_name -> yandex.cloud.mdb.mongodb.v1.HostSpec.TagsEntry
+	139, // 62: yandex.cloud.mdb.mongodb.v1.HostSpec.votes:type_name -> google.protobuf.Int64Value
+	84,  // 63: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongod
+	85,  // 64: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoCfg
+	86,  // 65: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongos
+	87,  // 66: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra
+	88,  // 67: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongod
+	89,  // 68: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoCfg
+	90,  // 69: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongos
+	91,  // 70: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra
+	92,  // 71: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongod
+	93,  // 72: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoCfg
+	94,  // 73: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongos
+	95,  // 74: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra
+	96,  // 75: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongod
+	97,  // 76: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoCfg
+	98,  // 77: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongos
+	99,  // 78: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra
+	100, // 79: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongod
+	101, // 80: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoCfg
+	102, // 81: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongos
+	103, // 82: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra
+	104, // 83: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongod
+	105, // 84: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoCfg
+	106, // 85: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongos
+	107, // 86: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra
+	108, // 87: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongod
+	109, // 88: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoCfg
+	110, // 89: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongos
+	111, // 90: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra
+	112, // 91: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongod
+	113, // 92: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoCfg
+	114, // 93: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongos
+	115, // 94: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra
+	116, // 95: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongod
+	117, // 96: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoCfg
+	118, // 97: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongos
+	119, // 98: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra
+	120, // 99: yandex.cloud.mdb.mongodb.v1.MongodbSpec.mongod:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongod
+	121, // 100: yandex.cloud.mdb.mongodb.v1.MongodbSpec.mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoCfg
+	122, // 101: yandex.cloud.mdb.mongodb.v1.MongodbSpec.mongos:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongos
+	123, // 102: yandex.cloud.mdb.mongodb.v1.MongodbSpec.mongoinfra:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra
+	60,  // 103: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_3_6:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6
+	61,  // 104: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_4_0:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0
+	62,  // 105: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_4_2:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2
+	63,  // 106: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_4_4:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4
+	65,  // 107: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_5_0:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0
+	67,  // 108: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_6_0:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0
+	64,  // 109: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_4_4_enterprise:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise
+	66,  // 110: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_5_0_enterprise:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise
+	68,  // 111: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb_spec_6_0_enterprise:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise
+	143, // 112: yandex.cloud.mdb.mongodb.v1.ConfigSpec.backup_window_start:type_name -> google.type.TimeOfDay
+	139, // 113: yandex.cloud.mdb.mongodb.v1.ConfigSpec.backup_retain_period_days:type_name -> google.protobuf.Int64Value
+	144, // 114: yandex.cloud.mdb.mongodb.v1.ConfigSpec.performance_diagnostics:type_name -> yandex.cloud.mdb.mongodb.v1.PerformanceDiagnosticsConfig
+	145, // 115: yandex.cloud.mdb.mongodb.v1.ConfigSpec.access:type_name -> yandex.cloud.mdb.mongodb.v1.Access
+	69,  // 116: yandex.cloud.mdb.mongodb.v1.ConfigSpec.mongodb:type_name -> yandex.cloud.mdb.mongodb.v1.MongodbSpec
+	146, // 117: yandex.cloud.mdb.mongodb.v1.ConfigSpec.autocompact_config:type_name -> yandex.cloud.mdb.mongodb.v1.AutoCompactConfig
+	147, // 118: yandex.cloud.mdb.mongodb.v1.ConfigSpec.monium_logs:type_name -> yandex.cloud.mdb.mongodb.v1.MoniumLogs
+	138, // 119: yandex.cloud.mdb.mongodb.v1.SetBalancerStatusRequest.enabled:type_name -> google.protobuf.BoolValue
+	148, // 120: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	148, // 121: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	148, // 122: yandex.cloud.mdb.mongodb.v1.EnableClusterShardingRequest.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	149, // 123: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig3_6
+	148, // 124: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 125: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	151, // 126: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig3_6
+	148, // 127: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 128: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	152, // 129: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig3_6
+	148, // 130: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 131: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	152, // 132: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig3_6
+	151, // 133: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig3_6
+	148, // 134: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 135: yandex.cloud.mdb.mongodb.v1.MongodbSpec3_6.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	153, // 136: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_0
+	148, // 137: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 138: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	154, // 139: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_0
+	148, // 140: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 141: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	155, // 142: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_0
+	148, // 143: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 144: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	155, // 145: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_0
+	154, // 146: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_0
+	148, // 147: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 148: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_0.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	156, // 149: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_2
+	148, // 150: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 151: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	157, // 152: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_2
+	148, // 153: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 154: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	158, // 155: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_2
+	148, // 156: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 157: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	158, // 158: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_2
+	157, // 159: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_2
+	148, // 160: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 161: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_2.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	159, // 162: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_4
+	148, // 163: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 164: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	160, // 165: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4
+	148, // 166: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 167: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	161, // 168: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4
+	148, // 169: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 170: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	161, // 171: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4
+	160, // 172: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4
+	148, // 173: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 174: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	162, // 175: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig4_4_enterprise
+	148, // 176: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 177: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	163, // 178: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4_enterprise
+	148, // 179: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 180: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	164, // 181: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4_enterprise
+	148, // 182: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 183: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	164, // 184: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig4_4_enterprise
+	163, // 185: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig4_4_enterprise
+	148, // 186: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 187: yandex.cloud.mdb.mongodb.v1.MongodbSpec4_4_enterprise.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	165, // 188: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig5_0
+	148, // 189: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 190: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	166, // 191: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0
+	148, // 192: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 193: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	167, // 194: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0
+	148, // 195: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 196: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	167, // 197: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0
+	166, // 198: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0
+	148, // 199: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 200: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	168, // 201: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig5_0_enterprise
+	148, // 202: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 203: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	169, // 204: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0_enterprise
+	148, // 205: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 206: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	170, // 207: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0_enterprise
+	148, // 208: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 209: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	170, // 210: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig5_0_enterprise
+	169, // 211: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig5_0_enterprise
+	148, // 212: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 213: yandex.cloud.mdb.mongodb.v1.MongodbSpec5_0_enterprise.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	171, // 214: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig6_0
+	148, // 215: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 216: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	172, // 217: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0
+	148, // 218: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 219: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	173, // 220: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0
+	148, // 221: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 222: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	173, // 223: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0
+	172, // 224: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0
+	148, // 225: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 226: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	174, // 227: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig6_0_enterprise
+	148, // 228: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 229: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	175, // 230: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0_enterprise
+	148, // 231: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 232: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	176, // 233: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0_enterprise
+	148, // 234: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 235: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	176, // 236: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig6_0_enterprise
+	175, // 237: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig6_0_enterprise
+	148, // 238: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 239: yandex.cloud.mdb.mongodb.v1.MongodbSpec6_0_enterprise.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	177, // 240: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongod.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongodConfig
+	148, // 241: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongod.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 242: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongod.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	178, // 243: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoCfg.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig
+	148, // 244: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoCfg.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 245: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoCfg.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	179, // 246: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongos.config:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig
+	148, // 247: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongos.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 248: yandex.cloud.mdb.mongodb.v1.MongodbSpec.Mongos.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
+	179, // 249: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra.config_mongos:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongosConfig
+	178, // 250: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra.config_mongocfg:type_name -> yandex.cloud.mdb.mongodb.v1.config.MongoCfgConfig
+	148, // 251: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra.resources:type_name -> yandex.cloud.mdb.mongodb.v1.Resources
+	150, // 252: yandex.cloud.mdb.mongodb.v1.MongodbSpec.MongoInfra.disk_size_autoscaling:type_name -> yandex.cloud.mdb.mongodb.v1.DiskSizeAutoscaling
 	3,   // 253: yandex.cloud.mdb.mongodb.v1.ClusterService.Get:input_type -> yandex.cloud.mdb.mongodb.v1.GetClusterRequest
 	4,   // 254: yandex.cloud.mdb.mongodb.v1.ClusterService.List:input_type -> yandex.cloud.mdb.mongodb.v1.ListClustersRequest
 	6,   // 255: yandex.cloud.mdb.mongodb.v1.ClusterService.Create:input_type -> yandex.cloud.mdb.mongodb.v1.CreateClusterRequest
@@ -9103,43 +9225,45 @@ var file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_depIdxs = []int32{
 	51,  // 277: yandex.cloud.mdb.mongodb.v1.ClusterService.ResetupHosts:input_type -> yandex.cloud.mdb.mongodb.v1.ResetupHostsRequest
 	53,  // 278: yandex.cloud.mdb.mongodb.v1.ClusterService.RestartHosts:input_type -> yandex.cloud.mdb.mongodb.v1.RestartHostsRequest
 	55,  // 279: yandex.cloud.mdb.mongodb.v1.ClusterService.StepdownHosts:input_type -> yandex.cloud.mdb.mongodb.v1.StepdownHostsRequest
-	178, // 280: yandex.cloud.mdb.mongodb.v1.ClusterService.ListAccessBindings:input_type -> yandex.cloud.access.ListAccessBindingsRequest
-	179, // 281: yandex.cloud.mdb.mongodb.v1.ClusterService.SetAccessBindings:input_type -> yandex.cloud.access.SetAccessBindingsRequest
-	180, // 282: yandex.cloud.mdb.mongodb.v1.ClusterService.UpdateAccessBindings:input_type -> yandex.cloud.access.UpdateAccessBindingsRequest
-	69,  // 283: yandex.cloud.mdb.mongodb.v1.ClusterService.SetBalancerStatus:input_type -> yandex.cloud.mdb.mongodb.v1.SetBalancerStatusRequest
-	122, // 284: yandex.cloud.mdb.mongodb.v1.ClusterService.Get:output_type -> yandex.cloud.mdb.mongodb.v1.Cluster
-	5,   // 285: yandex.cloud.mdb.mongodb.v1.ClusterService.List:output_type -> yandex.cloud.mdb.mongodb.v1.ListClustersResponse
-	133, // 286: yandex.cloud.mdb.mongodb.v1.ClusterService.Create:output_type -> yandex.cloud.operation.Operation
-	133, // 287: yandex.cloud.mdb.mongodb.v1.ClusterService.Update:output_type -> yandex.cloud.operation.Operation
-	133, // 288: yandex.cloud.mdb.mongodb.v1.ClusterService.Delete:output_type -> yandex.cloud.operation.Operation
-	133, // 289: yandex.cloud.mdb.mongodb.v1.ClusterService.Start:output_type -> yandex.cloud.operation.Operation
-	133, // 290: yandex.cloud.mdb.mongodb.v1.ClusterService.Stop:output_type -> yandex.cloud.operation.Operation
-	133, // 291: yandex.cloud.mdb.mongodb.v1.ClusterService.Move:output_type -> yandex.cloud.operation.Operation
-	133, // 292: yandex.cloud.mdb.mongodb.v1.ClusterService.Backup:output_type -> yandex.cloud.operation.Operation
-	133, // 293: yandex.cloud.mdb.mongodb.v1.ClusterService.Restore:output_type -> yandex.cloud.operation.Operation
-	133, // 294: yandex.cloud.mdb.mongodb.v1.ClusterService.RescheduleMaintenance:output_type -> yandex.cloud.operation.Operation
-	26,  // 295: yandex.cloud.mdb.mongodb.v1.ClusterService.ListLogs:output_type -> yandex.cloud.mdb.mongodb.v1.ListClusterLogsResponse
-	27,  // 296: yandex.cloud.mdb.mongodb.v1.ClusterService.StreamLogs:output_type -> yandex.cloud.mdb.mongodb.v1.StreamLogRecord
-	30,  // 297: yandex.cloud.mdb.mongodb.v1.ClusterService.ListOperations:output_type -> yandex.cloud.mdb.mongodb.v1.ListClusterOperationsResponse
-	32,  // 298: yandex.cloud.mdb.mongodb.v1.ClusterService.ListBackups:output_type -> yandex.cloud.mdb.mongodb.v1.ListClusterBackupsResponse
-	34,  // 299: yandex.cloud.mdb.mongodb.v1.ClusterService.ListHosts:output_type -> yandex.cloud.mdb.mongodb.v1.ListClusterHostsResponse
-	133, // 300: yandex.cloud.mdb.mongodb.v1.ClusterService.AddHosts:output_type -> yandex.cloud.operation.Operation
-	133, // 301: yandex.cloud.mdb.mongodb.v1.ClusterService.DeleteHosts:output_type -> yandex.cloud.operation.Operation
-	133, // 302: yandex.cloud.mdb.mongodb.v1.ClusterService.UpdateHosts:output_type -> yandex.cloud.operation.Operation
-	133, // 303: yandex.cloud.mdb.mongodb.v1.ClusterService.EnableSharding:output_type -> yandex.cloud.operation.Operation
-	139, // 304: yandex.cloud.mdb.mongodb.v1.ClusterService.GetShard:output_type -> yandex.cloud.mdb.mongodb.v1.Shard
-	46,  // 305: yandex.cloud.mdb.mongodb.v1.ClusterService.ListShards:output_type -> yandex.cloud.mdb.mongodb.v1.ListClusterShardsResponse
-	133, // 306: yandex.cloud.mdb.mongodb.v1.ClusterService.AddShard:output_type -> yandex.cloud.operation.Operation
-	133, // 307: yandex.cloud.mdb.mongodb.v1.ClusterService.DeleteShard:output_type -> yandex.cloud.operation.Operation
-	133, // 308: yandex.cloud.mdb.mongodb.v1.ClusterService.ResetupHosts:output_type -> yandex.cloud.operation.Operation
-	133, // 309: yandex.cloud.mdb.mongodb.v1.ClusterService.RestartHosts:output_type -> yandex.cloud.operation.Operation
-	133, // 310: yandex.cloud.mdb.mongodb.v1.ClusterService.StepdownHosts:output_type -> yandex.cloud.operation.Operation
-	181, // 311: yandex.cloud.mdb.mongodb.v1.ClusterService.ListAccessBindings:output_type -> yandex.cloud.access.ListAccessBindingsResponse
-	133, // 312: yandex.cloud.mdb.mongodb.v1.ClusterService.SetAccessBindings:output_type -> yandex.cloud.operation.Operation
-	133, // 313: yandex.cloud.mdb.mongodb.v1.ClusterService.UpdateAccessBindings:output_type -> yandex.cloud.operation.Operation
-	133, // 314: yandex.cloud.mdb.mongodb.v1.ClusterService.SetBalancerStatus:output_type -> yandex.cloud.operation.Operation
-	284, // [284:315] is the sub-list for method output_type
-	253, // [253:284] is the sub-list for method input_type
+	57,  // 280: yandex.cloud.mdb.mongodb.v1.ClusterService.PromoteHosts:input_type -> yandex.cloud.mdb.mongodb.v1.PromoteHostsRequest
+	180, // 281: yandex.cloud.mdb.mongodb.v1.ClusterService.ListAccessBindings:input_type -> yandex.cloud.access.ListAccessBindingsRequest
+	181, // 282: yandex.cloud.mdb.mongodb.v1.ClusterService.SetAccessBindings:input_type -> yandex.cloud.access.SetAccessBindingsRequest
+	182, // 283: yandex.cloud.mdb.mongodb.v1.ClusterService.UpdateAccessBindings:input_type -> yandex.cloud.access.UpdateAccessBindingsRequest
+	71,  // 284: yandex.cloud.mdb.mongodb.v1.ClusterService.SetBalancerStatus:input_type -> yandex.cloud.mdb.mongodb.v1.SetBalancerStatusRequest
+	124, // 285: yandex.cloud.mdb.mongodb.v1.ClusterService.Get:output_type -> yandex.cloud.mdb.mongodb.v1.Cluster
+	5,   // 286: yandex.cloud.mdb.mongodb.v1.ClusterService.List:output_type -> yandex.cloud.mdb.mongodb.v1.ListClustersResponse
+	135, // 287: yandex.cloud.mdb.mongodb.v1.ClusterService.Create:output_type -> yandex.cloud.operation.Operation
+	135, // 288: yandex.cloud.mdb.mongodb.v1.ClusterService.Update:output_type -> yandex.cloud.operation.Operation
+	135, // 289: yandex.cloud.mdb.mongodb.v1.ClusterService.Delete:output_type -> yandex.cloud.operation.Operation
+	135, // 290: yandex.cloud.mdb.mongodb.v1.ClusterService.Start:output_type -> yandex.cloud.operation.Operation
+	135, // 291: yandex.cloud.mdb.mongodb.v1.ClusterService.Stop:output_type -> yandex.cloud.operation.Operation
+	135, // 292: yandex.cloud.mdb.mongodb.v1.ClusterService.Move:output_type -> yandex.cloud.operation.Operation
+	135, // 293: yandex.cloud.mdb.mongodb.v1.ClusterService.Backup:output_type -> yandex.cloud.operation.Operation
+	135, // 294: yandex.cloud.mdb.mongodb.v1.ClusterService.Restore:output_type -> yandex.cloud.operation.Operation
+	135, // 295: yandex.cloud.mdb.mongodb.v1.ClusterService.RescheduleMaintenance:output_type -> yandex.cloud.operation.Operation
+	26,  // 296: yandex.cloud.mdb.mongodb.v1.ClusterService.ListLogs:output_type -> yandex.cloud.mdb.mongodb.v1.ListClusterLogsResponse
+	27,  // 297: yandex.cloud.mdb.mongodb.v1.ClusterService.StreamLogs:output_type -> yandex.cloud.mdb.mongodb.v1.StreamLogRecord
+	30,  // 298: yandex.cloud.mdb.mongodb.v1.ClusterService.ListOperations:output_type -> yandex.cloud.mdb.mongodb.v1.ListClusterOperationsResponse
+	32,  // 299: yandex.cloud.mdb.mongodb.v1.ClusterService.ListBackups:output_type -> yandex.cloud.mdb.mongodb.v1.ListClusterBackupsResponse
+	34,  // 300: yandex.cloud.mdb.mongodb.v1.ClusterService.ListHosts:output_type -> yandex.cloud.mdb.mongodb.v1.ListClusterHostsResponse
+	135, // 301: yandex.cloud.mdb.mongodb.v1.ClusterService.AddHosts:output_type -> yandex.cloud.operation.Operation
+	135, // 302: yandex.cloud.mdb.mongodb.v1.ClusterService.DeleteHosts:output_type -> yandex.cloud.operation.Operation
+	135, // 303: yandex.cloud.mdb.mongodb.v1.ClusterService.UpdateHosts:output_type -> yandex.cloud.operation.Operation
+	135, // 304: yandex.cloud.mdb.mongodb.v1.ClusterService.EnableSharding:output_type -> yandex.cloud.operation.Operation
+	141, // 305: yandex.cloud.mdb.mongodb.v1.ClusterService.GetShard:output_type -> yandex.cloud.mdb.mongodb.v1.Shard
+	46,  // 306: yandex.cloud.mdb.mongodb.v1.ClusterService.ListShards:output_type -> yandex.cloud.mdb.mongodb.v1.ListClusterShardsResponse
+	135, // 307: yandex.cloud.mdb.mongodb.v1.ClusterService.AddShard:output_type -> yandex.cloud.operation.Operation
+	135, // 308: yandex.cloud.mdb.mongodb.v1.ClusterService.DeleteShard:output_type -> yandex.cloud.operation.Operation
+	135, // 309: yandex.cloud.mdb.mongodb.v1.ClusterService.ResetupHosts:output_type -> yandex.cloud.operation.Operation
+	135, // 310: yandex.cloud.mdb.mongodb.v1.ClusterService.RestartHosts:output_type -> yandex.cloud.operation.Operation
+	135, // 311: yandex.cloud.mdb.mongodb.v1.ClusterService.StepdownHosts:output_type -> yandex.cloud.operation.Operation
+	135, // 312: yandex.cloud.mdb.mongodb.v1.ClusterService.PromoteHosts:output_type -> yandex.cloud.operation.Operation
+	183, // 313: yandex.cloud.mdb.mongodb.v1.ClusterService.ListAccessBindings:output_type -> yandex.cloud.access.ListAccessBindingsResponse
+	135, // 314: yandex.cloud.mdb.mongodb.v1.ClusterService.SetAccessBindings:output_type -> yandex.cloud.operation.Operation
+	135, // 315: yandex.cloud.mdb.mongodb.v1.ClusterService.UpdateAccessBindings:output_type -> yandex.cloud.operation.Operation
+	135, // 316: yandex.cloud.mdb.mongodb.v1.ClusterService.SetBalancerStatus:output_type -> yandex.cloud.operation.Operation
+	285, // [285:317] is the sub-list for method output_type
+	253, // [253:285] is the sub-list for method input_type
 	253, // [253:253] is the sub-list for extension type_name
 	253, // [253:253] is the sub-list for extension extendee
 	0,   // [0:253] is the sub-list for field type_name
@@ -9155,7 +9279,7 @@ func file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_init() {
 	file_yandex_cloud_mdb_mongodb_v1_database_proto_init()
 	file_yandex_cloud_mdb_mongodb_v1_maintenance_proto_init()
 	file_yandex_cloud_mdb_mongodb_v1_user_proto_init()
-	file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[65].OneofWrappers = []any{
+	file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_msgTypes[67].OneofWrappers = []any{
 		(*ConfigSpec_MongodbSpec_3_6)(nil),
 		(*ConfigSpec_MongodbSpec_4_0)(nil),
 		(*ConfigSpec_MongodbSpec_4_2)(nil),
@@ -9172,7 +9296,7 @@ func file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDesc), len(file_yandex_cloud_mdb_mongodb_v1_cluster_service_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   119,
+			NumMessages:   121,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
