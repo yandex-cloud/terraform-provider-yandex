@@ -1,10 +1,11 @@
 package sweep
 
 import (
+	"context"
+	"errors"
 	"fmt"
+	"log"
 	"time"
-
-	"google.golang.org/grpc/codes"
 
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -18,6 +19,7 @@ import (
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	svc_iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/pluginsdk"
 	svc_resource_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/pluginsdk"
+	"google.golang.org/grpc/codes"
 )
 
 // NOTE(dxan): function may return non-empty string and non-nil error. Example:
@@ -88,19 +90,94 @@ func assignEditorRoleToSweeperServiceAccount(conf *providerconfig.Config, saID s
 }
 
 func SweepIAMServiceAccount(conf *providerconfig.Config, id string) bool {
-	return sweep.SweepWithRetry(sweepIAMServiceAccountOnce, conf, "IAM Service Account", id)
+	if err := sweepIAMServiceAccount(conf, id, false); err != nil {
+		log.Printf("[ERROR] %v", err)
+		return false
+	}
+	return true
 }
 
-func sweepIAMServiceAccountOnce(conf *providerconfig.Config, id string) error {
-	ctx, cancel := conf.ContextWithTimeout(1 * time.Minute)
-	defer cancel()
-
+func sweepIAMServiceAccount(conf *providerconfig.Config, id string, allowPending bool) error {
 	client := iamsdk.NewServiceAccountClient(conf.SDK)
+	if conf.MaxRetries <= 0 {
+		return fmt.Errorf("no deletion attempts configured for IAM service account %q", id)
+	}
+	var lastErr error
+	for attempt := range conf.MaxRetries {
+		if attempt > 0 {
+			sweep.DebugLog("Retrying IAM service account deletion after: %v", lastErr)
+			select {
+			case <-conf.Context().Done():
+				return fmt.Errorf("retrying deletion of IAM service account %q: %w: %w", id, conf.Context().Err(), lastErr)
+			case <-time.After(sweep.SweepRetryTimeout):
+			}
+		}
 
-	op, err := client.Delete(ctx, &iam.DeleteServiceAccountRequest{
-		ServiceAccountId: id,
-	})
-	return sweep.HandleSweepOperationV2(ctx, op, err)
+		ctx, cancel := conf.ContextWithTimeout(time.Minute)
+		op, err := client.Delete(ctx, &iam.DeleteServiceAccountRequest{ServiceAccountId: id})
+		cancel()
+		if sdkcommon.IsStatusWithCode(err, codes.NotFound) {
+			return nil
+		}
+		if err != nil {
+			lastErr = fmt.Errorf("deleting IAM service account %q: %w", id, err)
+			continue
+		}
+
+		err = waitIAMServiceAccountDeletion(conf, id, op, allowPending)
+		if err == nil {
+			return nil
+		}
+		lastErr = fmt.Errorf("waiting for deletion of IAM service account %q (operation %q): %w", id, op.ID(), err)
+		if !op.Done() || !sdkcommon.IsStatusWithCode(err, codes.Unavailable) {
+			return lastErr
+		}
+	}
+	return lastErr
+}
+
+func waitIAMServiceAccountDeletion(conf *providerconfig.Config, id string, op *iamsdk.ServiceAccountDeleteOperation, allowPending bool) error {
+	ctx, cancel := conf.ContextWithTimeout(time.Minute)
+	defer cancel()
+	for {
+		_, err := op.Wait(ctx)
+		if op.Done() || err == nil {
+			return err
+		}
+		if sdkcommon.IsStatusWithCode(err, codes.Unavailable) {
+			deadline, _ := ctx.Deadline()
+			var nextPoll <-chan time.Time
+			if time.Until(deadline) > time.Second {
+				nextPoll = time.After(time.Second)
+			}
+			select {
+			case <-nextPoll:
+				if ctx.Err() == nil {
+					continue
+				}
+			case <-ctx.Done():
+			}
+			return fmt.Errorf("%w: %w", ctx.Err(), err)
+		}
+		if !allowPending || ctx.Err() != context.DeadlineExceeded || conf.Context().Err() != nil {
+			return err
+		}
+		if !errors.Is(err, context.DeadlineExceeded) && !sdkcommon.IsStatusWithCode(err, codes.DeadlineExceeded) {
+			return err
+		}
+		break
+	}
+
+	checkCtx, stop := conf.ContextWithTimeout(time.Minute)
+	defer stop()
+	if err := op.PollOnce(checkCtx); err != nil {
+		return fmt.Errorf("checking pending deletion: %w", err)
+	}
+	if op.Done() {
+		return op.Error()
+	}
+	log.Printf("[WARN] IAM service account %q is still DELETING (operation %q)", id, op.ID())
+	return nil
 }
 
 func registerResourceYandexIamServiceAccount(add func(string, *resource.Sweeper)) {
@@ -131,13 +208,11 @@ func sweepAllIAMServiceAccounts(_ string) error {
 	for it.Next() {
 		id := it.Value().GetId()
 		if it.Value().GetStatus() == iam.ServiceAccount_DELETING {
-			if !sweep.SweepWithRetry(checkIAMServiceAccountDeleted, conf, "deleting IAM Service Account", id) {
-				result = multierror.Append(result, fmt.Errorf("could not confirm deletion of IAM service account %q", id))
-			}
+			log.Printf("[WARN] IAM service account %q is already DELETING, skipping deletion", id)
 			continue
 		}
-		if !SweepIAMServiceAccount(conf, id) {
-			result = multierror.Append(result, fmt.Errorf("failed to sweep IAM service account %q", id))
+		if err := sweepIAMServiceAccount(conf, id, true); err != nil {
+			result = multierror.Append(result, err)
 		}
 	}
 
@@ -145,19 +220,4 @@ func sweepAllIAMServiceAccounts(_ string) error {
 		result = multierror.Append(result, fmt.Errorf("listing IAM service accounts: %w", err))
 	}
 	return result.ErrorOrNil()
-}
-
-func checkIAMServiceAccountDeleted(conf *providerconfig.Config, id string) error {
-	ctx, cancel := conf.ContextWithTimeout(time.Minute)
-	defer cancel()
-
-	client := iamsdk.NewServiceAccountClient(conf.SDK)
-	account, err := client.Get(ctx, &iam.GetServiceAccountRequest{ServiceAccountId: id})
-	if sdkcommon.IsStatusWithCode(err, codes.NotFound) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	return fmt.Errorf("IAM service account %q still exists with status %s", id, account.GetStatus())
 }
