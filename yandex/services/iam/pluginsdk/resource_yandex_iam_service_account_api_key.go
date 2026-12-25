@@ -53,8 +53,9 @@ func ResourceYandexIAMServiceAccountAPIKey() *schema.Resource {
 
 			"scope": {
 				Type:        schema.TypeString,
-				Description: "The scope of the key. Use `lifecycle {ignore_changes = [scope]}` directive to avoid false changes on apply.",
+				Description: "The scope of the key. Use `scopes` instead.",
 				Optional:    true,
+				Computed:    true,
 				Deprecated:  "Attribute `scope` is deprecated and will be removed in the next major version of the provider. Use attribute `scopes` instead.",
 			},
 
@@ -188,9 +189,7 @@ func resourceYandexIAMServiceAccountAPIKeyRead(d *schema.ResourceData, meta inte
 		d.Set("scopes", scopes)
 	}
 
-	if ak.Scope != "" {
-		d.Set("scope", ak.Scope)
-	}
+	d.Set("scope", ak.Scope)
 
 	if ak.ExpiresAt != nil {
 		d.Set("expires_at", sdkcommon.GetTimestamp(ak.ExpiresAt))

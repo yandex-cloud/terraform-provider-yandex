@@ -1,0 +1,3 @@
+kind: BUG FIXES
+body: 'iam: fix perpetual `scope` diff in `yandex_iam_service_account_api_key` when `scopes` contains a single value'
+time: 2026-12-24T13:26:39.714774+03:00

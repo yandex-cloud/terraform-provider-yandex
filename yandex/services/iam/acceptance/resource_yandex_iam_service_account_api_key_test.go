@@ -67,7 +67,7 @@ func TestAccServiceAccountAPIKey_multi_scoped(t *testing.T) {
 		CheckDestroy:             suite.testAccCheckServiceAccountAPIKeyDestroy,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccServiceAccountAPIKeyConfigMultiScoped(accountName, accountDesc),
+				Config: testAccServiceAccountAPIKeyConfigScoped(accountName, accountDesc, `["yc.ydb.topics.manage", "yc.ydb.tables.manage", "yc.postbox.send"]`),
 				Check: resource.ComposeTestCheckFunc(
 					suite.testAccCheckServiceAccountAPIKeyExists(resourceName),
 					resource.TestCheckResourceAttr(resourceName, "description", "description for test"),
@@ -79,8 +79,18 @@ func TestAccServiceAccountAPIKey_multi_scoped(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccServiceAccountAPIKeyConfigMultiScoped_update(accountName, accountDesc),
+				Config: testAccServiceAccountAPIKeyConfigScoped(accountName, accountDesc, `["yc.postbox.send"]`),
 				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "scopes.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "scopes.0", "yc.postbox.send"),
+					resource.TestCheckResourceAttr(resourceName, "scope", "yc.postbox.send"),
+				),
+			},
+			{
+				Config: testAccServiceAccountAPIKeyConfigScoped(accountName, accountDesc, `["yc.ydb.topics.manage", "yc.ydb.tables.manage"]`),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "scope", ""),
+					resource.TestCheckResourceAttr(resourceName, "scopes.#", "2"),
 					suite.testAccCheckServiceAccountAPIKeyExists(resourceName),
 					resource.TestCheckResourceAttr(resourceName, "description", "description for test"),
 					resource.TestCheckResourceAttr(resourceName, "scopes.0", "yc.ydb.topics.manage"),
@@ -527,7 +537,7 @@ resource "yandex_iam_service_account_api_key" "acceptance" {
 `, name, desc)
 }
 
-func testAccServiceAccountAPIKeyConfigMultiScoped(name, desc string) string {
+func testAccServiceAccountAPIKeyConfigScoped(name, desc, scopes string) string {
 	return fmt.Sprintf(`
 resource "yandex_iam_service_account" "acceptance" {
   name        = "%s"
@@ -537,24 +547,9 @@ resource "yandex_iam_service_account" "acceptance" {
 resource "yandex_iam_service_account_api_key" "acceptance" {
   service_account_id = "${yandex_iam_service_account.acceptance.id}"
   description        = "description for test"
-  scopes        	 = ["yc.ydb.topics.manage", "yc.ydb.tables.manage", "yc.postbox.send"]
+  scopes             = %s
 }
-`, name, desc)
-}
-
-func testAccServiceAccountAPIKeyConfigMultiScoped_update(name, desc string) string {
-	return fmt.Sprintf(`
-resource "yandex_iam_service_account" "acceptance" {
-  name        = "%s"
-  description = "%s"
-}
-
-resource "yandex_iam_service_account_api_key" "acceptance" {
-  service_account_id = "${yandex_iam_service_account.acceptance.id}"
-  description        = "description for test"
-  scopes        	 = ["yc.ydb.topics.manage", "yc.ydb.tables.manage"]
-}
-`, name, desc)
+`, name, desc, scopes)
 }
 
 func testAccServiceAccountAPIKeyConfigExpired(name, desc string) string {
