@@ -391,6 +391,15 @@ func (r *yandexOrganizationmanagerIdpApplicationSamlApplicationResource) Update(
 		if !yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsPlan.GroupDistributionType.IsUnknown() && !yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsPlan.GroupDistributionType.Equal(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsState.GroupDistributionType) {
 			updatePaths = append(updatePaths, "group_claims_settings.group_distribution_type")
 		}
+		if yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsPlan.Mapping.IsNull() {
+			yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsPlan.Mapping = types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelType)
+		}
+		if yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsState.Mapping.IsNull() {
+			yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsState.Mapping = types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelType)
+		}
+		if !yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsPlan.Mapping.IsUnknown() && !yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsPlan.Mapping.Equal(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsState.Mapping) {
+			updatePaths = append(updatePaths, "group_claims_settings.mapping")
+		}
 	}
 	if plan.Labels.IsNull() {
 		plan.Labels = types.MapNull(types.StringType)

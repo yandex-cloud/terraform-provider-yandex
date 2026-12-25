@@ -610,6 +610,10 @@ func (m *RestoreClusterRequest) SetServiceAccountId(v string) {
 	m.ServiceAccountId = v
 }
 
+func (m *RestoreClusterRequest) SetLogging(v *LoggingConfig) {
+	m.Logging = v
+}
+
 func (m *RestoreClusterRequest) SetDiskEncryptionKeyId(v *wrapperspb.StringValue) {
 	m.DiskEncryptionKeyId = v
 }

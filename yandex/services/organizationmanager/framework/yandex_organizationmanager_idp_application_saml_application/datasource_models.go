@@ -242,7 +242,7 @@ func flattenYandexOrganizationmanagerIdpApplicationSamlApplicationDatasource(ctx
 		CreatedAt:                types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetCreatedAt().AsTime().Format(time.RFC3339)),
 		Description:              types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetDescription()),
 		DisplayName:              types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetDisplayName()),
-		GroupClaimsSettings:      flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetGroupClaimsSettings(), diags),
+		GroupClaimsSettings:      flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetGroupClaimsSettings(), converter.ExpandObject(ctx, state.GroupClaimsSettings, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel{}, diags).(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel), diags),
 		IdentityProviderMetadata: flattenYandexOrganizationmanagerIdpApplicationSamlApplicationIdentityProviderMetadata(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetIdentityProviderMetadata(), diags),
 		Labels:                   flattenYandexOrganizationmanagerIdpApplicationSamlApplicationLabels(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetLabels(), state.Labels, diags),
 		Name:                     types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationDatasource.GetName()),

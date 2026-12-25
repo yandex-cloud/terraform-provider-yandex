@@ -182,3 +182,15 @@ func (m *GroupClaimsSettings) SetGroupAttributeName(v string) {
 func (m *GroupClaimsSettings) SetGroupAttributeValue(v GroupAttributeValue) {
 	m.GroupAttributeValue = v
 }
+
+func (m *GroupClaimsSettings) SetMapping(v []*GroupMappingEntry) {
+	m.Mapping = v
+}
+
+func (m *GroupMappingEntry) SetGroupId(v string) {
+	m.GroupId = v
+}
+
+func (m *GroupMappingEntry) SetOutputValues(v []string) {
+	m.OutputValues = v
+}

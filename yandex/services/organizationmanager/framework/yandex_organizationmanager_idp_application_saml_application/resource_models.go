@@ -94,6 +94,123 @@ func expandYandexOrganizationmanagerIdpApplicationSamlApplicationAttributeMappin
 	return value
 }
 
+type yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel struct {
+	GroupId      types.String `tfsdk:"group_id"`
+	OutputValues types.Set    `tfsdk:"output_values"`
+}
+
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel) GetGroupId() types.String {
+	return m.GroupId
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel) GetOutputValues() types.Set {
+	return m.OutputValues
+}
+
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel) SetGroupId(target types.String) {
+	m.GroupId = target
+}
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel) SetOutputValues(target types.Set) {
+	m.OutputValues = target
+}
+
+func NewYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel() yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel {
+	return yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel{
+		GroupId:      types.StringNull(),
+		OutputValues: types.SetNull(types.StringType),
+	}
+}
+
+func yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelFillUnknown(target yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel) yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel {
+	if target.GroupId.IsUnknown() || target.GroupId.IsNull() {
+		target.GroupId = types.StringNull()
+	}
+	if target.OutputValues.IsUnknown() || target.OutputValues.IsNull() {
+		target.OutputValues = types.SetNull(types.StringType)
+	}
+	return target
+}
+
+var yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelType = types.ObjectType{
+	AttrTypes: map[string]attr.Type{
+		"group_id":      types.StringType,
+		"output_values": types.SetType{ElemType: types.StringType},
+	},
+}
+
+func flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStruct(ctx context.Context,
+	yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStruct *saml.GroupMappingEntry,
+	state yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel,
+	diags *diag.Diagnostics) types.Object {
+	if yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStruct == nil {
+		return types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelType.AttrTypes)
+	}
+	value, diag := types.ObjectValueFrom(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelType.AttrTypes, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel{
+		GroupId:      types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStruct.GetGroupId()),
+		OutputValues: flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValues(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStruct.GetOutputValues(), state.OutputValues, diags),
+	})
+	diags.Append(diag...)
+	return value
+}
+
+func expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStruct(ctx context.Context, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructState types.Object, diags *diag.Diagnostics) *saml.GroupMappingEntry {
+	if yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructState.IsNull() || yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructState.IsUnknown() {
+		return nil
+	}
+	var yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStruct yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel
+	diags.Append(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructState.As(ctx, &yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStruct, basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true})...)
+	if diags.HasError() {
+		return nil
+	}
+	return expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStruct, diags)
+}
+
+func expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel(ctx context.Context, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructState yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel, diags *diag.Diagnostics) *saml.GroupMappingEntry {
+	value := &saml.GroupMappingEntry{}
+	value.SetGroupId(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructState.GroupId.ValueString())
+	value.SetOutputValues(expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValues(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructState.OutputValues, diags))
+	if diags.HasError() {
+		return nil
+	}
+	return value
+}
+
+func flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValues(ctx context.Context, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValues []string, listState types.Set, diags *diag.Diagnostics) types.Set {
+	if yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValues == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
+		}
+		return types.SetNull(types.StringType)
+	}
+	var yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesValues []attr.Value
+	for _, elem := range yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValues {
+		val := types.StringValue(elem)
+		yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesValues = append(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesValues, val)
+	}
+
+	value, diag := types.SetValue(types.StringType, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesValues)
+	diags.Append(diag...)
+	return value
+}
+
+func expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValues(ctx context.Context, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesState types.Set, diags *diag.Diagnostics) []string {
+	if yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesState.IsNull() || yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesState.IsUnknown() {
+		return nil
+	}
+	if len(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesState.Elements()) == 0 {
+		return []string{}
+	}
+	yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesRes := make([]string, 0, len(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesState.Elements()))
+	yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesType := make([]types.String, 0, len(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesState.Elements()))
+	diags.Append(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesState.ElementsAs(ctx, &yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesType, false)...)
+	if diags.HasError() {
+		return nil
+	}
+	for _, elem := range yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesType {
+		yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesRes = append(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesRes, elem.ValueString())
+	}
+	return yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructOutputValuesRes
+}
+
 type yandexOrganizationmanagerIdpApplicationSamlApplicationServiceProviderAssertionConsumerServiceURLStructModel struct {
 	Index types.Int64  `tfsdk:"index"`
 	Url   types.String `tfsdk:"url"`
@@ -494,7 +611,7 @@ func flattenYandexOrganizationmanagerIdpApplicationSamlApplication(ctx context.C
 		CreatedAt:                types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplication.GetCreatedAt().AsTime().Format(time.RFC3339)),
 		Description:              types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplication.GetDescription()),
 		DisplayName:              types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplication.GetDisplayName()),
-		GroupClaimsSettings:      flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings(ctx, yandexOrganizationmanagerIdpApplicationSamlApplication.GetGroupClaimsSettings(), diags),
+		GroupClaimsSettings:      flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings(ctx, yandexOrganizationmanagerIdpApplicationSamlApplication.GetGroupClaimsSettings(), converter.ExpandObject(ctx, state.GroupClaimsSettings, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel{}, diags).(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel), diags),
 		IdentityProviderMetadata: flattenYandexOrganizationmanagerIdpApplicationSamlApplicationIdentityProviderMetadata(ctx, yandexOrganizationmanagerIdpApplicationSamlApplication.GetIdentityProviderMetadata(), diags),
 		Labels:                   flattenYandexOrganizationmanagerIdpApplicationSamlApplicationLabels(ctx, yandexOrganizationmanagerIdpApplicationSamlApplication.GetLabels(), state.Labels, diags),
 		Name:                     types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplication.GetName()),
@@ -825,6 +942,7 @@ type yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMo
 	GroupAttributeName    types.String `tfsdk:"group_attribute_name"`
 	GroupAttributeValue   types.String `tfsdk:"group_attribute_value"`
 	GroupDistributionType types.String `tfsdk:"group_distribution_type"`
+	Mapping               types.List   `tfsdk:"mapping"`
 }
 
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel) GetGroupAttributeName() types.String {
@@ -836,6 +954,9 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettin
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel) GetGroupDistributionType() types.String {
 	return m.GroupDistributionType
 }
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel) GetMapping() types.List {
+	return m.Mapping
+}
 
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel) SetGroupAttributeName(target types.String) {
 	m.GroupAttributeName = target
@@ -846,12 +967,16 @@ func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettin
 func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel) SetGroupDistributionType(target types.String) {
 	m.GroupDistributionType = target
 }
+func (m *yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel) SetMapping(target types.List) {
+	m.Mapping = target
+}
 
 func NewYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel() yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel {
 	return yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel{
 		GroupAttributeName:    types.StringNull(),
 		GroupAttributeValue:   types.StringNull(),
 		GroupDistributionType: types.StringNull(),
+		Mapping:               types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelType),
 	}
 }
 
@@ -865,6 +990,9 @@ func yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMo
 	if target.GroupDistributionType.IsUnknown() || target.GroupDistributionType.IsNull() {
 		target.GroupDistributionType = types.StringNull()
 	}
+	if target.Mapping.IsUnknown() || target.Mapping.IsNull() {
+		target.Mapping = types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelType)
+	}
 	return target
 }
 
@@ -873,11 +1001,13 @@ var yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMod
 		"group_attribute_name":    types.StringType,
 		"group_attribute_value":   types.StringType,
 		"group_distribution_type": types.StringType,
+		"mapping":                 types.ListType{ElemType: yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelType},
 	},
 }
 
 func flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings(ctx context.Context,
 	yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings *saml.GroupClaimsSettings,
+	state yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModel,
 	diags *diag.Diagnostics) types.Object {
 	if yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings == nil {
 		return types.ObjectNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsModelType.AttrTypes)
@@ -886,6 +1016,7 @@ func flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSet
 		GroupAttributeName:    types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings.GetGroupAttributeName()),
 		GroupAttributeValue:   types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings.GetGroupAttributeValue().String()),
 		GroupDistributionType: types.StringValue(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings.GetGroupDistributionType().String()),
+		Mapping:               flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMapping(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettings.GetMapping(), state.Mapping, diags),
 	})
 	diags.Append(diag...)
 	return value
@@ -908,10 +1039,57 @@ func expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSett
 	value.SetGroupAttributeName(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsState.GroupAttributeName.ValueString())
 	value.SetGroupAttributeValue(saml.GroupAttributeValue(saml.GroupAttributeValue_value[yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsState.GroupAttributeValue.ValueString()]))
 	value.SetGroupDistributionType(saml.GroupDistributionType(saml.GroupDistributionType_value[yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsState.GroupDistributionType.ValueString()]))
+	value.SetMapping(expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMapping(ctx, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsState.Mapping, diags))
 	if diags.HasError() {
 		return nil
 	}
 	return value
+}
+
+func flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMapping(ctx context.Context, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMapping []*saml.GroupMappingEntry, listState types.List, diags *diag.Diagnostics) types.List {
+	if yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMapping == nil {
+		if !listState.IsNull() && !listState.IsUnknown() && len(listState.Elements()) == 0 {
+			return listState
+		}
+		return types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelType)
+	}
+	if listState.IsNull() || listState.IsUnknown() {
+		listState = types.ListNull(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelType)
+	}
+	stateVals := make([]yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel, 0)
+	diags.Append(listState.ElementsAs(ctx, &stateVals, false)...)
+	var yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingValues []attr.Value
+	for i, elem := range yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMapping {
+		state := NewYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel()
+		if len(stateVals) > i {
+			state = stateVals[i]
+		}
+		val := flattenYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStruct(ctx, elem, state, diags)
+		yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingValues = append(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingValues, val)
+	}
+
+	value, diag := types.ListValue(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModelType, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingValues)
+	diags.Append(diag...)
+	return value
+}
+
+func expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMapping(ctx context.Context, yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingState types.List, diags *diag.Diagnostics) []*saml.GroupMappingEntry {
+	if yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingState.IsNull() || yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingState.IsUnknown() {
+		return nil
+	}
+	if len(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingState.Elements()) == 0 {
+		return []*saml.GroupMappingEntry{}
+	}
+	yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingRes := make([]*saml.GroupMappingEntry, 0, len(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingState.Elements()))
+	yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingType := make([]yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel, 0, len(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingState.Elements()))
+	diags.Append(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingState.ElementsAs(ctx, &yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingType, false)...)
+	if diags.HasError() {
+		return nil
+	}
+	for _, elem := range yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingType {
+		yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingRes = append(yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingRes, expandYandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsGroupMappingEntryStructModel(ctx, elem, diags))
+	}
+	return yandexOrganizationmanagerIdpApplicationSamlApplicationGroupClaimsSettingsMappingRes
 }
 
 type yandexOrganizationmanagerIdpApplicationSamlApplicationIdentityProviderMetadataModel struct {

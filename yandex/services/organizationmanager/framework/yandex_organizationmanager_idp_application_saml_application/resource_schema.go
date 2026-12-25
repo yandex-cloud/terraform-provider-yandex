@@ -8,6 +8,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
@@ -16,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -323,6 +325,72 @@ func YandexOrganizationmanagerIdpApplicationSamlApplicationResourceSchema(ctx co
 						},
 						Validators: []validator.String{
 							stringvalidator.OneOf(converter.MapKeys(saml.GroupDistributionType_value)...),
+						},
+					},
+
+					"mapping": schema.ListNestedAttribute{
+						NestedObject: schema.NestedAttributeObject{
+
+							Attributes: map[string]schema.Attribute{
+
+								"group_id": schema.StringAttribute{
+									MarkdownDescription: "ID of the group. Subject IDs cannot contain whitespace or colons.",
+									Description: "ID of the group. Subject IDs cannot contain whitespace or colons." +
+										// proto paths: +
+										// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupMappingEntry.group_id
+										// -> yandex.cloud.organizationmanager.v1.idp.application.saml.CreateApplicationRequest.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupMappingEntry.group_id
+										// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupMappingEntry.group_id
+										"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+										"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+									Required: true,
+
+									PlanModifiers: []planmodifier.String{
+										stringplanmodifier.UseStateForUnknown(),
+									},
+									Validators: []validator.String{
+										stringvalidator.LengthBetween(1, 50),
+									},
+								},
+
+								"output_values": schema.SetAttribute{
+									ElementType:         types.StringType,
+									MarkdownDescription: "Values provided to the application for the group.",
+									Description: "Values provided to the application for the group." +
+										// proto paths: +
+										// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupMappingEntry.output_values
+										// -> yandex.cloud.organizationmanager.v1.idp.application.saml.CreateApplicationRequest.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupMappingEntry.output_values
+										// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupMappingEntry.output_values
+										"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+										"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+									Optional: true,
+									Computed: true,
+
+									PlanModifiers: []planmodifier.Set{
+										setplanmodifier.UseStateForUnknown(),
+										planmodifiers.NilRelaxedSet(),
+									},
+									Validators: []validator.Set{
+										setvalidator.ValueStringsAre(
+											stringvalidator.LengthBetween(1, 256),
+										),
+									},
+								},
+							},
+						},
+						MarkdownDescription: "Mapping of groups to SAML attribute values.",
+						Description: "Mapping of groups to SAML attribute values." +
+							// proto paths: +
+							// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping
+							// -> yandex.cloud.organizationmanager.v1.idp.application.saml.CreateApplicationRequest.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping
+							// -> yandex.cloud.organizationmanager.v1.idp.application.saml.UpdateApplicationRequest.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping
+							"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+							"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+						Optional: true,
+						Computed: true,
+
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+							planmodifiers.NilRelaxedList(),
 						},
 					},
 				},

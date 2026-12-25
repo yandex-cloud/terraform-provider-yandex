@@ -1222,8 +1222,10 @@ type GroupClaimsSettings struct {
 	GroupAttributeName string `protobuf:"bytes,2,opt,name=group_attribute_name,json=groupAttributeName,proto3" json:"group_attribute_name,omitempty"`
 	// Source of the group value provided to the application.
 	GroupAttributeValue GroupAttributeValue `protobuf:"varint,3,opt,name=group_attribute_value,json=groupAttributeValue,proto3,enum=yandex.cloud.organizationmanager.v1.idp.application.saml.GroupAttributeValue" json:"group_attribute_value,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Mapping of groups to SAML attribute values.
+	Mapping       []*GroupMappingEntry `protobuf:"bytes,4,rep,name=mapping,proto3" json:"mapping,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GroupClaimsSettings) Reset() {
@@ -1275,6 +1277,68 @@ func (x *GroupClaimsSettings) GetGroupAttributeValue() GroupAttributeValue {
 		return x.GroupAttributeValue
 	}
 	return GroupAttributeValue_GROUP_ATTRIBUTE_VALUE_UNSPECIFIED
+}
+
+func (x *GroupClaimsSettings) GetMapping() []*GroupMappingEntry {
+	if x != nil {
+		return x.Mapping
+	}
+	return nil
+}
+
+// Mapping of a group to SAML attribute values.
+type GroupMappingEntry struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the group. Subject IDs cannot contain whitespace or colons.
+	GroupId string `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	// Values provided to the application for the group.
+	OutputValues  []string `protobuf:"bytes,2,rep,name=output_values,json=outputValues,proto3" json:"output_values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GroupMappingEntry) Reset() {
+	*x = GroupMappingEntry{}
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GroupMappingEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GroupMappingEntry) ProtoMessage() {}
+
+func (x *GroupMappingEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GroupMappingEntry.ProtoReflect.Descriptor instead.
+func (*GroupMappingEntry) Descriptor() ([]byte, []int) {
+	return file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *GroupMappingEntry) GetGroupId() string {
+	if x != nil {
+		return x.GroupId
+	}
+	return ""
+}
+
+func (x *GroupMappingEntry) GetOutputValues() []string {
+	if x != nil {
+		return x.OutputValues
+	}
+	return nil
 }
 
 var File_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto protoreflect.FileDescriptor
@@ -1373,12 +1437,17 @@ const file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_
 	"\x05EMAIL\x10\x02\"S\n" +
 	"\tAttribute\x12\"\n" +
 	"\x04name\x18\x01 \x01(\tB\x0e\xe8\xc71\x01\x8a\xc81\x06<=8000R\x04name\x12\"\n" +
-	"\x05value\x18\x02 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x05value\"\xe1\x02\n" +
+	"\x05value\x18\x02 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\x05value\"\xd4\x03\n" +
 	"\x13GroupClaimsSettings\x12\x87\x01\n" +
 	"\x17group_distribution_type\x18\x01 \x01(\x0e2O.yandex.cloud.organizationmanager.v1.idp.application.saml.GroupDistributionTypeR\x15groupDistributionType\x12<\n" +
 	"\x14group_attribute_name\x18\x02 \x01(\tB\n" +
 	"\x8a\xc81\x06<=8000R\x12groupAttributeName\x12\x81\x01\n" +
-	"\x15group_attribute_value\x18\x03 \x01(\x0e2M.yandex.cloud.organizationmanager.v1.idp.application.saml.GroupAttributeValueR\x13groupAttributeValue*o\n" +
+	"\x15group_attribute_value\x18\x03 \x01(\x0e2M.yandex.cloud.organizationmanager.v1.idp.application.saml.GroupAttributeValueR\x13groupAttributeValue\x12q\n" +
+	"\amapping\x18\x04 \x03(\v2K.yandex.cloud.organizationmanager.v1.idp.application.saml.GroupMappingEntryB\n" +
+	"\x82\xc81\x06<=1000R\amapping\"t\n" +
+	"\x11GroupMappingEntry\x12'\n" +
+	"\bgroup_id\x18\x01 \x01(\tB\f\xe8\xc71\x01\x8a\xc81\x04<=50R\agroupId\x126\n" +
+	"\routput_values\x18\x02 \x03(\tB\x11\x82\xc81\x041-32\x8a\xc81\x051-256R\foutputValues*o\n" +
 	"\x15GroupDistributionType\x12'\n" +
 	"#GROUP_DISTRIBUTION_TYPE_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04NONE\x10\x01\x12\x13\n" +
@@ -1405,7 +1474,7 @@ func file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_p
 }
 
 var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_goTypes = []any{
 	(GroupDistributionType)(0),                      // 0: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupDistributionType
 	(GroupAttributeValue)(0),                        // 1: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupAttributeValue
@@ -1426,15 +1495,16 @@ var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_pr
 	(*NameId)(nil),                                  // 16: yandex.cloud.organizationmanager.v1.idp.application.saml.NameId
 	(*Attribute)(nil),                               // 17: yandex.cloud.organizationmanager.v1.idp.application.saml.Attribute
 	(*GroupClaimsSettings)(nil),                     // 18: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings
-	nil,                                             // 19: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.LabelsEntry
-	(*timestamppb.Timestamp)(nil),                   // 20: google.protobuf.Timestamp
-	(*wrapperspb.Int64Value)(nil),                   // 21: google.protobuf.Int64Value
+	(*GroupMappingEntry)(nil),                       // 19: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupMappingEntry
+	nil,                                             // 20: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.LabelsEntry
+	(*timestamppb.Timestamp)(nil),                   // 21: google.protobuf.Timestamp
+	(*wrapperspb.Int64Value)(nil),                   // 22: google.protobuf.Int64Value
 }
 var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_depIdxs = []int32{
 	2,  // 0: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.status:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.Status
-	19, // 1: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.labels:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.LabelsEntry
-	20, // 2: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.created_at:type_name -> google.protobuf.Timestamp
-	20, // 3: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.updated_at:type_name -> google.protobuf.Timestamp
+	20, // 1: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.labels:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.LabelsEntry
+	21, // 2: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.created_at:type_name -> google.protobuf.Timestamp
+	21, // 3: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.updated_at:type_name -> google.protobuf.Timestamp
 	10, // 4: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.service_provider:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider
 	13, // 5: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.security_settings:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings
 	15, // 6: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.attribute_mapping:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.AttributeMapping
@@ -1442,7 +1512,7 @@ var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_pr
 	9,  // 8: yandex.cloud.organizationmanager.v1.idp.application.saml.Application.identity_provider_metadata:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.IdentityProviderMetadata
 	11, // 9: yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider.acs_urls:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.AssertionConsumerServiceURL
 	12, // 10: yandex.cloud.organizationmanager.v1.idp.application.saml.ServiceProvider.slo_urls:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURL
-	21, // 11: yandex.cloud.organizationmanager.v1.idp.application.saml.AssertionConsumerServiceURL.index:type_name -> google.protobuf.Int64Value
+	22, // 11: yandex.cloud.organizationmanager.v1.idp.application.saml.AssertionConsumerServiceURL.index:type_name -> google.protobuf.Int64Value
 	3,  // 12: yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURL.protocol_binding:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SingleLogoutServiceURL.ProtocolBinding
 	4,  // 13: yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.signature_mode:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.SignatureMode
 	14, // 14: yandex.cloud.organizationmanager.v1.idp.application.saml.SecuritySettings.response_encryption:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.ResponseEncryption
@@ -1453,11 +1523,12 @@ var file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_pr
 	7,  // 19: yandex.cloud.organizationmanager.v1.idp.application.saml.NameId.format:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.NameId.Format
 	0,  // 20: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.group_distribution_type:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupDistributionType
 	1,  // 21: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.group_attribute_value:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupAttributeValue
-	22, // [22:22] is the sub-list for method output_type
-	22, // [22:22] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	19, // 22: yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping:type_name -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupMappingEntry
+	23, // [23:23] is the sub-list for method output_type
+	23, // [23:23] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_init() }
@@ -1471,7 +1542,7 @@ func file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_p
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDesc), len(file_yandex_cloud_organizationmanager_v1_idp_application_saml_application_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   12,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

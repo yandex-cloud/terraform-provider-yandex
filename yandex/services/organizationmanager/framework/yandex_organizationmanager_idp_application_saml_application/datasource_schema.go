@@ -194,6 +194,42 @@ func YandexOrganizationmanagerIdpApplicationSamlApplicationDatasourceSchema(ctx 
 							"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
 						Computed: true,
 					},
+
+					"mapping": schema.ListNestedAttribute{
+						NestedObject: schema.NestedAttributeObject{
+
+							Attributes: map[string]schema.Attribute{
+
+								"group_id": schema.StringAttribute{
+									MarkdownDescription: "ID of the group. Subject IDs cannot contain whitespace or colons.",
+									Description: "ID of the group. Subject IDs cannot contain whitespace or colons." +
+										// proto paths: +
+										// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupMappingEntry.group_id
+										"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+										"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+									Computed: true,
+								},
+
+								"output_values": schema.SetAttribute{
+									ElementType:         types.StringType,
+									MarkdownDescription: "Values provided to the application for the group.",
+									Description: "Values provided to the application for the group." +
+										// proto paths: +
+										// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupMappingEntry.output_values
+										"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+										"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+									Computed: true,
+								},
+							},
+						},
+						MarkdownDescription: "Mapping of groups to SAML attribute values.",
+						Description: "Mapping of groups to SAML attribute values." +
+							// proto paths: +
+							// -> yandex.cloud.organizationmanager.v1.idp.application.saml.Application.group_claims_settings -> yandex.cloud.organizationmanager.v1.idp.application.saml.GroupClaimsSettings.mapping
+							"package: yandex.cloud.organizationmanager.v1.idp.application.saml\n" +
+							"filename: yandex/cloud/organizationmanager/v1/idp/application/saml/application.proto\n",
+						Computed: true,
+					},
 				},
 				MarkdownDescription: "Group claims settings for the SAML application.",
 				Description: "Group claims settings for the SAML application." +

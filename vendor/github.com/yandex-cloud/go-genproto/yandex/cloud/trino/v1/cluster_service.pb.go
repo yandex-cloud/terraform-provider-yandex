@@ -1615,7 +1615,7 @@ const file_yandex_cloud_trino_v1_cluster_service_proto_rawDesc = "" +
 	"\n" +
 	"operations\x18\x01 \x03(\v2!.yandex.cloud.operation.OperationR\n" +
 	"operations\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\x8d\x10\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\x90\x10\n" +
 	"\x0eClusterService\x12\x80\x01\n" +
 	"\x03Get\x12(.yandex.cloud.trino.v1.GetClusterRequest\x1a\x1e.yandex.cloud.trino.v1.Cluster\"/\x82\xd3\xe4\x93\x02)\x12'/managed-trino/v1/clusters/{cluster_id}\x12\x83\x01\n" +
 	"\x04List\x12*.yandex.cloud.trino.v1.ListClustersRequest\x1a+.yandex.cloud.trino.v1.ListClustersResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/managed-trino/v1/clusters\x12\xa3\x01\n" +
@@ -1626,9 +1626,9 @@ const file_yandex_cloud_trino_v1_cluster_service_proto_rawDesc = "" +
 	"\x06Delete\x12+.yandex.cloud.trino.v1.DeleteClusterRequest\x1a!.yandex.cloud.operation.Operation\"a\xb2\xd2*.\n" +
 	"\x15DeleteClusterMetadata\x12\x15google.protobuf.Empty\x82\xd3\xe4\x93\x02)*'/managed-trino/v1/clusters/{cluster_id}\x12\xb0\x01\n" +
 	"\x05Start\x12*.yandex.cloud.trino.v1.StartClusterRequest\x1a!.yandex.cloud.operation.Operation\"X\xb2\xd2*\x1f\n" +
-	"\x14StartClusterMetadata\x12\aCluster\x82\xd3\xe4\x93\x02/\"-/managed-trino/v1/clusters/{cluster_id}:start\x12\xac\x01\n" +
-	"\x04Stop\x12).yandex.cloud.trino.v1.StopClusterRequest\x1a!.yandex.cloud.operation.Operation\"V\xb2\xd2*\x1e\n" +
-	"\x13StopClusterMetadata\x12\aCluster\x82\xd3\xe4\x93\x02.\",/managed-trino/v1/clusters/{cluster_id}:stop\x12\xb7\x01\n" +
+	"\x14StartClusterMetadata\x12\aCluster\x82\xd3\xe4\x93\x02/\"-/managed-trino/v1/clusters/{cluster_id}:start\x12\xaf\x01\n" +
+	"\x04Stop\x12).yandex.cloud.trino.v1.StopClusterRequest\x1a!.yandex.cloud.operation.Operation\"Y\xb2\xd2*\x1e\n" +
+	"\x13StopClusterMetadata\x12\aCluster\x82\xd3\xe4\x93\x021:\x01*\",/managed-trino/v1/clusters/{cluster_id}:stop\x12\xb7\x01\n" +
 	"\x0eListOperations\x123.yandex.cloud.trino.v1.ListClusterOperationsRequest\x1a4.yandex.cloud.trino.v1.ListClusterOperationsResponse\":\x82\xd3\xe4\x93\x024\x122/managed-trino/v1/clusters/{cluster_id}/operations\x12\xba\x01\n" +
 	"\x12ListAccessBindings\x12..yandex.cloud.access.ListAccessBindingsRequest\x1a/.yandex.cloud.access.ListAccessBindingsResponse\"C\x82\xd3\xe4\x93\x02=\x12;/managed-trino/v1/clusters/{resource_id}:listAccessBindings\x12\xf9\x01\n" +
 	"\x11SetAccessBindings\x12-.yandex.cloud.access.SetAccessBindingsRequest\x1a!.yandex.cloud.operation.Operation\"\x91\x01\xb2\xd2*H\n" +
