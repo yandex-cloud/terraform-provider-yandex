@@ -672,3 +672,40 @@ func TestResourceYandexCDNRawLogsUpdateClearsFilePrefix(t *testing.T) {
 	require.NotNil(t, newState)
 	assert.Equal(t, "", newState.Attributes["file_prefix"])
 }
+
+func TestCDNRawLogsCreateDoesNotRetryOperationNotFound(t *testing.T) {
+	t.Parallel()
+
+	meta, err := anypb.New(&cdn.ActivateRawLogsMetadata{ResourceId: "res-missing-bucket"})
+	require.NoError(t, err)
+
+	attempts := 0
+	rawLogs := &fakeRawLogsServer{
+		activateFn: func(_ context.Context, _ *cdn.ActivateRawLogsRequest) (*operation.Operation, error) {
+			attempts++
+			return &operation.Operation{
+				Id:       "op-failed",
+				Done:     true,
+				Metadata: meta,
+				Result: &operation.Operation_Error{
+					Error: status.New(codes.NotFound, "bucket not found").Proto(),
+				},
+			}, nil
+		},
+	}
+
+	config := newRawLogsTestConfig(t, rawLogs, nil)
+	res := svc_cdn.ResourceYandexCDNRawLogs()
+	d := schema.TestResourceDataRaw(t, res.Schema, map[string]any{
+		"resource_id": "res-missing-bucket",
+		"bucket_name": "missing-bucket",
+		"file_prefix": "logs",
+	})
+
+	diags := res.CreateContext(context.Background(), d, config)
+	require.True(t, diags.HasError())
+	assert.Contains(t, diags[0].Summary, "bucket not found")
+	assert.Equal(t, 1, attempts)
+	assert.Len(t, rawLogs.activateReqs, 1)
+	assert.Empty(t, d.Id())
+}

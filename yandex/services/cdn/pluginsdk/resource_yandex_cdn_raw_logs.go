@@ -140,11 +140,9 @@ func (c *cdnRawLogs) Create(ctx context.Context, d *schema.ResourceData, meta an
 		}
 
 		if _, err := operation.Wait(ctx); err != nil {
-			if sdkcommon.IsStatusWithCode(err, codes.NotFound) {
-				log.Printf("[WARN] CDN Raw Logs activation operation for resource %q returned NotFound, retrying: %s", resourceID, err)
-				waitErr = err
-				return retry.RetryableError(err)
-			}
+			// Do not retry NotFound returned by the operation: the API reports
+			// missing destination bucket this way (for example,
+			// `operation failed: rpc error: code = NotFound desc = bucket not found`).
 			waitErr = err
 			return retry.NonRetryableError(err)
 		}
@@ -152,6 +150,10 @@ func (c *cdnRawLogs) Create(ctx context.Context, d *schema.ResourceData, meta an
 	})
 	if retryErr != nil {
 		if activateErr != nil {
+			// The live Cloud CDN API treats Activate as an idempotent upsert and
+			// replaces all settings, so it does not return these codes for
+			// already-active raw logs. Keep the import hint as a defensive
+			// fallback for API variants that report a conflict.
 			if sdkcommon.IsStatusWithCode(activateErr, codes.AlreadyExists) || sdkcommon.IsStatusWithCode(activateErr, codes.FailedPrecondition) {
 				return diag.Errorf(
 					"error while requesting API to activate CDN Raw Logs for resource %q: %s (if raw logs are already activated, import the existing configuration with `terraform import yandex_cdn_raw_logs.<name> %s`)",
