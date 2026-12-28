@@ -52,6 +52,15 @@ func TestAccCDNRawLogs_basic(t *testing.T) {
 				),
 			},
 			{
+				Config: testAccCDNRawLogsConfig(groupName, resourceCName, bucketName, ""),
+				Check: resource.ComposeTestCheckFunc(
+					suite.testCDNRawLogsExists("yandex_cdn_raw_logs.foobar_raw_logs"),
+					resource.TestCheckResourceAttr("yandex_cdn_raw_logs.foobar_raw_logs", "bucket_name", bucketName),
+					resource.TestCheckResourceAttr("yandex_cdn_raw_logs.foobar_raw_logs", "file_prefix", ""),
+					resource.TestCheckResourceAttrSet("yandex_cdn_raw_logs.foobar_raw_logs", "status"),
+				),
+			},
+			{
 				ResourceName:            "yandex_cdn_raw_logs.foobar_raw_logs",
 				ImportState:             true,
 				ImportStateVerify:       true,

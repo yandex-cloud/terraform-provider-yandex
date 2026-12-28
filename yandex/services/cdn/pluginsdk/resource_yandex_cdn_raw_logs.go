@@ -65,7 +65,7 @@ func resourceYandexCDNRawLogsSchema() *schema.Resource {
 			},
 			"bucket_region": {
 				Type:        schema.TypeString,
-				Description: "Bucket region. Currently unused by the Cloud CDN API and may be left blank; kept for API compatibility.",
+				Description: "Bucket region. Optional and may be left blank.",
 				Optional:    true,
 				Default:     "",
 
@@ -158,10 +158,11 @@ func (c *cdnRawLogs) Create(ctx context.Context, d *schema.ResourceData, meta an
 	})
 	if retryErr != nil {
 		if activateErr != nil {
-			// The live Cloud CDN API treats Activate as an idempotent upsert and
-			// replaces all settings, so it does not return these codes for
-			// already-active raw logs. Keep the import hint as a defensive
-			// fallback for API variants that report a conflict.
+			// The live Cloud CDN API treats Activate as an idempotent upsert,
+			// replaces all settings, and returns OK for already-active raw logs,
+			// so it does not return these codes in practice. Keep the import
+			// hint as a defensive fallback for API variants that report a
+			// conflict.
 			if sdkcommon.IsStatusWithCode(activateErr, codes.AlreadyExists) || sdkcommon.IsStatusWithCode(activateErr, codes.FailedPrecondition) {
 				return diag.Errorf(
 					"error while requesting API to activate CDN Raw Logs for resource %q: %s (if raw logs are already activated, import the existing configuration with `terraform import yandex_cdn_raw_logs.<name> %s`)",
@@ -298,6 +299,9 @@ func (*cdnRawLogs) Delete(ctx context.Context, d *schema.ResourceData, meta any)
 		ResourceId: resourceID,
 	})
 	if err != nil {
+		// The live API returns success for already-deactivated raw logs
+		// (idempotent Deactivate). NotFound is kept as a defensive fallback
+		// for a missing CDN resource or API variants that report it.
 		if sdkcommon.IsStatusWithCode(err, codes.NotFound) {
 			log.Printf("[WARN] CDN Raw Logs for resource %q not found during deactivation; removing from state", resourceID)
 			d.SetId("")

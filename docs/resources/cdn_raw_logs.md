@@ -24,7 +24,7 @@ resource "yandex_cdn_raw_logs" "my_raw_logs" {
 ## Arguments & Attributes Reference
 
 - `bucket_name` (**Required**)(String). Destination Object Storage bucket name for raw logs. The user must be the owner of the bucket.
-- `bucket_region` (String). Bucket region. Currently unused by the Cloud CDN API and may be left blank; kept for API compatibility.
+- `bucket_region` (String). Bucket region. Optional and may be left blank.
 - `file_prefix` (String). Prefix for each log object name in the bucket (for example, `logs`). Must not end with `/`.
 - `id` (String).
 - `resource_id` (**Required**)(String). ID of the CDN resource to manage raw log export for.
