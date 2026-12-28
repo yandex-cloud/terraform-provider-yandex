@@ -7,6 +7,7 @@ import (
 func Resources() map[string]*schema.Resource {
 	return map[string]*schema.Resource{
 		"yandex_cdn_origin_group": ResourceYandexCDNOriginGroup(),
+		"yandex_cdn_raw_logs":     ResourceYandexCDNRawLogs(),
 		"yandex_cdn_resource":     ResourceYandexCDNResource(),
 	}
 }
