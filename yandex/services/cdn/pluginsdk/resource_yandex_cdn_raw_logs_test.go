@@ -709,3 +709,70 @@ func TestCDNRawLogsCreateDoesNotRetryOperationNotFound(t *testing.T) {
 	assert.Len(t, rawLogs.activateReqs, 1)
 	assert.Empty(t, d.Id())
 }
+
+func TestResourceYandexCDNRawLogsCreateRetriesOperationEntityNotFound(t *testing.T) {
+	t.Parallel()
+
+	activateAttempts := 0
+	rawLogs := &fakeRawLogsServer{}
+	rawLogs.activateFn = func(_ context.Context, req *cdn.ActivateRawLogsRequest) (*operation.Operation, error) {
+		activateAttempts++
+		return mustPendingOperation(t, "op-activate", &cdn.ActivateRawLogsMetadata{
+			ResourceId: req.GetResourceId(),
+		}), nil
+	}
+
+	meta, err := anypb.New(&cdn.ActivateRawLogsMetadata{ResourceId: "res-retry-operation"})
+	require.NoError(t, err)
+
+	opAttempts := 0
+	ops := &fakeOperationServer{}
+	ops.getFn = func(_ context.Context, _ *operation.GetOperationRequest) (*operation.Operation, error) {
+		opAttempts++
+		if opAttempts == 1 {
+			return &operation.Operation{
+				Id:       "op-activate",
+				Done:     true,
+				Metadata: meta,
+				Result: &operation.Operation_Error{
+					Error: status.New(codes.NotFound, "entity not found").Proto(),
+				},
+			}, nil
+		}
+		return mustDoneOperation(t, "op-activate",
+			&cdn.ActivateRawLogsMetadata{ResourceId: "res-retry-operation"},
+			&cdn.ActivateRawLogsResponse{
+				Status: cdn.RawLogsStatus_RAW_LOGS_STATUS_OK,
+				Settings: &cdn.RawLogsSettings{
+					BucketName: "my-logs-bucket",
+					FilePrefix: "logs",
+				},
+			},
+		), nil
+	}
+
+	rawLogs.getFn = func(_ context.Context, _ *cdn.GetRawLogsRequest) (*cdn.GetRawLogsResponse, error) {
+		return &cdn.GetRawLogsResponse{
+			Status: cdn.RawLogsStatus_RAW_LOGS_STATUS_OK,
+			Settings: &cdn.RawLogsSettings{
+				BucketName: "my-logs-bucket",
+				FilePrefix: "logs",
+			},
+		}, nil
+	}
+
+	config := newRawLogsTestConfig(t, rawLogs, ops)
+	res := svc_cdn.ResourceYandexCDNRawLogs()
+	d := schema.TestResourceDataRaw(t, res.Schema, map[string]any{
+		"resource_id": "res-retry-operation",
+		"bucket_name": "my-logs-bucket",
+		"file_prefix": "logs",
+	})
+
+	diags := res.CreateContext(context.Background(), d, config)
+	assert.Empty(t, diags)
+	assert.Equal(t, 2, activateAttempts)
+	assert.Equal(t, 2, opAttempts)
+	assert.Len(t, rawLogs.activateReqs, 2)
+	assert.Equal(t, "res-retry-operation", d.Id())
+}

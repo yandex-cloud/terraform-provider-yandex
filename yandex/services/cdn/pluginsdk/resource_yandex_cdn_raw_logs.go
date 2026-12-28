@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"regexp"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -140,8 +141,15 @@ func (c *cdnRawLogs) Create(ctx context.Context, d *schema.ResourceData, meta an
 		}
 
 		if _, err := operation.Wait(ctx); err != nil {
-			// Do not retry NotFound returned by the operation: the API reports
-			// missing destination bucket this way (for example,
+			// The live API reports a freshly created CDN resource as not found
+			// for a short time (`operation failed: rpc error: code = NotFound
+			// desc = entity not found`), so retry that transient NotFound.
+			if sdkcommon.IsStatusWithCode(err, codes.NotFound) && strings.Contains(err.Error(), "entity not found") {
+				waitErr = err
+				return retry.RetryableError(err)
+			}
+			// Do not retry other NotFound errors returned by the operation: the
+			// API reports a missing destination bucket this way (for example,
 			// `operation failed: rpc error: code = NotFound desc = bucket not found`).
 			waitErr = err
 			return retry.NonRetryableError(err)
