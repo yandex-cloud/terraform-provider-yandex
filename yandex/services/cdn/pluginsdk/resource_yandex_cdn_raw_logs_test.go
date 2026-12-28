@@ -234,7 +234,7 @@ func TestResourceYandexCDNRawLogsCreate(t *testing.T) {
 				Settings: &cdn.RawLogsSettings{
 					BucketName:   "my-logs-bucket",
 					BucketRegion: "ru-central1",
-					FilePrefix:   "logs/",
+					FilePrefix:   "logs",
 				},
 			},
 		), nil
@@ -245,7 +245,7 @@ func TestResourceYandexCDNRawLogsCreate(t *testing.T) {
 			Settings: &cdn.RawLogsSettings{
 				BucketName:   "my-logs-bucket",
 				BucketRegion: "ru-central1",
-				FilePrefix:   "logs/",
+				FilePrefix:   "logs",
 			},
 		}, nil
 	}
@@ -256,7 +256,7 @@ func TestResourceYandexCDNRawLogsCreate(t *testing.T) {
 		"resource_id":   "res-123",
 		"bucket_name":   "my-logs-bucket",
 		"bucket_region": "ru-central1",
-		"file_prefix":   "logs/",
+		"file_prefix":   "logs",
 	})
 
 	diags := res.CreateContext(context.Background(), d, config)
@@ -266,7 +266,7 @@ func TestResourceYandexCDNRawLogsCreate(t *testing.T) {
 	assert.Equal(t, "res-123", rawLogs.activateReqs[0].GetResourceId())
 	assert.Equal(t, "my-logs-bucket", rawLogs.activateReqs[0].GetSettings().GetBucketName())
 	assert.Equal(t, "ru-central1", rawLogs.activateReqs[0].GetSettings().GetBucketRegion())
-	assert.Equal(t, "logs/", rawLogs.activateReqs[0].GetSettings().GetFilePrefix())
+	assert.Equal(t, "logs", rawLogs.activateReqs[0].GetSettings().GetFilePrefix())
 	assert.Equal(t, 1, ops.calls)
 	assert.Len(t, rawLogs.getReqs, 1)
 
@@ -274,7 +274,7 @@ func TestResourceYandexCDNRawLogsCreate(t *testing.T) {
 	assert.Equal(t, "res-123", d.Get("resource_id"))
 	assert.Equal(t, "my-logs-bucket", d.Get("bucket_name"))
 	assert.Equal(t, "ru-central1", d.Get("bucket_region"))
-	assert.Equal(t, "logs/", d.Get("file_prefix"))
+	assert.Equal(t, "logs", d.Get("file_prefix"))
 	assert.Equal(t, cdn.RawLogsStatus_RAW_LOGS_STATUS_OK.String(), d.Get("status"))
 }
 
@@ -329,7 +329,7 @@ func TestResourceYandexCDNRawLogsRead(t *testing.T) {
 					Settings: &cdn.RawLogsSettings{
 						BucketName:   "bucket-a",
 						BucketRegion: "ru-central1",
-						FilePrefix:   "cdn/",
+						FilePrefix:   "cdn",
 					},
 				}, nil
 			},
@@ -337,7 +337,7 @@ func TestResourceYandexCDNRawLogsRead(t *testing.T) {
 			wantStatus: cdn.RawLogsStatus_RAW_LOGS_STATUS_OK.String(),
 			wantBucket: "bucket-a",
 			wantRegion: "ru-central1",
-			wantPrefix: "cdn/",
+			wantPrefix: "cdn",
 		},
 		{
 			name: "pending",
@@ -414,6 +414,11 @@ func TestResourceYandexCDNRawLogsRead(t *testing.T) {
 			res := svc_cdn.ResourceYandexCDNRawLogs()
 			d := res.TestResourceData()
 			d.SetId("res-1")
+			if tc.name == "unspecified_and_nil_settings" {
+				require.NoError(t, d.Set("bucket_name", "stale-bucket"))
+				require.NoError(t, d.Set("bucket_region", "ru-central1"))
+				require.NoError(t, d.Set("file_prefix", "stale-prefix"))
+			}
 
 			diags := res.ReadContext(context.Background(), d, config)
 			assert.Equal(t, tc.wantHasError, diags.HasError())
@@ -456,7 +461,7 @@ func TestResourceYandexCDNRawLogsUpdateSendsAllSettings(t *testing.T) {
 				Settings: &cdn.RawLogsSettings{
 					BucketName:   "existing-bucket",
 					BucketRegion: "ru-central1",
-					FilePrefix:   "new-prefix/",
+					FilePrefix:   "new-prefix",
 				},
 			}, nil
 		},
@@ -471,15 +476,15 @@ func TestResourceYandexCDNRawLogsUpdateSendsAllSettings(t *testing.T) {
 			"resource_id":   "res-123",
 			"bucket_name":   "existing-bucket",
 			"bucket_region": "ru-central1",
-			"file_prefix":   "old-prefix/",
+			"file_prefix":   "old-prefix",
 			"status":        cdn.RawLogsStatus_RAW_LOGS_STATUS_OK.String(),
 		},
 	}
 	instanceDiff := &terraform.InstanceDiff{
 		Attributes: map[string]*terraform.ResourceAttrDiff{
 			"file_prefix": {
-				Old: "old-prefix/",
-				New: "new-prefix/",
+				Old: "old-prefix",
+				New: "new-prefix",
 			},
 		},
 	}
@@ -490,10 +495,10 @@ func TestResourceYandexCDNRawLogsUpdateSendsAllSettings(t *testing.T) {
 	assert.Equal(t, "res-123", rawLogs.updateReqs[0].GetResourceId())
 	assert.Equal(t, "existing-bucket", rawLogs.updateReqs[0].GetSettings().GetBucketName())
 	assert.Equal(t, "ru-central1", rawLogs.updateReqs[0].GetSettings().GetBucketRegion())
-	assert.Equal(t, "new-prefix/", rawLogs.updateReqs[0].GetSettings().GetFilePrefix())
+	assert.Equal(t, "new-prefix", rawLogs.updateReqs[0].GetSettings().GetFilePrefix())
 	assert.Len(t, rawLogs.getReqs, 1)
 	require.NotNil(t, newState)
-	assert.Equal(t, "new-prefix/", newState.Attributes["file_prefix"])
+	assert.Equal(t, "new-prefix", newState.Attributes["file_prefix"])
 }
 
 func TestResourceYandexCDNRawLogsDelete(t *testing.T) {

@@ -21,7 +21,8 @@ import (
 )
 
 const (
-	yandexCDNRawLogsDefaultTimeout = 5 * time.Minute
+	yandexCDNRawLogsDefaultTimeout       = 5 * time.Minute
+	yandexCDNRawLogsNotFoundRetryTimeout = 1 * time.Minute
 )
 
 func resourceYandexCDNRawLogsSchema() *schema.Resource {
@@ -122,6 +123,11 @@ func (c *cdnRawLogs) Create(ctx context.Context, d *schema.ResourceData, meta an
 
 	client := cdnsdk.NewRawLogsClient(config.SDK)
 
+	// Bound transient NotFound retries separately from TimeoutCreate so a
+	// permanently missing resource_id fails fast while a slow valid operation
+	// still gets the full create timeout.
+	notFoundRetryDeadline := time.Now().Add(yandexCDNRawLogsNotFoundRetryTimeout)
+
 	var activateErr, waitErr error
 	retryErr := retry.RetryContext(ctx, d.Timeout(schema.TimeoutCreate), func() *retry.RetryError {
 		activateErr, waitErr = nil, nil
@@ -131,7 +137,7 @@ func (c *cdnRawLogs) Create(ctx context.Context, d *schema.ResourceData, meta an
 			Settings:   expandCDNRawLogsSettings(d),
 		})
 		if err != nil {
-			if sdkcommon.IsStatusWithCode(err, codes.NotFound) {
+			if sdkcommon.IsStatusWithCode(err, codes.NotFound) && time.Now().Before(notFoundRetryDeadline) {
 				log.Printf("[WARN] CDN Raw Logs activation for resource %q returned NotFound, retrying: %s", resourceID, err)
 				activateErr = err
 				return retry.RetryableError(err)
@@ -144,7 +150,9 @@ func (c *cdnRawLogs) Create(ctx context.Context, d *schema.ResourceData, meta an
 			// The live API reports a freshly created CDN resource as not found
 			// for a short time (`operation failed: rpc error: code = NotFound
 			// desc = entity not found`), so retry that transient NotFound.
-			if sdkcommon.IsStatusWithCode(err, codes.NotFound) && strings.Contains(err.Error(), "entity not found") {
+			if sdkcommon.IsStatusWithCode(err, codes.NotFound) &&
+				strings.Contains(strings.ToLower(err.Error()), "entity not found") &&
+				time.Now().Before(notFoundRetryDeadline) {
 				waitErr = err
 				return retry.RetryableError(err)
 			}
@@ -214,16 +222,15 @@ func (*cdnRawLogs) Read(ctx context.Context, d *schema.ResourceData, meta any) d
 		return diag.Errorf("error setting status for CDN Raw Logs (%s): %s", resourceID, err)
 	}
 
-	if settings := resp.GetSettings(); settings != nil {
-		if err := d.Set("bucket_name", settings.GetBucketName()); err != nil {
-			return diag.Errorf("error setting bucket_name for CDN Raw Logs (%s): %s", resourceID, err)
-		}
-		if err := d.Set("bucket_region", settings.GetBucketRegion()); err != nil {
-			return diag.Errorf("error setting bucket_region for CDN Raw Logs (%s): %s", resourceID, err)
-		}
-		if err := d.Set("file_prefix", settings.GetFilePrefix()); err != nil {
-			return diag.Errorf("error setting file_prefix for CDN Raw Logs (%s): %s", resourceID, err)
-		}
+	settings := resp.GetSettings()
+	if err := d.Set("bucket_name", settings.GetBucketName()); err != nil {
+		return diag.Errorf("error setting bucket_name for CDN Raw Logs (%s): %s", resourceID, err)
+	}
+	if err := d.Set("bucket_region", settings.GetBucketRegion()); err != nil {
+		return diag.Errorf("error setting bucket_region for CDN Raw Logs (%s): %s", resourceID, err)
+	}
+	if err := d.Set("file_prefix", settings.GetFilePrefix()); err != nil {
+		return diag.Errorf("error setting file_prefix for CDN Raw Logs (%s): %s", resourceID, err)
 	}
 
 	log.Printf("[DEBUG] Completed reading CDN Raw Logs for resource %q (status: %s)", resourceID, status.String())
