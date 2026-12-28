@@ -30,7 +30,7 @@ func TestAccCDNRawLogs_basic(t *testing.T) {
 		CheckDestroy: suite.testAccCheckCDNRawLogsDestroy,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCDNRawLogsConfig(groupName, resourceCName, bucketName, "logs/"),
+				Config: testAccCDNRawLogsConfig(groupName, resourceCName, bucketName, "logs"),
 				Check: resource.ComposeTestCheckFunc(
 					suite.testCDNRawLogsExists("yandex_cdn_raw_logs.foobar_raw_logs"),
 					resource.TestCheckResourceAttrPair(
@@ -38,16 +38,16 @@ func TestAccCDNRawLogs_basic(t *testing.T) {
 						"yandex_cdn_resource.foobar_resource", "id",
 					),
 					resource.TestCheckResourceAttr("yandex_cdn_raw_logs.foobar_raw_logs", "bucket_name", bucketName),
-					resource.TestCheckResourceAttr("yandex_cdn_raw_logs.foobar_raw_logs", "file_prefix", "logs/"),
+					resource.TestCheckResourceAttr("yandex_cdn_raw_logs.foobar_raw_logs", "file_prefix", "logs"),
 					resource.TestCheckResourceAttrSet("yandex_cdn_raw_logs.foobar_raw_logs", "status"),
 				),
 			},
 			{
-				Config: testAccCDNRawLogsConfig(groupName, resourceCName, bucketName, "cdn-logs/"),
+				Config: testAccCDNRawLogsConfig(groupName, resourceCName, bucketName, "cdn-logs"),
 				Check: resource.ComposeTestCheckFunc(
 					suite.testCDNRawLogsExists("yandex_cdn_raw_logs.foobar_raw_logs"),
 					resource.TestCheckResourceAttr("yandex_cdn_raw_logs.foobar_raw_logs", "bucket_name", bucketName),
-					resource.TestCheckResourceAttr("yandex_cdn_raw_logs.foobar_raw_logs", "file_prefix", "cdn-logs/"),
+					resource.TestCheckResourceAttr("yandex_cdn_raw_logs.foobar_raw_logs", "file_prefix", "cdn-logs"),
 					resource.TestCheckResourceAttrSet("yandex_cdn_raw_logs.foobar_raw_logs", "status"),
 				),
 			},

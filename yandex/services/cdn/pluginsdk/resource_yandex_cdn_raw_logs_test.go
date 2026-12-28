@@ -192,6 +192,8 @@ func TestResourceYandexCDNRawLogsSchema(t *testing.T) {
 		{"bucket_name", strings.Repeat("b", 1024), true},
 		{"bucket_name", strings.Repeat("b", 1025), false},
 		{"file_prefix", "", true},
+		{"file_prefix", "logs", true},
+		{"file_prefix", "logs/", false},
 		{"file_prefix", strings.Repeat("p", 50), true},
 		{"file_prefix", strings.Repeat("p", 51), false},
 		{"bucket_region", "", true},
@@ -567,4 +569,106 @@ func TestResourceYandexCDNRawLogsImport(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, imported, 1)
 	assert.Equal(t, "res-import-123", imported[0].Id())
+}
+
+func TestResourceYandexCDNRawLogsCreateRetriesNotFound(t *testing.T) {
+	t.Parallel()
+
+	attempts := 0
+	rawLogs := &fakeRawLogsServer{}
+	rawLogs.activateFn = func(_ context.Context, req *cdn.ActivateRawLogsRequest) (*operation.Operation, error) {
+		attempts++
+		if attempts == 1 {
+			return nil, status.Error(codes.NotFound, "entity not found")
+		}
+		return mustDoneOperation(t, "op-activate",
+			&cdn.ActivateRawLogsMetadata{ResourceId: req.GetResourceId()},
+			&cdn.ActivateRawLogsResponse{
+				Status:   cdn.RawLogsStatus_RAW_LOGS_STATUS_OK,
+				Settings: req.GetSettings(),
+			},
+		), nil
+	}
+	rawLogs.getFn = func(_ context.Context, _ *cdn.GetRawLogsRequest) (*cdn.GetRawLogsResponse, error) {
+		return &cdn.GetRawLogsResponse{
+			Status: cdn.RawLogsStatus_RAW_LOGS_STATUS_OK,
+			Settings: &cdn.RawLogsSettings{
+				BucketName: "my-logs-bucket",
+				FilePrefix: "logs",
+			},
+		}, nil
+	}
+
+	config := newRawLogsTestConfig(t, rawLogs, nil)
+	res := svc_cdn.ResourceYandexCDNRawLogs()
+	d := schema.TestResourceDataRaw(t, res.Schema, map[string]any{
+		"resource_id": "res-retry",
+		"bucket_name": "my-logs-bucket",
+		"file_prefix": "logs",
+	})
+
+	diags := res.CreateContext(context.Background(), d, config)
+	assert.Empty(t, diags)
+	assert.Equal(t, 2, attempts)
+	assert.Len(t, rawLogs.activateReqs, 2)
+	assert.Equal(t, "res-retry", d.Id())
+}
+
+func TestResourceYandexCDNRawLogsUpdateClearsFilePrefix(t *testing.T) {
+	t.Parallel()
+
+	rawLogs := &fakeRawLogsServer{
+		activateFn: func(_ context.Context, req *cdn.ActivateRawLogsRequest) (*operation.Operation, error) {
+			return mustDoneOperation(t, "op-activate",
+				&cdn.ActivateRawLogsMetadata{ResourceId: req.GetResourceId()},
+				&cdn.ActivateRawLogsResponse{
+					Status:   cdn.RawLogsStatus_RAW_LOGS_STATUS_OK,
+					Settings: req.GetSettings(),
+				},
+			), nil
+		},
+		getFn: func(_ context.Context, _ *cdn.GetRawLogsRequest) (*cdn.GetRawLogsResponse, error) {
+			return &cdn.GetRawLogsResponse{
+				Status: cdn.RawLogsStatus_RAW_LOGS_STATUS_OK,
+				Settings: &cdn.RawLogsSettings{
+					BucketName:   "existing-bucket",
+					BucketRegion: "ru-central1",
+				},
+			}, nil
+		},
+	}
+
+	config := newRawLogsTestConfig(t, rawLogs, nil)
+	res := svc_cdn.ResourceYandexCDNRawLogs()
+
+	instanceState := &terraform.InstanceState{
+		ID: "res-123",
+		Attributes: map[string]string{
+			"resource_id":   "res-123",
+			"bucket_name":   "existing-bucket",
+			"bucket_region": "ru-central1",
+			"file_prefix":   "old-prefix",
+			"status":        cdn.RawLogsStatus_RAW_LOGS_STATUS_OK.String(),
+		},
+	}
+	instanceDiff := &terraform.InstanceDiff{
+		Attributes: map[string]*terraform.ResourceAttrDiff{
+			"file_prefix": {
+				Old: "old-prefix",
+				New: "",
+			},
+		},
+	}
+	newState, diags := res.Apply(context.Background(), instanceState, instanceDiff, config)
+	assert.Empty(t, diags)
+
+	assert.Empty(t, rawLogs.updateReqs)
+	require.Len(t, rawLogs.activateReqs, 1)
+	assert.Equal(t, "res-123", rawLogs.activateReqs[0].GetResourceId())
+	assert.Equal(t, "existing-bucket", rawLogs.activateReqs[0].GetSettings().GetBucketName())
+	assert.Equal(t, "ru-central1", rawLogs.activateReqs[0].GetSettings().GetBucketRegion())
+	assert.Equal(t, "", rawLogs.activateReqs[0].GetSettings().GetFilePrefix())
+	require.Len(t, rawLogs.getReqs, 1)
+	require.NotNil(t, newState)
+	assert.Equal(t, "", newState.Attributes["file_prefix"])
 }

@@ -15,7 +15,7 @@ Allows management of raw log export to Object Storage for a [Yandex Cloud CDN Re
 resource "yandex_cdn_raw_logs" "my_raw_logs" {
   resource_id = yandex_cdn_resource.my_resource.id
   bucket_name = "my-cdn-logs-bucket"
-  file_prefix = "logs/"
+  file_prefix = "logs"
 }
 ```
 
@@ -25,7 +25,7 @@ resource "yandex_cdn_raw_logs" "my_raw_logs" {
 
 - `bucket_name` (**Required**)(String). Destination Object Storage bucket name for raw logs. The user must be the owner of the bucket.
 - `bucket_region` (String). Bucket region. Currently unused by the Cloud CDN API and may be left blank; kept for API compatibility.
-- `file_prefix` (String). Prefix for each log object name in the bucket (for example, `logs/`).
+- `file_prefix` (String). Prefix for each log object name in the bucket (for example, `logs`). Must not end with `/`.
 - `id` (String).
 - `resource_id` (**Required**)(String). ID of the CDN resource to manage raw log export for.
 - `status` (*Read-Only*) (String). Current status of raw logs export. Possible values: `RAW_LOGS_STATUS_UNSPECIFIED`, `RAW_LOGS_STATUS_NOT_ACTIVATED`, `RAW_LOGS_STATUS_OK`, `RAW_LOGS_STATUS_FAILED`, `RAW_LOGS_STATUS_PENDING`.

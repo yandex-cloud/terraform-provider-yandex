@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"regexp"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
@@ -51,11 +53,14 @@ func resourceYandexCDNRawLogsSchema() *schema.Resource {
 			},
 			"file_prefix": {
 				Type:        schema.TypeString,
-				Description: "Prefix for each log object name in the bucket (for example, `logs/`).",
+				Description: "Prefix for each log object name in the bucket (for example, `logs`). Must not end with `/`.",
 				Optional:    true,
 				Default:     "",
 
-				ValidateDiagFunc: validation.ToDiagFunc(validation.StringLenBetween(0, 50)),
+				ValidateDiagFunc: validation.ToDiagFunc(validation.All(
+					validation.StringLenBetween(0, 50),
+					validation.StringDoesNotMatch(regexp.MustCompile(`/$`), "must not end with '/'"),
+				)),
 			},
 			"bucket_region": {
 				Type:        schema.TypeString,
@@ -116,24 +121,51 @@ func (c *cdnRawLogs) Create(ctx context.Context, d *schema.ResourceData, meta an
 
 	client := cdnsdk.NewRawLogsClient(config.SDK)
 
-	operation, err := client.Activate(ctx, &cdn.ActivateRawLogsRequest{
-		ResourceId: resourceID,
-		Settings:   expandCDNRawLogsSettings(d),
-	})
-	if err != nil {
-		if sdkcommon.IsStatusWithCode(err, codes.AlreadyExists) || sdkcommon.IsStatusWithCode(err, codes.FailedPrecondition) {
-			return diag.Errorf(
-				"error while requesting API to activate CDN Raw Logs for resource %q: %s (if raw logs are already activated, import the existing configuration with `terraform import yandex_cdn_raw_logs.<name> %s`)",
-				resourceID,
-				err,
-				resourceID,
-			)
-		}
-		return diag.Errorf("error while requesting API to activate CDN Raw Logs for resource %q: %s", resourceID, err)
-	}
+	var activateErr, waitErr error
+	retryErr := retry.RetryContext(ctx, d.Timeout(schema.TimeoutCreate), func() *retry.RetryError {
+		activateErr, waitErr = nil, nil
 
-	if _, err := operation.Wait(ctx); err != nil {
-		return diag.Errorf("error waiting for CDN Raw Logs activation for resource %q: %s", resourceID, err)
+		operation, err := client.Activate(ctx, &cdn.ActivateRawLogsRequest{
+			ResourceId: resourceID,
+			Settings:   expandCDNRawLogsSettings(d),
+		})
+		if err != nil {
+			if sdkcommon.IsStatusWithCode(err, codes.NotFound) {
+				log.Printf("[WARN] CDN Raw Logs activation for resource %q returned NotFound, retrying: %s", resourceID, err)
+				activateErr = err
+				return retry.RetryableError(err)
+			}
+			activateErr = err
+			return retry.NonRetryableError(err)
+		}
+
+		if _, err := operation.Wait(ctx); err != nil {
+			if sdkcommon.IsStatusWithCode(err, codes.NotFound) {
+				log.Printf("[WARN] CDN Raw Logs activation operation for resource %q returned NotFound, retrying: %s", resourceID, err)
+				waitErr = err
+				return retry.RetryableError(err)
+			}
+			waitErr = err
+			return retry.NonRetryableError(err)
+		}
+		return nil
+	})
+	if retryErr != nil {
+		if activateErr != nil {
+			if sdkcommon.IsStatusWithCode(activateErr, codes.AlreadyExists) || sdkcommon.IsStatusWithCode(activateErr, codes.FailedPrecondition) {
+				return diag.Errorf(
+					"error while requesting API to activate CDN Raw Logs for resource %q: %s (if raw logs are already activated, import the existing configuration with `terraform import yandex_cdn_raw_logs.<name> %s`)",
+					resourceID,
+					activateErr,
+					resourceID,
+				)
+			}
+			return diag.Errorf("error while requesting API to activate CDN Raw Logs for resource %q: %s", resourceID, activateErr)
+		}
+		if waitErr != nil {
+			return diag.Errorf("error waiting for CDN Raw Logs activation for resource %q: %s", resourceID, waitErr)
+		}
+		return diag.Errorf("error while requesting API to activate CDN Raw Logs for resource %q: %s", resourceID, retryErr)
 	}
 
 	d.SetId(resourceID)
@@ -210,16 +242,33 @@ func (c *cdnRawLogs) Update(ctx context.Context, d *schema.ResourceData, meta an
 
 	client := cdnsdk.NewRawLogsClient(config.SDK)
 
-	operation, err := client.Update(ctx, &cdn.UpdateRawLogsRequest{
-		ResourceId: resourceID,
-		Settings:   expandCDNRawLogsSettings(d),
-	})
-	if err != nil {
-		return diag.Errorf("error while requesting API to update CDN Raw Logs for resource %q: %s", resourceID, err)
-	}
+	settings := expandCDNRawLogsSettings(d)
+	// UpdateRawLogs ignores an empty file_prefix, so clearing a previously set
+	// prefix requires Activate, which replaces the full settings object.
+	if d.HasChange("file_prefix") && settings.GetFilePrefix() == "" {
+		operation, err := client.Activate(ctx, &cdn.ActivateRawLogsRequest{
+			ResourceId: resourceID,
+			Settings:   settings,
+		})
+		if err != nil {
+			return diag.Errorf("error while requesting API to clear file_prefix for CDN Raw Logs of resource %q: %s", resourceID, err)
+		}
 
-	if _, err := operation.Wait(ctx); err != nil {
-		return diag.Errorf("error waiting for CDN Raw Logs update for resource %q: %s", resourceID, err)
+		if _, err := operation.Wait(ctx); err != nil {
+			return diag.Errorf("error waiting for CDN Raw Logs update for resource %q: %s", resourceID, err)
+		}
+	} else {
+		operation, err := client.Update(ctx, &cdn.UpdateRawLogsRequest{
+			ResourceId: resourceID,
+			Settings:   settings,
+		})
+		if err != nil {
+			return diag.Errorf("error while requesting API to update CDN Raw Logs for resource %q: %s", resourceID, err)
+		}
+
+		if _, err := operation.Wait(ctx); err != nil {
+			return diag.Errorf("error waiting for CDN Raw Logs update for resource %q: %s", resourceID, err)
+		}
 	}
 
 	log.Printf("[DEBUG] Completed updating CDN Raw Logs for resource %q", resourceID)
