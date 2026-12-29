@@ -77,7 +77,7 @@ output "permissions" {
   - `distributed_ddl_task_timeout` (Number). 
   - `distributed_product_mode` (String). 
   - `do_not_merge_across_partitions_select_final` (Bool). Enable or disable independent processing of partitions for **SELECT** queries with **FINAL**.
-  - `empty_result_for_aggregation_by_empty_set` (Bool). 
+  - `empty_result_for_aggregation_by_empty_set` (Bool). Allows to return empty result.
   - `enable_analyzer` (Bool). Enable new query analyzer.
   - `enable_http_compression` (Bool). 
   - `enable_reads_from_query_cache` (Bool). If turned on, results of SELECT queries are retrieved from the query cache.

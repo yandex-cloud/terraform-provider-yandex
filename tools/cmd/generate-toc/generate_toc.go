@@ -20,7 +20,7 @@ type FrontMatter struct {
 }
 
 type TocItem struct {
-	Name  string    `yaml:"name"`
+	Name  string    `yaml:"name,omitempty"`
 	Href  string    `yaml:"href,omitempty"`
 	Items []TocItem `yaml:"items,omitempty"`
 	Title string    `yaml:"title"`
@@ -36,7 +36,6 @@ func main() {
 
 	toc := TocItem{
 		Title: "Yandex Cloud Provider",
-		Href:  "index.md",
 	}
 
 	err := processDirectory(filepath.Join(docsDir, "data-sources"), "Data Sources", &toc)
@@ -53,6 +52,7 @@ func main() {
 	}
 
 	sortTocItems(&toc.Items)
+	toc.Items = append([]TocItem{{Name: "Overview", Href: "index.md"}}, toc.Items...)
 
 	tocFile, err := os.Create(filepath.Join(docsDir, "toc.yaml"))
 	if err != nil {

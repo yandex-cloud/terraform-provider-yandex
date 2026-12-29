@@ -324,8 +324,9 @@ func DataSourceAttributes() map[string]schema.Attribute {
 			Computed: true,
 		},
 		"empty_result_for_aggregation_by_empty_set": schema.BoolAttribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "Allows to return empty result.",
+			Optional:            true,
+			Computed:            true,
 		},
 		"joined_subquery_requires_alias": schema.BoolAttribute{
 			Optional: true,

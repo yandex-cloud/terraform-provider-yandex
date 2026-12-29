@@ -339,7 +339,7 @@ func ResourceAttributes() map[string]schema.Attribute {
 			Optional:            true,
 		},
 		"empty_result_for_aggregation_by_empty_set": schema.BoolAttribute{
-			MarkdownDescription: "Allows to retunr empty result.",
+			MarkdownDescription: "Allows to return empty result.",
 			Optional:            true,
 		},
 		"joined_subquery_requires_alias": schema.BoolAttribute{
