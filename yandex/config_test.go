@@ -2,6 +2,10 @@ package yandex
 
 import (
 	"fmt"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -20,6 +24,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/endpoint"
 	iampb "github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	ycsdkv2 "github.com/yandex-cloud/go-sdk/v2"
+	sdkerrors "github.com/yandex-cloud/go-sdk/v2/pkg/errors"
 	endpointsdk "github.com/yandex-cloud/go-sdk/v2/services/endpoint"
 )
 
@@ -201,6 +206,69 @@ func TestConfigAppliesRequestOptionsToIAMTokenExchange(t *testing.T) {
 	assert.NotEmpty(t, iamServer.metadata.Get("idempotency-key"))
 	assert.NotEmpty(t, iamServer.metadata.Get("x-request-id"))
 	assert.NotEmpty(t, iamServer.metadata.Get("x-client-trace-id"))
+}
+
+func TestConfigShutdownClosesIAMConnection(t *testing.T) {
+	t.Parallel()
+
+	server := grpc.NewServer()
+	discovery := &acceptanceenv.EndpointServer{}
+	endpoint.RegisterApiEndpointServiceServer(server, discovery)
+	iampb.RegisterIamTokenServiceServer(server, &iamTokenMockServer{})
+
+	// Discovery and IAM use separate connections to the same test server.
+	var open atomic.Int32
+	ts := httptest.NewUnstartedServer(server)
+	ts.EnableHTTP2 = true
+	ts.Config.ConnState = func(_ net.Conn, state http.ConnState) {
+		switch state {
+		case http.StateNew:
+			open.Add(1)
+		case http.StateClosed:
+			open.Add(-1)
+		}
+	}
+	addr := ts.Listener.Addr().String()
+	discovery.Endpoints = []*endpoint.ApiEndpoint{{Id: "iam", Address: addr}}
+	ts.StartTLS()
+	defer ts.Close()
+
+	config := Config{Endpoint: addr, Token: "oauth-token", Insecure: true}
+	require.NoError(t, config.InitAndValidate(t.Context(), testTerraformVersion, false))
+	_, err := config.SDK.CreateIAMToken(t.Context())
+	require.NoError(t, err)
+
+	require.NoError(t, config.SDK.Shutdown(t.Context()))
+	require.Eventually(t, func() bool { return open.Load() == 0 }, 5*time.Second, 10*time.Millisecond)
+}
+
+func TestConfigShutdownDuringIAMDiscovery(t *testing.T) {
+	t.Parallel()
+
+	l := acceptanceenv.LoopbackListener(t)
+	addr := l.Addr().String()
+	config := Config{Endpoint: addr, Token: "oauth-token", Plaintext: true}
+	require.NoError(t, config.InitAndValidate(t.Context(), testTerraformVersion, false))
+
+	// Hold the discovery response until shutdown returns. Waiting for discovery
+	// in Shutdown would make the token request hit its deadline.
+	server := grpc.NewServer(grpc.UnaryInterceptor(func(ctx context.Context, req any, _ *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
+		if err := config.SDK.Shutdown(ctx); err != nil {
+			return nil, err
+		}
+		return handler(ctx, req)
+	}))
+	endpoint.RegisterApiEndpointServiceServer(server, &acceptanceenv.EndpointServer{
+		Endpoints: []*endpoint.ApiEndpoint{{Id: "iam", Address: addr}},
+	})
+	go func() { _ = server.Serve(l) }()
+	defer server.Stop()
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	_, err := config.SDK.CreateIAMToken(ctx)
+	require.NoError(t, ctx.Err())
+	require.ErrorIs(t, err, sdkerrors.ErrConnContextClosed)
 }
 
 func TestConfigPreservesMaxRetriesSemantics(t *testing.T) {

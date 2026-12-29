@@ -175,10 +175,11 @@ func (c *Config) InitAndValidate(stopContext context.Context, terraformVersion s
 	optionsV2 := []options.Option{
 		options.WithCredentials(credentialsV2),
 		options.WithEndpointsResolver(endpointResolver),
-		options.WithAuthenticator(&sdkV2Authenticator{
-			credentials: credentialsV2,
-			resolver:    endpointResolver,
-		}),
+		func(o *options.Options) {
+			auth := &sdkV2Authenticator{credentials: credentialsV2, resolver: endpointResolver}
+			o.Authenticator = auth
+			o.CloseAuthenticator = auth.shutdown
+		},
 		options.WithoutKeepalive(),
 	}
 	if c.Plaintext {
@@ -192,7 +193,12 @@ func (c *Config) InitAndValidate(stopContext context.Context, terraformVersion s
 		return err
 	}
 
-	return c.storageClients.Initialize(stopContext, c.storageSettings(), c.GetIAMToken)
+	// Storage initialization may already have exchanged credentials for a token.
+	if err := c.storageClients.Initialize(stopContext, c.storageSettings(), c.GetIAMToken); err != nil {
+		_ = c.SDK.Shutdown(context.WithoutCancel(stopContext))
+		return err
+	}
+	return nil
 }
 
 type sdkV2EndpointsResolver struct {
@@ -232,7 +238,21 @@ type sdkV2Authenticator struct {
 	mutex         sync.Mutex
 	credentials   credentials.Credentials
 	resolver      endpoints.EndpointsResolver
-	authenticator authentication.Authenticator
+	authenticator *authentication.AuthenticatorImpl
+	closed        bool
+}
+
+func (a *sdkV2Authenticator) shutdown(ctx context.Context) error {
+	a.mutex.Lock()
+	defer a.mutex.Unlock()
+
+	// Shutdown can precede the first token exchange. Do not initialize IAM here
+	// or allow a later request to open a connection after shutdown.
+	a.closed = true
+	if a.authenticator == nil {
+		return nil
+	}
+	return a.authenticator.Shutdown(ctx)
 }
 
 func (a *sdkV2Authenticator) CreateIAMToken(ctx context.Context) (authentication.IamToken, error) {
@@ -255,17 +275,26 @@ func (a *sdkV2Authenticator) CreateIAMTokenForServiceAccount(
 }
 
 func (a *sdkV2Authenticator) get(ctx context.Context) (authentication.Authenticator, error) {
+	var endpoint *endpoints.Endpoint
+	var err error
+
 	a.mutex.Lock()
+	_, exchange := a.credentials.(credentials.ExchangeableCredentials)
+	if exchange && !a.closed && a.authenticator == nil {
+		// The resolver serializes discovery. Let shutdown proceed during the RPC,
+		// then check whether shutdown or another token request finished first.
+		a.mutex.Unlock()
+		endpoint, err = a.resolver.Endpoint(ctx, ycsdkv2.IamTokenCreateEndpoint)
+		a.mutex.Lock()
+	}
 	defer a.mutex.Unlock()
 
+	if a.closed {
+		return nil, sdkerrors.ErrConnContextClosed
+	}
 	if a.authenticator != nil {
 		return a.authenticator, nil
 	}
-	if _, ok := a.credentials.(credentials.NonExchangeableCredentials); ok {
-		a.authenticator = authentication.NewAuthenticator(zap.NewNop(), a.credentials, nil)
-		return a.authenticator, nil
-	}
-	endpoint, err := a.resolver.Endpoint(ctx, ycsdkv2.IamTokenCreateEndpoint)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get auth endpoint: %w", err)
 	}

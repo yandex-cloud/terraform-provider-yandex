@@ -1,0 +1,3 @@
+kind: BUG FIXES
+body: 'provider: close the IAM token exchange connection when the SDK shuts down'
+time: 2026-12-29T11:53:25.266845848+03:00
