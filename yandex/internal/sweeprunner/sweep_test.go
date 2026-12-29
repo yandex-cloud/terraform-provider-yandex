@@ -48,7 +48,6 @@ import (
 	resource_managersweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/sweep"
 	api_gatewaysweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/apigateway/sweep"
 	serverless_containerssweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/containers/sweep"
-	eventroutersweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/eventrouter/sweep"
 	cloud_functionssweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/functions/sweep"
 	triggerssweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/triggers/sweep"
 	smartcaptchasweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/smartcaptcha/sweep"
@@ -95,7 +94,6 @@ func TestMain(m *testing.M) {
 	computesweep.Register(add)
 	data_procsweep.Register(add)
 	datatransfersweep.Register(add)
-	eventroutersweep.Register(add)
 	greenplumsweep.Register(add)
 	iamsweep.Register(add)
 	kafkasweep.Register(add)

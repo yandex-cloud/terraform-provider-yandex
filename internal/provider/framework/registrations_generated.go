@@ -130,7 +130,6 @@ import (
 	yandex_api_gateway_iam_member "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/apigateway/framework/yandex_api_gateway_iam_member"
 	yandex_serverless_container_iam_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/containers/framework/yandex_serverless_container_iam_binding"
 	yandex_serverless_container_iam_member "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/containers/framework/yandex_serverless_container_iam_member"
-	yandex_serverless_eventrouter_bus "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/eventrouter/framework/yandex_serverless_eventrouter_bus"
 	yandex_function_iam_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/functions/framework/yandex_function_iam_binding"
 	yandex_function_iam_member "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/functions/framework/yandex_function_iam_member"
 	yandex_serverless_triggers "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/triggers/framework/yandex_serverless_triggers"
@@ -397,8 +396,6 @@ func generatedResources() []func() resource.Resource {
 		yandex_serverless_container_iam_binding.NewResource,
 		// tfgen:target=yandex_serverless_container
 		yandex_serverless_container_iam_member.NewResource,
-		// tfgen:target=yandex_serverless_eventrouter_bus
-		yandex_serverless_eventrouter_bus.NewResource,
 		// tfgen:target=yandex_function
 		yandex_function_iam_binding.NewResource,
 		// tfgen:target=yandex_function

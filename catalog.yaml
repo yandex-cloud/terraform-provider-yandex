@@ -501,30 +501,6 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
-  eventrouter_bus:
-    Category: "Serverless Event Router"
-    Type: sdk
-    HasR: true
-    HasD: true
-    HasI: true
-    #HasF: false
-    #HasE: false
-  eventrouter_connector:
-    Category: "Serverless Integrations"
-    Type: sdk
-    HasR: true
-    HasD: true
-    HasI: true
-    #HasF: false
-    #HasE: false
-  eventrouter_rule:
-    Category: "Serverless Integrations"
-    Type: sdk
-    HasR: true
-    HasD: true
-    HasI: true
-    #HasF: false
-    #HasE: false
   function:
     Category: "Serverless Cloud Functions"
     Type: sdk

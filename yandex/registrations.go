@@ -34,7 +34,6 @@ import (
 	resource_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/pluginsdk"
 	api_gateway "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/apigateway/pluginsdk"
 	serverless_containers "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/containers/pluginsdk"
-	eventrouter "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/eventrouter/pluginsdk"
 	cloud_functions "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/functions/pluginsdk"
 	triggers "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/triggers/pluginsdk"
 	smart_web_security "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/smartwebsecurity/pluginsdk"
@@ -64,7 +63,6 @@ func registerServices(provider *schema.Provider) error {
 		{service: "containerregistry", resources: container_registry.Resources(), dataSources: container_registry.DataSources()},
 		{service: "dataproc", resources: data_proc.Resources(), dataSources: data_proc.DataSources()},
 		{service: "dns", resources: dns.Resources(), dataSources: dns.DataSources()},
-		{service: "serverless/eventrouter", resources: eventrouter.Resources(), dataSources: eventrouter.DataSources()},
 		{service: "mdb/greenplum", resources: greenplum.Resources(), dataSources: greenplum.DataSources()},
 		{service: "iam", resources: iam.Resources(), dataSources: iam.DataSources()},
 		{service: "mdb/kafka", resources: kafka.Resources(), dataSources: kafka.DataSources()},
