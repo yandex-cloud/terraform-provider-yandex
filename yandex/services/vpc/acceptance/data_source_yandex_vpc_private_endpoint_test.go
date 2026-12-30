@@ -3,16 +3,16 @@ package acceptance
 import (
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1/privatelink"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceVPCPrivateEndpointByID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := acctest.RandomWithPrefix("tf-network")
@@ -23,7 +23,7 @@ func TestAccDataSourceVPCPrivateEndpointByID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCPrivateEndpointDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -46,7 +46,7 @@ func TestAccDataSourceVPCPrivateEndpointByID(t *testing.T) {
 }
 
 func TestAccDataSourceVPCPrivateEndpointByName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := acctest.RandomWithPrefix("tf-network")
@@ -57,7 +57,7 @@ func TestAccDataSourceVPCPrivateEndpointByName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCPrivateEndpointDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -100,7 +100,7 @@ func testAccDataSourceVPCPrivateEndpointConfig(networkName, subnetName, peName s
 }
 
 func TestAccDataSourceVPCPrivateEndpoint_DnsRecords(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := acctest.RandomWithPrefix("tf-network")
@@ -111,7 +111,7 @@ func TestAccDataSourceVPCPrivateEndpoint_DnsRecords(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCPrivateEndpointDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -129,7 +129,7 @@ func TestAccDataSourceVPCPrivateEndpoint_DnsRecords(t *testing.T) {
 }
 
 func TestAccDataSourceVPCPrivateEndpoint_ServiceName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := acctest.RandomWithPrefix("tf-network")
@@ -142,7 +142,7 @@ func TestAccDataSourceVPCPrivateEndpoint_ServiceName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCPrivateEndpointDestroy,
 		Steps: []resource.TestStep{
 			{

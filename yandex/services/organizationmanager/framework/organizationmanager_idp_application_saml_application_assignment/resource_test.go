@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/saml"
 	samlsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp/application/saml"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -27,13 +28,13 @@ func TestAccOrganizationManagerIdpApplicationSamlApplicationAssignmentCreate(t *
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSamlApplication(organizationId, appName) + testAccSamlApplicationAssignment(subjectId),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckSamlApplicationWithAssignmentExists("yandex_organizationmanager_idp_application_saml_application.foo", "yandex_organizationmanager_idp_application_saml_application_assignment.bar"),
+					testAccCheckSamlApplicationWithAssignmentExists(t, "yandex_organizationmanager_idp_application_saml_application.foo", "yandex_organizationmanager_idp_application_saml_application_assignment.bar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application.foo", "organization_id", organizationId),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application_assignment.bar", "subject_id", subjectId),
 				),
@@ -50,20 +51,20 @@ func TestAccOrganizationManagerIdpApplicationSamlApplicationAssignmentRecreateFo
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSamlApplication(organizationId, appName) + testAccSamlApplicationAssignment(subjectId1),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckSamlApplicationWithAssignmentExists("yandex_organizationmanager_idp_application_saml_application.foo", "yandex_organizationmanager_idp_application_saml_application_assignment.bar"),
+					testAccCheckSamlApplicationWithAssignmentExists(t, "yandex_organizationmanager_idp_application_saml_application.foo", "yandex_organizationmanager_idp_application_saml_application_assignment.bar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application_assignment.bar", "subject_id", subjectId1),
 				),
 			},
 			{
 				Config: testAccSamlApplication(organizationId, appName) + testAccSamlApplicationAssignment(subjectId2),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckSamlApplicationWithAssignmentExists("yandex_organizationmanager_idp_application_saml_application.foo", "yandex_organizationmanager_idp_application_saml_application_assignment.bar"),
+					testAccCheckSamlApplicationWithAssignmentExists(t, "yandex_organizationmanager_idp_application_saml_application.foo", "yandex_organizationmanager_idp_application_saml_application_assignment.bar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application_assignment.bar", "subject_id", subjectId2),
 				),
 			},
@@ -78,16 +79,16 @@ func TestAccOrganizationManagerIdpApplicationSamlApplicationAssignmentDelete(t *
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSamlApplication(organizationId, appName) + testAccSamlApplicationAssignment(subjectId),
-				Check:  testAccCheckSamlApplicationWithAssignmentExists("yandex_organizationmanager_idp_application_saml_application.foo", "yandex_organizationmanager_idp_application_saml_application_assignment.bar"),
+				Check:  testAccCheckSamlApplicationWithAssignmentExists(t, "yandex_organizationmanager_idp_application_saml_application.foo", "yandex_organizationmanager_idp_application_saml_application_assignment.bar"),
 			},
 			{
 				Config: testAccSamlApplication(organizationId, appName),
-				Check:  testAccCheckSamlApplicationWithAssignmentExists("yandex_organizationmanager_idp_application_saml_application.foo"),
+				Check:  testAccCheckSamlApplicationWithAssignmentExists(t, "yandex_organizationmanager_idp_application_saml_application.foo"),
 			},
 		},
 	})
@@ -123,9 +124,9 @@ resource "yandex_organizationmanager_idp_application_saml_application_assignment
 `, subjectId)
 }
 
-func testAccCheckSamlApplicationWithAssignmentExists(application string, assignments ...string) resource.TestCheckFunc {
+func testAccCheckSamlApplicationWithAssignmentExists(t *testing.T, application string, assignments ...string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		client := samlsdk.NewApplicationClient(config.SDKv2)
 		applicationRS, err := resourceState(s, application)
 		if err != nil {
@@ -208,8 +209,8 @@ func resourceState(s *terraform.State, resourceName string) (*terraform.Resource
 	return rs, nil
 }
 
-func testAccCheckDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 	var err error
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type == "yandex_organizationmanager_idp_application_saml_application" {

@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/resourcemanager/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
 
@@ -16,14 +17,12 @@ import (
 
 	resourcemanagersdk "github.com/yandex-cloud/go-sdk/v2/services/resourcemanager/v1"
 
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
-
 	svc_resource_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/pluginsdk"
 )
 
 // Test that an IAM binding can be applied to a folder
 func TestAccFolderIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var folder resourcemanager.Folder
 	cloudID := acceptanceenv.CloudID()
 	folderID := acceptanceenv.FolderID()
@@ -31,7 +30,7 @@ func TestAccFolderIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Use an example folder
 			{
@@ -60,7 +59,7 @@ func TestAccFolderIamBinding_basic(t *testing.T) {
 
 // Test that multiple IAM bindings can be applied to a folder, one at a time
 func TestAccFolderIamBinding_multiple(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var folder resourcemanager.Folder
 	cloudID := acceptanceenv.CloudID()
 	folderID := acceptanceenv.FolderID()
@@ -69,7 +68,7 @@ func TestAccFolderIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Use an example folder
 			{
@@ -116,7 +115,7 @@ func TestAccFolderIamBinding_multiple(t *testing.T) {
 
 // Test that multiple IAM bindings can be applied to a folder all at once
 func TestAccFolderIamBinding_multipleAtOnce(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var folder resourcemanager.Folder
 	cloudID := acceptanceenv.CloudID()
 	folderID := acceptanceenv.FolderID()
@@ -125,7 +124,7 @@ func TestAccFolderIamBinding_multipleAtOnce(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Use an example folder
 			{
@@ -159,7 +158,7 @@ func TestAccFolderIamBinding_multipleAtOnce(t *testing.T) {
 
 // Test that an IAM binding can be updated once applied to a folder
 func TestAccFolderIamBinding_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var folder resourcemanager.Folder
 	cloudID := acceptanceenv.CloudID()
 	folderID := acceptanceenv.FolderID()
@@ -168,7 +167,7 @@ func TestAccFolderIamBinding_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Use an example folder
 			{
@@ -230,7 +229,7 @@ func TestAccFolderIamBinding_update(t *testing.T) {
 
 // Test that an IAM binding can be removed from a folder
 func TestAccFolderIamBinding_remove(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var folder resourcemanager.Folder
 	cloudID := acceptanceenv.CloudID()
 	folderID := acceptanceenv.FolderID()
@@ -239,7 +238,7 @@ func TestAccFolderIamBinding_remove(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Use an example folder
 			{
@@ -282,7 +281,7 @@ func TestAccFolderIamBinding_remove(t *testing.T) {
 
 func (suite testSuite) testAccCheckYandexResourceManagerFolderIamBindingExists(folder *resourcemanager.Folder, expected *access.AccessBinding) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -305,7 +304,7 @@ func (suite testSuite) testAccCheckYandexResourceManagerFolderIamBindingExists(f
 // Confirm that a folder has an IAM policy with at least 1 binding
 func (suite testSuite) testAccFolderExistingPolicy(folder *resourcemanager.Folder) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		c, configErr := suite.Config()
+		c, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -342,7 +341,7 @@ func (suite testSuite) testAccCheckYandexResourceManagerFolderExists(n string, f
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

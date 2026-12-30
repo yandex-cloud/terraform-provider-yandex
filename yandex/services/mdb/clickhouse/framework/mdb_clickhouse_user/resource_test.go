@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/resourceid"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/internal/chcommon/usersettings"
@@ -48,8 +49,8 @@ func TestAccMDBClickHouseUser_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseUserDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseUserDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBClickHouseUserConfig_basic_create(clusterName, description),
@@ -60,7 +61,7 @@ func TestAccMDBClickHouseUser_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(chUserResourceID1, "connection_manager.%", "1"),
 					resource.TestCheckResourceAttr(chUserResourceID1, "user_connection_manager.connection_folder_id", test.GetExampleFolderID()),
 					resource.TestCheckResourceAttr(chUserResourceID1, "user_connection_manager.secret_folder_id", test.GetExampleFolderID()),
-					testAccCheckMDBClickHouseClusterHasUsers(chClusterResourceID, []string{chUserResourceName1}),
+					testAccCheckMDBClickHouseClusterHasUsers(t, chClusterResourceID, []string{chUserResourceName1}),
 				),
 			},
 			mdbClickHouseUserImportStep(chUserResourceID1),
@@ -73,7 +74,7 @@ func TestAccMDBClickHouseUser_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(chUserResourceID1, "connection_manager.%", "1"),
 					resource.TestCheckResourceAttr(chUserResourceID1, "user_connection_manager.connection_folder_id", test.GetExampleFolderID()),
 					resource.TestCheckResourceAttr(chUserResourceID1, "user_connection_manager.secret_folder_id", test.GetExampleFolderID()),
-					testAccCheckMDBClickHouseUserHasDatabases(chUserResourceID1, []string{chDBResourceName1, chDBResourceName2}),
+					testAccCheckMDBClickHouseUserHasDatabases(t, chUserResourceID1, []string{chDBResourceName1, chDBResourceName2}),
 					resource.TestCheckResourceAttr(chUserResourceID1, "quota.0.interval_duration", "79800000"),
 					resource.TestCheckResourceAttr(chUserResourceID1, "quota.0.queries", "5000"),
 					resource.TestCheckResourceAttr(chUserResourceID1, "settings.readonly", "0"),
@@ -88,14 +89,14 @@ func TestAccMDBClickHouseUser_basic(t *testing.T) {
 			{
 				Config: testAccMDBClickHouseUserConfig_basic_delete(clusterName, description),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterHasUsers(chClusterResourceID, []string{}),
+					testAccCheckMDBClickHouseClusterHasUsers(t, chClusterResourceID, []string{}),
 				),
 			},
 			{
 				Config: testAccMDBClickHouseUserConfig_basic_several(clusterName, description, []string{chUserResourceName2, chUserResourceName3}),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckMDBClickHouseUserResourceIDField(makeCHUserResource(chUserResourceName2)),
-					testAccCheckMDBClickHouseClusterHasUsers(chClusterResourceID, []string{chUserResourceName2, chUserResourceName3}),
+					testAccCheckMDBClickHouseClusterHasUsers(t, chClusterResourceID, []string{chUserResourceName2, chUserResourceName3}),
 					resource.TestCheckResourceAttr(makeCHUserResource(chUserResourceName2), "permissions.#", "0"),
 				),
 			},
@@ -113,8 +114,8 @@ func TestAccMDBClickHouseUser_iamAuth(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseUserDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseUserDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBClickHouseUserConfig_iamAuth(clusterName, description, chUserName),
@@ -123,7 +124,7 @@ func TestAccMDBClickHouseUser_iamAuth(t *testing.T) {
 					resource.TestCheckResourceAttr(chUserResourceID, "name", chUserName),
 					resource.TestCheckResourceAttr(chUserResourceID, "auth_method", "iam"),
 					resource.TestCheckResourceAttr(chUserResourceID, "generate_password", "false"),
-					testAccCheckMDBClickHouseUserAuthMethod(chUserResourceID, clickhouse.AuthMethod_AUTH_METHOD_IAM),
+					testAccCheckMDBClickHouseUserAuthMethod(t, chUserResourceID, clickhouse.AuthMethod_AUTH_METHOD_IAM),
 				),
 			},
 			mdbClickHouseUserImportStep(chUserResourceID),
@@ -506,8 +507,8 @@ func TestAccMDBClickHouseUser_settings(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseUserDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseUserDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBClickHouseUserWithFullSettings(clusterName, description, chUserName, chDBResourceName1, settingsCreate),
@@ -1156,7 +1157,7 @@ func testAccCheckMDBClickHouseUserSettingsSet(chUserID string, settings usersett
 	)
 }
 
-func testAccCheckMDBClickHouseUserHasDatabases(r string, databases []string) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseUserHasDatabases(t *testing.T, r string, databases []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[r]
 		if !ok {
@@ -1176,7 +1177,7 @@ func testAccCheckMDBClickHouseUserHasDatabases(r string, databases []string) res
 			return err
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		resp, err := clickhousesdk.NewUserClient(config.SDKv2).Get(context.Background(), &clickhouse.GetUserRequest{
 			ClusterId: clusterId,
@@ -1204,7 +1205,7 @@ func testAccCheckMDBClickHouseUserHasDatabases(r string, databases []string) res
 	}
 }
 
-func testAccCheckMDBClickHouseUserAuthMethod(r string, authMethod clickhouse.AuthMethod) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseUserAuthMethod(t *testing.T, r string, authMethod clickhouse.AuthMethod) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[r]
 		if !ok {
@@ -1224,7 +1225,7 @@ func testAccCheckMDBClickHouseUserAuthMethod(r string, authMethod clickhouse.Aut
 			return err
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		resp, err := clickhousesdk.NewUserClient(config.SDKv2).Get(context.Background(), &clickhouse.GetUserRequest{
 			ClusterId: clusterId,
@@ -1242,10 +1243,10 @@ func testAccCheckMDBClickHouseUserAuthMethod(r string, authMethod clickhouse.Aut
 	}
 }
 
-func testAccCheckMDBClickHouseClusterHasUsers(r string, users []string) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseClusterHasUsers(t *testing.T, r string, users []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		rs, ok := s.RootModule().Resources[r]
 		if !ok {

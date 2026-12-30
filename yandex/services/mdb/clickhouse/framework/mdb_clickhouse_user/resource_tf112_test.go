@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -25,7 +26,7 @@ func TestAccMDBClickHouseUserPasswordWo_TF1_12(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_11_0),
 		},
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBClickHouseUserPasswordWoConfig(clusterName, "initialP@ssw0rd", 1),
@@ -70,7 +71,7 @@ func TestAccMDBClickHouseUserPasswordWo_TF1_12(t *testing.T) {
 				Config: testAccMDBClickHouseUserPasswordFieldsConfig(clusterName, `auth_method = "iam"`),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(clickHousePasswordWoUserResource, "auth_method", "iam"),
-					testAccCheckMDBClickHouseUserAuthMethod(clickHousePasswordWoUserResource, clickhouse.AuthMethod_AUTH_METHOD_IAM),
+					testAccCheckMDBClickHouseUserAuthMethod(t, clickHousePasswordWoUserResource, clickhouse.AuthMethod_AUTH_METHOD_IAM),
 				),
 			},
 			{

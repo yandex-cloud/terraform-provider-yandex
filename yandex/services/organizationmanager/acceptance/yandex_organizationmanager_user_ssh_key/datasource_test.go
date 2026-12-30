@@ -5,6 +5,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -41,7 +42,7 @@ func TestAccDataSourceOrganizationManagerUserSshKey_UpgradeFromSDKv2(t *testing.
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccDataOrganizationManagerUserSshKey(organizationID, subjectID, userSSHKeyData, userSSHKeyName, userSSHKeyExpiresAt),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -60,7 +61,7 @@ func TestAccDataSourceOrganizationManagerUserSshKey(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             nil,
 		Steps: []resource.TestStep{
 			{

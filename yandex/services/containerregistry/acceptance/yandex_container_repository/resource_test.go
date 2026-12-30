@@ -3,16 +3,18 @@ package yandex_container_repository_test
 import (
 	"context"
 	"fmt"
+	"github.com/yandex-cloud/go-sdk/v2"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
 	containerregistrysdk "github.com/yandex-cloud/go-sdk/v2/services/containerregistry/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -30,11 +32,12 @@ func TestAccContainerRepository_UpgradeFromSDKv2(t *testing.T) {
 	var registry containerregistry.Registry
 	var repository containerregistry.Repository
 
+	publishedSDK := test.PublishedProviderSDK(t)
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() { test.AccPreCheck(t) },
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			testAccCheckContainerRegistryDestroy,
-			testAccCheckContainerRepositoryDestroy,
+			func(s *terraform.State) error { return testAccCheckContainerRegistryDestroy(publishedSDK, s) },
+			func(s *terraform.State) error { return testAccCheckContainerRepositoryDestroy(publishedSDK, s) },
 		),
 		Steps: []resource.TestStep{
 			{
@@ -46,13 +49,13 @@ func TestAccContainerRepository_UpgradeFromSDKv2(t *testing.T) {
 				},
 				Config: testAccContainerRepository_basic(registryName, repositoryNameSuffix),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckContainerRegistryExists("yandex_container_registry.my-reg", &registry),
-					testAccCheckContainerRepositoryExists("yandex_container_repository.my-repo", &repository),
+					testAccCheckContainerRegistryExists(publishedSDK, "yandex_container_registry.my-reg", &registry),
+					testAccCheckContainerRepositoryExists(publishedSDK, "yandex_container_repository.my-repo", &repository),
 					testAccCheckContainerRepositoryName(&registry, &repository, repositoryNameSuffix),
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccContainerRepository_basic(registryName, repositoryNameSuffix),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -75,17 +78,17 @@ func TestAccContainerRepository_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			testAccCheckContainerRegistryDestroy,
-			testAccCheckContainerRepositoryDestroy,
+			func(s *terraform.State) error { return testAccCheckContainerRegistryDestroy(test.ProviderSDK(t), s) },
+			func(s *terraform.State) error { return testAccCheckContainerRepositoryDestroy(test.ProviderSDK(t), s) },
 		),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccContainerRepository_basic(registryName, repositoryNameSuffix),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckContainerRegistryExists("yandex_container_registry.my-reg", &registry),
-					testAccCheckContainerRepositoryExists("yandex_container_repository.my-repo", &repository),
+					testAccCheckContainerRegistryExists(test.ProviderSDK(t), "yandex_container_registry.my-reg", &registry),
+					testAccCheckContainerRepositoryExists(test.ProviderSDK(t), "yandex_container_repository.my-repo", &repository),
 					testAccCheckContainerRepositoryName(&registry, &repository, repositoryNameSuffix),
 				),
 			},
@@ -106,19 +109,19 @@ func TestAccContainerRepository_children(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			testAccCheckContainerRegistryDestroy,
-			testAccCheckContainerRepositoryDestroy,
+			func(s *terraform.State) error { return testAccCheckContainerRegistryDestroy(test.ProviderSDK(t), s) },
+			func(s *terraform.State) error { return testAccCheckContainerRepositoryDestroy(test.ProviderSDK(t), s) },
 		),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccContainerRepository_children(registryName, child1NameSuffix, child2NameSuffix),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckContainerRegistryExists("yandex_container_registry.my-reg", &registry),
-					testAccCheckContainerRepositoryExists("yandex_container_repository.child-1", &child1Repository),
+					testAccCheckContainerRegistryExists(test.ProviderSDK(t), "yandex_container_registry.my-reg", &registry),
+					testAccCheckContainerRepositoryExists(test.ProviderSDK(t), "yandex_container_repository.child-1", &child1Repository),
 					testAccCheckContainerRepositoryName(&registry, &child1Repository, child1NameSuffix),
-					testAccCheckContainerRepositoryExists("yandex_container_repository.child-2", &child2Repository),
+					testAccCheckContainerRepositoryExists(test.ProviderSDK(t), "yandex_container_repository.child-2", &child2Repository),
 					testAccCheckContainerRepositoryName(&registry, &child2Repository, child2NameSuffix),
 				),
 			},
@@ -126,15 +129,13 @@ func TestAccContainerRepository_children(t *testing.T) {
 	})
 }
 
-func testAccCheckContainerRepositoryDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
+func testAccCheckContainerRepositoryDestroy(client func() *sdk.SDK, s *terraform.State) error {
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_container_repository" {
 			continue
 		}
 
-		_, err := containerregistrysdk.NewRepositoryClient(config.SDKv2).Get(context.Background(), &containerregistry.GetRepositoryRequest{
+		_, err := containerregistrysdk.NewRepositoryClient(client()).Get(context.Background(), &containerregistry.GetRepositoryRequest{
 			RepositoryId: rs.Primary.ID,
 		})
 
@@ -151,15 +152,13 @@ func testAccCheckContainerRepositoryDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckContainerRegistryDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
+func testAccCheckContainerRegistryDestroy(client func() *sdk.SDK, s *terraform.State) error {
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_container_registry" {
 			continue
 		}
 
-		_, err := containerregistrysdk.NewRegistryClient(config.SDKv2).Get(context.Background(), &containerregistry.GetRegistryRequest{
+		_, err := containerregistrysdk.NewRegistryClient(client()).Get(context.Background(), &containerregistry.GetRegistryRequest{
 			RegistryId: rs.Primary.ID,
 		})
 
@@ -176,7 +175,7 @@ func testAccCheckContainerRegistryDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckContainerRepositoryExists(n string, repository *containerregistry.Repository) resource.TestCheckFunc {
+func testAccCheckContainerRepositoryExists(getSDK func() *sdk.SDK, n string, repository *containerregistry.Repository) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -187,9 +186,7 @@ func testAccCheckContainerRepositoryExists(n string, repository *containerregist
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
-		found, err := containerregistrysdk.NewRepositoryClient(config.SDKv2).Get(context.Background(), &containerregistry.GetRepositoryRequest{
+		found, err := containerregistrysdk.NewRepositoryClient(getSDK()).Get(context.Background(), &containerregistry.GetRepositoryRequest{
 			RepositoryId: rs.Primary.ID,
 		})
 		if err != nil {
@@ -205,7 +202,7 @@ func testAccCheckContainerRepositoryExists(n string, repository *containerregist
 	}
 }
 
-func testAccCheckContainerRegistryExists(n string, registry *containerregistry.Registry) resource.TestCheckFunc {
+func testAccCheckContainerRegistryExists(getSDK func() *sdk.SDK, n string, registry *containerregistry.Registry) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -216,9 +213,7 @@ func testAccCheckContainerRegistryExists(n string, registry *containerregistry.R
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
-		found, err := containerregistrysdk.NewRegistryClient(config.SDKv2).Get(context.Background(), &containerregistry.GetRegistryRequest{
+		found, err := containerregistrysdk.NewRegistryClient(getSDK()).Get(context.Background(), &containerregistry.GetRegistryRequest{
 			RegistryId: rs.Primary.ID,
 		})
 		if err != nil {

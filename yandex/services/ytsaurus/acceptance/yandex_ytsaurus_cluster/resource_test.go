@@ -6,6 +6,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -23,21 +24,21 @@ func TestAccYtsaurusCluster_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
-			ytsaurusClusterBaseTestStep(clusterName, clusterDesc, labelKey, labelValue, 1),
+			ytsaurusClusterBaseTestStep(t, clusterName, clusterDesc, labelKey, labelValue, 1),
 			ytsaurusClusterImportTestStep(),
-			ytsaurusClusterBaseTestStep(clusterName, clusterDescUpdated, labelKeyUpdated, labelValueUpdated, 2),
+			ytsaurusClusterBaseTestStep(t, clusterName, clusterDescUpdated, labelKeyUpdated, labelValueUpdated, 2),
 			ytsaurusClusterImportTestStep(),
 		},
 	})
 }
 
-func ytsaurusClusterBaseTestStep(clusterName, clusterDesc, labelKey, labelValue string, execNodeCount int64) resource.TestStep {
+func ytsaurusClusterBaseTestStep(t *testing.T, clusterName, clusterDesc, labelKey, labelValue string, execNodeCount int64) resource.TestStep {
 	return resource.TestStep{
 		Config: testYtsaurusClusterFullConfig(clusterName, clusterDesc, labelKey, labelValue, execNodeCount),
 		Check: resource.ComposeTestCheckFunc(
-			ytsaurusClusterExists(ytsaurusClusterResourceName),
+			ytsaurusClusterExists(t, ytsaurusClusterResourceName),
 			resource.TestCheckResourceAttr(ytsaurusClusterResourceName, "name", clusterName),
 			resource.TestCheckResourceAttr(ytsaurusClusterResourceName, "description", clusterDesc),
 			resource.TestCheckResourceAttr(ytsaurusClusterResourceName, fmt.Sprintf("labels.%s", labelKey), labelValue),

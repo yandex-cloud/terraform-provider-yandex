@@ -12,7 +12,7 @@ import (
 )
 
 func TestAccOrganizationManagerGroupMappingItem(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	federationInfo := newSamlFederationInfo()
 	groupInfo := newGroupInfo()
 	federationName := federationInfo.getResourceName(true)
@@ -22,7 +22,7 @@ func TestAccOrganizationManagerGroupMappingItem(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccOrganizationManagerSamlFederation(federationInfo) +
@@ -58,7 +58,7 @@ func testAccOrganizationManagerGroupMappingItem(federationName, groupName, exter
 
 func (suite testSuite) testAccCheckOrganizationManagerGroupMappingItemExists(federationName, groupName, externalGroupID string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -84,7 +84,7 @@ func (suite testSuite) testAccCheckOrganizationManagerGroupMappingItemExists(fed
 
 func (suite testSuite) testAccOrganizationManagerGroupMappingItemCheckDestroy(federationName, groupName, externalGroupID string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

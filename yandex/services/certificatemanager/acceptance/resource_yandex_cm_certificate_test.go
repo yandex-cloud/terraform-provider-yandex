@@ -56,7 +56,7 @@ var CMCertificateTestSelfSignedCertificate = "-----BEGIN CERTIFICATE-----\nMIICq
 var CMCertificateTestPrivateKey = "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEAttxBJRSK6sP5gJgSPMKFPWHSZ7HGsx9Rlm2KOfUXlOuZCrGh\n0+KpvieuR2XVI85sf6RMWKqMBQmc97Phg2tsYhjeO7Eykz8/q1GJC3S6WaCUiI/Q\nMGzHxegSbRS2dwNoTyxmtVeuALtfe+JpWgmmpBSasXX9Y+DjEG8sZajPcbPLBghS\nufaCU9aYSC8ahLk5LztQ03gcR667Jdz8kzHJ6fmmrVI8WgIVF1EWH4tz9htpf9ky\nVATZL3NU+1xwRhIDZYKGSaz+l9x9yBZfP+pdB5xF4mXWk2q4GrJ5E4WVB35VJqLY\n3S5fu5mfDP5LXpyAWJEDqt5PxMEzh73YJZkASQIDAQABAoIBADcWLS3dfWfx99Ts\nevoA46C1OmxwmtpVQf/eKfkBw8PiIa2eC5FIRDh7vb3WiJoL0pW1Siaf4iSWW8on\nT3WGxBTdRv2WiRTgxe53VqCz3nunq3dkU6Ry8M/G9N4Vkk5SIXdQefSBYHLp/37T\nm0c7hw8BAgUZ9WbEVcMaqrZJX4zxyWxDIUoO7KUDU/VW0thi1iw3+bILc4wn/zgI\nxiZFZl/bvPdri0U0dkoUWk6ZyiC7czmrqb82t4vrjN3NR6obZbfeCtXlAp51stYV\neH7ciXk3HChEOAQ5BT3DyQjhqgB/HrDuEbiIeeLOGMATyOqMXy3T5kxbxQ9QtXyF\nc3NljQECgYEA4XTSUaQadRPTs1upnOvm0FPv8gkkCYhV5DxOqotM9AO3PRAFg1NG\nLrnOXB409W6gxSkR2ore0oYP28bdaDnM/O1Msjqz86tcOLjULpXFRZG1SuNkOC90\nBDyL5J9cwaTdZqXSHQooljzxsRCIy6c1F3X9swSljthxYjXcmhRzHWkCgYEAz6Ij\nYIRsVc/jqHOwNpbKT6lo727IO8dnu7iOH6EFxn3jvtrfHrNp+Ghk7+8bBRcNDHJI\nRw914/sNFGKQkbj1UlwaC3Pk33dyftDVUJjcJmoOYZVI2olzH9FTjP1CbGBYTZza\nMN2+UpZR/h1IlSVbbp0cu9CpGpyzIa8ZAyK7D+ECgYEA1JjbZp7vT+11WJEb/Nw6\nV8J+5eYWtGJ6U/FGYO1gkE0cshj0ieSxrogJfrYBTFqYgbJ7onAHM8+1DpKU3555\nnRuLkhlm7WRuXxJzCsayMir3IHoSXCTrKr+JTvmzduqm2A+PdVDJ+vnXExe7VwcC\nOnBJ3lCIaY3SRUDzF9wmvNkCgYAWg1wWoQUmIM5se27F3H+/N307SOXJJYvn3ND8\nOPdpWEkTbqP2rjl1R8x5/5EMcj1l9hZELjb4K0Z1yWInish+z6G7UCum10rA2V/n\nx0tHlwRMLGWj3HdxIb9PcD59hczNTY6S8dgrGEV3qjEuishpK/vrmWpcilUZ9+Rc\nZK2nwQKBgCOAK4aJLPbdzJAm932i55UizfZBtbMRC8d99PucnT4APzY0lQEoFn+U\nGpuQWg04DIe/gpvKXFqLPwZ0RYJiypKDVllQts9SwuvBjsf80ZzfaT4Nrghn7Nq/\nbmaNnUm58lOvMyaSIsfw0B8uKOh+YU+kJcsdO9z7dY18BWHEAlMH\n-----END RSA PRIVATE KEY-----\n"
 
 func TestAccCMCertificate_managed(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	certName := "crt" + acctest.RandString(10)
 	certDesc := "Terraform Test"
 	folderID := acceptance.FolderID()
@@ -64,7 +64,7 @@ func TestAccCMCertificate_managed(t *testing.T) {
 	resourceID := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(t),
 		CheckDestroy:      suite.testAccCheckYandexCMCertificateAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -152,7 +152,7 @@ func TestAccCMCertificate_managed(t *testing.T) {
 }
 
 func TestAccCMCertificate_selfManaged(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	certName := "crt" + acctest.RandString(10) + "-self-managed"
 	certDesc := "Terraform Test Self Managed Certificate"
 	folderID := acceptance.FolderID()
@@ -160,7 +160,7 @@ func TestAccCMCertificate_selfManaged(t *testing.T) {
 	resourceID := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(t),
 		CheckDestroy:      suite.testAccCheckYandexCMCertificateAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -321,7 +321,7 @@ func (suite testSuite) testAccCheckYandexCMCertificateAllDestroyed(s *terraform.
 }
 
 func (suite testSuite) testAccCheckYandexCMCertificateDestroyed(id string) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

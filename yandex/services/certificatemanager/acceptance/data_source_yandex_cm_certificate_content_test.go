@@ -10,13 +10,13 @@ import (
 )
 
 func TestAccDataSourceCMCertificateContent_selfManaged(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	certName := "crt" + acctest.RandString(10) + "-self-managed"
 	certDesc := "Terraform Test Self Managed Certificate"
 	dataName := "data.yandex_cm_certificate_content.self_managed_certificate"
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(t),
 		CheckDestroy:      suite.testAccCheckYandexCMCertificateAllDestroyed,
 		Steps: []resource.TestStep{
 			{

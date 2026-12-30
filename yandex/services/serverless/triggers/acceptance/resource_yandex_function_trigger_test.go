@@ -8,6 +8,7 @@ import (
 	"testing"
 	"text/template"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	functionfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/functions/testfixtures"
 
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
@@ -23,14 +24,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/triggers/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
 const triggerResource = "yandex_function_trigger.test-trigger"
 
 func TestAccYandexFunctionTrigger_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var trigger triggers.Trigger
@@ -41,7 +41,7 @@ func TestAccYandexFunctionTrigger_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionTriggerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -64,7 +64,7 @@ func TestAccYandexFunctionTrigger_basic(t *testing.T) {
 }
 
 func TestAccYandexFunctionTrigger_invokeContainerBasic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var trigger triggers.Trigger
@@ -75,7 +75,7 @@ func TestAccYandexFunctionTrigger_invokeContainerBasic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionTriggerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -97,7 +97,7 @@ func TestAccYandexFunctionTrigger_invokeContainerBasic(t *testing.T) {
 }
 
 func TestAccYandexFunctionTrigger_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var trigger triggers.Trigger
@@ -116,7 +116,7 @@ func TestAccYandexFunctionTrigger_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionTriggerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -157,7 +157,7 @@ func TestAccYandexFunctionTrigger_update(t *testing.T) {
 }
 
 func TestAccYandexFunctionTrigger_message(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Skip("TODO: Use the test in manual mode or when YMQ will be implemented for provider")
 
 	t.Parallel()
@@ -170,7 +170,7 @@ func TestAccYandexFunctionTrigger_message(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionTriggerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -193,7 +193,7 @@ func TestAccYandexFunctionTrigger_message(t *testing.T) {
 }
 
 func TestAccYandexFunctionTrigger_object(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var trigger triggers.Trigger
@@ -202,7 +202,7 @@ func TestAccYandexFunctionTrigger_object(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionTriggerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -228,7 +228,7 @@ func TestAccYandexFunctionTrigger_object(t *testing.T) {
 }
 
 func TestAccYandexFunctionTrigger_logging(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	trigger := &triggers.Trigger{}
@@ -236,7 +236,7 @@ func TestAccYandexFunctionTrigger_logging(t *testing.T) {
 	logSrcFn := &functions.Function{}
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionTriggerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -245,7 +245,7 @@ func TestAccYandexFunctionTrigger_logging(t *testing.T) {
 					suite.testYandexFunctionTriggerExists(triggerResource, trigger),
 					resource.TestCheckResourceAttr(triggerResource, "name", triggerName),
 					resource.TestCheckResourceAttrSet(triggerResource, "function.0.id"),
-					functionfixtures.CheckExists(suite.Config, "yandex_function.logging-src-fn", logSrcFn),
+					functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), "yandex_function.logging-src-fn", logSrcFn),
 					resource.TestCheckResourceAttr(triggerResource, "logging.0.batch_cutoff", "5"),
 					resource.TestCheckResourceAttr(triggerResource, "logging.0.batch_size", "100"),
 					resource.TestCheckResourceAttr(triggerResource, "logging.0.stream_names.0", "stream"),
@@ -258,14 +258,14 @@ func TestAccYandexFunctionTrigger_logging(t *testing.T) {
 }
 
 func TestAccYandexFunctionTrigger_CR(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	trigger := &triggers.Trigger{}
 	triggerName := acctest.RandomWithPrefix("tf-trigger")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionTriggerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -286,7 +286,7 @@ func TestAccYandexFunctionTrigger_CR(t *testing.T) {
 }
 
 func TestAccYandexFunctionTrigger_YDS(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Skip("TODO: enable this test when database creation will be fixed in provider")
 	t.Parallel()
 
@@ -294,7 +294,7 @@ func TestAccYandexFunctionTrigger_YDS(t *testing.T) {
 	triggerName := acctest.RandomWithPrefix("tf-trigger")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionTriggerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -315,14 +315,14 @@ func TestAccYandexFunctionTrigger_YDS(t *testing.T) {
 }
 
 func TestAccYandexFunctionTrigger_Mail(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	trigger := &triggers.Trigger{}
 	triggerName := acctest.RandomWithPrefix("tf-trigger")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionTriggerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -342,7 +342,7 @@ func TestAccYandexFunctionTrigger_Mail(t *testing.T) {
 }
 
 func (suite testSuite) testYandexFunctionTriggerDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -380,7 +380,7 @@ func (suite testSuite) testYandexFunctionTriggerExists(name string, trigger *tri
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

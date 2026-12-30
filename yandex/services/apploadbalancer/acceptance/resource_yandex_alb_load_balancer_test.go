@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	terraform2 "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
@@ -18,7 +19,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	albsdk "github.com/yandex-cloud/go-sdk/v2/services/apploadbalancer/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	svc_alb "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/apploadbalancer/pluginsdk"
 	"google.golang.org/grpc/codes"
@@ -38,7 +38,7 @@ func albLoadBalancerImportStep() resource.TestStep {
 }
 
 func TestAccALBLoadBalancer_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var balancer apploadbalancer.LoadBalancer
@@ -48,7 +48,7 @@ func TestAccALBLoadBalancer_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -69,7 +69,7 @@ func TestAccALBLoadBalancer_basic(t *testing.T) {
 }
 
 func TestAccALBLoadBalancer_streamListener(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	albResource := albLoadBalancerInfo()
@@ -83,7 +83,7 @@ func TestAccALBLoadBalancer_streamListener(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -113,7 +113,7 @@ func TestAccALBLoadBalancer_streamListener(t *testing.T) {
 }
 
 func TestAccALBLoadBalancer_httpListenerWithHTTP2Options(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	albResource := albLoadBalancerInfo()
@@ -126,7 +126,7 @@ func TestAccALBLoadBalancer_httpListenerWithHTTP2Options(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -153,7 +153,7 @@ func TestAccALBLoadBalancer_httpListenerWithHTTP2Options(t *testing.T) {
 }
 
 func TestAccALBLoadBalancer_httpListenerWithAllowHTTP10(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	albResource := albLoadBalancerInfo()
@@ -166,7 +166,7 @@ func TestAccALBLoadBalancer_httpListenerWithAllowHTTP10(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -193,7 +193,7 @@ func TestAccALBLoadBalancer_httpListenerWithAllowHTTP10(t *testing.T) {
 }
 
 func TestAccALBLoadBalancer_httpListenerWithRewriteRequestID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	albResource := albLoadBalancerInfo()
@@ -207,7 +207,7 @@ func TestAccALBLoadBalancer_httpListenerWithRewriteRequestID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -237,7 +237,7 @@ func TestAccALBLoadBalancer_httpListenerWithRewriteRequestID(t *testing.T) {
 }
 
 func TestAccALBLoadBalancer_httpListenerWithRedirects(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	albResource := albLoadBalancerInfo()
@@ -249,7 +249,7 @@ func TestAccALBLoadBalancer_httpListenerWithRedirects(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -276,7 +276,7 @@ func TestAccALBLoadBalancer_httpListenerWithRedirects(t *testing.T) {
 }
 
 func TestAccALBLoadBalancer_tlsListenerWithStreamHandler(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	albResource := albLoadBalancerInfo()
@@ -288,7 +288,7 @@ func TestAccALBLoadBalancer_tlsListenerWithStreamHandler(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -324,7 +324,7 @@ func TestAccALBLoadBalancer_tlsListenerWithStreamHandler(t *testing.T) {
 }
 
 func TestAccALBLoadBalancer_tlsListenerWithHTTP2Options(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	albResource := albLoadBalancerInfo()
@@ -337,7 +337,7 @@ func TestAccALBLoadBalancer_tlsListenerWithHTTP2Options(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -370,7 +370,7 @@ func TestAccALBLoadBalancer_tlsListenerWithHTTP2Options(t *testing.T) {
 }
 
 func TestAccALBLoadBalancer_tlsListenerWithAllowHTTP10(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	albResource := albLoadBalancerInfo()
@@ -383,7 +383,7 @@ func TestAccALBLoadBalancer_tlsListenerWithAllowHTTP10(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -410,7 +410,7 @@ func TestAccALBLoadBalancer_tlsListenerWithAllowHTTP10(t *testing.T) {
 }
 
 func TestAccALBLoadBalancer_tlsListenerWithRewriteRequestID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	albResource := albLoadBalancerInfo()
@@ -424,7 +424,7 @@ func TestAccALBLoadBalancer_tlsListenerWithRewriteRequestID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -454,12 +454,12 @@ func TestAccALBLoadBalancer_tlsListenerWithRewriteRequestID(t *testing.T) {
 }
 
 func TestAccALBLoadBalancer_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var alb apploadbalancer.LoadBalancer
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -492,7 +492,7 @@ func TestAccALBLoadBalancer_update(t *testing.T) {
 }
 
 func TestAccALBLoadBalancer_logOptions(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	albResource := albLoadBalancerInfo()
 	albResource.IsLogOptions = true
@@ -503,7 +503,7 @@ func TestAccALBLoadBalancer_logOptions(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -533,7 +533,7 @@ func TestAccALBLoadBalancer_logOptions(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckALBLoadBalancerDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -567,7 +567,7 @@ func (suite testSuite) testAccCheckALBLoadBalancerExists(balancerName string, ba
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1626,7 +1626,7 @@ func terraformResourceData(t *testing.T, oldState map[string]string, newState ma
 }
 
 func TestAccALBLoadBalancer_tlsListenerWithClientCertificatesVerification(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	albResource := albLoadBalancerInfo()
@@ -1639,7 +1639,7 @@ func TestAccALBLoadBalancer_tlsListenerWithClientCertificatesVerification(t *tes
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{

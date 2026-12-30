@@ -15,7 +15,6 @@ import (
 )
 
 func TestAccDNSRecordSet_basic(t *testing.T) {
-	suite := acceptance.New(t)
 	t.Parallel()
 
 	var rs dns.RecordSet
@@ -24,13 +23,13 @@ func TestAccDNSRecordSet_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: testfixtures.CheckAddressDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: testfixtures.CheckAddressDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDNSRecordSetBasic(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "type", "A"),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "name", "srv."+fqdn),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "ttl", "200"),
@@ -49,7 +48,6 @@ func TestAccDNSRecordSet_basic(t *testing.T) {
 }
 
 func TestAccDNSRecordSet_short(t *testing.T) {
-	suite := acceptance.New(t)
 	t.Parallel()
 
 	var rs dns.RecordSet
@@ -58,13 +56,13 @@ func TestAccDNSRecordSet_short(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: testfixtures.CheckAddressDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: testfixtures.CheckAddressDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDNSRecordSetBasicShort(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "type", "A"),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "name", "srv"),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "ttl", "200"),
@@ -81,7 +79,6 @@ func TestAccDNSRecordSet_short(t *testing.T) {
 }
 
 func TestAccDNSRecordSet_zoneChange(t *testing.T) {
-	suite := acceptance.New(t)
 	t.Parallel()
 
 	var rs dns.RecordSet
@@ -90,13 +87,13 @@ func TestAccDNSRecordSet_zoneChange(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: testfixtures.CheckAddressDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: testfixtures.CheckAddressDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDNSRecordSetBasic(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "type", "A"),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "name", "srv."+fqdn),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "ttl", "200"),
@@ -105,7 +102,7 @@ func TestAccDNSRecordSet_zoneChange(t *testing.T) {
 			}, {
 				Config: testAccDNSRecordSetBasic2(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "type", "A"),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "name", "srv2."+fqdn),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "ttl", "200"),
@@ -122,7 +119,6 @@ func TestAccDNSRecordSet_zoneChange(t *testing.T) {
 }
 
 func TestAccDNSRecordSet_update(t *testing.T) {
-	suite := acceptance.New(t)
 	t.Parallel()
 
 	var rs dns.RecordSet
@@ -131,13 +127,13 @@ func TestAccDNSRecordSet_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: testfixtures.CheckAddressDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: testfixtures.CheckAddressDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDNSRecordSetBasic(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "type", "A"),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "name", "srv."+fqdn),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "ttl", "200"),
@@ -148,7 +144,7 @@ func TestAccDNSRecordSet_update(t *testing.T) {
 			{
 				Config: testAccDNSRecordSetBasic4(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "type", "A"),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "name", "srv."+fqdn),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "description", "rs1 description 2"),
@@ -161,7 +157,7 @@ func TestAccDNSRecordSet_update(t *testing.T) {
 			{
 				Config: testAccDNSRecordSetBasic3(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "type", "CNAME"),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "name", "srv2."+fqdn),
 					resource.TestCheckResourceAttr("yandex_dns_recordset.rs1", "description", ""),
@@ -179,7 +175,7 @@ func TestAccDNSRecordSet_update(t *testing.T) {
 	})
 }
 
-func testAccCheckDNSRecordSetExists(suite *acceptance.Session, name string, rst *dns.RecordSet) resource.TestCheckFunc {
+func testAccCheckDNSRecordSetExists(t *testing.T, name string, rst *dns.RecordSet) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -190,7 +186,7 @@ func testAccCheckDNSRecordSetExists(suite *acceptance.Session, name string, rst 
 		dnsName := rs.Primary.Attributes["name"]
 		dnsType := rs.Primary.Attributes["type"]
 
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(t)
 		if configErr != nil {
 			return configErr
 		}

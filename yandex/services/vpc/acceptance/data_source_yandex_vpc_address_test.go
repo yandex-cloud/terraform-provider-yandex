@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/testfixtures"
 )
 
@@ -77,7 +77,7 @@ data "yandex_vpc_address" "addr1" {
 `
 
 func TestAccDataSourceVPCAddress_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	addressName := acctest.RandomWithPrefix("tf-address")
@@ -87,8 +87,8 @@ func TestAccDataSourceVPCAddress_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: testfixtures.CheckAddressDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: testfixtures.CheckAddressDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceVPCAddressConfig(addressName, true),
@@ -116,7 +116,7 @@ func TestAccDataSourceVPCAddress_basic(t *testing.T) {
 }
 
 func TestAccDataSourceVPCAddress_internal(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	addressName := acctest.RandomWithPrefix("tf-address")
@@ -126,8 +126,8 @@ func TestAccDataSourceVPCAddress_internal(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: testfixtures.CheckAddressDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: testfixtures.CheckAddressDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceVPCAddressInternalConfig(addressName, true),

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -12,7 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/testfixtures"
 )
 
@@ -191,7 +191,7 @@ resource "yandex_vpc_address" "addr1" {
 }
 
 func TestAccVPCAddress_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var address vpc.Address
@@ -201,8 +201,8 @@ func TestAccVPCAddress_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: testfixtures.CheckAddressDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: testfixtures.CheckAddressDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCAddressBasic(addressName, dnsZone),
@@ -275,7 +275,7 @@ func TestAccVPCAddress_basic(t *testing.T) {
 }
 
 func TestAccVPCAddress_internal(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var address vpc.Address
@@ -284,8 +284,8 @@ func TestAccVPCAddress_internal(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: testfixtures.CheckAddressDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: testfixtures.CheckAddressDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCAddressInternal(addressName),
@@ -369,7 +369,7 @@ func (suite testSuite) testAccCheckVPCAddressExists(name string, address *vpc.Ad
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -447,7 +447,7 @@ resource "yandex_vpc_address" "addr1" {
 }
 
 func TestAccVPCAddress_internalWithAddress(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var address vpc.Address
@@ -455,8 +455,8 @@ func TestAccVPCAddress_internalWithAddress(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: testfixtures.CheckAddressDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: testfixtures.CheckAddressDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCAddressInternalWithAddress(addressName),

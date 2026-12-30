@@ -8,13 +8,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/lockbox/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccLockboxSecretIamMember_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var secret lockbox.Secret
 	secretName := acctest.RandomWithPrefix("tf-lockbox-secret")
 
@@ -23,7 +23,7 @@ func TestAccLockboxSecretIamMember_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccLockboxSecretIamMemberBasic(secretName, "", ""),

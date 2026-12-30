@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload/oidc"
 	oidcsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1/workload/oidc"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -25,7 +26,7 @@ func TestAccIAMWorkloadIdentityOidcFederation_UpgradeFromSDKv2(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckWorkloadIdentityOidcFederationDestroy,
+		CheckDestroy: func(s *terraform.State) error { return testAccCheckWorkloadIdentityOidcFederationDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -53,7 +54,7 @@ func TestAccIAMWorkloadIdentityOidcFederation_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccWorkloadIdentityOidcFederationConfig_basic(federationName, folderID),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -71,13 +72,13 @@ func TestAccIAMWorkloadIdentityOidcFederation(t *testing.T) {
 	resourceName := "yandex_iam_workload_identity_oidc_federation.acceptance"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckWorkloadIdentityOidcFederationDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckWorkloadIdentityOidcFederationDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccWorkloadIdentityOidcFederationConfig_basic(federationName, folderID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckWorkloadIdentityOidcFederationExists(resourceName),
+					testAccCheckWorkloadIdentityOidcFederationExists(t, resourceName),
 					resource.TestCheckResourceAttrSet(resourceName, "federation_id"),
 					resource.TestCheckResourceAttr(resourceName, "name", federationName),
 					resource.TestCheckResourceAttr(resourceName, "folder_id", folderID),
@@ -97,7 +98,7 @@ func TestAccIAMWorkloadIdentityOidcFederation(t *testing.T) {
 			{
 				Config: testAccWorkloadIdentityOidcFederationConfig_update("new-federation-name", folderID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckWorkloadIdentityOidcFederationExists(resourceName),
+					testAccCheckWorkloadIdentityOidcFederationExists(t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "name", "new-federation-name"),
 					resource.TestCheckResourceAttr(resourceName, "folder_id", folderID),
 					resource.TestCheckResourceAttr(resourceName, "description", "updated federation description"),
@@ -116,7 +117,7 @@ func TestAccIAMWorkloadIdentityOidcFederation(t *testing.T) {
 	})
 }
 
-func testAccCheckWorkloadIdentityOidcFederationExists(r string) resource.TestCheckFunc {
+func testAccCheckWorkloadIdentityOidcFederationExists(t *testing.T, r string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 
 		rs, ok := s.RootModule().Resources[r]
@@ -127,7 +128,7 @@ func testAccCheckWorkloadIdentityOidcFederationExists(r string) resource.TestChe
 		if rs.Primary.ID == "" {
 			return fmt.Errorf("no ID is set")
 		}
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		_, err := oidcsdk.NewFederationClient(config.SDKv2).Get(context.Background(), &oidc.GetFederationRequest{
 			FederationId: rs.Primary.ID,
@@ -137,8 +138,8 @@ func testAccCheckWorkloadIdentityOidcFederationExists(r string) resource.TestChe
 	}
 }
 
-func testAccCheckWorkloadIdentityOidcFederationDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckWorkloadIdentityOidcFederationDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_iam_workload_identity_oidc_federation" {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -13,18 +14,17 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceComputeFilesystem_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	fsName := acctest.RandomWithPrefix("tf-test")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeFilesystemDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -59,14 +59,14 @@ func TestAccDataSourceComputeFilesystem_byID(t *testing.T) {
 }
 
 func TestAccDataSourceComputeFilesystem_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	fsName := acctest.RandomWithPrefix("tf-test")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeFilesystemDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -101,7 +101,7 @@ func TestAccDataSourceComputeFilesystem_byName(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckComputeFilesystemDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -133,7 +133,7 @@ func (suite testSuite) testAccCheckComputeFilesystemExists(n string, fs *compute
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -12,18 +13,17 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 //revive:disable:var-naming
 func TestAccDataSourceYandexResourceManagerFolder_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	folderID := acceptanceenv.FolderID()
 	folderName := acceptanceenv.FolderName()
 
 	CustomProvidersTest(t, suite.defaultAndEmptyFolderProviders(t), resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCheckYandexResourceManagerFolder_byID(folderID),
@@ -38,13 +38,13 @@ func TestAccDataSourceYandexResourceManagerFolder_byID(t *testing.T) {
 }
 
 func TestAccDataSourceYandexResourceManagerFolder_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	folderID := acceptanceenv.FolderID()
 	folderName := acceptanceenv.FolderName()
 
 	CustomProvidersTest(t, suite.defaultAndEmptyFolderProviders(t), resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCheckYandexResourceManagerFolder_byName(folderName),
@@ -59,14 +59,14 @@ func TestAccDataSourceYandexResourceManagerFolder_byName(t *testing.T) {
 }
 
 func TestAccDataSourceYandexResourceManagerFolder_byNameAndCloudID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	folderName := acceptanceenv.FolderName()
 	cloudID := acceptanceenv.CloudID()
 	folderID := acceptanceenv.FolderID()
 
 	CustomProvidersTest(t, suite.defaultAndEmptyFolderProviders(t), resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCheckYandexResourceManagerFolder_byNameAndCloudID(folderName, cloudID),
@@ -82,13 +82,13 @@ func TestAccDataSourceYandexResourceManagerFolder_byNameAndCloudID(t *testing.T)
 }
 
 func TestAccDataSourceYandexResourceManagerFolder_wrongCloudID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	folderName := acceptanceenv.FolderName()
 	wrongCloudID := acctest.RandString(12)
 
 	CustomProvidersTest(t, suite.defaultAndEmptyFolderProviders(t), resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccCheckYandexResourceManagerFolder_wrongCloudID(folderName, wrongCloudID),
@@ -99,12 +99,12 @@ func TestAccDataSourceYandexResourceManagerFolder_wrongCloudID(t *testing.T) {
 }
 
 func TestAccDataSourceYandexResourceManagerFolder_byIDNotFound(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	name := "terraform-test-" + acctest.RandString(12)
 
 	CustomProvidersTest(t, suite.defaultAndEmptyFolderProviders(t), resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccCheckYandexResourceManagerFolder_byIDNotFound(name),

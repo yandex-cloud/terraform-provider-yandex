@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	vpcfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -14,11 +15,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceVPCSubnet_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	subnetName1 := acctest.RandomWithPrefix("tf-subnet-1")
@@ -31,16 +31,16 @@ func TestAccDataSourceVPCSubnet_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 			suite.testAccCheckVPCSubnetDestroy,
 		),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceVPCSubnetConfig_basic(subnetName1, subnetDesc1, subnetName2, subnetDesc2),
 				Check: resource.ComposeTestCheckFunc(
-					vpcfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.foo", &network),
+					vpcfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.foo", &network),
 
 					suite.testAccDataSourceVPCSubnetExists("data.yandex_vpc_subnet.bar1"),
 					suite.testAccDataSourceVPCSubnetExists("data.yandex_vpc_subnet.bar2"),
@@ -71,7 +71,7 @@ func TestAccDataSourceVPCSubnet_basic(t *testing.T) {
 }
 
 func TestAccDataSourceVPCSubnet_withRouteTable(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	subnetName := acctest.RandomWithPrefix("tf-subnet")
@@ -82,9 +82,9 @@ func TestAccDataSourceVPCSubnet_withRouteTable(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 			suite.testAccCheckVPCRouteTableDestroy,
 			suite.testAccCheckVPCSubnetDestroy,
 		),
@@ -113,7 +113,7 @@ func TestAccDataSourceVPCSubnet_withRouteTable(t *testing.T) {
 }
 
 func TestAccDataSourceVPCSubnet_withDhcpOptions(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	subnetName := acctest.RandomWithPrefix("tf-subnet")
@@ -123,9 +123,9 @@ func TestAccDataSourceVPCSubnet_withDhcpOptions(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 			suite.testAccCheckVPCRouteTableDestroy,
 			suite.testAccCheckVPCSubnetDestroy,
 		),
@@ -157,7 +157,7 @@ func (suite testSuite) testAccDataSourceVPCSubnetExists(n string) resource.TestC
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

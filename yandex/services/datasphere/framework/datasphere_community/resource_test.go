@@ -6,6 +6,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	fixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/datasphere/testfixtures"
 )
@@ -21,10 +22,10 @@ func TestAccDatasphereCommunityResource_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckCommunityDestroy(communityClient),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckCommunityDestroy(func() fixtures.CommunityClient { return communityClient(t) }),
 		Steps: []resource.TestStep{
-			basicCommunityTestStep(communityName, communityDesc, labelKey, labelValue),
+			basicCommunityTestStep(t, communityName, communityDesc, labelKey, labelValue),
 			communityImportTestStep(),
 		},
 	})
@@ -37,13 +38,13 @@ func TestAccDatasphereCommunityResource_minimalDataCreation(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckCommunityDestroy(communityClient),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckCommunityDestroy(func() fixtures.CommunityClient { return communityClient(t) }),
 		Steps: []resource.TestStep{
 			{
 				Config: testCommunityConfigMinimalData(communityName),
 				Check: resource.ComposeTestCheckFunc(
-					fixtures.CommunityExists(communityClient, fixtures.CommunityResourceName),
+					fixtures.CommunityExists(func() fixtures.CommunityClient { return communityClient(t) }, fixtures.CommunityResourceName),
 					resource.TestCheckResourceAttr(fixtures.CommunityResourceName, "name", communityName),
 					resource.TestCheckResourceAttr(fixtures.CommunityResourceName, "description", ""),
 					resource.TestCheckResourceAttrSet(fixtures.CommunityResourceName, "created_at"),
@@ -72,12 +73,12 @@ func TestAccDatasphereCommunityResource_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckCommunityDestroy(communityClient),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckCommunityDestroy(func() fixtures.CommunityClient { return communityClient(t) }),
 		Steps: []resource.TestStep{
-			basicCommunityTestStep(communityName, communityDesc, labelKey, labelValue),
+			basicCommunityTestStep(t, communityName, communityDesc, labelKey, labelValue),
 			communityImportTestStep(),
-			basicCommunityTestStep(communityNameUpdated, communityDescUpdated, labelKeyUpdated, labelValueUpdated),
+			basicCommunityTestStep(t, communityNameUpdated, communityDescUpdated, labelKeyUpdated, labelValueUpdated),
 			communityImportTestStep(),
 		},
 	})
@@ -94,11 +95,11 @@ func communityImportTestStep() resource.TestStep {
 	}
 }
 
-func basicCommunityTestStep(communityName, communityDesc, labelKey, labelValue string) resource.TestStep {
+func basicCommunityTestStep(t *testing.T, communityName, communityDesc, labelKey, labelValue string) resource.TestStep {
 	return resource.TestStep{
 		Config: testCommunityBasic(communityName, communityDesc, labelKey, labelValue),
 		Check: resource.ComposeTestCheckFunc(
-			fixtures.CommunityExists(communityClient, fixtures.CommunityResourceName),
+			fixtures.CommunityExists(func() fixtures.CommunityClient { return communityClient(t) }, fixtures.CommunityResourceName),
 			resource.TestCheckResourceAttr(fixtures.CommunityResourceName, "name", communityName),
 			resource.TestCheckResourceAttr(fixtures.CommunityResourceName, "description", communityDesc),
 			resource.TestCheckResourceAttr(fixtures.CommunityResourceName, fmt.Sprintf("labels.%s", labelKey), labelValue),

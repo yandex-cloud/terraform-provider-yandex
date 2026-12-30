@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	iamv1sdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -48,7 +49,7 @@ func TestAccServiceAccount_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccServiceAccountBasic(accountName, accountDesc),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -71,7 +72,7 @@ func TestAccServiceAccount_basic(t *testing.T) {
 	uniqueID := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// The first step creates a basic service account
 			{
@@ -205,7 +206,7 @@ func testAccCheckYandexIAMServiceAccountExists(r string) resource.TestCheckFunc 
 	}
 }
 
-func testAccCheckYandexIAMServiceAccountExistsWithID(n string, sa *iam.ServiceAccount) resource.TestCheckFunc {
+func testAccCheckYandexIAMServiceAccountExistsWithID(t *testing.T, n string, sa *iam.ServiceAccount) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -216,7 +217,7 @@ func testAccCheckYandexIAMServiceAccountExistsWithID(n string, sa *iam.ServiceAc
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := iamv1sdk.NewServiceAccountClient(config.SDKv2).Get(context.Background(), &iam.GetServiceAccountRequest{
 			ServiceAccountId: rs.Primary.ID,
@@ -250,8 +251,8 @@ func testAccCheckYandexIAMServiceAccountNameModified(r, n string) resource.TestC
 	}
 }
 
-func testAccCheckIAMServiceAccountDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckIAMServiceAccountDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_iam_service_account" {

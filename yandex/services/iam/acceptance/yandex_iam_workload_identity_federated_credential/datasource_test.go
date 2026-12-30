@@ -1,5 +1,7 @@
 package yandex_iam_workload_identity_federated_credential_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"testing"
@@ -7,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -17,8 +20,10 @@ func TestAccDataSourceIAMWorkloadIdentityFederatedCredential_UpgradeFromSDKv2(t 
 	resourceName := "data.yandex_iam_workload_identity_federated_credential.test"
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckWorkloadIdentityFederatedCredentialDestroy,
+		PreCheck: func() { test.AccPreCheck(t) },
+		CheckDestroy: func(s *terraform.State) error {
+			return testAccCheckWorkloadIdentityFederatedCredentialDestroy(test.ProviderSDK(t), s)
+		},
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -37,7 +42,7 @@ func TestAccDataSourceIAMWorkloadIdentityFederatedCredential_UpgradeFromSDKv2(t 
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccWorkloadIdentityFederatedCredentialConfig(federationName, folderID, saName),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -56,8 +61,10 @@ func TestAccDataSourceIAMWorkloadIdentityFederatedCredential(t *testing.T) {
 	resourceName := "data.yandex_iam_workload_identity_federated_credential.test"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckWorkloadIdentityFederatedCredentialDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy: func(s *terraform.State) error {
+			return testAccCheckWorkloadIdentityFederatedCredentialDestroy(test.ProviderSDK(t), s)
+		},
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataWorkloadIdentityFederatedCredentialConfig(federationName, folderID, saName),

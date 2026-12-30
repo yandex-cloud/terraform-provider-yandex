@@ -11,6 +11,7 @@ import (
 	"testing"
 	"text/template"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
@@ -27,8 +28,6 @@ import (
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	mongodbsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mongodb/v1"
-
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	"golang.org/x/exp/maps"
@@ -701,7 +700,7 @@ func create8_0ConfigData() map[string]interface{} {
 
 // Test that MongoDB Cluster autocompact_config is created, updated and read back correctly
 func TestAccMDBMongoDBCluster_autocompactConfig(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	configData := create8_0ConfigData()
@@ -717,8 +716,8 @@ func TestAccMDBMongoDBCluster_autocompactConfig(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
-		CheckDestroy:             vpcfixtures.CheckNetworkDestroy(suite.Config),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			// Create cluster with autocompact_config
 			{
@@ -853,7 +852,7 @@ func createRestoreConfigData() map[string]interface{} {
 
 // Test that a MongoDB Cluster can be created, updated and destroyed
 func TestAccMDBMongoDBCluster_8_0(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	configData := create8_0ConfigData()
@@ -864,8 +863,8 @@ func TestAccMDBMongoDBCluster_8_0(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
-		CheckDestroy:             vpcfixtures.CheckNetworkDestroy(suite.Config),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			// Create MongoDB Cluster
 			{
@@ -1209,7 +1208,7 @@ func create8_0V0ConfigData() map[string]interface{} {
 
 // 3 tests for check backward compatibility and upgrade to new resources
 func TestAccMDBMongoDBCluster_8_0NotShardedV0(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	configData := create8_0V0ConfigData()
@@ -1233,10 +1232,10 @@ func TestAccMDBMongoDBCluster_8_0NotShardedV0(t *testing.T) {
 	}
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckMDBMongoDBClusterDestroy,
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		),
 		Steps: []resource.TestStep{
 			// Create
@@ -1291,7 +1290,7 @@ func TestAccMDBMongoDBCluster_8_0NotShardedV0(t *testing.T) {
 }
 
 func TestAccMDBMongoDBCluster_8_0ShardedCfgV0(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	configData := create8_0V0ConfigData()
@@ -1325,10 +1324,10 @@ func TestAccMDBMongoDBCluster_8_0ShardedCfgV0(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckMDBMongoDBClusterDestroy,
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		),
 		Steps: []resource.TestStep{
 			// Create
@@ -1460,7 +1459,7 @@ func TestAccMDBMongoDBCluster_8_0ShardedCfgV0(t *testing.T) {
 }
 
 func TestAccMDBMongoDBCluster_8_0ShardedInfraV0(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	configData := create8_0V0ConfigData()
@@ -1491,10 +1490,10 @@ func TestAccMDBMongoDBCluster_8_0ShardedInfraV0(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckMDBMongoDBClusterDestroy,
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		),
 		Steps: []resource.TestStep{
 			// Create
@@ -1556,7 +1555,7 @@ func TestAccMDBMongoDBCluster_8_0ShardedInfraV0(t *testing.T) {
 }
 
 func TestAccMDBMongoDBCluster_8_0NotShardedV1(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	configData := create8_0V1ConfigData()
@@ -1577,10 +1576,10 @@ func TestAccMDBMongoDBCluster_8_0NotShardedV1(t *testing.T) {
 	}
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckMDBMongoDBClusterDestroy,
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		),
 		Steps: []resource.TestStep{
 			// Create
@@ -1757,7 +1756,7 @@ func (l logPlanCheck) CheckPlan(ctx context.Context, req plancheck.CheckPlanRequ
 }
 
 func TestAccMDBMongoDBCluster_8_0ShardedCfgV1(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	configData := create8_0V1ConfigData()
@@ -1798,10 +1797,10 @@ func TestAccMDBMongoDBCluster_8_0ShardedCfgV1(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckMDBMongoDBClusterDestroy,
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		),
 		Steps: []resource.TestStep{
 			// Create
@@ -2099,7 +2098,7 @@ func TestAccMDBMongoDBCluster_8_0ShardedCfgV1(t *testing.T) {
 }
 
 func TestAccMDBMongoDBCluster_8_0ShardedInfraV1(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	configData := create8_0V1ConfigData()
@@ -2131,10 +2130,10 @@ func TestAccMDBMongoDBCluster_8_0ShardedInfraV1(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckMDBMongoDBClusterDestroy,
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		),
 		Steps: []resource.TestStep{
 			// Create
@@ -2279,7 +2278,7 @@ func TestAccMDBMongoDBCluster_8_0ShardedInfraV1(t *testing.T) {
 }
 
 func TestAccMDBMongoDBCluster_enableSharding(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	configData := create8_0V1ConfigData()
@@ -2325,10 +2324,10 @@ func TestAccMDBMongoDBCluster_enableSharding(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckMDBMongoDBClusterDestroy,
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		),
 		Steps: []resource.TestStep{
 			// Create
@@ -2409,7 +2408,7 @@ func TestAccMDBMongoDBCluster_enableSharding(t *testing.T) {
 }
 
 func TestAccMDBMongoDBCluster_restore(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	configData := createRestoreConfigData()
@@ -2420,10 +2419,10 @@ func TestAccMDBMongoDBCluster_restore(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckMDBMongoDBClusterDestroy,
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		),
 		Steps: []resource.TestStep{
 			{
@@ -2461,7 +2460,7 @@ func TestAccMDBMongoDBCluster_restore(t *testing.T) {
 }
 
 func TestAccMDBMongoDBCluster_EncryptedDisk(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r mongodb.Cluster
@@ -2469,9 +2468,9 @@ func TestAccMDBMongoDBCluster_EncryptedDisk(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBMongoDBClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}
@@ -2497,7 +2496,7 @@ func TestAccMDBMongoDBCluster_EncryptedDisk(t *testing.T) {
 }
 
 func TestAccMDBMongoDBCluster_dropDiskEncryption(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r mongodb.Cluster
@@ -2505,9 +2504,9 @@ func TestAccMDBMongoDBCluster_dropDiskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBMongoDBClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}
@@ -2526,7 +2525,7 @@ func TestAccMDBMongoDBCluster_dropDiskEncryption(t *testing.T) {
 }
 
 func TestAccMDBMongoDBCluster_addDiskEncryption(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r mongodb.Cluster
@@ -2534,9 +2533,9 @@ func TestAccMDBMongoDBCluster_addDiskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBMongoDBClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}
@@ -2555,7 +2554,7 @@ func TestAccMDBMongoDBCluster_addDiskEncryption(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckMDBMongoDBClusterDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -2588,7 +2587,7 @@ func (suite testSuite) testAccCheckMDBMongoDBClusterExists(n string, r *mongodb.
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -2726,7 +2725,7 @@ func (suite testSuite) testAccCheckMDBMongoDBClusterHasHostParameters(n string, 
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -2900,7 +2899,7 @@ func (suite testSuite) testAccCheckMDBMongoDBClusterHasUsers(r string, perms map
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -2951,7 +2950,7 @@ func (suite testSuite) testAccCheckMDBMongoDBClusterHasDatabases(r string, datab
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -2993,7 +2992,7 @@ func (suite testSuite) testAccCheckMDBMongoDBClusterHasShards(r string, shards [
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

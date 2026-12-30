@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -16,7 +17,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	albsdk "github.com/yandex-cloud/go-sdk/v2/services/apploadbalancer/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_alb "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/apploadbalancer/pluginsdk"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -33,7 +33,7 @@ func albVirtualHostImportStep() resource.TestStep {
 }
 
 func TestAccALBVirtualHost_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var virtualHost apploadbalancer.VirtualHost
@@ -43,7 +43,7 @@ func TestAccALBVirtualHost_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -59,7 +59,7 @@ func TestAccALBVirtualHost_basic(t *testing.T) {
 }
 
 func TestAccALBVirtualHost_httpRouteWithRBAC(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	VHResource := albVirtualHostInfo()
@@ -71,7 +71,7 @@ func TestAccALBVirtualHost_httpRouteWithRBAC(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -108,7 +108,7 @@ func TestAccALBVirtualHost_httpRouteWithRBAC(t *testing.T) {
 }
 
 func TestAccALBVirtualHost_httpVirtualHostWithRBAC(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Skip("Wait until CLOUD-103826 released")
 	t.Parallel()
 
@@ -119,7 +119,7 @@ func TestAccALBVirtualHost_httpVirtualHostWithRBAC(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -153,7 +153,7 @@ func TestAccALBVirtualHost_httpVirtualHostWithRBAC(t *testing.T) {
 }
 
 func TestAccALBVirtualHost_httpRouteWithHTTPRouteAction(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	VHResource := albVirtualHostInfo()
@@ -166,7 +166,7 @@ func TestAccALBVirtualHost_httpRouteWithHTTPRouteAction(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -197,7 +197,7 @@ func TestAccALBVirtualHost_httpRouteWithHTTPRouteAction(t *testing.T) {
 }
 
 func TestAccALBVirtualHost_httpRouteWithRedirectAction(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	VHResource := albVirtualHostInfo()
@@ -208,7 +208,7 @@ func TestAccALBVirtualHost_httpRouteWithRedirectAction(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -236,7 +236,7 @@ func TestAccALBVirtualHost_httpRouteWithRedirectAction(t *testing.T) {
 }
 
 func TestAccALBVirtualHost_httpRouteWithDirectResponseAction(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	VHResource := albVirtualHostInfo()
@@ -247,7 +247,7 @@ func TestAccALBVirtualHost_httpRouteWithDirectResponseAction(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -278,7 +278,7 @@ func TestAccALBVirtualHost_httpRouteWithDirectResponseAction(t *testing.T) {
 }
 
 func TestAccALBVirtualHost_grpcRouteWithGRPCRouteAction(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	VHResource := albVirtualHostInfo()
@@ -289,7 +289,7 @@ func TestAccALBVirtualHost_grpcRouteWithGRPCRouteAction(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -320,7 +320,7 @@ func TestAccALBVirtualHost_grpcRouteWithGRPCRouteAction(t *testing.T) {
 }
 
 func TestAccALBVirtualHost_grpcRouteWithGRPCStatusResponseAction(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	VHResource := albVirtualHostInfo()
@@ -331,7 +331,7 @@ func TestAccALBVirtualHost_grpcRouteWithGRPCStatusResponseAction(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -359,584 +359,473 @@ func TestAccALBVirtualHost_grpcRouteWithGRPCStatusResponseAction(t *testing.T) {
 }
 
 func TestAccALBVirtualHost_RateLimit(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
-	vhPath := ""
-	var virtualHost apploadbalancer.VirtualHost
-
 	testsTable := []struct {
-		name             string
-		resourceTestCase resource.TestCase
+		name   string
+		config string
+		check  func(testSuite) resource.TestCheckFunc
 	}{
 		{
 			name: "empty rate limit",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsRateLimit = true
+				result.IsRateLimit = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "rate_limit", "", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "rate_limit", "", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "all requests rps",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsRateLimit = true
-							result.RateLimitRPS = "10"
-							result.IsRateLimitAllRequests = true
+				result.IsRateLimit = true
+				result.RateLimitRPS = "10"
+				result.IsRateLimitAllRequests = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "rate_limit", "", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "rate_limit.0.all_requests", "per_second", "10", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "rate_limit", "", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "rate_limit.0.all_requests", "per_second", "10", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "all requests rpm",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsRateLimit = true
-							result.RateLimitRPM = "15"
-							result.IsRateLimitAllRequests = true
+				result.IsRateLimit = true
+				result.RateLimitRPM = "15"
+				result.IsRateLimitAllRequests = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "rate_limit", "", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "rate_limit.0.all_requests", "per_minute", "15", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "rate_limit", "", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "rate_limit.0.all_requests", "per_minute", "15", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "requests per ip rps",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsRateLimit = true
-							result.RateLimitRPS = "10"
-							result.IsRateLimitRequestsPerIP = true
+				result.IsRateLimit = true
+				result.RateLimitRPS = "10"
+				result.IsRateLimitRequestsPerIP = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "rate_limit", "", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "rate_limit", "", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "requests per ip rpm",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsRateLimit = true
-							result.RateLimitRPM = "15"
-							result.IsRateLimitRequestsPerIP = true
+				result.IsRateLimit = true
+				result.RateLimitRPM = "15"
+				result.IsRateLimitRequestsPerIP = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "rate_limit", "", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "rate_limit.0.requests_per_ip", "per_minute", "15", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "rate_limit", "", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "rate_limit.0.requests_per_ip", "per_minute", "15", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "all requests and requests per ip",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsRateLimit = true
-							result.RateLimitRPS = "10"
-							result.IsRateLimitAllRequests = true
-							result.IsRateLimitRequestsPerIP = true
+				result.IsRateLimit = true
+				result.RateLimitRPS = "10"
+				result.IsRateLimitAllRequests = true
+				result.IsRateLimitRequestsPerIP = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "rate_limit", "", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "rate_limit", "", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "http route: empty rate limit",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsHTTPRoute = true
-							result.IsHTTPRouteAction = true
-							result.IsHTTPRouteRateLimit = true
+				result.IsHTTPRoute = true
+				result.IsHTTPRouteAction = true
+				result.IsHTTPRouteRateLimit = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "http route: all requests rps",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsHTTPRoute = true
-							result.IsHTTPRouteAction = true
-							result.IsHTTPRouteRateLimit = true
-							result.HTTPRouteRateLimitRPS = "10"
-							result.IsHTTPRouteRateLimitAllRequests = true
+				result.IsHTTPRoute = true
+				result.IsHTTPRouteAction = true
+				result.IsHTTPRouteRateLimit = true
+				result.HTTPRouteRateLimitRPS = "10"
+				result.IsHTTPRouteRateLimitAllRequests = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.http_route.0.http_route_action.0.rate_limit.0.all_requests", "per_second", "10", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.http_route.0.http_route_action.0.rate_limit.0.all_requests", "per_second", "10", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "http route: all requests rpm",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsHTTPRoute = true
-							result.IsHTTPRouteAction = true
-							result.IsHTTPRouteRateLimit = true
-							result.HTTPRouteRateLimitRPM = "15"
-							result.IsHTTPRouteRateLimitAllRequests = true
+				result.IsHTTPRoute = true
+				result.IsHTTPRouteAction = true
+				result.IsHTTPRouteRateLimit = true
+				result.HTTPRouteRateLimitRPM = "15"
+				result.IsHTTPRouteRateLimitAllRequests = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.http_route.0.http_route_action.0.rate_limit.0.all_requests", "per_minute", "15", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.http_route.0.http_route_action.0.rate_limit.0.all_requests", "per_minute", "15", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "http route: requests per ip rps",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsHTTPRoute = true
-							result.IsHTTPRouteAction = true
-							result.IsHTTPRouteRateLimit = true
-							result.HTTPRouteRateLimitRPS = "10"
-							result.IsHTTPRouteRateLimitRequestsPerIP = true
+				result.IsHTTPRoute = true
+				result.IsHTTPRouteAction = true
+				result.IsHTTPRouteRateLimit = true
+				result.HTTPRouteRateLimitRPS = "10"
+				result.IsHTTPRouteRateLimitRequestsPerIP = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.http_route.0.http_route_action.0.rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.http_route.0.http_route_action.0.rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "http route: requests per ip rpm",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsHTTPRoute = true
-							result.IsHTTPRouteAction = true
-							result.IsHTTPRouteRateLimit = true
-							result.HTTPRouteRateLimitRPM = "15"
-							result.IsHTTPRouteRateLimitRequestsPerIP = true
+				result.IsHTTPRoute = true
+				result.IsHTTPRouteAction = true
+				result.IsHTTPRouteRateLimit = true
+				result.HTTPRouteRateLimitRPM = "15"
+				result.IsHTTPRouteRateLimitRequestsPerIP = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.http_route.0.http_route_action.0.rate_limit.0.requests_per_ip", "per_minute", "15", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.http_route.0.http_route_action.0.rate_limit.0.requests_per_ip", "per_minute", "15", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "http route: all requests and requests per ip",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsHTTPRoute = true
-							result.IsHTTPRouteAction = true
-							result.IsHTTPRouteRateLimit = true
-							result.HTTPRouteRateLimitRPS = "10"
-							result.IsHTTPRouteRateLimitAllRequests = true
-							result.IsHTTPRouteRateLimitRequestsPerIP = true
+				result.IsHTTPRoute = true
+				result.IsHTTPRouteAction = true
+				result.IsHTTPRouteRateLimit = true
+				result.HTTPRouteRateLimitRPS = "10"
+				result.IsHTTPRouteRateLimitAllRequests = true
+				result.IsHTTPRouteRateLimitRequestsPerIP = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.http_route.0.http_route_action.0.rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.http_route.0.http_route_action", "rate_limit", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.http_route.0.http_route_action.0.rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "grpc route: empty rate limit",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsGRPCRoute = true
-							result.IsGRPCRouteAction = true
-							result.IsGRPCRouteRateLimit = true
+				result.IsGRPCRoute = true
+				result.IsGRPCRouteAction = true
+				result.IsGRPCRouteRateLimit = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "grpc route: all requests rps",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsGRPCRoute = true
-							result.IsGRPCRouteAction = true
-							result.IsGRPCRouteRateLimit = true
-							result.GRPCRouteRateLimitRPS = "10"
-							result.IsGRPCRouteRateLimitAllRequests = true
+				result.IsGRPCRoute = true
+				result.IsGRPCRouteAction = true
+				result.IsGRPCRouteRateLimit = true
+				result.GRPCRouteRateLimitRPS = "10"
+				result.IsGRPCRouteRateLimitAllRequests = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.grpc_route.0.grpc_route_action.0.rate_limit.0.all_requests", "per_second", "10", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.grpc_route.0.grpc_route_action.0.rate_limit.0.all_requests", "per_second", "10", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "grpc route: all requests rpm",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsGRPCRoute = true
-							result.IsGRPCRouteAction = true
-							result.IsGRPCRouteRateLimit = true
-							result.GRPCRouteRateLimitRPM = "15"
-							result.IsGRPCRouteRateLimitAllRequests = true
+				result.IsGRPCRoute = true
+				result.IsGRPCRouteAction = true
+				result.IsGRPCRouteRateLimit = true
+				result.GRPCRouteRateLimitRPM = "15"
+				result.IsGRPCRouteRateLimitAllRequests = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.grpc_route.0.grpc_route_action.0.rate_limit.0.all_requests", "per_minute", "15", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.grpc_route.0.grpc_route_action.0.rate_limit.0.all_requests", "per_minute", "15", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "grpc route: requests per ip rps",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsGRPCRoute = true
-							result.IsGRPCRouteAction = true
-							result.IsGRPCRouteRateLimit = true
-							result.GRPCRouteRateLimitRPS = "10"
-							result.IsGRPCRouteRateLimitRequestsPerIP = true
+				result.IsGRPCRoute = true
+				result.IsGRPCRouteAction = true
+				result.IsGRPCRouteRateLimit = true
+				result.GRPCRouteRateLimitRPS = "10"
+				result.IsGRPCRouteRateLimitRequestsPerIP = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.grpc_route.0.grpc_route_action.0.rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.grpc_route.0.grpc_route_action.0.rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "grpc route: requests per ip rpm",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsGRPCRoute = true
-							result.IsGRPCRouteAction = true
-							result.IsGRPCRouteRateLimit = true
-							result.GRPCRouteRateLimitRPM = "15"
-							result.IsGRPCRouteRateLimitRequestsPerIP = true
+				result.IsGRPCRoute = true
+				result.IsGRPCRouteAction = true
+				result.IsGRPCRouteRateLimit = true
+				result.GRPCRouteRateLimitRPM = "15"
+				result.IsGRPCRouteRateLimitRequestsPerIP = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.grpc_route.0.grpc_route_action.0.rate_limit.0.requests_per_ip", "per_minute", "15", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.grpc_route.0.grpc_route_action.0.rate_limit.0.requests_per_ip", "per_minute", "15", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "grpc route: all requests and requests per ip",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsGRPCRoute = true
-							result.IsGRPCRouteAction = true
-							result.IsGRPCRouteRateLimit = true
-							result.GRPCRouteRateLimitRPS = "10"
-							result.IsGRPCRouteRateLimitAllRequests = true
-							result.IsGRPCRouteRateLimitRequestsPerIP = true
+				result.IsGRPCRoute = true
+				result.IsGRPCRouteAction = true
+				result.IsGRPCRouteRateLimit = true
+				result.GRPCRouteRateLimitRPS = "10"
+				result.IsGRPCRouteRateLimitAllRequests = true
+				result.IsGRPCRouteRateLimitRequestsPerIP = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.grpc_route.0.grpc_route_action.0.rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.grpc_route.0.grpc_route_action", "rate_limit", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.grpc_route.0.grpc_route_action.0.rate_limit.0.requests_per_ip", "per_second", "10", &vhPath,
+					),
+				)
 			},
 		},
 	}
@@ -947,91 +836,85 @@ func TestAccALBVirtualHost_RateLimit(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			resource.Test(t, testCase.resourceTestCase)
+			suite := testSuite{t: t}
+			resource.Test(t, resource.TestCase{
+				PreCheck:     func() { acceptance.PreCheck(t) },
+				Providers:    acceptance.PluginSDKProviders(t),
+				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
+				Steps: []resource.TestStep{
+					{Config: testCase.config, Check: testCase.check(suite)},
+					albVirtualHostImportStep(),
+				},
+			})
 		})
 	}
 }
 
 func TestAccALBVirtualHost_RegexRewrite(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
-	vhPath := ""
-	var virtualHost apploadbalancer.VirtualHost
-
 	testsTable := []struct {
-		name             string
-		resourceTestCase resource.TestCase
+		name   string
+		config string
+		check  func(testSuite) resource.TestCheckFunc
 	}{
 		{
 			name: "use regex rewrite",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsHTTPRoute = true
-							result.IsHTTPRouteAction = true
-							result.IsHTTPRoutePathRegexRewrite = true
-							result.HTTPRouteRegexRewriteRegex = "test_regex"
-							result.HTTPRouteRegexRewriteSubstitute = "test_substitute"
+				result.IsHTTPRoute = true
+				result.IsHTTPRouteAction = true
+				result.IsHTTPRoutePathRegexRewrite = true
+				result.HTTPRouteRegexRewriteRegex = "test_regex"
+				result.HTTPRouteRegexRewriteSubstitute = "test_substitute"
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.http_route.0.http_route_action", "regex_rewrite", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.http_route.0.http_route_action.0.regex_rewrite", "regex", "test_regex", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.http_route.0.http_route_action.0.regex_rewrite", "substitute", "test_substitute", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.http_route.0.http_route_action", "regex_rewrite", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.http_route.0.http_route_action.0.regex_rewrite", "regex", "test_regex", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.http_route.0.http_route_action.0.regex_rewrite", "substitute", "test_substitute", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "use regex rewrite: empty substitute",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsHTTPRoute = true
-							result.IsHTTPRouteAction = true
-							result.IsHTTPRoutePathRegexRewrite = true
-							result.HTTPRouteRegexRewriteRegex = "test_regex"
+				result.IsHTTPRoute = true
+				result.IsHTTPRouteAction = true
+				result.IsHTTPRoutePathRegexRewrite = true
+				result.HTTPRouteRegexRewriteRegex = "test_regex"
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route.0.http_route.0.http_route_action", "regex_rewrite", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.http_route.0.http_route_action.0.regex_rewrite", "regex", "test_regex", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route.0.http_route.0.http_route_action.0.regex_rewrite", "substitute", "", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route.0.http_route.0.http_route_action", "regex_rewrite", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.http_route.0.http_route_action.0.regex_rewrite", "regex", "test_regex", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route.0.http_route.0.http_route_action.0.regex_rewrite", "substitute", "", &vhPath,
+					),
+				)
 			},
 		},
 	}
@@ -1042,142 +925,124 @@ func TestAccALBVirtualHost_RegexRewrite(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			resource.Test(t, testCase.resourceTestCase)
+			suite := testSuite{t: t}
+			resource.Test(t, resource.TestCase{
+				PreCheck:     func() { acceptance.PreCheck(t) },
+				Providers:    acceptance.PluginSDKProviders(t),
+				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
+				Steps: []resource.TestStep{
+					{Config: testCase.config, Check: testCase.check(suite)},
+					albVirtualHostImportStep(),
+				},
+			})
 		})
 	}
 }
 
 func TestAccALBVirtualHost_DisableSecurityProfile(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
-	vhPath := ""
-	var virtualHost apploadbalancer.VirtualHost
-
 	testsTable := []struct {
-		name             string
-		resourceTestCase resource.TestCase
+		name   string
+		config string
+		check  func(testSuite) resource.TestCheckFunc
 	}{
 		{
 			name: "http route: disable security profile: true",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsHTTPRoute = true
-							result.IsHTTPRouteAction = true
-							result.RouteDisableSecurityProfile = true
+				result.IsHTTPRoute = true
+				result.IsHTTPRouteAction = true
+				result.RouteDisableSecurityProfile = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route", "disable_security_profile", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route", "disable_security_profile", "true", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route", "disable_security_profile", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route", "disable_security_profile", "true", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "http route: disable security profile: false",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsHTTPRoute = true
-							result.IsHTTPRouteAction = true
+				result.IsHTTPRoute = true
+				result.IsHTTPRouteAction = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route", "disable_security_profile", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route", "disable_security_profile", "false", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route", "disable_security_profile", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route", "disable_security_profile", "false", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "grpc route: disable security profile: true",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsGRPCRoute = true
-							result.IsGRPCRouteAction = true
-							result.RouteDisableSecurityProfile = true
+				result.IsGRPCRoute = true
+				result.IsGRPCRouteAction = true
+				result.RouteDisableSecurityProfile = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route", "disable_security_profile", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route", "disable_security_profile", "true", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route", "disable_security_profile", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route", "disable_security_profile", "true", &vhPath,
+					),
+				)
 			},
 		},
 		{
 			name: "grpc route: disable security profile: false",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
-							result := albVirtualHostInfo()
+			config: testALBVirtualHostConfig_basic(func() resourceALBVirtualHostInfo {
+				result := albVirtualHostInfo()
 
-							result.IsGRPCRoute = true
-							result.IsGRPCRouteAction = true
+				result.IsGRPCRoute = true
+				result.IsGRPCRouteAction = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
-							statecheck.ExistsFirstElementWithAttr(
-								albVHResource, "route", "disable_security_profile", &vhPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albVHResource, "route", "disable_security_profile", "false", &vhPath,
-							),
-						),
-					},
-					albVirtualHostImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var virtualHost apploadbalancer.VirtualHost
+				var vhPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBVirtualHostExists(albVHResource, &virtualHost),
+					statecheck.ExistsFirstElementWithAttr(
+						albVHResource, "route", "disable_security_profile", &vhPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albVHResource, "route", "disable_security_profile", "false", &vhPath,
+					),
+				)
 			},
 		},
 	}
@@ -1188,13 +1053,22 @@ func TestAccALBVirtualHost_DisableSecurityProfile(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			resource.Test(t, testCase.resourceTestCase)
+			suite := testSuite{t: t}
+			resource.Test(t, resource.TestCase{
+				PreCheck:     func() { acceptance.PreCheck(t) },
+				Providers:    acceptance.PluginSDKProviders(t),
+				CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
+				Steps: []resource.TestStep{
+					{Config: testCase.config, Check: testCase.check(suite)},
+					albVirtualHostImportStep(),
+				},
+			})
 		})
 	}
 }
 
 func (suite testSuite) testAccCheckALBVirtualHostDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -1234,7 +1108,7 @@ func (suite testSuite) testAccCheckALBVirtualHostExists(virtualHostName string, 
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -7666,7 +7540,7 @@ func Test_buildALBVirtualHostUpdateRequest(t *testing.T) {
 }
 
 func TestAccALBVirtualHost_ClientCertificateForward(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	vhPath := ""
@@ -7674,7 +7548,7 @@ func TestAccALBVirtualHost_ClientCertificateForward(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{

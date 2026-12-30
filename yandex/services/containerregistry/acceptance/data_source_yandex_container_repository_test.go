@@ -17,7 +17,7 @@ import (
 )
 
 func TestAccDataSourceContainerRepository_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	registryName := acctest.RandomWithPrefix("tf-registry")
@@ -26,7 +26,7 @@ func TestAccDataSourceContainerRepository_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckContainerRegistryDestroy,
 			suite.testAccCheckContainerRepositoryDestroy,
@@ -46,7 +46,7 @@ func TestAccDataSourceContainerRepository_byID(t *testing.T) {
 }
 
 func TestAccDataSourceContainerRepository_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	registryName := acctest.RandomWithPrefix("tf-registry")
@@ -55,7 +55,7 @@ func TestAccDataSourceContainerRepository_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckContainerRegistryDestroy,
 			suite.testAccCheckContainerRepositoryDestroy,
@@ -75,7 +75,7 @@ func TestAccDataSourceContainerRepository_byName(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckContainerRepositoryDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -115,7 +115,7 @@ func (suite testSuite) testAccCheckContainerRepositoryExists(n string, repositor
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -7,13 +7,13 @@ import (
 	"testing"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_container_registry "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/containerregistry/pluginsdk"
 )
 
@@ -26,7 +26,7 @@ func importContainerRepositoryIDFunc(repository *containerregistry.Repository, r
 }
 
 func TestAccContainerRepositoryIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var repository containerregistry.Repository
 	registryName := acctest.RandomWithPrefix("tf-container-registry")
 	repositoryNameSuffix := acctest.RandomWithPrefix("tf-container-repository")
@@ -36,7 +36,7 @@ func TestAccContainerRepositoryIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccContainerRepositoryIamBindingBasic(registryName, repositoryNameSuffix, role, userID),
@@ -56,7 +56,7 @@ func TestAccContainerRepositoryIamBinding_basic(t *testing.T) {
 }
 
 func TestAccContainerRepositoryIamBinding_remove(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var repository containerregistry.Repository
 	registryName := acctest.RandomWithPrefix("tf-container-registry")
 	repositoryNameSuffix := acctest.RandomWithPrefix("tf-container-repository")
@@ -66,7 +66,7 @@ func TestAccContainerRepositoryIamBinding_remove(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare data source
 			{
@@ -165,7 +165,7 @@ func (suite testSuite) testAccCheckContainerRepositoryIam(resourceName, role str
 }
 
 func (suite testSuite) getContainerRepositoryResourceAccessBindings(s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return nil, configErr
 	}

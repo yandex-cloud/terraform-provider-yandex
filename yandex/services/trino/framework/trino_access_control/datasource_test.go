@@ -1,5 +1,7 @@
 package trino_access_control_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"os"
@@ -7,6 +9,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -17,8 +20,8 @@ func TestAccDataSourceMDBTrinoAccessControl_basic(t *testing.T) {
 	folderID := os.Getenv("YC_FOLDER_ID")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckTrinoAccessControlDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckTrinoAccessControlDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceTrinoAccessControlConfig(t, trinoAccessControlConfigParams{

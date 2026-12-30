@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	dataspheresdk "github.com/yandex-cloud/go-sdk/v2/services/datasphere/v2"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	fixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/datasphere/testfixtures"
 )
@@ -31,14 +32,14 @@ func TestAccDatasphereProjectResourceIamBinding(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckProjectDestroy(projectClient),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckProjectDestroy(func() fixtures.ProjectClient { return projectClient(t) }),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDatasphereProjectIamBindingConfig(communityName, projectName, role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					fixtures.ProjectExists(projectClient, fixtures.ProjectResourceName),
-					testAccCheckDatasphereProjectIam(fixtures.ProjectResourceName, role, []string{"system:" + userID}),
+					fixtures.ProjectExists(func() fixtures.ProjectClient { return projectClient(t) }, fixtures.ProjectResourceName),
+					testAccCheckDatasphereProjectIam(t, fixtures.ProjectResourceName, role, []string{"system:" + userID}),
 				),
 			},
 			{
@@ -72,9 +73,9 @@ resource "yandex_datasphere_project" "test-project" {
 `, communityName, test.GetBillingAccountId(), test.GetExampleOrganizationID(), role, userID, projectName)
 }
 
-func testAccCheckDatasphereProjectIam(resourceName, role string, members []string) resource.TestCheckFunc {
+func testAccCheckDatasphereProjectIam(t *testing.T, resourceName, role string, members []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {

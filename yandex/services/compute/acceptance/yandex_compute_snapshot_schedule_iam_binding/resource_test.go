@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 	"google.golang.org/grpc/codes"
@@ -41,15 +42,15 @@ func TestAccComputeSnapshotSchedule_basicIamMember(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeSnapshotScheduleDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeSnapshotScheduleDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccComputeSnapshotSchedule_basic(diskName, scheduleName, snapshotDescription, "my-value-for-tag", role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeSnapshotScheduleExists(snapshotScheduleResource, &schedule),
+					testAccCheckComputeSnapshotScheduleExists(t, snapshotScheduleResource, &schedule),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := test.ProviderConfig(t)
 						return computesdk.NewSnapshotScheduleClient(cfg.SDKv2), nil
 					}, &schedule, role, []string{"system:" + userID}),
 				),
@@ -58,8 +59,8 @@ func TestAccComputeSnapshotSchedule_basicIamMember(t *testing.T) {
 	})
 }
 
-func testAccCheckComputeSnapshotScheduleDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckComputeSnapshotScheduleDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_compute_snapshot_schedule" {
@@ -82,7 +83,7 @@ func testAccCheckComputeSnapshotScheduleDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckComputeSnapshotScheduleExists(n string, schedule *compute.SnapshotSchedule) resource.TestCheckFunc {
+func testAccCheckComputeSnapshotScheduleExists(t *testing.T, n string, schedule *compute.SnapshotSchedule) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -93,7 +94,7 @@ func testAccCheckComputeSnapshotScheduleExists(n string, schedule *compute.Snaps
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := computesdk.NewSnapshotScheduleClient(config.SDKv2).Get(context.Background(), &compute.GetSnapshotScheduleRequest{
 			SnapshotScheduleId: rs.Primary.ID,

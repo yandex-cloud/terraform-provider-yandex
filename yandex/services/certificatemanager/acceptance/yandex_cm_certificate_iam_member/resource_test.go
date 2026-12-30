@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/certificatemanager/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -31,20 +32,20 @@ func TestAccCMCertificateIamMember_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCMCertificateIamMemberBasic(name, certificateContent, privateKey, "", ""),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCMCertificateExists("yandex_cm_certificate.test", &certificate),
-					testAccCheckCMEmptyIam("yandex_cm_certificate.test"),
+					testAccCheckCMCertificateExists(t, "yandex_cm_certificate.test", &certificate),
+					testAccCheckCMEmptyIam(t, "yandex_cm_certificate.test"),
 				),
 			},
 			{
 				Config: testAccCMCertificateIamMemberBasic(name, certificateContent, privateKey, role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCMCertificateExists("yandex_cm_certificate.test", &certificate),
-					testAccCheckCMCertificateIam("yandex_cm_certificate.test", role, []string{userID}),
+					testAccCheckCMCertificateExists(t, "yandex_cm_certificate.test", &certificate),
+					testAccCheckCMCertificateIam(t, "yandex_cm_certificate.test", role, []string{userID}),
 				),
 			},
 			{
@@ -57,8 +58,8 @@ func TestAccCMCertificateIamMember_basic(t *testing.T) {
 			{
 				Config: testAccCMCertificateIamMemberBasic(name, certificateContent, privateKey, "", ""),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCMCertificateExists("yandex_cm_certificate.test", &certificate),
-					testAccCheckCMEmptyIam("yandex_cm_certificate.test"),
+					testAccCheckCMCertificateExists(t, "yandex_cm_certificate.test", &certificate),
+					testAccCheckCMEmptyIam(t, "yandex_cm_certificate.test"),
 				),
 			},
 		},

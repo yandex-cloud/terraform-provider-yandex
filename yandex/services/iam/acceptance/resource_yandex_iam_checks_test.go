@@ -8,12 +8,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/vault/helper/pgpkeys"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/pluginsdk"
 )
 
 func (suite testSuite) testAccCheckServiceAccountIam(resourceName, role string, members []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

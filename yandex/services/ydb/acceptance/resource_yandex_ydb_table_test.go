@@ -12,7 +12,7 @@ import (
 )
 
 func TestAccYandexYDBTable_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	ydbResourceName := fmt.Sprintf("ydb-table-test-%s", acctest.RandString(5))
 	tableName := fmt.Sprintf("test-%s", acctest.RandString(5))
 	tableResourceName := fmt.Sprintf("ydb-test-table-%s", acctest.RandString(5))
@@ -28,7 +28,7 @@ func TestAccYandexYDBTable_basic(t *testing.T) {
 	existingIndexResourceName := fmt.Sprintf("yandex_ydb_table_index.%s", indexResourceName)
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexYDBDatabaseServerlessDestroy,
 		Steps: []resource.TestStep{
 			{

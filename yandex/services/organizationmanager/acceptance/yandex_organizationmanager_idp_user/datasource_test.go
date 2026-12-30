@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	idpsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -27,8 +28,8 @@ func TestAccDataSourceOrganizationManagerIdpUser_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpUserDataSourceDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpUserDataSourceDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceIdpUserConfig(userpoolName, username, organizationID, testSubdomain, password, true),
@@ -80,8 +81,8 @@ data "yandex_organizationmanager_idp_user" "source" {
 }
 `
 
-func testAccCheckIdpUserDataSourceDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckIdpUserDataSourceDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type == "yandex_organizationmanager_idp_user" {

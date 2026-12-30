@@ -11,7 +11,7 @@ import (
 )
 
 func TestAccDataSourceAuditTrailsTrail_storageByID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	saName := acctest.RandomWithPrefix("tf-data-acc-trail-storage-sa")
@@ -23,7 +23,7 @@ func TestAccDataSourceAuditTrailsTrail_storageByID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexAuditTrailsTrailAllDestroyed, // delete is called for each resource and checked
 		Steps: []resource.TestStep{
 			// create base infrastructure
@@ -50,7 +50,7 @@ func TestAccDataSourceAuditTrailsTrail_storageByID(t *testing.T) {
 }
 
 func TestAccDataSourceAuditTrailsTrail_loggingByID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	saName := acctest.RandomWithPrefix("tf-data-acc-trail-logging-sa")
@@ -62,7 +62,7 @@ func TestAccDataSourceAuditTrailsTrail_loggingByID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexAuditTrailsTrailAllDestroyed, // delete is called for each resource and checked
 		Steps: []resource.TestStep{
 			// create base logging infrastructure
@@ -80,7 +80,7 @@ func TestAccDataSourceAuditTrailsTrail_loggingByID(t *testing.T) {
 }
 
 func TestAccDataSourceAuditTrailsTrail_moniumByID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	saName := acctest.RandomWithPrefix("tf-data-acc-trail-monium-sa")
@@ -90,7 +90,7 @@ func TestAccDataSourceAuditTrailsTrail_moniumByID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexAuditTrailsTrailAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -105,7 +105,7 @@ func TestAccDataSourceAuditTrailsTrail_moniumByID(t *testing.T) {
 }
 
 func TestAccDataSourceAuditTrailsTrail_dataStreamByID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	saName := acctest.RandomWithPrefix("tf-data-acc-trail-yds-sa")
@@ -120,7 +120,7 @@ func TestAccDataSourceAuditTrailsTrail_dataStreamByID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexAuditTrailsTrailAllDestroyed, // delete is called for each resource and checked
 		Steps: []resource.TestStep{
 			// create YDB infrastructure

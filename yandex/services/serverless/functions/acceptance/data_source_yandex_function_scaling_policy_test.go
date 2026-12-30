@@ -15,7 +15,7 @@ import (
 var functionScalingPolicyDataSource = "data.yandex_function_scaling_policy.test-function-scaling"
 
 func TestAccDataSourceYandexFunctionScalingPolicy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var function functions.Function
@@ -27,7 +27,7 @@ func TestAccDataSourceYandexFunctionScalingPolicy(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexFunctionDestroy,
 		Steps: []resource.TestStep{
 			suite.createYandexFunctionWithTagTestStep(functionName, "my_tag", &function),

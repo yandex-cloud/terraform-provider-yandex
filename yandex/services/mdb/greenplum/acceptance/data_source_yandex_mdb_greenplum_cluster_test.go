@@ -4,16 +4,16 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceMDBGreenplumCluster_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	greenplumName := acctest.RandomWithPrefix("ds-greenplum-by-id")
@@ -21,7 +21,7 @@ func TestAccDataSourceMDBGreenplumCluster_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBGreenplumClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -35,7 +35,7 @@ func TestAccDataSourceMDBGreenplumCluster_byID(t *testing.T) {
 }
 
 func TestAccDataSourceMDBGreenplumCluster_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	greenplumName := acctest.RandomWithPrefix("ds-greenplum-by-name")
@@ -43,7 +43,7 @@ func TestAccDataSourceMDBGreenplumCluster_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBGreenplumClusterDestroy,
 		Steps: []resource.TestStep{
 			{

@@ -17,7 +17,6 @@ var greenplumPasswordWoPairError = regexp.MustCompile(
 )
 
 func TestAccMDBGreenplumClusterPasswordWo_TF1_12(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-greenplum-password-wo")
 
@@ -26,7 +25,7 @@ func TestAccMDBGreenplumClusterPasswordWo_TF1_12(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_11_0),
 		},
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBGreenplumClusterPasswordWoConfig(clusterName, "initialP@ssw0rd", 1),

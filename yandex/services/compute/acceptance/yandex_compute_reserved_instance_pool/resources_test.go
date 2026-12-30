@@ -7,13 +7,14 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -30,14 +31,14 @@ func TestAccComputeReservedInstancePool_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             resource.ComposeTestCheckFunc(testAccCheckReservedInstancePoolDestroy),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             resource.ComposeTestCheckFunc(func(s *terraform.State) error { return testAccCheckReservedInstancePoolDestroy(t, s) }),
 		Steps: []resource.TestStep{
 			{
 				Config: cfg,
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckReservedInstancePoolExists("yandex_compute_reserved_instance_pool.pool"),
-					testAccCheckReservedInstancePoolEqual("yandex_compute_reserved_instance_pool.pool", model),
+					testAccCheckReservedInstancePoolExists(t, "yandex_compute_reserved_instance_pool.pool"),
+					testAccCheckReservedInstancePoolEqual(t, "yandex_compute_reserved_instance_pool.pool", model),
 				),
 			},
 		},
@@ -53,14 +54,14 @@ func TestAccComputeReservedInstancePool_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             resource.ComposeTestCheckFunc(testAccCheckReservedInstancePoolDestroy),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             resource.ComposeTestCheckFunc(func(s *terraform.State) error { return testAccCheckReservedInstancePoolDestroy(t, s) }),
 		Steps: []resource.TestStep{
 			{
 				Config: cfg,
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckReservedInstancePoolExists("yandex_compute_reserved_instance_pool.pool"),
-					testAccCheckReservedInstancePoolEqual("yandex_compute_reserved_instance_pool.pool", model),
+					testAccCheckReservedInstancePoolExists(t, "yandex_compute_reserved_instance_pool.pool"),
+					testAccCheckReservedInstancePoolEqual(t, "yandex_compute_reserved_instance_pool.pool", model),
 				),
 			},
 			{
@@ -77,8 +78,8 @@ func TestAccComputeReservedInstancePool_update(t *testing.T) {
 
 						return nil
 					},
-					testAccCheckReservedInstancePoolExists("yandex_compute_reserved_instance_pool.pool"),
-					testAccCheckReservedInstancePoolEqual("yandex_compute_reserved_instance_pool.pool", updateModel),
+					testAccCheckReservedInstancePoolExists(t, "yandex_compute_reserved_instance_pool.pool"),
+					testAccCheckReservedInstancePoolEqual(t, "yandex_compute_reserved_instance_pool.pool", updateModel),
 					func(s *terraform.State) error {
 						if model.Id != updateModel.Id {
 							return fmt.Errorf(
@@ -105,14 +106,14 @@ func TestAccComputeReservedInstancePool_recreate(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             resource.ComposeTestCheckFunc(testAccCheckReservedInstancePoolDestroy),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             resource.ComposeTestCheckFunc(func(s *terraform.State) error { return testAccCheckReservedInstancePoolDestroy(t, s) }),
 		Steps: []resource.TestStep{
 			{
 				Config: cfg,
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckReservedInstancePoolExists("yandex_compute_reserved_instance_pool.pool"),
-					testAccCheckReservedInstancePoolEqual("yandex_compute_reserved_instance_pool.pool", model),
+					testAccCheckReservedInstancePoolExists(t, "yandex_compute_reserved_instance_pool.pool"),
+					testAccCheckReservedInstancePoolEqual(t, "yandex_compute_reserved_instance_pool.pool", model),
 				),
 			},
 			{
@@ -129,8 +130,8 @@ func TestAccComputeReservedInstancePool_recreate(t *testing.T) {
 
 						return nil
 					},
-					testAccCheckReservedInstancePoolExists("yandex_compute_reserved_instance_pool.pool"),
-					testAccCheckReservedInstancePoolEqual("yandex_compute_reserved_instance_pool.pool", updateModel),
+					testAccCheckReservedInstancePoolExists(t, "yandex_compute_reserved_instance_pool.pool"),
+					testAccCheckReservedInstancePoolEqual(t, "yandex_compute_reserved_instance_pool.pool", updateModel),
 					func(s *terraform.State) error {
 						if model.Id == updateModel.Id {
 							return fmt.Errorf(
@@ -148,8 +149,8 @@ func TestAccComputeReservedInstancePool_recreate(t *testing.T) {
 	})
 }
 
-func testAccCheckReservedInstancePoolDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckReservedInstancePoolDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_compute_reserved_instance_pool" {
@@ -172,7 +173,7 @@ func testAccCheckReservedInstancePoolDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckReservedInstancePoolExists(n string) resource.TestCheckFunc {
+func testAccCheckReservedInstancePoolExists(t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -183,7 +184,7 @@ func testAccCheckReservedInstancePoolExists(n string) resource.TestCheckFunc {
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := computesdk.NewReservedInstancePoolClient(config.SDKv2).Get(context.Background(), &compute.GetReservedInstancePoolRequest{
 			ReservedInstancePoolId: rs.Primary.ID,
@@ -200,7 +201,7 @@ func testAccCheckReservedInstancePoolExists(n string) resource.TestCheckFunc {
 	}
 }
 
-func testAccCheckReservedInstancePoolEqual(n string, reservedInstancePool *compute.ReservedInstancePool) resource.TestCheckFunc {
+func testAccCheckReservedInstancePoolEqual(t *testing.T, n string, reservedInstancePool *compute.ReservedInstancePool) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -211,7 +212,7 @@ func testAccCheckReservedInstancePoolEqual(n string, reservedInstancePool *compu
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := computesdk.NewReservedInstancePoolClient(config.SDKv2).Get(context.Background(), &compute.GetReservedInstancePoolRequest{
 			ReservedInstancePoolId: rs.Primary.ID,

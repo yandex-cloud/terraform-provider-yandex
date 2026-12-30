@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -14,17 +15,16 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload/oidc"
 	oidcsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1/workload/oidc"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceIAMWorkloadIdentityOidcFederationById(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	federationName := "wlif" + acctest.RandString(10)
 	folderID := acceptanceenv.FolderID()
 	resourceName := "data.yandex_iam_workload_identity_oidc_federation.test"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckWorkloadIdentityOidcFederationDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -52,13 +52,13 @@ func TestAccDataSourceIAMWorkloadIdentityOidcFederationById(t *testing.T) {
 }
 
 func TestAccDataSourceIAMWorkloadIdentityOidcFederationByName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	federationName := "wlif" + acctest.RandString(10)
 	folderID := acceptanceenv.FolderID()
 	resourceName := "data.yandex_iam_workload_identity_oidc_federation.test"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckWorkloadIdentityOidcFederationDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -96,7 +96,7 @@ func (suite testSuite) testAccCheckWorkloadIdentityOidcFederationExists(r string
 		if rs.Primary.ID == "" {
 			return fmt.Errorf("no ID is set")
 		}
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -112,7 +112,7 @@ func (suite testSuite) testAccCheckWorkloadIdentityOidcFederationExists(r string
 }
 
 func (suite testSuite) testAccCheckWorkloadIdentityOidcFederationDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

@@ -6,6 +6,7 @@ import (
 	"os"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -15,21 +16,20 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/pluginsdk"
 	svc_lockbox "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/lockbox/pluginsdk"
 )
 
 // Test that an OAuth client secret can be created and destroyed
 func TestAccIAMOAuthClientSecret_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_oauth_client_secret.acceptance"
 	clientName := "oauth-client-" + acctest.RandString(10)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckOAuthClientSecretDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -47,7 +47,7 @@ func TestAccIAMOAuthClientSecret_basic(t *testing.T) {
 }
 
 func TestAccIAMOAuthClientSecret_encrypted(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_oauth_client_secret.acceptance"
@@ -56,7 +56,7 @@ func TestAccIAMOAuthClientSecret_encrypted(t *testing.T) {
 	fingerprints, _ := pgpkeys.GetFingerprints([]string{publicKey}, nil)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckOAuthClientSecretDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -75,7 +75,7 @@ func TestAccIAMOAuthClientSecret_encrypted(t *testing.T) {
 }
 
 func TestAccIAMOAuthClientSecret_output_to_lockbox_on_create(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_oauth_client_secret.acceptance"
@@ -83,7 +83,7 @@ func TestAccIAMOAuthClientSecret_output_to_lockbox_on_create(t *testing.T) {
 	lockboxVersionID := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckOAuthClientSecretDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -119,7 +119,7 @@ func TestAccIAMOAuthClientSecret_output_to_lockbox_on_create(t *testing.T) {
 }
 
 func TestAccIAMOAuthClientSecret_output_to_lockbox_on_destroy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_oauth_client_secret.acceptance"
@@ -127,7 +127,7 @@ func TestAccIAMOAuthClientSecret_output_to_lockbox_on_destroy(t *testing.T) {
 	lockboxVersionID := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckOAuthClientSecretDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -158,7 +158,7 @@ func TestAccIAMOAuthClientSecret_output_to_lockbox_on_destroy(t *testing.T) {
 }
 
 func TestAccIAMOAuthClientSecret_output_to_lockbox_added_and_removed(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_oauth_client_secret.acceptance"
@@ -167,7 +167,7 @@ func TestAccIAMOAuthClientSecret_output_to_lockbox_added_and_removed(t *testing.
 	lockboxVersionID := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckOAuthClientSecretDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -218,7 +218,7 @@ func TestAccIAMOAuthClientSecret_output_to_lockbox_added_and_removed(t *testing.
 }
 
 func TestAccIAMOAuthClientSecret_output_to_lockbox_updated_secret(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_oauth_client_secret.acceptance"
@@ -228,7 +228,7 @@ func TestAccIAMOAuthClientSecret_output_to_lockbox_updated_secret(t *testing.T) 
 	lockboxVersionID2 := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckOAuthClientSecretDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -291,7 +291,7 @@ func TestAccIAMOAuthClientSecret_output_to_lockbox_updated_secret(t *testing.T) 
 
 // This test is almost equal to the previous one, but here we change entries
 func TestAccIAMOAuthClientSecret_output_to_lockbox_updated_entries(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_oauth_client_secret.acceptance"
@@ -301,7 +301,7 @@ func TestAccIAMOAuthClientSecret_output_to_lockbox_updated_entries(t *testing.T)
 	lockboxVersionID2 := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckOAuthClientSecretDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -363,7 +363,7 @@ func TestAccIAMOAuthClientSecret_output_to_lockbox_updated_entries(t *testing.T)
 }
 
 func (suite testSuite) testAccCheckOAuthClientSecretDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -397,7 +397,7 @@ func (suite testSuite) testAccCheckOAuthClientSecretExists(r string) resource.Te
 		if rs.Primary.ID == "" {
 			return fmt.Errorf("no ID is set")
 		}
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

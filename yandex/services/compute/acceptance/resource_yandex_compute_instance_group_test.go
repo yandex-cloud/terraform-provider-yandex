@@ -8,12 +8,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"golang.org/x/exp/slices"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1/instancegroup"
 	instancegroupsdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1/instancegroup"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
@@ -26,7 +26,7 @@ func computeInstanceGroupImportStep() resource.TestStep {
 }
 
 func TestAccComputeInstanceGroup_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -36,7 +36,7 @@ func TestAccComputeInstanceGroup_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -54,7 +54,7 @@ func TestAccComputeInstanceGroup_basic(t *testing.T) {
 // TODO(fatalerr): merge into TestAccComputeInstanceGroup_full
 // when Compute API supports it (CLOUD-244271).
 func TestAccComputeInstanceGroup_reservedInstancePoolID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -64,7 +64,7 @@ func TestAccComputeInstanceGroup_reservedInstancePoolID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -80,7 +80,7 @@ func TestAccComputeInstanceGroup_reservedInstancePoolID(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_Gpus(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var ig instancegroup.InstanceGroup
 
 	name := acctest.RandomWithPrefix("tf-test")
@@ -88,7 +88,7 @@ func TestAccComputeInstanceGroup_Gpus(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -104,7 +104,7 @@ func TestAccComputeInstanceGroup_Gpus(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_NetworkSettings(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var ig instancegroup.InstanceGroup
 
 	name := acctest.RandomWithPrefix("tf-test")
@@ -112,7 +112,7 @@ func TestAccComputeInstanceGroup_NetworkSettings(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -128,7 +128,7 @@ func TestAccComputeInstanceGroup_NetworkSettings(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_MetadataOptions(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var ig instancegroup.InstanceGroup
 
 	name := acctest.RandomWithPrefix("tf-test")
@@ -136,7 +136,7 @@ func TestAccComputeInstanceGroup_MetadataOptions(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -152,14 +152,14 @@ func TestAccComputeInstanceGroup_MetadataOptions(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_Variables(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var ig instancegroup.InstanceGroup
 
 	name := acctest.RandomWithPrefix("tf-test")
 	saName := acctest.RandomWithPrefix("tf-test")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -189,7 +189,7 @@ func TestAccComputeInstanceGroup_Variables(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -202,7 +202,7 @@ func TestAccComputeInstanceGroup_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -219,7 +219,7 @@ func TestAccComputeInstanceGroup_full(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_autoscale(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -229,7 +229,7 @@ func TestAccComputeInstanceGroup_autoscale(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -245,7 +245,7 @@ func TestAccComputeInstanceGroup_autoscale(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_TestAutoScale(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -255,7 +255,7 @@ func TestAccComputeInstanceGroup_TestAutoScale(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -271,7 +271,7 @@ func TestAccComputeInstanceGroup_TestAutoScale(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_DeployPolicyStrategy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -281,7 +281,7 @@ func TestAccComputeInstanceGroup_DeployPolicyStrategy(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -297,7 +297,7 @@ func TestAccComputeInstanceGroup_DeployPolicyStrategy(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -307,7 +307,7 @@ func TestAccComputeInstanceGroup_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -331,7 +331,7 @@ func TestAccComputeInstanceGroup_update(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_update2(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -341,7 +341,7 @@ func TestAccComputeInstanceGroup_update2(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -369,7 +369,7 @@ func TestAccComputeInstanceGroup_update2(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_updateFilesystem(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -381,7 +381,7 @@ func TestAccComputeInstanceGroup_updateFilesystem(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -406,7 +406,7 @@ func TestAccComputeInstanceGroup_updateFilesystem(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_DeletionProtection(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -416,7 +416,7 @@ func TestAccComputeInstanceGroup_DeletionProtection(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -439,7 +439,7 @@ func TestAccComputeInstanceGroup_DeletionProtection(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_createPlacementGroup(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -449,7 +449,7 @@ func TestAccComputeInstanceGroup_createPlacementGroup(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -464,7 +464,7 @@ func TestAccComputeInstanceGroup_createPlacementGroup(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_createAndErasePlacementGroup(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -474,7 +474,7 @@ func TestAccComputeInstanceGroup_createAndErasePlacementGroup(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -492,7 +492,7 @@ func TestAccComputeInstanceGroup_createAndErasePlacementGroup(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_createAndChangePlacementGroup(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -505,7 +505,7 @@ func TestAccComputeInstanceGroup_createAndChangePlacementGroup(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -528,7 +528,7 @@ func TestAccComputeInstanceGroup_createAndChangePlacementGroup(t *testing.T) {
 }
 
 func TestAccComputeInstanceGroup_createEmptyPlacementGroupAndAssignLater(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -538,7 +538,7 @@ func TestAccComputeInstanceGroup_createEmptyPlacementGroupAndAssignLater(t *test
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -560,7 +560,7 @@ func TestAccComputeInstanceGroup_createEmptyPlacementGroupAndAssignLater(t *test
 }
 
 func TestAccComputeInstanceGroup_InstanceTagsPool(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var ig instancegroup.InstanceGroup
@@ -570,7 +570,7 @@ func TestAccComputeInstanceGroup_InstanceTagsPool(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -586,7 +586,7 @@ func TestAccComputeInstanceGroup_InstanceTagsPool(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckComputeInstanceGroupDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -2614,7 +2614,7 @@ func (suite testSuite) testAccCheckComputeInstanceGroupExists(n string, instance
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

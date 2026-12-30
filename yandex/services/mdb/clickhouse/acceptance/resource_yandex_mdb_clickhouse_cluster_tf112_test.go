@@ -16,7 +16,6 @@ var clickHouseAdminPasswordWoPairError = regexp.MustCompile(
 )
 
 func TestAccMDBClickHouseClusterAdminPasswordWo_TF1_12(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-clickhouse-password-wo")
 
@@ -25,7 +24,7 @@ func TestAccMDBClickHouseClusterAdminPasswordWo_TF1_12(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_11_0),
 		},
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBClickHouseClusterAdminPasswordWoConfig(clusterName, "initialP@ssw0rd", 1),

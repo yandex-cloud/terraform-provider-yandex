@@ -15,7 +15,7 @@ import (
 )
 
 func TestAccKMSSecretCiphertext_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	keyName := fmt.Sprintf("tf-test-%s", acctest.RandString(10))
@@ -24,7 +24,7 @@ func TestAccKMSSecretCiphertext_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccKMSSecretCiphertext_basic(keyName, plaintext, aadContext),
@@ -50,7 +50,7 @@ func (suite testSuite) testAccCheckKMSSecretCiphertextDecryptable(name string) r
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	computefixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/testfixtures"
 
@@ -16,11 +17,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceComputeImage_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	family := "ubuntu-1804-lts"
@@ -28,10 +28,10 @@ func TestAccDataSourceComputeImage_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			func(s *terraform.State) error {
-				providerConfig, configErr := suite.Config()
+				providerConfig, configErr := acceptance.PluginSDKConfig(t)
 				if configErr != nil {
 					return configErr
 				}
@@ -59,7 +59,7 @@ func TestAccDataSourceComputeImage_byID(t *testing.T) {
 }
 
 func TestAccDataSourceComputeImage_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	family := "ubuntu-1804-lts"
@@ -67,10 +67,10 @@ func TestAccDataSourceComputeImage_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			func(s *terraform.State) error {
-				providerConfig, configErr := suite.Config()
+				providerConfig, configErr := acceptance.PluginSDKConfig(t)
 				if configErr != nil {
 					return configErr
 				}
@@ -97,7 +97,7 @@ func TestAccDataSourceComputeImage_byName(t *testing.T) {
 }
 
 func TestAccDataSourceComputeImage_byIDAndFolder(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	family := "ubuntu-1804-lts"
@@ -105,10 +105,10 @@ func TestAccDataSourceComputeImage_byIDAndFolder(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			func(s *terraform.State) error {
-				providerConfig, configErr := suite.Config()
+				providerConfig, configErr := acceptance.PluginSDKConfig(t)
 				if configErr != nil {
 					return configErr
 				}
@@ -135,7 +135,7 @@ func TestAccDataSourceComputeImage_byIDAndFolder(t *testing.T) {
 }
 
 func TestAccDataSourceComputeImage_byNameAndFolder(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	family := "ubuntu-1804-lts"
@@ -143,10 +143,10 @@ func TestAccDataSourceComputeImage_byNameAndFolder(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			func(s *terraform.State) error {
-				providerConfig, configErr := suite.Config()
+				providerConfig, configErr := acceptance.PluginSDKConfig(t)
 				if configErr != nil {
 					return configErr
 				}
@@ -173,7 +173,6 @@ func TestAccDataSourceComputeImage_byNameAndFolder(t *testing.T) {
 }
 
 func TestAccDataSourceComputeImage_StandardByFamily(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	family := "ubuntu-1804-lts"
@@ -181,7 +180,7 @@ func TestAccDataSourceComputeImage_StandardByFamily(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceStandardImageByFamily(family),
@@ -201,17 +200,17 @@ func TestAccDataSourceComputeImage_StandardByFamily(t *testing.T) {
 }
 
 func TestAccDataSourceComputeImage_encrypted(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	family := "ubuntu-1804-lts"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			func(s *terraform.State) error {
-				providerConfig, configErr := suite.Config()
+				providerConfig, configErr := acceptance.PluginSDKConfig(t)
 				if configErr != nil {
 					return configErr
 				}
@@ -219,7 +218,7 @@ func TestAccDataSourceComputeImage_encrypted(t *testing.T) {
 			},
 			suite.testAccCheckComputeDiskDestroy,
 			kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-				config, err := suite.Config()
+				config, err := acceptance.PluginSDKConfig(t)
 				if err != nil {
 					return nil, err
 				}

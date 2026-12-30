@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/resourcemanager/v1"
 	resourcemanagerv1sdk "github.com/yandex-cloud/go-sdk/v2/services/resourcemanager/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -33,8 +34,8 @@ func TestAccResourceManagerCloud_create(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccResourceManagerCloud(cloudInfo),
@@ -60,7 +61,7 @@ func TestAccResourceManagerCloud_UpgradeFromSDKv2(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckCloudDestroy,
+		CheckDestroy: func(s *terraform.State) error { return testAccCheckCloudDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -77,7 +78,7 @@ func TestAccResourceManagerCloud_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccResourceManagerCloud(cloudInfo),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -89,8 +90,8 @@ func TestAccResourceManagerCloud_UpgradeFromSDKv2(t *testing.T) {
 	})
 }
 
-func testAccCheckCloudDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckCloudDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_resourcemanager_cloud" {

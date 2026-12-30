@@ -10,10 +10,10 @@ import (
 	k8s_marketplace "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/marketplace/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
 	marketplacesdk "github.com/yandex-cloud/go-sdk/v2/services/k8s/marketplace/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -32,13 +32,13 @@ func TestAccK8sMarketplaceHelmRelease_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckHelmReleaseDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckHelmReleaseDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccK8sMarketplaceHelmRelease_basic(appName, versionID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckHelmReleaseExists(helmReleaseResourceFullName),
+					testAccCheckHelmReleaseExists(t, helmReleaseResourceFullName),
 				),
 			},
 			{
@@ -50,7 +50,7 @@ func TestAccK8sMarketplaceHelmRelease_basic(t *testing.T) {
 	})
 }
 
-func testAccCheckHelmReleaseExists(n string) resource.TestCheckFunc {
+func testAccCheckHelmReleaseExists(t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -61,7 +61,7 @@ func testAccCheckHelmReleaseExists(n string) resource.TestCheckFunc {
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := marketplacesdk.NewHelmReleaseClient(config.SDKv2).Get(context.Background(), &k8s_marketplace.GetHelmReleaseRequest{
 			Id: rs.Primary.ID,
@@ -89,8 +89,8 @@ func testAccCheckHelmReleaseExists(n string) resource.TestCheckFunc {
 	}
 }
 
-func testAccCheckHelmReleaseDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckHelmReleaseDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_kubernetes_marketplace_helm_release" {

@@ -11,7 +11,7 @@ import (
 )
 
 func TestAccDataSourceBackupPolicy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	policyName := fmt.Sprintf("tf-test-backup-policy-basic-%s", acctest.RandString(10))
 	folderID := acceptance.FolderID()
 
@@ -19,7 +19,7 @@ func TestAccDataSourceBackupPolicy(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckBackupPolicyDestroy,
 		Steps: []resource.TestStep{
 			{

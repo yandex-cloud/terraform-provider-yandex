@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	organizationmanagerv1sdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -33,7 +34,7 @@ resource "yandex_organizationmanager_group" group {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckGroupDestroy,
+		CheckDestroy: func(s *terraform.State) error { return testAccCheckGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -44,7 +45,7 @@ resource "yandex_organizationmanager_group" group {
 				},
 				Config: config},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   config, ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectEmptyPlan(),
@@ -65,13 +66,13 @@ func TestAccOrganizationManagerGroup_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccGroup_basic(groupName, groupDesc),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckGroupExists(resourceAddr, &group),
+					testAccCheckGroupExists(t, resourceAddr, &group),
 					resource.TestCheckResourceAttr(resourceAddr, "name", groupName),
 					resource.TestCheckResourceAttr(resourceAddr, "description", groupDesc),
 					resource.TestCheckResourceAttr(resourceAddr, "labels.%", "2"),
@@ -100,13 +101,13 @@ func TestAccOrganizationManagerGroup_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccGroup_basic(groupName, groupDesc),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckGroupExists(resourceAddr, &group),
+					testAccCheckGroupExists(t, resourceAddr, &group),
 					resource.TestCheckResourceAttr(resourceAddr, "name", groupName),
 					resource.TestCheckResourceAttr(resourceAddr, "description", groupDesc),
 					resource.TestCheckResourceAttr(resourceAddr, "labels.test-label", "example-label-value"),
@@ -116,7 +117,7 @@ func TestAccOrganizationManagerGroup_update(t *testing.T) {
 			{
 				Config: testAccGroup_update(groupName+"-updated", groupDesc+" updated"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckGroupExists(resourceAddr, &group),
+					testAccCheckGroupExists(t, resourceAddr, &group),
 					resource.TestCheckResourceAttrPtr(resourceAddr, "id", &group.Id),
 					resource.TestCheckResourceAttr(resourceAddr, "name", groupName+"-updated"),
 					resource.TestCheckResourceAttr(resourceAddr, "description", groupDesc+" updated"),
@@ -168,7 +169,7 @@ resource "yandex_organizationmanager_group" "group" {
 `, name, description, test.GetExampleOrganizationID())
 }
 
-func testAccCheckGroupExists(n string, group *organizationmanager.Group) resource.TestCheckFunc {
+func testAccCheckGroupExists(t *testing.T, n string, group *organizationmanager.Group) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -178,7 +179,7 @@ func testAccCheckGroupExists(n string, group *organizationmanager.Group) resourc
 			return fmt.Errorf("no ID set for %s", n)
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		found, err := organizationmanagerv1sdk.NewGroupClient(config.SDKv2).Get(context.Background(), &organizationmanager.GetGroupRequest{
 			GroupId: rs.Primary.ID,
 		})
@@ -193,8 +194,8 @@ func testAccCheckGroupExists(n string, group *organizationmanager.Group) resourc
 	}
 }
 
-func testAccCheckGroupDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckGroupDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_organizationmanager_group" {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
 
@@ -12,7 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func importIDFunc(serviceAccount *iam.ServiceAccount, role string) func(*terraform.State) (string, error) {
@@ -22,7 +22,7 @@ func importIDFunc(serviceAccount *iam.ServiceAccount, role string) func(*terrafo
 }
 
 func TestAccServiceAccountIamBinding(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var serviceAccount iam.ServiceAccount
 	serviceAccountName := acctest.RandomWithPrefix("tf-test")
 	cloudID := acceptanceenv.CloudID()
@@ -31,7 +31,7 @@ func TestAccServiceAccountIamBinding(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccServiceAccountIamBinding_basic(cloudID, serviceAccountName, role, userID),

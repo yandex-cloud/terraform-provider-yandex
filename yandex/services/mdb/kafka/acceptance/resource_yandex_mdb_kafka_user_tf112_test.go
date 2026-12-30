@@ -14,7 +14,6 @@ import (
 const kafkaUserWoResourceName = "yandex_mdb_kafka_user.password_wo"
 
 func TestAccMDBKafkaUserPasswordWo_TF1_12(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-kafka-user-pw-wo")
 	resource.Test(t, resource.TestCase{
@@ -22,7 +21,7 @@ func TestAccMDBKafkaUserPasswordWo_TF1_12(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_11_0),
 		},
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBKafkaUserConfigPasswordWo(clusterName, "initial-password", 1),

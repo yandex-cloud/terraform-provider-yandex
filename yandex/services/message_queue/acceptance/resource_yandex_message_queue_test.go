@@ -16,6 +16,7 @@ import (
 	awscompatibilitysdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1/awscompatibility"
 	resourcemanagersdk "github.com/yandex-cloud/go-sdk/v2/services/resourcemanager/v1"
 	"github.com/yandex-cloud/terraform-provider-yandex/common"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	iamfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testfixtures"
@@ -29,21 +30,20 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	testenv "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	svc_message_queue "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/message_queue/pluginsdk"
 )
 
 func TestAccMessageQueue_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var queueAttributes, tags map[string]*string
 
 	resourceName := "yandex_message_queue.queue"
 	var randInt int = acctest.RandInt()
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMessageQueueDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -86,7 +86,7 @@ func TestAccMessageQueue_basic(t *testing.T) {
 }
 
 func TestAccMessageQueue_import(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	if os.Getenv("TF_ACC") == "" {
 		t.Skip("Acceptance tests skipped unless env 'TF_ACC' set")
 	}
@@ -102,7 +102,7 @@ func TestAccMessageQueue_import(t *testing.T) {
 	var randInt int = acctest.RandInt()
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMessageQueueDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -127,7 +127,7 @@ func TestAccMessageQueue_import(t *testing.T) {
 }
 
 func TestAccMessageQueue_namePrefix(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var queueAttributes map[string]*string
 
 	resourceName := "yandex_message_queue.queue"
@@ -135,7 +135,7 @@ func TestAccMessageQueue_namePrefix(t *testing.T) {
 	var randInt int = acctest.RandInt()
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMessageQueueDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -151,7 +151,7 @@ func TestAccMessageQueue_namePrefix(t *testing.T) {
 }
 
 func TestAccMessageQueue_namePrefix_fifo(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var queueAttributes map[string]*string
 
 	resourceName := "yandex_message_queue.queue"
@@ -159,7 +159,7 @@ func TestAccMessageQueue_namePrefix_fifo(t *testing.T) {
 	var randInt int = acctest.RandInt()
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMessageQueueDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -175,14 +175,14 @@ func TestAccMessageQueue_namePrefix_fifo(t *testing.T) {
 }
 
 func TestAccMessageQueue_redrivePolicy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var queueAttributes map[string]*string
 	var redriverQueueAttributes map[string]*string
 
 	var randInt int = acctest.RandInt()
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMessageQueueDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -199,14 +199,14 @@ func TestAccMessageQueue_redrivePolicy(t *testing.T) {
 }
 
 func TestAccMessageQueue_FIFO(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var queueAttributes map[string]*string
 
 	var randInt int = acctest.RandInt()
 	resourceName := "yandex_message_queue.queue"
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMessageQueueDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -221,11 +221,11 @@ func TestAccMessageQueue_FIFO(t *testing.T) {
 }
 
 func TestAccMessageQueue_FIFOExpectNameError(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var randInt int = acctest.RandInt()
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMessageQueueDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -237,14 +237,14 @@ func TestAccMessageQueue_FIFOExpectNameError(t *testing.T) {
 }
 
 func TestAccMessageQueue_FIFOWithContentBasedDeduplication(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var queueAttributes map[string]*string
 
 	var randInt int = acctest.RandInt()
 	resourceName := "yandex_message_queue.queue"
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMessageQueueDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -260,11 +260,11 @@ func TestAccMessageQueue_FIFOWithContentBasedDeduplication(t *testing.T) {
 }
 
 func TestAccMessageQueue_ExpectContentBasedDeduplicationError(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var randInt int = acctest.RandInt()
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMessageQueueDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -276,7 +276,7 @@ func TestAccMessageQueue_ExpectContentBasedDeduplicationError(t *testing.T) {
 }
 
 func (suite testSuite) testAccNewYMQClientForResource(rs *terraform.ResourceState) (ymqClient *sqs.SQS, err error) {
-	cfg, configErr := suite.Config()
+	cfg, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return nil, configErr
 	}
@@ -299,13 +299,13 @@ func (suite testSuite) testAccNewYMQClientForResource(rs *terraform.ResourceStat
 }
 
 func (suite testSuite) testAccCheckMessageQueueDestroy(s *terraform.State) error {
-	return suite.testAccCheckMessageQueueDestroyWithProvider(s, suite.Provider())
+	return suite.testAccCheckMessageQueueDestroyWithProvider(s, acceptance.PluginSDKProvider(suite.t))
 }
 
 func (suite testSuite) testAccCheckMessageQueueDestroyWithProvider(s *terraform.State, provider *schema.Provider) error {
 	// Create temporary credentials, because credentials
 	// that existed during creation of the queue were deleted in terraform destroy procedure.
-	providerConfig, configErr := suite.Config()
+	providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

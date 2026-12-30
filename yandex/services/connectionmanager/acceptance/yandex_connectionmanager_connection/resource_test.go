@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	connectionmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/connectionmanager/v1"
 	connectionmanagerv1sdk "github.com/yandex-cloud/go-sdk/v2/services/connectionmanager/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc"
 
@@ -41,10 +42,10 @@ func TestAccConnectionManagerConnectionResource_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             AccCheckConnectionDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return AccCheckConnectionDestroy(t, s) },
 		Steps: []resource.TestStep{
-			basicConnectionTestStep(folderId, connectionName, connectionDescription, labelKey, labelValue, params),
+			basicConnectionTestStep(t, folderId, connectionName, connectionDescription, labelKey, labelValue, params),
 			connectionImportTestStep(),
 		},
 	})
@@ -69,19 +70,19 @@ func TestAccConnectionManagerConnectionResource_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             AccCheckConnectionDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return AccCheckConnectionDestroy(t, s) },
 		Steps: []resource.TestStep{
-			basicConnectionTestStep(folderId, connectionName, connectionDescription, labelKey, labelValue, params),
+			basicConnectionTestStep(t, folderId, connectionName, connectionDescription, labelKey, labelValue, params),
 			connectionImportTestStep(),
-			updateConnectionTestStep(folderId, connectionName, connectionDescription, labelKey, labelKey, updatedParams),
+			updateConnectionTestStep(t, folderId, connectionName, connectionDescription, labelKey, labelKey, updatedParams),
 			connectionImportTestStep(),
 		},
 	})
 }
 
-func AccCheckConnectionDestroy(s *terraform.State) error {
-	config := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+func AccCheckConnectionDestroy(t *testing.T, s *terraform.State) error {
+	config := testhelpers.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_connectionmanager_connection" {
@@ -103,9 +104,9 @@ func AccCheckConnectionDestroy(s *terraform.State) error {
 	return nil
 }
 
-func ConnectionExists(name string) resource.TestCheckFunc {
+func ConnectionExists(t *testing.T, name string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := testhelpers.ProviderConfig(t)
 		a := s.RootModule().Resources
 		fmt.Printf("%s", a)
 		rs, ok := s.RootModule().Resources[name]
@@ -176,11 +177,11 @@ resource "yandex_connectionmanager_connection" "test-connection" {
 `, folder_id, name, description, labelKey, labelValue, params)
 }
 
-func basicConnectionTestStep(folderId, name, description, labelKey, labelValue, params string) resource.TestStep {
+func basicConnectionTestStep(t *testing.T, folderId, name, description, labelKey, labelValue, params string) resource.TestStep {
 	return resource.TestStep{
 		Config: testConnectionBasic(folderId, name, description, labelKey, labelValue, params),
 		Check: resource.ComposeTestCheckFunc(
-			ConnectionExists(testConnectionResourceName),
+			ConnectionExists(t, testConnectionResourceName),
 			resource.TestCheckResourceAttr(testConnectionResourceName, "folder_id", folderId),
 			resource.TestCheckResourceAttr(testConnectionResourceName, "name", name),
 			resource.TestCheckResourceAttr(testConnectionResourceName, "description", description),
@@ -198,11 +199,11 @@ func basicConnectionTestStep(folderId, name, description, labelKey, labelValue, 
 	}
 }
 
-func updateConnectionTestStep(folderId, name, description, labelKey, labelValue, params string) resource.TestStep {
+func updateConnectionTestStep(t *testing.T, folderId, name, description, labelKey, labelValue, params string) resource.TestStep {
 	return resource.TestStep{
 		Config: testConnectionBasic(folderId, name, description, labelKey, labelValue, params),
 		Check: resource.ComposeTestCheckFunc(
-			ConnectionExists(testConnectionResourceName),
+			ConnectionExists(t, testConnectionResourceName),
 			resource.TestCheckResourceAttr(testConnectionResourceName, "folder_id", folderId),
 			resource.TestCheckResourceAttr(testConnectionResourceName, "name", name),
 			resource.TestCheckResourceAttr(testConnectionResourceName, "description", description),

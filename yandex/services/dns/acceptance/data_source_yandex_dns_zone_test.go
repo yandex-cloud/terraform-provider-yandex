@@ -11,7 +11,6 @@ import (
 )
 
 func TestAccDataSourceDNSZone_byID(t *testing.T) {
-	suite := acceptance.New(t)
 	t.Parallel()
 
 	zoneName := acctest.RandomWithPrefix("tf-dns-zone")
@@ -19,8 +18,8 @@ func TestAccDataSourceDNSZone_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: func(state *terraform.State) error { return testAccCheckDnsZoneDestroy(suite, state) },
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: func(state *terraform.State) error { return testAccCheckDnsZoneDestroy(t, state) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceDnsZoneConfig(zoneName, fqdn),

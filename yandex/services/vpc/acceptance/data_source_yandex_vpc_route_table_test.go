@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	vpcfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -14,11 +15,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceVPCRouteTable(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	routeTableName1 := acctest.RandomWithPrefix("tf-route-table")
@@ -29,16 +29,16 @@ func TestAccDataSourceVPCRouteTable(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			vpcfixtures.CheckNetworkDestroy(suite.Config),
+			vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 			suite.testAccCheckVPCRouteTableDestroy,
 		),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceVPCRouteTableConfig(routeTableName1, routeTableDesc1),
 				Check: resource.ComposeTestCheckFunc(
-					vpcfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.foo", &network),
+					vpcfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.foo", &network),
 
 					suite.testAccDataSourceVPCRouteTableExists("data.yandex_vpc_route_table.bar1"),
 
@@ -67,7 +67,7 @@ func (suite testSuite) testAccDataSourceVPCRouteTableExists(n string) resource.T
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

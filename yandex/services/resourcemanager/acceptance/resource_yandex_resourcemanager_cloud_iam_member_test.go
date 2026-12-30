@@ -4,23 +4,22 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 // Test that an IAM member can be applied to a cloud
 func TestAccCloudIamMember_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	cloudID := acceptanceenv.CloudID()
 	role := "viewer"
 	userID := acceptanceenv.UserID1()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM member
 			{

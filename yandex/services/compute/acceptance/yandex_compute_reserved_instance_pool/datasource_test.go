@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -23,14 +24,14 @@ func TestAccComputeReservedInstancePool_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckReservedInstancePoolDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckReservedInstancePoolDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: cfg,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet(dataPath, "id"),
-					testAccDataReservedInstancePoolEqApi(
+					testAccDataReservedInstancePoolEqApi(t,
 						"yandex_compute_reserved_instance_pool.pool",
 						"data.yandex_compute_reserved_instance_pool.pool_data",
 					),
@@ -41,7 +42,7 @@ func TestAccComputeReservedInstancePool_byID(t *testing.T) {
 	})
 }
 
-func testAccDataReservedInstancePoolEqApi(resourcePath string, dataSourcePath string) resource.TestCheckFunc {
+func testAccDataReservedInstancePoolEqApi(t *testing.T, resourcePath string, dataSourcePath string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[resourcePath]
 		if !ok {
@@ -52,7 +53,7 @@ func testAccDataReservedInstancePoolEqApi(resourcePath string, dataSourcePath st
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := computesdk.NewReservedInstancePoolClient(config.SDKv2).Get(context.Background(), &compute.GetReservedInstancePoolRequest{
 			ReservedInstancePoolId: rs.Primary.ID,

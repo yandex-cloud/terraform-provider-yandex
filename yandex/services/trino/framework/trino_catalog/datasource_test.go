@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	trinov1 "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -19,14 +20,14 @@ func TestAccDataSourceMDBTrinoCatalog_postgresql(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckTrinoCatalogDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckTrinoCatalogDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceTrinoCatalogConfig(t, randSuffix),
 				Check: resource.ComposeTestCheckFunc(
 					// Postgresql.
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.postgresql", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.postgresql", &catalog),
 					testAccDataSourceTrinoCatalogAttributesCheck(
 						"data.yandex_trino_catalog.postgresql",
 						"yandex_trino_catalog.postgresql"),
@@ -41,7 +42,7 @@ func TestAccDataSourceMDBTrinoCatalog_postgresql(t *testing.T) {
 					resource.TestCheckResourceAttr("data.yandex_trino_catalog.postgresql", "postgresql.additional_properties.postgresql.fetch-size", "1024"),
 
 					// Hive
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.hive", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.hive", &catalog),
 					testAccDataSourceTrinoCatalogAttributesCheck(
 						"data.yandex_trino_catalog.hive",
 						"yandex_trino_catalog.hive"),

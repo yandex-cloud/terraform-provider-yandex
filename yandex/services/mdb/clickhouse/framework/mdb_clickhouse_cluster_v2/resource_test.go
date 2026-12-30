@@ -11,6 +11,7 @@ import (
 	"time"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	clickhousesdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/clickhouse/v1"
 
@@ -21,7 +22,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
 	clickhouseConfig "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1/config"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/clickhouse/framework/mdb_clickhouse_cluster_v2/utils"
@@ -156,14 +157,14 @@ extension {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create ClickHouse Cluster
 			{
 				Config: testAccMDBClickHouseCluster_basic(clusterName, bucketName, randInt, basicConfig, ""),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResource, &cluster, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResource, &cluster, 1),
 					resource.TestCheckResourceAttr(chResource, "name", clusterName),
 					resource.TestCheckResourceAttr(chResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResource, "environment", "PRESTABLE"),
@@ -191,8 +192,8 @@ extension {
 					resource.TestCheckResourceAttr(chResource, "sql_user_management", "false"),
 					resource.TestCheckResourceAttr(chResource, "sql_database_management", "false"),
 
-					testAccCheckMDBClickHouseClusterHasFormatSchemas(chResource, map[string]map[string]string{}),
-					testAccCheckMDBClickHouseClusterHasExtensions(chResource, map[string]string{
+					testAccCheckMDBClickHouseClusterHasFormatSchemas(t, chResource, map[string]map[string]string{}),
+					testAccCheckMDBClickHouseClusterHasExtensions(t, chResource, map[string]string{
 						"geodb": "",
 					}),
 				),
@@ -208,7 +209,7 @@ extension {
 			{
 				Config: testAccMDBClickHouseCluster_basic(clusterName, bucketName, randInt, updatedConfig, ""),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResource, &cluster, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResource, &cluster, 1),
 					resource.TestCheckResourceAttr(chResource, "name", clusterName),
 					resource.TestCheckResourceAttr(chResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResource, "environment", "PRODUCTION"),
@@ -238,14 +239,14 @@ extension {
 					resource.TestCheckResourceAttr(chResource, "sql_user_management", "true"),
 					resource.TestCheckResourceAttr(chResource, "sql_database_management", "true"),
 
-					testAccCheckMDBClickHouseClusterHasFormatSchemas(chResource, map[string]map[string]string{
+					testAccCheckMDBClickHouseClusterHasFormatSchemas(t, chResource, map[string]map[string]string{
 						"test_schema": {
 							"type": "FORMAT_SCHEMA_TYPE_CAPNPROTO",
 							"uri":  fmt.Sprintf("%s/%s/test.capnp", StorageEndpointUrl, bucketName),
 						},
 					}),
 
-					testAccCheckMDBClickHouseClusterHasExtensions(chResource, map[string]string{
+					testAccCheckMDBClickHouseClusterHasExtensions(t, chResource, map[string]string{
 						"catboost": "1.17.3",
 					}),
 				),
@@ -325,8 +326,8 @@ func TestAccMDBClickHouseCluster_resources(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create ClickHouse Cluster
 			{
@@ -336,18 +337,18 @@ func TestAccMDBClickHouseCluster_resources(t *testing.T) {
 					clickHouseFirstAutoscalingSettings, zookeeperFirstAutoscalingSettings, nil,
 				),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResource, &cluster, 4),
+					testAccCheckMDBClickHouseClusterExists(t, chResource, &cluster, 4),
 					resource.TestCheckResourceAttr(chResource, "name", chName),
 					resource.TestCheckResourceAttr(chResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResource, "version", chVersion),
 
 					testAccCheckMDBClickHouseClusterHasResources(&cluster, clickHouseFirstResources),
 					testAccCheckMDBClickHouseZooKeeperSubclusterHasResources(&cluster, zookeeperFirstResources),
-					testAccCheckMDBClickHouseShardHasResources(&cluster, firstShardName, clickHouseFirstResources),
+					testAccCheckMDBClickHouseShardHasResources(t, &cluster, firstShardName, clickHouseFirstResources),
 
 					testAccCheckMDBClickHouseClusterHasDiskSizeAutoscaling(&cluster, clickHouseFirstAutoscalingSettings),
 					testAccCheckMDBClickHouseZooKeeperSubclusterHasDiskSizeAutoscaling(&cluster, zookeeperFirstAutoscalingSettings),
-					testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(&cluster, firstShardName, clickHouseFirstAutoscalingSettings),
+					testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(t, &cluster, firstShardName, clickHouseFirstAutoscalingSettings),
 
 					testAccCheckCreatedAtAttr(chResource)),
 			},
@@ -360,18 +361,18 @@ func TestAccMDBClickHouseCluster_resources(t *testing.T) {
 					clickHouseFirstAutoscalingSettings, zookeeperFirstAutoscalingSettings, nil,
 				),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResource, &cluster, 4),
+					testAccCheckMDBClickHouseClusterExists(t, chResource, &cluster, 4),
 					resource.TestCheckResourceAttr(chResource, "name", chName),
 					resource.TestCheckResourceAttr(chResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResource, "version", chUpdatedVersion),
 
 					testAccCheckMDBClickHouseClusterHasResources(&cluster, clickHouseFirstResources),
 					testAccCheckMDBClickHouseZooKeeperSubclusterHasResources(&cluster, zookeeperFirstResources),
-					testAccCheckMDBClickHouseShardHasResources(&cluster, firstShardName, clickHouseFirstResources),
+					testAccCheckMDBClickHouseShardHasResources(t, &cluster, firstShardName, clickHouseFirstResources),
 
 					testAccCheckMDBClickHouseClusterHasDiskSizeAutoscaling(&cluster, clickHouseFirstAutoscalingSettings),
 					testAccCheckMDBClickHouseZooKeeperSubclusterHasDiskSizeAutoscaling(&cluster, zookeeperFirstAutoscalingSettings),
-					testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(&cluster, firstShardName, clickHouseFirstAutoscalingSettings),
+					testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(t, &cluster, firstShardName, clickHouseFirstAutoscalingSettings),
 
 					testAccCheckCreatedAtAttr(chResource)),
 			},
@@ -384,18 +385,18 @@ func TestAccMDBClickHouseCluster_resources(t *testing.T) {
 					nil, zookeeperSecondAutoscalingSettings, clickHouseSecondAutoscalingSettings,
 				),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResource, &cluster, 4),
+					testAccCheckMDBClickHouseClusterExists(t, chResource, &cluster, 4),
 					resource.TestCheckResourceAttr(chResource, "name", chName),
 					resource.TestCheckResourceAttr(chResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResource, "version", chVersion),
 
 					testAccCheckMDBClickHouseClusterHasResources(&cluster, clickHouseSecondResources),
 					testAccCheckMDBClickHouseZooKeeperSubclusterHasResources(&cluster, zookeeperSecondResources),
-					testAccCheckMDBClickHouseShardHasResources(&cluster, firstShardName, clickHouseSecondResources),
+					testAccCheckMDBClickHouseShardHasResources(t, &cluster, firstShardName, clickHouseSecondResources),
 
 					testAccCheckMDBClickHouseClusterHasDiskSizeAutoscaling(&cluster, clickHouseSecondAutoscalingSettings),
 					testAccCheckMDBClickHouseZooKeeperSubclusterHasDiskSizeAutoscaling(&cluster, zookeeperSecondAutoscalingSettings),
-					testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(&cluster, firstShardName, clickHouseSecondAutoscalingSettings),
+					testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(t, &cluster, firstShardName, clickHouseSecondAutoscalingSettings),
 
 					testAccCheckCreatedAtAttr(chResource)),
 			},
@@ -428,18 +429,18 @@ func TestAccMDBClickHouseCluster_resources(t *testing.T) {
 					clickHouseThirdAutoscalingSettings, zookeeperSecondAutoscalingSettings, nil,
 				),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResource, &cluster, 4),
+					testAccCheckMDBClickHouseClusterExists(t, chResource, &cluster, 4),
 					resource.TestCheckResourceAttr(chResource, "name", chName),
 					resource.TestCheckResourceAttr(chResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResource, "version", chVersion),
 
 					testAccCheckMDBClickHouseClusterHasResources(&cluster, clickHouseThirdResources),
 					testAccCheckMDBClickHouseZooKeeperSubclusterHasResources(&cluster, zookeeperSecondResources),
-					testAccCheckMDBClickHouseShardHasResources(&cluster, firstShardName, clickHouseThirdResources),
+					testAccCheckMDBClickHouseShardHasResources(t, &cluster, firstShardName, clickHouseThirdResources),
 
 					testAccCheckMDBClickHouseClusterHasDiskSizeAutoscaling(&cluster, clickHouseThirdAutoscalingSettings),
 					testAccCheckMDBClickHouseZooKeeperSubclusterHasDiskSizeAutoscaling(&cluster, zookeeperSecondAutoscalingSettings),
-					testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(&cluster, firstShardName, clickHouseThirdAutoscalingSettings),
+					testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(t, &cluster, firstShardName, clickHouseThirdAutoscalingSettings),
 
 					testAccCheckCreatedAtAttr(chResource)),
 			},
@@ -880,13 +881,13 @@ func TestAccMDBClickHouseCluster_clickhouse_config(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBClickHouseCluster_clickhouse_config(chName, configForFirstStep, defaultUserSettingsForFirstStep, "", dictionariesForFirstStep),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResource, &r, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResource, &r, 1),
 					resource.TestCheckResourceAttr(chResource, "name", chName),
 					resource.TestCheckResourceAttr(chResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResource, "version", chVersion),
@@ -1108,7 +1109,7 @@ func TestAccMDBClickHouseCluster_clickhouse_config(t *testing.T) {
 					resource.TestCheckResourceAttr(chResource, "sql_user_management", "true"),
 					resource.TestCheckResourceAttr(chResource, "sql_database_management", "true"),
 
-					testAccCheckMDBClickHouseClusterExists(chResource, &r, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResource, &r, 1),
 					resource.TestCheckResourceAttr(chResource, "name", chName),
 					resource.TestCheckResourceAttr(chResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResource, "version", chVersion),
@@ -1495,8 +1496,8 @@ shard_group {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Check that ShardsHostsConsistencyValidator is working
 			{
@@ -1513,7 +1514,7 @@ shard_group {
 			{
 				Config: testAccMDBClickHouseCluster_sharded(chName, shardsWithShardGroupsFirstStep),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResourceSharded, &cluster, 2),
+					testAccCheckMDBClickHouseClusterExists(t, chResourceSharded, &cluster, 2),
 					resource.TestCheckResourceAttr(chResourceSharded, "name", chName),
 					resource.TestCheckResourceAttr(chResourceSharded, "folder_id", folderID),
 
@@ -1525,8 +1526,8 @@ shard_group {
 					resource.TestCheckResourceAttrSet(chResourceSharded, "hosts.h2.fqdn"),
 					resource.TestCheckResourceAttr(chResourceSharded, "hosts.h2.assign_public_ip", "false"),
 
-					testAccCheckMDBClickHouseClusterHasShards(&cluster, []string{"shard1", "shard2"}),
-					testAccCheckMDBClickHouseClusterHasShardGroups(&cluster, map[string][]string{
+					testAccCheckMDBClickHouseClusterHasShards(t, &cluster, []string{"shard1", "shard2"}),
+					testAccCheckMDBClickHouseClusterHasShardGroups(t, &cluster, map[string][]string{
 						"test_group":   {"shard1", "shard2"},
 						"test_group_2": {"shard1"},
 					}),
@@ -1538,7 +1539,7 @@ shard_group {
 			{
 				Config: testAccMDBClickHouseCluster_sharded(chName, shardsWithShardGroupsSecondStep),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResourceSharded, &cluster, 2),
+					testAccCheckMDBClickHouseClusterExists(t, chResourceSharded, &cluster, 2),
 					resource.TestCheckResourceAttr(chResourceSharded, "name", chName),
 					resource.TestCheckResourceAttr(chResourceSharded, "folder_id", folderID),
 
@@ -1551,13 +1552,13 @@ shard_group {
 					resource.TestCheckResourceAttr(chResourceSharded, "hosts.h3.assign_public_ip", "true"),
 
 					testAccCheckMDBClickHouseClusterHasResources(&cluster, firstShardResourcesSecondStep),
-					testAccCheckMDBClickHouseShardHasResources(&cluster, firstShardName, firstShardResourcesSecondStep),
+					testAccCheckMDBClickHouseShardHasResources(t, &cluster, firstShardName, firstShardResourcesSecondStep),
 
 					testAccCheckMDBClickHouseClusterHasDiskSizeAutoscaling(&cluster, firstShardDiskSizeAutoscalingSecondStep),
-					testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(&cluster, firstShardName, firstShardDiskSizeAutoscalingSecondStep),
+					testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(t, &cluster, firstShardName, firstShardDiskSizeAutoscalingSecondStep),
 
-					testAccCheckMDBClickHouseClusterHasShards(&cluster, []string{"shard1", "shard3"}),
-					testAccCheckMDBClickHouseClusterHasShardGroups(&cluster, map[string][]string{
+					testAccCheckMDBClickHouseClusterHasShards(t, &cluster, []string{"shard1", "shard3"}),
+					testAccCheckMDBClickHouseClusterHasShardGroups(t, &cluster, map[string][]string{
 						"test_group":   {"shard1", "shard3"},
 						"test_group_3": {"shard1"},
 					}),
@@ -1622,13 +1623,13 @@ func TestAccMDBClickHouseCluster_remoteServers(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBClickHouseCluster_remoteServers(chName, chTargetName, externalShardFirstStep),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResourceRemoteServers, &cluster, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResourceRemoteServers, &cluster, 1),
 					resource.TestCheckResourceAttr(chResourceRemoteServers, "name", chName),
 					resource.TestCheckResourceAttr(chResourceRemoteServers, "folder_id", folderID),
 
@@ -1641,7 +1642,7 @@ func TestAccMDBClickHouseCluster_remoteServers(t *testing.T) {
 					resource.TestCheckResourceAttr(chResourceRemoteServers, "shard_group.0.external_shard.0.replica.0.priority", "0"),
 					resource.TestCheckResourceAttrSet(chResourceRemoteServers, "shard_group.0.external_shard.0.replica.0.host"),
 
-					testAccCheckMDBClickHouseClusterHasExternalShards(&cluster, map[string]map[string]int{
+					testAccCheckMDBClickHouseClusterHasExternalShards(t, &cluster, map[string]map[string]int{
 						"remote_group": {"ext_shard1": 1},
 					}),
 					testAccCheckCreatedAtAttr(chResourceRemoteServers),
@@ -1651,13 +1652,13 @@ func TestAccMDBClickHouseCluster_remoteServers(t *testing.T) {
 			{
 				Config: testAccMDBClickHouseCluster_remoteServers(chName, chTargetName, externalShardSecondStep),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResourceRemoteServers, &cluster, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResourceRemoteServers, &cluster, 1),
 					resource.TestCheckResourceAttr(chResourceRemoteServers, "shard_group.0.external_shard.0.name", "ext_shard1"),
 					resource.TestCheckResourceAttr(chResourceRemoteServers, "shard_group.0.external_shard.0.weight", "200"),
 					resource.TestCheckResourceAttr(chResourceRemoteServers, "shard_group.0.external_shard.1.name", "ext_shard2"),
 					resource.TestCheckResourceAttr(chResourceRemoteServers, "shard_group.0.external_shard.1.weight", "50"),
 
-					testAccCheckMDBClickHouseClusterHasExternalShards(&cluster, map[string]map[string]int{
+					testAccCheckMDBClickHouseClusterHasExternalShards(t, &cluster, map[string]map[string]int{
 						"remote_group": {"ext_shard1": 1, "ext_shard2": 1},
 					}),
 					testAccCheckCreatedAtAttr(chResourceRemoteServers),
@@ -1675,7 +1676,7 @@ func TestAccMDBClickHouseCluster_migrateToKeeper(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckMDBClickHouseClusterDestroy,
+		CheckDestroy: func(s *terraform.State) error { return testAccCheckMDBClickHouseClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// New clusters with ZooKeeper can be created only by provider versions released before MDB-49457.
 			{
@@ -1693,18 +1694,18 @@ func TestAccMDBClickHouseCluster_migrateToKeeper(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccMDBClickHouseClusterMigrateToKeeper(clusterName, "ZOOKEEPER", false),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResourceMigrateKeeper, &cluster, 4),
-					testAccCheckMDBClickHouseCoordinatorHosts(chResourceMigrateKeeper, clickhouse.Host_ZOOKEEPER, 3),
+					testAccCheckMDBClickHouseClusterExists(t, chResourceMigrateKeeper, &cluster, 4),
+					testAccCheckMDBClickHouseCoordinatorHosts(t, chResourceMigrateKeeper, clickhouse.Host_ZOOKEEPER, 3),
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccMDBClickHouseClusterMigrateToKeeper(clusterName, "KEEPER", true),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResourceMigrateKeeper, &cluster, 4),
+					testAccCheckMDBClickHouseClusterExists(t, chResourceMigrateKeeper, &cluster, 4),
 					resource.TestCheckResourceAttr(chResourceMigrateKeeper, "allow_degradation_to_read_only", "true"),
 					resource.TestCheckResourceAttr(chResourceMigrateKeeper, "hosts.za.type", "KEEPER"),
 					resource.TestCheckResourceAttr(chResourceMigrateKeeper, "hosts.zb.type", "KEEPER"),
@@ -1712,11 +1713,11 @@ func TestAccMDBClickHouseCluster_migrateToKeeper(t *testing.T) {
 					resource.TestCheckResourceAttrSet(chResourceMigrateKeeper, "hosts.za.fqdn"),
 					resource.TestCheckResourceAttrSet(chResourceMigrateKeeper, "hosts.zb.fqdn"),
 					resource.TestCheckResourceAttrSet(chResourceMigrateKeeper, "hosts.zd.fqdn"),
-					testAccCheckMDBClickHouseCoordinatorHosts(chResourceMigrateKeeper, clickhouse.Host_KEEPER, 3),
+					testAccCheckMDBClickHouseCoordinatorHosts(t, chResourceMigrateKeeper, clickhouse.Host_KEEPER, 3),
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccMDBClickHouseClusterMigrateToKeeper(clusterName, "KEEPER", true),
 				PlanOnly:                 true,
 				ExpectNonEmptyPlan:       false,
@@ -1733,7 +1734,7 @@ func TestAccMDBClickHouseCluster_zooKeeperForbiddenForNewCluster(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccMDBClickHouseClusterMigrateToKeeper(clusterName, "ZOOKEEPER", false),
@@ -1755,14 +1756,14 @@ func TestAccMDBClickHouseCluster_keeper(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Enable embedded_keeper
 			{
 				Config: testAccMDBClickHouseCluster_keeper(chName, chDesc),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResourceKeeper, &r, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResourceKeeper, &r, 1),
 					resource.TestCheckResourceAttr(chResourceKeeper, "name", chName),
 					resource.TestCheckResourceAttr(chResourceKeeper, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResourceKeeper, "description", chDesc),
@@ -1808,14 +1809,14 @@ cloud_storage = {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create ClickHouse Cluster with cloud storage
 			{
 				Config: testAccMDBClickHouseCluster_cloud_storage(chName, chDesc, bucketName, "", rInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResourceCloudStorage, &r, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResourceCloudStorage, &r, 1),
 					resource.TestCheckResourceAttr(chResourceCloudStorage, "name", chName),
 					resource.TestCheckResourceAttr(chResourceCloudStorage, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResourceCloudStorage, "description", chDesc),
@@ -1827,7 +1828,7 @@ cloud_storage = {
 			{
 				Config: testAccMDBClickHouseCluster_cloud_storage(chName, chDesc, bucketName, firstCloudStorage, rInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResourceCloudStorage, &r, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResourceCloudStorage, &r, 1),
 					resource.TestCheckResourceAttr(chResourceCloudStorage, "name", chName),
 					resource.TestCheckResourceAttr(chResourceCloudStorage, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResourceCloudStorage, "description", chDesc),
@@ -1839,7 +1840,7 @@ cloud_storage = {
 			{
 				Config: testAccMDBClickHouseCluster_cloud_storage(chName, chDesc, bucketName, secondCloudStorage, rInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResourceCloudStorage, &r, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResourceCloudStorage, &r, 1),
 					resource.TestCheckResourceAttr(chResourceCloudStorage, "name", chName),
 					resource.TestCheckResourceAttr(chResourceCloudStorage, "folder_id", folderID),
 					resource.TestCheckResourceAttr(chResourceCloudStorage, "description", chDesc),
@@ -1864,9 +1865,9 @@ func TestAccMDBClickHouseCluster_encrypted_disk(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy: resource.ComposeTestCheckFunc(testAccCheckMDBClickHouseClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config := test.AccProvider.(*provider.Provider).GetConfig()
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy: resource.ComposeTestCheckFunc(func(s *terraform.State) error { return testAccCheckMDBClickHouseClusterDestroy(t, s) }, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
+			config := test.ProviderConfig(t)
 			return kmssdk.NewSymmetricKeyClient(config.SDKv2), nil
 		})),
 		Steps: []resource.TestStep{
@@ -1874,7 +1875,7 @@ func TestAccMDBClickHouseCluster_encrypted_disk(t *testing.T) {
 			{
 				Config: testAccMDBClickHouseCluster_encrypted_disk(chName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResource, &r, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResource, &r, 1),
 					resource.TestCheckResourceAttrSet(chResource, "disk_encryption_key_id"),
 				),
 			},
@@ -1893,16 +1894,16 @@ func TestAccMDBClickHouseCluster_restore(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBClickHouseCluster_restore(clusterName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterExists(chResourceRestore, &cluster, 1),
+					testAccCheckMDBClickHouseClusterExists(t, chResourceRestore, &cluster, 1),
 					resource.TestCheckResourceAttr(chResourceRestore, "name", clusterName),
 					resource.TestCheckResourceAttr(chResourceRestore, "restore.backup_id", chRestoreBackupWithExtensionId),
-					testAccCheckMDBClickHouseClusterHasExtensions(chResourceRestore, map[string]string{
+					testAccCheckMDBClickHouseClusterHasExtensions(t, chResourceRestore, map[string]string{
 						"catboost": "1.17.3",
 					}),
 				),
@@ -2545,9 +2546,9 @@ func testAccCheckMDBClickHouseZooKeeperSubclusterHasDiskSizeAutoscaling(cluster 
 	}
 }
 
-func testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(r *clickhouse.Cluster, shardName string, targetDsa *clickhouse.DiskSizeAutoscaling) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseShardHasDiskSizeAutoscaling(t *testing.T, r *clickhouse.Cluster, shardName string, targetDsa *clickhouse.DiskSizeAutoscaling) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		shard, err := clickhousesdk.NewClusterClient(config.SDKv2).GetShard(context.Background(), &clickhouse.GetClusterShardRequest{
 			ClusterId: r.Id,
@@ -2589,9 +2590,9 @@ func testAccCheckMDBClickHouseZooKeeperSubclusterHasResources(cluster *clickhous
 	}
 }
 
-func testAccCheckMDBClickHouseShardHasResources(r *clickhouse.Cluster, shardName string, targetResources *clickhouse.Resources) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseShardHasResources(t *testing.T, r *clickhouse.Cluster, shardName string, targetResources *clickhouse.Resources) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		shard, err := clickhousesdk.NewClusterClient(config.SDKv2).GetShard(context.Background(), &clickhouse.GetClusterShardRequest{
 			ClusterId: r.Id,
@@ -2619,9 +2620,9 @@ func resourcesEquals(firstResources, secondResources *clickhouse.Resources) erro
 	return nil
 }
 
-func testAccCheckMDBClickHouseClusterHasShards(r *clickhouse.Cluster, shards []string) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseClusterHasShards(t *testing.T, r *clickhouse.Cluster, shards []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		resp, err := clickhousesdk.NewClusterClient(config.SDKv2).ListShards(context.Background(), &clickhouse.ListClusterShardsRequest{
 			ClusterId: r.Id,
@@ -2649,9 +2650,9 @@ func testAccCheckMDBClickHouseClusterHasShards(r *clickhouse.Cluster, shards []s
 	}
 }
 
-func testAccCheckMDBClickHouseClusterHasShardGroups(r *clickhouse.Cluster, shardGroups map[string][]string) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseClusterHasShardGroups(t *testing.T, r *clickhouse.Cluster, shardGroups map[string][]string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		resp, err := clickhousesdk.NewClusterClient(config.SDKv2).ListShardGroups(context.Background(), &clickhouse.ListClusterShardGroupsRequest{
 			ClusterId: r.Id,
@@ -2682,9 +2683,9 @@ func testAccCheckMDBClickHouseClusterHasShardGroups(r *clickhouse.Cluster, shard
 	}
 }
 
-func testAccCheckMDBClickHouseClusterHasExternalShards(r *clickhouse.Cluster, groups map[string]map[string]int) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseClusterHasExternalShards(t *testing.T, r *clickhouse.Cluster, groups map[string]map[string]int) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		resp, err := clickhousesdk.NewClusterClient(config.SDKv2).ListShardGroups(context.Background(), &clickhouse.ListClusterShardGroupsRequest{
 			ClusterId: r.Id,
@@ -2760,7 +2761,7 @@ func testAccCheckMDBClickHouseClusterContainsLabel(r *clickhouse.Cluster, key st
 	}
 }
 
-func testAccCheckMDBClickHouseClusterExists(n string, r *clickhouse.Cluster, hosts int) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseClusterExists(t *testing.T, n string, r *clickhouse.Cluster, hosts int) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -2771,7 +2772,7 @@ func testAccCheckMDBClickHouseClusterExists(n string, r *clickhouse.Cluster, hos
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := clickhousesdk.NewClusterClient(config.SDKv2).Get(context.Background(), &clickhouse.GetClusterRequest{
 			ClusterId: rs.Primary.ID,
@@ -2802,14 +2803,14 @@ func testAccCheckMDBClickHouseClusterExists(n string, r *clickhouse.Cluster, hos
 	}
 }
 
-func testAccCheckMDBClickHouseCoordinatorHosts(n string, expectedType clickhouse.Host_Type, expectedCount int) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseCoordinatorHosts(t *testing.T, n string, expectedType clickhouse.Host_Type, expectedCount int) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		resp, err := clickhousesdk.NewClusterClient(config.SDKv2).ListHosts(context.Background(), &clickhouse.ListClusterHostsRequest{
 			ClusterId: rs.Primary.ID,
 			PageSize:  defaultMDBPageSize,
@@ -2837,8 +2838,8 @@ func testAccCheckMDBClickHouseCoordinatorHosts(n string, expectedType clickhouse
 	}
 }
 
-func testAccCheckMDBClickHouseClusterDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*provider.Provider).GetConfig()
+func testAccCheckMDBClickHouseClusterDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_mdb_clickhouse_cluster_v2" {
@@ -2857,7 +2858,7 @@ func testAccCheckMDBClickHouseClusterDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckMDBClickHouseClusterHasFormatSchemas(r string, targetSchemas map[string]map[string]string) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseClusterHasFormatSchemas(t *testing.T, r string, targetSchemas map[string]map[string]string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[r]
 		if !ok {
@@ -2868,7 +2869,7 @@ func testAccCheckMDBClickHouseClusterHasFormatSchemas(r string, targetSchemas ma
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		resp, err := clickhousesdk.NewFormatSchemaClient(config.SDKv2).List(context.Background(), &clickhouse.ListFormatSchemasRequest{
 			ClusterId: rs.Primary.ID,
@@ -2902,7 +2903,7 @@ func testAccCheckMDBClickHouseClusterHasFormatSchemas(r string, targetSchemas ma
 	}
 }
 
-func testAccCheckMDBClickHouseClusterHasExtensions(r string, targetExtensions map[string]string) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseClusterHasExtensions(t *testing.T, r string, targetExtensions map[string]string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[r]
 		if !ok {
@@ -2913,7 +2914,7 @@ func testAccCheckMDBClickHouseClusterHasExtensions(r string, targetExtensions ma
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		resp, err := clickhousesdk.NewClusterExtensionClient(config.SDKv2).List(context.Background(), &clickhouse.ListClusterExtensionsRequest{
 			ClusterId: rs.Primary.ID,

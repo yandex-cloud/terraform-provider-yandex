@@ -20,6 +20,7 @@ import (
 	"github.com/mitchellh/go-homedir"
 	ycsdkv2 "github.com/yandex-cloud/go-sdk/v2"
 	"github.com/yandex-cloud/go-sdk/v2/credentials"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/endpoints"
 	iamkeyv2 "github.com/yandex-cloud/go-sdk/v2/pkg/iamkey"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/options"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/options/retry"
@@ -63,7 +64,11 @@ func (t iamToken) IsValid() bool {
 	return t.Token != "" && t.expiresAt.After(time.Now())
 }
 
+type DiscoverEndpoints func(context.Context, string, bool, bool) (endpoints.EndpointsResolver, error)
+
 type Config struct {
+	DiscoverEndpoints DiscoverEndpoints
+
 	ProviderState State
 
 	UserAgent types.String
@@ -130,6 +135,15 @@ func (c *Config) InitAndValidate(ctx context.Context, terraformVersion string, s
 	}
 	if c.ProviderState.Insecure.ValueBool() {
 		opts = append(opts, options.WithTLSConfig(&tls.Config{InsecureSkipVerify: c.ProviderState.Insecure.ValueBool()}))
+	}
+	if c.DiscoverEndpoints != nil {
+		resolver, err := c.DiscoverEndpoints(ctx, c.ProviderState.Endpoint.ValueString(),
+			c.ProviderState.Plaintext.ValueBool(), c.ProviderState.Insecure.ValueBool())
+		if err != nil {
+			diags.AddError("Failed to configure", fmt.Sprintf("failed to get endpointsResolver: %v", err))
+			return diags
+		}
+		opts = append(opts, options.WithEndpointsResolver(resolver))
 	}
 	c.SDKv2, err = ycsdkv2.Build(ctx, opts...)
 	if err != nil {

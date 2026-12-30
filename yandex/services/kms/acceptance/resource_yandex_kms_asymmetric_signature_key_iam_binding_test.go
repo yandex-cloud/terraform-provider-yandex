@@ -10,11 +10,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	kms "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricsignature"
 	kmssignaturesdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1/asymmetricsignature"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_kms "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/pluginsdk"
 )
 
@@ -27,7 +27,7 @@ func importKMSAsymmetricSignatureKeyIDFunc(asymmetricSignatureKey *kms.Asymmetri
 }
 
 func TestAccKMSAsymmetricSignatureKeyIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var asymmetricSignatureKey kms.AsymmetricSignatureKey
 	asymmetricSignatureKeyName := acctest.RandomWithPrefix("tf-kms-asymmetric-signature-key")
 
@@ -36,7 +36,7 @@ func TestAccKMSAsymmetricSignatureKeyIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccKMSAsymmetricSignatureKeyIamBindingBasic(asymmetricSignatureKeyName, role, userID),
@@ -56,7 +56,7 @@ func TestAccKMSAsymmetricSignatureKeyIamBinding_basic(t *testing.T) {
 }
 
 func TestAccKMSAsymmetricSignatureKeyIamBinding_remove(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var asymmetricSignatureKey kms.AsymmetricSignatureKey
 	asymmetricSignatureKeyName := acctest.RandomWithPrefix("tf-kms-asymmetric-signature-key")
 
@@ -65,7 +65,7 @@ func TestAccKMSAsymmetricSignatureKeyIamBinding_remove(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare data source
 			{
@@ -156,7 +156,7 @@ func (suite testSuite) testAccCheckKMSAsymmetricSignatureKeyIam(resourceName, ro
 }
 
 func (suite testSuite) getKMSAsymmetricSignatureKeyResourceAccessBindings(s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return nil, configErr
 	}
@@ -180,7 +180,7 @@ func (suite testSuite) testAccCheckKMSAsymmetricSignatureKeyExists(name string, 
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

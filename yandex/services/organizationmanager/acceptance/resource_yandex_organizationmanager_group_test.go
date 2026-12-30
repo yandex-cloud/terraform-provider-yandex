@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	"github.com/fatih/structs"
@@ -13,7 +14,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	organizationmanagersdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
@@ -26,7 +26,7 @@ func (suite testSuite) testAccGroupRunTest(t *testing.T, fun GroupConfigGenerate
 		var group organizationmanager.Group
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(suite.t),
 			CheckDestroy:             suite.testAccCheckGroupDestroy,
 			Steps: []resource.TestStep{
 				{
@@ -52,7 +52,7 @@ func (suite testSuite) testAccCheckGroupExists(n string, group *organizationmana
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -95,7 +95,7 @@ func GroupResourceTestCheckFunc(group *organizationmanager.Group, groupInfo *res
 }
 
 func (suite testSuite) testAccCheckGroupDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

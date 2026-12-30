@@ -7,10 +7,11 @@ import (
 	"testing"
 
 	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/resourceid"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 
@@ -27,6 +28,11 @@ func TestAccVPCSecurityGroupRule_UpgradeFromSDKv2(t *testing.T) {
 	sgr2Name := "yandex_vpc_security_group_rule.sgr2"
 
 	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			if err := acceptance.CheckCloudFolder(t.Context(), nil); err != nil {
+				t.Fatal(err)
+			}
+		},
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -51,7 +57,7 @@ func TestAccVPCSecurityGroupRule_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testVPCSecurityGroupRuleBasicWithV4CidrTarget(networkName, sgName),
 				// ConfigPlanChecks is a terraform-plugin-testing feature.
 				// If acceptance testing is still using terraform-plugin-sdk/v2,
@@ -74,8 +80,8 @@ func TestAccVPCSecurityGroupRule_invalid(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckVPCSecurityGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckVPCSecurityGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config:      testVPCSecurityGroupRuleInvalid(networkName, sgName),
@@ -96,13 +102,13 @@ func TestAccVPCSecurityGroupRule_cidrBlocks(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckVPCSecurityGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckVPCSecurityGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testVPCSecurityGroupRuleBasicWithV4CidrTarget(networkName, sgName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg1", &sg1),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg1", &sg1),
 					testAccCheckVPCSecurityGroupRuleExists(sgr1Name, &sg1, &sgr1),
 					resource.TestCheckResourceAttr(sgr1Name, "description", "hello there"),
 					resource.TestCheckResourceAttr(sgr1Name, "direction", "ingress"),
@@ -118,7 +124,7 @@ func TestAccVPCSecurityGroupRule_cidrBlocks(t *testing.T) {
 			{
 				Config: testVPCSecurityGroupRuleBasicWithV4CidrTarget_withLabels(networkName, sgName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg1", &sg1),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg1", &sg1),
 					testAccCheckVPCSecurityGroupRuleExists(sgr1Name, &sg1, &sgr1),
 					resource.TestCheckResourceAttr(sgr1Name, "description", "hello there"),
 					resource.TestCheckResourceAttr(sgr1Name, "direction", "ingress"),
@@ -136,7 +142,7 @@ func TestAccVPCSecurityGroupRule_cidrBlocks(t *testing.T) {
 			{
 				Config: testVPCSecurityGroupRuleBasicWithV4CidrTarget_addCidr(networkName, sgName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg1", &sg1),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg1", &sg1),
 					testAccCheckVPCSecurityGroupRuleExists(sgr1Name, &sg1, &sgr1),
 					resource.TestCheckResourceAttr(sgr1Name, "description", "hello there"),
 					resource.TestCheckResourceAttr(sgr1Name, "direction", "ingress"),
@@ -155,7 +161,7 @@ func TestAccVPCSecurityGroupRule_cidrBlocks(t *testing.T) {
 			{
 				Config: testVPCSecurityGroupRuleBasicWithV4CidrTarget_removeCidr(networkName, sgName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg1", &sg1),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg1", &sg1),
 					testAccCheckVPCSecurityGroupRuleExists(sgr1Name, &sg1, &sgr1),
 					resource.TestCheckResourceAttr(sgr1Name, "description", "hello there"),
 					resource.TestCheckResourceAttr(sgr1Name, "direction", "ingress"),
@@ -187,14 +193,14 @@ func TestAccVPCSecurityGroupRule_securityGroupId(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckVPCSecurityGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckVPCSecurityGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testVPCSecurityGroupRuleBasicWithSecurityGroupTarget(networkName, sgName, sgName2),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg1", &sg1),
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg2", &sg2),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg1", &sg1),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg2", &sg2),
 					testAccCheckVPCSecurityGroupRuleExists(sgr1Name, &sg1, &sgr1),
 					resource.TestCheckResourceAttr(sgr1Name, "description", "hello there"),
 					resource.TestCheckResourceAttr(sgr1Name, "direction", "egress"),
@@ -222,14 +228,14 @@ func TestAccVPCSecurityGroupRule_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckVPCSecurityGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckVPCSecurityGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testVPCSecurityGroupRuleBasicWithSecurityGroupTarget(networkName, sgName, sgName2),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg1", &sg1),
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg2", &sg2),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg1", &sg1),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg2", &sg2),
 					testAccCheckVPCSecurityGroupRuleExists(sgr1Name, &sg1, &sgr1),
 					resource.TestCheckResourceAttr(sgr1Name, "description", "hello there"),
 					resource.TestCheckResourceAttr(sgr1Name, "direction", "egress"),
@@ -243,8 +249,8 @@ func TestAccVPCSecurityGroupRule_update(t *testing.T) {
 			{
 				Config: testVPCSecurityGroupRuleBasicWithSecurityGroupTarget_updated(networkName, sgName, sgName2),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg1", &sg1),
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg2", &sg2),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg1", &sg1),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg2", &sg2),
 					testAccCheckVPCSecurityGroupRuleExists(sgr1Name, &sg1, &sgr1),
 					resource.TestCheckResourceAttr(sgr1Name, "description", "hello there"),
 					resource.TestCheckResourceAttr(sgr1Name, "direction", "ingress"),
@@ -258,8 +264,8 @@ func TestAccVPCSecurityGroupRule_update(t *testing.T) {
 			{
 				Config: testVPCSecurityGroupRuleBasicWithSecurityGroupTarget_withLabels(networkName, sgName, sgName2),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg1", &sg1),
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg2", &sg2),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg1", &sg1),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg2", &sg2),
 					testAccCheckVPCSecurityGroupRuleExists(sgr1Name, &sg1, &sgr1),
 					resource.TestCheckResourceAttr(sgr1Name, "description", "hello there"),
 					resource.TestCheckResourceAttr(sgr1Name, "direction", "ingress"),
@@ -572,7 +578,7 @@ func testVPCSecurityGroupRuleImportStep(resourceName string, securityGroup *vpc.
 	}
 }
 
-func testAccCheckVPCSecurityGroupExists(name string, securityGroup *vpc.SecurityGroup) resource.TestCheckFunc {
+func testAccCheckVPCSecurityGroupExists(t *testing.T, name string, securityGroup *vpc.SecurityGroup) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -583,7 +589,7 @@ func testAccCheckVPCSecurityGroupExists(name string, securityGroup *vpc.Security
 			return fmt.Errorf("no ID is set")
 		}
 
-		sdk := test.AccProvider.(*yandex_framework.Provider).GetConfig().SDKv2
+		sdk := test.ProviderConfig(t).SDKv2
 		found, err := vpcsdk.NewSecurityGroupClient(sdk).Get(context.Background(), &vpc.GetSecurityGroupRequest{
 			SecurityGroupId: rs.Primary.ID,
 		})
@@ -601,8 +607,8 @@ func testAccCheckVPCSecurityGroupExists(name string, securityGroup *vpc.Security
 	}
 }
 
-func testAccCheckVPCSecurityGroupDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckVPCSecurityGroupDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_vpc_security_group" {

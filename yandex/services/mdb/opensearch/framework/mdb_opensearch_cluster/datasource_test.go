@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -23,8 +23,8 @@ func TestAccDataSourceMDBOpenSearchCluster_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBOpenSearchClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceMDBOpenSearchClusterConfig(osName, osDesc, randInt, true),
@@ -43,8 +43,8 @@ func TestAccDataSourceMDBOpenSearchCluster_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBOpenSearchClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceMDBOpenSearchClusterConfig(osName, osDesc, randInt, false),
@@ -65,9 +65,9 @@ func TestAccDataSourceMDBOpenSearchCluster_diskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy: resource.ComposeTestCheckFunc(testAccCheckMDBOpenSearchClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config := test.AccProvider.(*provider.Provider).GetConfig()
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy: resource.ComposeTestCheckFunc(func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) }, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
+			config := test.ProviderConfig(t)
 			return kmssdk.NewSymmetricKeyClient(config.SDKv2), nil
 		})),
 		Steps: []resource.TestStep{

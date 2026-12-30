@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	apifixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/apigateway/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -19,14 +20,13 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/apigateway/v1"
 	apigatewaysdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/apigateway/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
 const apiGatewayResource = "yandex_api_gateway.test-api-gateway"
 
 func TestAccYandexAPIGateway_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var apiGateway apigateway.ApiGateway
@@ -37,7 +37,7 @@ func TestAccYandexAPIGateway_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexAPIGatewayDestroy,
 		Steps: []resource.TestStep{
 			suite.basicYandexAPIGatewayTestStep(apiGatewayName, apiGatewayDesc, labelKey, labelValue, apifixtures.Spec, &apiGateway),
@@ -46,7 +46,7 @@ func TestAccYandexAPIGateway_basic(t *testing.T) {
 }
 
 func TestAccYandexAPIGateway_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var apiGateway apigateway.ApiGateway
@@ -62,7 +62,7 @@ func TestAccYandexAPIGateway_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexAPIGatewayDestroy,
 		Steps: []resource.TestStep{
 			suite.basicYandexAPIGatewayTestStep(apiGatewayName, apiGatewayDesc, labelKey, labelValue, apifixtures.Spec, &apiGateway),
@@ -72,7 +72,7 @@ func TestAccYandexAPIGateway_update(t *testing.T) {
 }
 
 func TestAccYandexAPIGateway_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var apiGateway apigateway.ApiGateway
@@ -120,7 +120,7 @@ func TestAccYandexAPIGateway_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexAPIGatewayDestroy,
 		Steps: []resource.TestStep{
 			testConfigFunc(params),
@@ -205,7 +205,7 @@ func testYandexAPIGatewayCustomDomainsCount(resourceName string, expectedCount i
 }
 
 func TestAccYandexAPIGateway_domainsUpdate(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	testName := acctest.RandomWithPrefix("tf-api-gateway")
@@ -295,7 +295,7 @@ resource "yandex_api_gateway" "test-api-gateway" {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexAPIGatewayDestroy,
 		Steps: []resource.TestStep{
 			testCreateFunc,
@@ -306,7 +306,7 @@ resource "yandex_api_gateway" "test-api-gateway" {
 }
 
 func TestAccYandexAPIGateway_canary(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var apiGateway apigateway.ApiGateway
@@ -338,7 +338,7 @@ resource "yandex_api_gateway" "test-api-gateway" {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexAPIGatewayDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -359,7 +359,7 @@ resource "yandex_api_gateway" "test-api-gateway" {
 }
 
 func TestAccYandexAPIGateway_executionTimeout(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var apiGateway apigateway.ApiGateway
@@ -381,7 +381,7 @@ resource "yandex_api_gateway" "test-api-gateway" {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexAPIGatewayDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -404,7 +404,7 @@ resource "yandex_api_gateway" "test-api-gateway" {
 }
 
 func TestAccYandexAPIGateway_logOptions(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	folderID := os.Getenv("YC_FOLDER_ID")
@@ -554,7 +554,7 @@ func TestAccYandexAPIGateway_logOptions(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexAPIGatewayDestroy,
 		Steps: []resource.TestStep{
 			applyAPIGatewayNoLogOptions,
@@ -585,7 +585,7 @@ func (suite testSuite) basicYandexAPIGatewayTestStep(apiGatewayName, apiGatewayD
 }
 
 func (suite testSuite) testYandexAPIGatewayDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -615,7 +615,7 @@ func (suite testSuite) testYandexAPIGatewayExists(name string, apiGateway *apiga
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

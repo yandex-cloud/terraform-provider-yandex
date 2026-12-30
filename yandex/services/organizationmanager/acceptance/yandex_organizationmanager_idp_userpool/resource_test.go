@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	idpsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -23,13 +24,13 @@ func TestAccOrganizationManagerIdpUserpool_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpUserpoolDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpUserpoolDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpUserpool_basic(userpoolName, organizationID, testSubdomain),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpUserpoolExists("yandex_organizationmanager_idp_userpool.foobar"),
+					testAccCheckIdpUserpoolExists(t, "yandex_organizationmanager_idp_userpool.foobar"),
 					test.AccCheckCreatedAtAttr("yandex_organizationmanager_idp_userpool.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_userpool.foobar", "name", userpoolName),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_userpool.foobar", "organization_id", organizationID),
@@ -49,13 +50,13 @@ func TestAccOrganizationManagerIdpUserpool_updateNameAndLabels(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpUserpoolDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpUserpoolDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpUserpool_basic(userpoolName, organizationID, testSubdomain),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpUserpoolExists("yandex_organizationmanager_idp_userpool.foobar"),
+					testAccCheckIdpUserpoolExists(t, "yandex_organizationmanager_idp_userpool.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_userpool.foobar", "name", userpoolName),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_userpool.foobar", "labels.test-label", "example-label-value"),
 				),
@@ -63,7 +64,7 @@ func TestAccOrganizationManagerIdpUserpool_updateNameAndLabels(t *testing.T) {
 			{
 				Config: testAccIdpUserpool_update(userpoolName+"-updated", organizationID, testSubdomain),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpUserpoolExists("yandex_organizationmanager_idp_userpool.foobar"),
+					testAccCheckIdpUserpoolExists(t, "yandex_organizationmanager_idp_userpool.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_userpool.foobar", "name", userpoolName+"-updated"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_userpool.foobar", "labels.new-label", "only-shows-up-when-updated"),
 				),
@@ -85,19 +86,19 @@ func TestAccOrganizationManagerIdpUserpool_updateDescription(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpUserpoolDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpUserpoolDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpUserpool_basic(userpoolName, organizationID, testSubdomain),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpUserpoolExists("yandex_organizationmanager_idp_userpool.foobar"),
+					testAccCheckIdpUserpoolExists(t, "yandex_organizationmanager_idp_userpool.foobar"),
 				),
 			},
 			{
 				Config: testAccIdpUserpool_updateDescription(userpoolName, organizationID, testSubdomain, "new-description"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpUserpoolExists("yandex_organizationmanager_idp_userpool.foobar"),
+					testAccCheckIdpUserpoolExists(t, "yandex_organizationmanager_idp_userpool.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_userpool.foobar", "description", "new-description"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_userpool.foobar", "labels.test-label", "example-label-value"),
 				),
@@ -112,8 +113,8 @@ func TestAccOrganizationManagerIdpUserpool_updateDescription(t *testing.T) {
 	})
 }
 
-func testAccCheckIdpUserpoolDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckIdpUserpoolDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_organizationmanager_idp_userpool" {
@@ -137,7 +138,7 @@ func testAccCheckIdpUserpoolDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckIdpUserpoolExists(n string) resource.TestCheckFunc {
+func testAccCheckIdpUserpoolExists(t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -148,7 +149,7 @@ func testAccCheckIdpUserpoolExists(n string) resource.TestCheckFunc {
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := idpsdk.NewUserpoolClient(config.SDKv2).Get(context.Background(), &idp.GetUserpoolRequest{
 			UserpoolId: rs.Primary.ID,

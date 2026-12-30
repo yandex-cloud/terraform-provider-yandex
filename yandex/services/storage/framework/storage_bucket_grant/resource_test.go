@@ -6,6 +6,7 @@ import (
 	"github.com/aws/aws-sdk-go/service/s3"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/stretchr/testify/assert"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	storage "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/framework/s3"
 	storage_bucket_grant "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/framework/storage_bucket_grant"
@@ -21,8 +22,8 @@ func TestAccStorageBucketGrantResource_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckBucketDestroy(bucketClient, bucketName),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckBucketDestroy(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccStorageBucketGrantConfig_basic(bucketName, test.GetExampleFolderID(), test.GetExampleUserID1()),
@@ -40,8 +41,8 @@ func TestAccStorageBucketGrantResource_acl_private(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckBucketDestroy(bucketClient, bucketName),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckBucketDestroy(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccStorageBucketGrantConfig_acl_private(bucketName, test.GetExampleFolderID()),
@@ -60,8 +61,8 @@ func TestAccStorageBucketGrantResource_permissions_order(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckBucketDestroy(bucketClient, bucketName),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckBucketDestroy(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccStorageBucketGrantConfig_permissions_order_initial(bucketName, test.GetExampleFolderID(), test.GetExampleUserID1()),
@@ -87,8 +88,8 @@ func TestAccStorageBucketGrantResource_grants_to_acl_transition(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckBucketDestroy(bucketClient, bucketName),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckBucketDestroy(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccStorageBucketGrantConfig_basic(bucketName, test.GetExampleFolderID(), test.GetExampleUserID1()),
@@ -114,8 +115,8 @@ func TestAccStorageBucketGrantResource_acl_to_grants_transition(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckBucketDestroy(bucketClient, bucketName),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckBucketDestroy(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccStorageBucketGrantConfig_acl_private(bucketName, test.GetExampleFolderID()),
@@ -141,8 +142,8 @@ func TestAccStorageBucketGrantResource_acl_bucket_owner_full_control_stable(t *t
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckBucketDestroy(bucketClient, bucketName),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckBucketDestroy(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccStorageBucketGrantConfig_acl_bucket_owner_full_control(bucketName, test.GetExampleFolderID()),

@@ -6,13 +6,14 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -45,7 +46,7 @@ func TestAccVPCSecurityGroup_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccVPCSecurityGroupBasic(networkName, sg1Name),
 				// ConfigPlanChecks is a terraform-plugin-testing feature.
 				// If acceptance testing is still using terraform-plugin-sdk/v2,
@@ -72,13 +73,13 @@ func TestAccVPCSecurityGroup_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckVPCSecurityGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckVPCSecurityGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCSecurityGroupBasic(networkName, sg1Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg1", &securityGroup),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg1", &securityGroup),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg1", "ingress.#", "1"),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg1", "egress.#", "1"),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg1", "ingress.0.protocol", "TCP"),
@@ -110,13 +111,13 @@ func TestAccVPCSecurityGroup_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckVPCSecurityGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckVPCSecurityGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCSecurityGroupBasic(networkName, sg1Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg1", &securityGroup),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg1", &securityGroup),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg1", "ingress.#", "1"),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg1", "egress.#", "1"),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg1", "ingress.0.protocol", "TCP"),
@@ -127,7 +128,7 @@ func TestAccVPCSecurityGroup_update(t *testing.T) {
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg1", "egress.0.to_port", "8099"),
 					test.AccCheckCreatedAtAttr("yandex_vpc_security_group.sg1"),
 
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg2", &securityGroup2),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg2", &securityGroup2),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg2", "ingress.#", "1"),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg2", "egress.#", "1"),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg2", "egress.0.protocol", "ANY"),
@@ -141,7 +142,7 @@ func TestAccVPCSecurityGroup_update(t *testing.T) {
 			{
 				Config: testAccVPCSecurityGroupBasic2(networkName, sg1Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCSecurityGroupExists("yandex_vpc_security_group.sg1", &securityGroup),
+					testAccCheckVPCSecurityGroupExists(t, "yandex_vpc_security_group.sg1", &securityGroup),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg1", "ingress.#", "2"),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg1", "ingress.0.protocol", "ICMP"),
 					resource.TestCheckResourceAttr("yandex_vpc_security_group.sg1", "ingress.0.port", "-1"),
@@ -163,7 +164,7 @@ func TestAccVPCSecurityGroup_update(t *testing.T) {
 	})
 }
 
-func testAccCheckVPCSecurityGroupExists(name string, securityGroup *vpc.SecurityGroup) resource.TestCheckFunc {
+func testAccCheckVPCSecurityGroupExists(t *testing.T, name string, securityGroup *vpc.SecurityGroup) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -174,7 +175,7 @@ func testAccCheckVPCSecurityGroupExists(name string, securityGroup *vpc.Security
 			return fmt.Errorf("no ID is set")
 		}
 
-		sdk := test.AccProvider.(*yandex_framework.Provider).GetConfig().SDKv2
+		sdk := test.ProviderConfig(t).SDKv2
 		found, err := vpcsdk.NewSecurityGroupClient(sdk).Get(context.Background(), &vpc.GetSecurityGroupRequest{
 			SecurityGroupId: rs.Primary.ID,
 		})
@@ -281,8 +282,8 @@ resource "yandex_vpc_security_group" "sg1" {
 `, networkName, sg1Name, test.GetExampleFolderID())
 }
 
-func testAccCheckVPCSecurityGroupDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckVPCSecurityGroupDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_vpc_security_group" {

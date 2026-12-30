@@ -10,13 +10,14 @@ import (
 	"time"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 	cloudregistryv1sdk "github.com/yandex-cloud/go-sdk/v2/services/cloudregistry/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
@@ -52,13 +53,13 @@ func TestAccCloudRegistryIamMember_lifecycle(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistryIamMemberConfig(registryName, cloudRegistryIamRole, firstMember, secondMember),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists(cloudRegistryResource, &registry),
-					testAccCheckCloudRegistryIam(cloudRegistryResource, cloudRegistryIamRole, []string{firstMember.subject, secondMember.subject}),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResource, &registry),
+					testAccCheckCloudRegistryIam(t, cloudRegistryResource, cloudRegistryIamRole, []string{firstMember.subject, secondMember.subject}),
 				),
 			},
 			{
@@ -72,13 +73,13 @@ func TestAccCloudRegistryIamMember_lifecycle(t *testing.T) {
 			{
 				Config: testAccCloudRegistryIamMemberConfig(registryName, cloudRegistryIamRole, firstMember, secondMember),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryIam(cloudRegistryResource, cloudRegistryIamRole, []string{firstMember.subject, secondMember.subject}),
+					testAccCheckCloudRegistryIam(t, cloudRegistryResource, cloudRegistryIamRole, []string{firstMember.subject, secondMember.subject}),
 				),
 			},
 			{
 				Config: testAccCloudRegistryIamMemberConfig(registryName, cloudRegistryIamRole, secondMember),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryIam(cloudRegistryResource, cloudRegistryIamRole, []string{secondMember.subject}),
+					testAccCheckCloudRegistryIam(t, cloudRegistryResource, cloudRegistryIamRole, []string{secondMember.subject}),
 				),
 			},
 			{
@@ -92,7 +93,7 @@ func TestAccCloudRegistryIamMember_lifecycle(t *testing.T) {
 			{
 				Config: testAccCloudRegistry(registryName, "DOCKER", "LOCAL"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryEmptyIam(cloudRegistryResource),
+					testAccCheckCloudRegistryEmptyIam(t, cloudRegistryResource),
 				),
 			},
 		},
@@ -124,9 +125,9 @@ resource "yandex_cloudregistry_registry" "test-registry" {
 `, registryName, kind, typeName)
 }
 
-func testAccCheckCloudRegistryEmptyIam(resourceName string) resource.TestCheckFunc {
+func testAccCheckCloudRegistryEmptyIam(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		bindings, err := getCloudRegistryResourceAccessBindings(s, resourceName)
+		bindings, err := getCloudRegistryResourceAccessBindings(t, s, resourceName)
 		if err != nil {
 			return err
 		}
@@ -139,9 +140,9 @@ func testAccCheckCloudRegistryEmptyIam(resourceName string) resource.TestCheckFu
 	}
 }
 
-func testAccCheckCloudRegistryIam(resourceName, role string, members []string) resource.TestCheckFunc {
+func testAccCheckCloudRegistryIam(t *testing.T, resourceName, role string, members []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		bindings, err := getCloudRegistryResourceAccessBindings(s, resourceName)
+		bindings, err := getCloudRegistryResourceAccessBindings(t, s, resourceName)
 		if err != nil {
 			return err
 		}
@@ -164,8 +165,8 @@ func testAccCheckCloudRegistryIam(resourceName, role string, members []string) r
 	}
 }
 
-func getCloudRegistryResourceAccessBindings(s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func getCloudRegistryResourceAccessBindings(t *testing.T, s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
+	config := test.ProviderConfig(t)
 
 	rs, ok := s.RootModule().Resources[resourceName]
 	if !ok {
@@ -175,7 +176,7 @@ func getCloudRegistryResourceAccessBindings(s *terraform.State, resourceName str
 	return getCloudRegistryAccessBindings(context.Background(), config.Config, rs.Primary.ID)
 }
 
-func testAccCheckCloudRegistryExists(n string, registry *cloudregistry.Registry) resource.TestCheckFunc {
+func testAccCheckCloudRegistryExists(t *testing.T, n string, registry *cloudregistry.Registry) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -186,7 +187,7 @@ func testAccCheckCloudRegistryExists(n string, registry *cloudregistry.Registry)
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := cloudregistryv1sdk.NewRegistryClient(config.SDKv2).Get(context.Background(), &cloudregistry.GetRegistryRequest{
 			RegistryId: rs.Primary.ID,
@@ -238,7 +239,7 @@ func removeCloudRegistryRegistryIamMember(t *testing.T, registryID, role, member
 		t.Fatalf("invalid member %q", member)
 	}
 
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+	config := test.ProviderConfig(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
 

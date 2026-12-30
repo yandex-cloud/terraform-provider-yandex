@@ -3,6 +3,7 @@ package yandex_container_registry_test
 import (
 	"context"
 	"fmt"
+	"github.com/yandex-cloud/go-sdk/v2"
 	"strings"
 	"testing"
 
@@ -12,7 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/containerregistry/v1"
 	containerregistrysdk "github.com/yandex-cloud/go-sdk/v2/services/containerregistry/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -26,9 +28,10 @@ func TestAccContainerRegistry_UpgradeFromSDKv2(t *testing.T) {
 	var registry containerregistry.Registry
 	folderID := test.GetExampleFolderID()
 
+	publishedSDK := test.PublishedProviderSDK(t)
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckContainerRegistryDestroy,
+		CheckDestroy: func(s *terraform.State) error { return testAccCheckContainerRegistryDestroy(publishedSDK, s) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -39,7 +42,7 @@ func TestAccContainerRegistry_UpgradeFromSDKv2(t *testing.T) {
 				},
 				Config: testAccContainerRegistry_basic(registryName, folderID, "my-value-for-tag"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckContainerRegistryExists("yandex_container_registry.foobar", &registry),
+					testAccCheckContainerRegistryExists(publishedSDK, "yandex_container_registry.foobar", &registry),
 					test.AccCheckCreatedAtAttr("yandex_container_registry.foobar"),
 					testAccCheckContainerRegistryName(&registry, registryName),
 					testAccCheckContainerRegistryContainsLabel(&registry, "test_label", "my-value-for-tag"),
@@ -47,7 +50,7 @@ func TestAccContainerRegistry_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccContainerRegistry_basic(registryName, folderID, "my-value-for-tag"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -69,13 +72,13 @@ func TestAccContainerRegistry_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckContainerRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckContainerRegistryDestroy(test.ProviderSDK(t), s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccContainerRegistry_basic(registryName, folderID, "my-value-for-tag"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckContainerRegistryExists("yandex_container_registry.foobar", &registry),
+					testAccCheckContainerRegistryExists(test.ProviderSDK(t), "yandex_container_registry.foobar", &registry),
 					test.AccCheckCreatedAtAttr("yandex_container_registry.foobar"),
 					testAccCheckContainerRegistryName(&registry, registryName),
 					testAccCheckContainerRegistryContainsLabel(&registry, "test_label", "my-value-for-tag"),
@@ -97,20 +100,20 @@ func TestAccContainerRegistry_updateNameAndLabels(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckContainerRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckContainerRegistryDestroy(test.ProviderSDK(t), s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccContainerRegistry_basic(registryName, folderID, "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckContainerRegistryExists("yandex_container_registry.foobar", &registry),
+					testAccCheckContainerRegistryExists(test.ProviderSDK(t), "yandex_container_registry.foobar", &registry),
 				),
 			},
 			{
 				Config: testAccContainerRegistry_update("new-registry-name", folderID),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("yandex_container_registry.foobar", "id", &registry.Id),
-					testAccCheckContainerRegistryExists("yandex_container_registry.foobar", &registry),
+					testAccCheckContainerRegistryExists(test.ProviderSDK(t), "yandex_container_registry.foobar", &registry),
 					resource.TestCheckResourceAttr("yandex_container_registry.foobar", "name", "new-registry-name"),
 					testAccCheckContainerRegistryName(&registry, "new-registry-name"),
 					testAccCheckContainerRegistryContainsLabel(&registry, "empty-label", "oh-look-theres-a-label-now"),
@@ -143,20 +146,20 @@ func TestAccContainerRegistry_updateOnlyName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckContainerRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckContainerRegistryDestroy(test.ProviderSDK(t), s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccContainerRegistry_basic(registryName, folderID, "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckContainerRegistryExists("yandex_container_registry.foobar", &registry),
+					testAccCheckContainerRegistryExists(test.ProviderSDK(t), "yandex_container_registry.foobar", &registry),
 				),
 			},
 			{
 				Config: testAccContainerRegistry_basic("new-registry-name", folderID, "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("yandex_container_registry.foobar", "id", &registry.Id),
-					testAccCheckContainerRegistryExists("yandex_container_registry.foobar", &registry),
+					testAccCheckContainerRegistryExists(test.ProviderSDK(t), "yandex_container_registry.foobar", &registry),
 					resource.TestCheckResourceAttr("yandex_container_registry.foobar", "name", "new-registry-name"),
 					testAccCheckContainerRegistryName(&registry, "new-registry-name"),
 					testAccCheckRegistyIdsEqual(&registryID, &afterUpdateRegistryID),
@@ -180,20 +183,20 @@ func TestAccContainerRegistry_updateOnlyLabels(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckContainerRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckContainerRegistryDestroy(test.ProviderSDK(t), s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccContainerRegistry_basic(registryName, folderID, "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckContainerRegistryExists("yandex_container_registry.foobar", &registry),
+					testAccCheckContainerRegistryExists(test.ProviderSDK(t), "yandex_container_registry.foobar", &registry),
 				),
 			},
 			{
 				Config: testAccContainerRegistry_update(registryName, folderID),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("yandex_container_registry.foobar", "id", &registry.Id),
-					testAccCheckContainerRegistryExists("yandex_container_registry.foobar", &registry),
+					testAccCheckContainerRegistryExists(test.ProviderSDK(t), "yandex_container_registry.foobar", &registry),
 					testAccCheckContainerRegistryContainsLabel(&registry, "empty-label", "oh-look-theres-a-label-now"),
 					testAccCheckContainerRegistryContainsLabel(&registry, "new-field", "only-shows-up-when-updated"),
 					testAccCheckContainerRegistryDoesNotContainLabel(&registry, "test_label"),
@@ -221,20 +224,20 @@ func TestAccContainerRegistry_updateLabelValue(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckContainerRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckContainerRegistryDestroy(test.ProviderSDK(t), s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccContainerRegistry_basic(registryName, folderID, "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckContainerRegistryExists("yandex_container_registry.foobar", &registry),
+					testAccCheckContainerRegistryExists(test.ProviderSDK(t), "yandex_container_registry.foobar", &registry),
 				),
 			},
 			{
 				Config: testAccContainerRegistry_basic(registryName, folderID, "my-new-value"),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("yandex_container_registry.foobar", "id", &registry.Id),
-					testAccCheckContainerRegistryExists("yandex_container_registry.foobar", &registry),
+					testAccCheckContainerRegistryExists(test.ProviderSDK(t), "yandex_container_registry.foobar", &registry),
 					testAccCheckContainerRegistryContainsLabel(&registry, "test_label", "my-new-value"),
 					resource.TestCheckResourceAttr("yandex_container_registry.foobar",
 						"labels.test_label", "my-new-value"),
@@ -249,15 +252,13 @@ func TestAccContainerRegistry_updateLabelValue(t *testing.T) {
 	})
 }
 
-func testAccCheckContainerRegistryDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
+func testAccCheckContainerRegistryDestroy(client func() *sdk.SDK, s *terraform.State) error {
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_container_registry" {
 			continue
 		}
 
-		_, err := containerregistrysdk.NewRegistryClient(config.SDKv2).Get(context.Background(), &containerregistry.GetRegistryRequest{
+		_, err := containerregistrysdk.NewRegistryClient(client()).Get(context.Background(), &containerregistry.GetRegistryRequest{
 			RegistryId: rs.Primary.ID,
 		})
 
@@ -274,7 +275,7 @@ func testAccCheckContainerRegistryDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckContainerRegistryExists(n string, registry *containerregistry.Registry) resource.TestCheckFunc {
+func testAccCheckContainerRegistryExists(getSDK func() *sdk.SDK, n string, registry *containerregistry.Registry) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -285,9 +286,7 @@ func testAccCheckContainerRegistryExists(n string, registry *containerregistry.R
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
-		found, err := containerregistrysdk.NewRegistryClient(config.SDKv2).Get(context.Background(), &containerregistry.GetRegistryRequest{
+		found, err := containerregistrysdk.NewRegistryClient(getSDK()).Get(context.Background(), &containerregistry.GetRegistryRequest{
 			RegistryId: rs.Primary.ID,
 		})
 		if err != nil {

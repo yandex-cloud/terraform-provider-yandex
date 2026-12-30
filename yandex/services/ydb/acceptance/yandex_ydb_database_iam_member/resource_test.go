@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	ydbsdk "github.com/yandex-cloud/go-sdk/v2/services/ydb/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -29,15 +30,15 @@ func TestAccYDBDatabaseIAMMember_lifecycle(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccYDBDatabaseIAMMemberConfig(databaseName, role, firstMember, secondMember),
-				Check:  testAccCheckYDBDatabaseIAMMembers(ctx, role, []string{firstMember, secondMember}),
+				Check:  testAccCheckYDBDatabaseIAMMembers(t, ctx, role, []string{firstMember, secondMember}),
 			},
 			{
 				Config: testAccYDBDatabaseIAMMemberConfig(databaseName, role, secondMember),
-				Check:  testAccCheckYDBDatabaseIAMMembers(ctx, role, []string{secondMember}),
+				Check:  testAccCheckYDBDatabaseIAMMembers(t, ctx, role, []string{secondMember}),
 			},
 			{
 				ResourceName:                         "yandex_ydb_database_iam_member.viewer_0",
@@ -49,25 +50,25 @@ func TestAccYDBDatabaseIAMMember_lifecycle(t *testing.T) {
 			},
 			{
 				Config: testAccYDBDatabaseConfig(databaseName),
-				Check:  testAccCheckYDBDatabaseIAMMembers(ctx, role, nil),
+				Check:  testAccCheckYDBDatabaseIAMMembers(t, ctx, role, nil),
 			},
 		},
 	})
 }
 
-func ydbDatabaseClient() ydbsdk.DatabaseClient {
-	config := test.AccProvider.(*provider.Provider).GetConfig()
+func ydbDatabaseClient(t *testing.T) ydbsdk.DatabaseClient {
+	config := test.ProviderConfig(t)
 	return ydbsdk.NewDatabaseClient(config.SDKv2)
 }
 
-func testAccCheckYDBDatabaseIAMMembers(ctx context.Context, role string, members []string) resource.TestCheckFunc {
+func testAccCheckYDBDatabaseIAMMembers(t *testing.T, ctx context.Context, role string, members []string) resource.TestCheckFunc {
 	return func(state *terraform.State) error {
 		databaseID, err := ydbDatabaseIDFromState(state)
 		if err != nil {
 			return err
 		}
 
-		response, err := ydbDatabaseClient().ListAccessBindings(ctx, &access.ListAccessBindingsRequest{
+		response, err := ydbDatabaseClient(t).ListAccessBindings(ctx, &access.ListAccessBindingsRequest{
 			ResourceId: databaseID,
 		})
 		if err != nil {

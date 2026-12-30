@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
@@ -36,15 +37,15 @@ func TestAccComputeInstance_basic1IamMember(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeInstanceDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeInstanceDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccComputeInstance_basic(instanceName, role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeInstanceExists(instanceResource, &instance),
+					testAccCheckComputeInstanceExists(t, instanceResource, &instance),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := test.ProviderConfig(t)
 						return computesdk.NewInstanceClient(cfg.SDKv2), nil
 					}, &instance, role, []string{"system:" + userID}),
 				),
@@ -116,8 +117,8 @@ resource "yandex_compute_instance_iam_binding" "test-compute-instance-bind" {
 `, instance, role, userID)
 }
 
-func testAccCheckComputeInstanceDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckComputeInstanceDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_compute_instance" {
@@ -135,7 +136,7 @@ func testAccCheckComputeInstanceDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckComputeInstanceExists(n string, instance *compute.Instance) resource.TestCheckFunc {
+func testAccCheckComputeInstanceExists(t *testing.T, n string, instance *compute.Instance) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -146,7 +147,7 @@ func testAccCheckComputeInstanceExists(n string, instance *compute.Instance) res
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := computesdk.NewInstanceClient(config.SDKv2).Get(context.Background(), &compute.GetInstanceRequest{
 			InstanceId: rs.Primary.ID,

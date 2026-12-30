@@ -10,6 +10,7 @@ import (
 	"sort"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"strings"
 	"testing"
@@ -27,7 +28,7 @@ import (
 	pconfig "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1/config"
 	mdbv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
 	postgresqlsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/postgresql/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/datasize"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/validate"
@@ -158,8 +159,8 @@ func TestAccMDBPostgreSQLCluster_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBPGClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create PostgreSQL Cluster
 			{
@@ -212,7 +213,7 @@ func TestAccMDBPostgreSQLCluster_basic(t *testing.T) {
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(clusterResource, "config.client_tls_mode", "CLIENT_TLS_MODE_REQUIRE"),
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterLabelsExact(&cluster, map[string]string{"key1": "value1", "key2": "value2", "key3": "value3"}),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-hdd", 10*1024*1024*1024),
 					testAccCheckClusterDeletionProtectionExact(&cluster, false),
@@ -298,7 +299,7 @@ func TestAccMDBPostgreSQLCluster_basic(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("security_group_ids"), knownvalue.Null()),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterLabelsExact(&cluster, map[string]string{"key4": "value4"}),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-hdd", 12*1024*1024*1024),
 					testAccCheckClusterDeletionProtectionExact(&cluster, false),
@@ -515,8 +516,8 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBPGClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create PostgreSQL Cluster
 			{
@@ -599,7 +600,7 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(clusterResource, "config.client_tls_mode", "CLIENT_TLS_MODE_ALLOW"),
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterLabelsExact(&cluster, map[string]string{"key1": "value1", "key2": "value2", "key3": "value3"}),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 					testAccCheckClusterDeletionProtectionExact(&cluster, true),
@@ -761,7 +762,7 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 					),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterLabelsExact(&cluster, map[string]string{"key4": "value4"}),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 					testAccCheckClusterDeletionProtectionExact(&cluster, false),
@@ -882,7 +883,7 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 					})),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterLabelsExact(&cluster, map[string]string{"key4": "value4"}),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 					testAccCheckClusterDiskSizeAutoscalingExact(&cluster, &postgresql.DiskSizeAutoscaling{
@@ -927,8 +928,8 @@ func TestAccMDBPostgreSQLCluster_connectionManagerDisabled(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBPGClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// The cluster is created outside Terraform, so its network has to exist beforehand
 			{
@@ -987,7 +988,7 @@ func testAccCreateMDBPGClusterWithoutConnectionManager(t *testing.T, name, descr
 	ctx := context.Background()
 	// The shared provider gets its SDK from the preceding step's apply, so this cannot be
 	// called from a PreConfig of the first step.
-	client := postgresqlsdk.NewClusterClient(test.AccProvider.(*provider.Provider).GetConfig().SDKv2)
+	client := postgresqlsdk.NewClusterClient(test.ProviderConfig(t).SDKv2)
 
 	// Registered before the call: a Create that reports an error after the API has accepted the
 	// request leaves a cluster behind and no id to delete it by. It is the last resort — failing
@@ -1063,7 +1064,7 @@ func testAccDeleteMDBPGClusterByName(t *testing.T, name string) {
 	// than the whole acceptance run's timeout.
 	ctx, cancel := context.WithTimeout(context.Background(), yandexMDBPostgreSQLClusterDeleteTimeout)
 	defer cancel()
-	client := postgresqlsdk.NewClusterClient(test.AccProvider.(*provider.Provider).GetConfig().SDKv2)
+	client := postgresqlsdk.NewClusterClient(test.ProviderConfig(t).SDKv2)
 
 	resp, err := client.List(ctx, &postgresql.ListClustersRequest{
 		FolderId: test.GetExampleFolderID(),
@@ -1238,7 +1239,7 @@ func TestAccMDBPostgreSQLCluster_mixed(t *testing.T) {
 				statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("security_group_ids"), knownvalue.Null()),
 			},
 			Check: resource.ComposeAggregateTestCheckFunc(
-				testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+				testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 				testAccCheckClusterLabelsExact(&cluster, map[string]string{"key": "value"}),
 				testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 				testAccCheckClusterDeletionProtectionExact(&cluster, false),
@@ -1340,7 +1341,7 @@ func TestAccMDBPostgreSQLCluster_mixed(t *testing.T) {
 				statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("security_group_ids"), knownvalue.Null()),
 			},
 			Check: resource.ComposeAggregateTestCheckFunc(
-				testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+				testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 				testAccCheckClusterLabelsExact(&cluster, map[string]string{"key": "value"}),
 				testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 				testAccCheckClusterDeletionProtectionExact(&cluster, false),
@@ -1434,7 +1435,7 @@ func TestAccMDBPostgreSQLCluster_mixed(t *testing.T) {
 				statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("security_group_ids"), knownvalue.Null()),
 			},
 			Check: resource.ComposeAggregateTestCheckFunc(
-				testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+				testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 				testAccCheckClusterLabelsExact(&cluster, map[string]string{"key": "value"}),
 				testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 				testAccCheckClusterDeletionProtectionExact(&cluster, false),
@@ -1476,8 +1477,8 @@ func TestAccMDBPostgreSQLCluster_mixed(t *testing.T) {
 	resource.Test(
 		t, resource.TestCase{
 			PreCheck:                 func() { test.AccPreCheck(t) },
-			ProtoV6ProviderFactories: test.AccProviderFactories,
-			CheckDestroy:             testAccCheckMDBPGClusterDestroy,
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+			CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) },
 			Steps:                    stepsFullBasic[:],
 		},
 	)
@@ -1495,8 +1496,8 @@ func TestAccMDBPostgreSQLCluster_HostTests(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBPGClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccMDBPGClusterHostsStep0(clusterName, version, "# no hosts section specified"),
@@ -1511,7 +1512,7 @@ func TestAccMDBPostgreSQLCluster_HostTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("nd").AtMapKey("zone"), knownvalue.StringExact("ru-central1-d")),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 3),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 3),
 					resource.TestCheckResourceAttrSet(clusterResource, `hosts.na.fqdn`),
 					resource.TestCheckResourceAttrSet(clusterResource, `hosts.nb.fqdn`),
 					resource.TestCheckResourceAttrSet(clusterResource, `hosts.nd.fqdn`),
@@ -1524,7 +1525,7 @@ func TestAccMDBPostgreSQLCluster_HostTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("nb").AtMapKey("zone"), knownvalue.StringExact("ru-central1-d")),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 				),
 			},
 			{
@@ -1539,7 +1540,7 @@ func TestAccMDBPostgreSQLCluster_HostTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("nd").AtMapKey("assign_public_ip"), knownvalue.Bool(true)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 3),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 3),
 				),
 			},
 			{
@@ -1554,7 +1555,7 @@ func TestAccMDBPostgreSQLCluster_HostTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("nd").AtMapKey("assign_public_ip"), knownvalue.Bool(false)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 3),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 3),
 				),
 			},
 		},
@@ -1573,8 +1574,8 @@ func TestAccMDBPostgreSQLCluster_HostSpecialCaseTests(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBPGClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBPGClusterHostsSpecialCaseStep1(clusterName, version),
@@ -1585,7 +1586,7 @@ func TestAccMDBPostgreSQLCluster_HostSpecialCaseTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("cheburek").AtMapKey("zone"), knownvalue.StringExact("ru-central1-d")),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 3),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 3),
 				),
 			},
 			{
@@ -1600,7 +1601,7 @@ func TestAccMDBPostgreSQLCluster_HostSpecialCaseTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("cheburek").AtMapKey("assign_public_ip"), knownvalue.Bool(false)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 3),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 3),
 				),
 			},
 		},
@@ -1617,8 +1618,8 @@ func TestAccMDBPostgreSQLCluster_restore(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBPGClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBPGClusterConfigRestore(clusterName, true),
@@ -1630,7 +1631,7 @@ func TestAccMDBPostgreSQLCluster_restore(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("deletion_protection"), knownvalue.Bool(true)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10737418240),
 					resource.TestCheckNoResourceAttr(clusterResource, `disk_encryption_key_id`),
 				),
@@ -1642,7 +1643,7 @@ func TestAccMDBPostgreSQLCluster_restore(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("deletion_protection"), knownvalue.Bool(false)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 				),
 			},
 		},
@@ -1661,9 +1662,9 @@ func TestAccMDBPostgreSQLCluster_EncryptionTests(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy: resource.ComposeTestCheckFunc(testAccCheckMDBPGClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config := test.AccProvider.(*provider.Provider).GetConfig()
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy: resource.ComposeTestCheckFunc(func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) }, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
+			config := test.ProviderConfig(t)
 			return kmssdk.NewSymmetricKeyClient(config.SDKv2), nil
 		})),
 		Steps: []resource.TestStep{
@@ -1673,7 +1674,7 @@ func TestAccMDBPostgreSQLCluster_EncryptionTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("disk_encryption_key_id"), knownvalue.NotNull()),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 					resource.TestCheckResourceAttrSet(clusterResource, "disk_encryption_key_id"),
 				),
 			},
@@ -1691,16 +1692,16 @@ func TestAccMDBPostgreSQLCluster_dropDiskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy: resource.ComposeTestCheckFunc(testAccCheckMDBPGClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config := test.AccProvider.(*provider.Provider).GetConfig()
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy: resource.ComposeTestCheckFunc(func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) }, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
+			config := test.ProviderConfig(t)
 			return kmssdk.NewSymmetricKeyClient(config.SDKv2), nil
 		})),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBPGClusterConfigRestoreDropEncryption(clusterName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 					resource.TestCheckNoResourceAttr(clusterResource, "disk_encryption_key_id"),
 				),
 			},
@@ -1718,16 +1719,16 @@ func TestAccMDBPostgreSQLCluster_addDiskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy: resource.ComposeTestCheckFunc(testAccCheckMDBPGClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config := test.AccProvider.(*provider.Provider).GetConfig()
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy: resource.ComposeTestCheckFunc(func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) }, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
+			config := test.ProviderConfig(t)
 			return kmssdk.NewSymmetricKeyClient(config.SDKv2), nil
 		})),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBPGClusterConfigRestoreAddEncryption(clusterName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 					resource.TestCheckResourceAttrSet(clusterResource, "disk_encryption_key_id"),
 				),
 			},
@@ -1735,8 +1736,8 @@ func TestAccMDBPostgreSQLCluster_addDiskEncryption(t *testing.T) {
 	})
 }
 
-func testAccCheckMDBPGClusterDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*provider.Provider).GetConfig()
+func testAccCheckMDBPGClusterDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_mdb_postgresql_cluster_v2" {
@@ -1755,7 +1756,7 @@ func testAccCheckMDBPGClusterDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckExistsAndParseMDBPostgreSQLCluster(n string, r *postgresql.Cluster, hosts int) resource.TestCheckFunc {
+func testAccCheckExistsAndParseMDBPostgreSQLCluster(t *testing.T, n string, r *postgresql.Cluster, hosts int) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -1766,7 +1767,7 @@ func testAccCheckExistsAndParseMDBPostgreSQLCluster(n string, r *postgresql.Clus
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := postgresqlsdk.NewClusterClient(config.SDKv2).Get(context.Background(), &postgresql.GetClusterRequest{
 			ClusterId: rs.Primary.ID,
@@ -1996,10 +1997,10 @@ func TestAccMDBPostgreSQLCluster_failedCreateIsCleanedUp(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			testAccCheckMDBPGClusterDestroy,
-			testAccCheckMDBPGClusterAbsentByName(clusterName),
+			func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) },
+			testAccCheckMDBPGClusterAbsentByName(t, clusterName),
 		),
 		Steps: []resource.TestStep{
 			{
@@ -2010,9 +2011,9 @@ func TestAccMDBPostgreSQLCluster_failedCreateIsCleanedUp(t *testing.T) {
 	})
 }
 
-func testAccCheckMDBPGClusterAbsentByName(name string) resource.TestCheckFunc {
+func testAccCheckMDBPGClusterAbsentByName(t *testing.T, name string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		resp, err := postgresqlsdk.NewClusterClient(config.SDKv2).List(context.Background(), &postgresql.ListClustersRequest{
 			FolderId: test.GetExampleFolderID(),
 			PageSize: defaultMDBPageSize,
@@ -2065,10 +2066,10 @@ func TestAccMDBPostgreSQLCluster_failedRestoreIsCleanedUp(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			testAccCheckMDBPGClusterDestroy,
-			testAccCheckMDBPGClusterAbsentByName(clusterName),
+			func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) },
+			testAccCheckMDBPGClusterAbsentByName(t, clusterName),
 		),
 		Steps: []resource.TestStep{
 			{
@@ -2382,8 +2383,8 @@ func TestAccMDBPostgreSQLCluster_priority(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBPGClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBPGClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBPGClusterPriorityStep1(clusterName, version),
@@ -2391,7 +2392,7 @@ func TestAccMDBPostgreSQLCluster_priority(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("na").AtMapKey("priority"), knownvalue.Int64Exact(10)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 				),
 			},
 			{
@@ -2400,7 +2401,7 @@ func TestAccMDBPostgreSQLCluster_priority(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("na").AtMapKey("priority"), knownvalue.Int64Exact(10)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBPostgreSQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBPostgreSQLCluster(t, clusterResource, &cluster, 1),
 				),
 			},
 		},

@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
@@ -30,8 +31,6 @@ import (
 	cfg "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1/config"
 
 	clickhousesdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/clickhouse/v1"
-
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 
@@ -87,7 +86,7 @@ func mdbClickHouseClusterImportStep(name string) resource.TestStep {
 
 // Test that a ClickHouse Cluster can be created, updated and destroyed
 func TestAccMDBClickHouseCluster_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r clickhouse.Cluster
@@ -98,7 +97,7 @@ func TestAccMDBClickHouseCluster_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBClickHouseClusterDestroy,
 		Steps: []resource.TestStep{
 			// Create ClickHouse Cluster with anytime maintenance_window
@@ -302,7 +301,7 @@ func TestAccMDBClickHouseCluster_full(t *testing.T) {
 
 // Test that a Keeper-based ClickHouse Cluster can be created and destroyed
 func TestAccMDBClickHouseCluster_keeper(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r clickhouse.Cluster
@@ -314,7 +313,7 @@ func TestAccMDBClickHouseCluster_keeper(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBClickHouseClusterDestroy,
 		Steps: []resource.TestStep{
 			// Enable embedded_keeper
@@ -342,7 +341,7 @@ func TestAccMDBClickHouseCluster_keeper(t *testing.T) {
 * Also it checks changes shard's configuration.
  */
 func TestAccMDBClickHouseCluster_sharded(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r clickhouse.Cluster
@@ -358,7 +357,7 @@ func TestAccMDBClickHouseCluster_sharded(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBClickHouseClusterDestroy,
 		Steps: []resource.TestStep{
 			// Create sharded ClickHouse Cluster
@@ -431,7 +430,7 @@ func TestAccMDBClickHouseCluster_sharded(t *testing.T) {
 
 // Test that a ClickHouse Cluster with cloud storage can be created
 func TestAccMDBClickHouseCluster_cloud_storage(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r clickhouse.Cluster
@@ -443,7 +442,7 @@ func TestAccMDBClickHouseCluster_cloud_storage(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBClickHouseClusterDestroy,
 		Steps: []resource.TestStep{
 			// Create ClickHouse Cluster with cloud storage
@@ -492,7 +491,7 @@ func TestAccMDBClickHouseCluster_cloud_storage(t *testing.T) {
 
 // Test that a ClickHouse Cluster version and resources could be updated simultaneously.
 func TestAccMDBClickHouseCluster_ClusterResources(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var r clickhouse.Cluster
 	chName := acctest.RandomWithPrefix("tf-clickhouse-cluster-resources")
 	folderID := acceptance.FolderID()
@@ -525,7 +524,7 @@ func TestAccMDBClickHouseCluster_ClusterResources(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBClickHouseClusterDestroy,
 		Steps: []resource.TestStep{
 			// Create ClickHouse Cluster
@@ -602,7 +601,7 @@ func TestAccMDBClickHouseCluster_ClusterResources(t *testing.T) {
 }
 
 func TestAccMDBClickHouseCluster_UserSettings(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r clickhouse.Cluster
@@ -613,7 +612,7 @@ func TestAccMDBClickHouseCluster_UserSettings(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBClickHouseClusterDestroy,
 		Steps: []resource.TestStep{
 			// Create ClickHouse Cluster with specify user settings
@@ -768,7 +767,7 @@ func TestAccMDBClickHouseCluster_UserSettings(t *testing.T) {
 }
 
 func TestAccMDBClickHouseCluster_CheckClickhouseConfig(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r clickhouse.Cluster
@@ -1162,7 +1161,7 @@ func TestAccMDBClickHouseCluster_CheckClickhouseConfig(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBClickHouseClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1475,7 +1474,7 @@ func TestAccMDBClickHouseCluster_CheckClickhouseConfig(t *testing.T) {
 }
 
 func TestAccMDBClickHouseCluster_EncryptedDisk(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r clickhouse.Cluster
@@ -1485,9 +1484,9 @@ func TestAccMDBClickHouseCluster_EncryptedDisk(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBClickHouseClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}
@@ -1508,7 +1507,7 @@ func TestAccMDBClickHouseCluster_EncryptedDisk(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckMDBClickHouseClusterDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -1541,7 +1540,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterExists(n string, r *click
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1593,7 +1592,7 @@ func testAccCheckMDBClickHouseClusterHasResources(r *clickhouse.Cluster, resourc
 
 func (suite testSuite) testAccCheckMDBClickHouseClusterHasShards(r *clickhouse.Cluster, shards []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1626,7 +1625,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterHasShards(r *clickhouse.C
 
 func (suite testSuite) testAccCheckMDBClickHouseClusterHasShardGroups(r *clickhouse.Cluster, shardGroups map[string][]string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1688,7 +1687,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterHasUsers(r string, perms 
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1803,7 +1802,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterHasDatabases(r string, da
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1858,7 +1857,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterHasFormatSchemas(r string
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1906,7 +1905,7 @@ func (suite testSuite) testAccCheckMDBClickHouseClusterHasMlModels(r string, tar
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

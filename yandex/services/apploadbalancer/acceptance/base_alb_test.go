@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	computefixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/testfixtures"
 
 	"github.com/fatih/structs"
@@ -1231,7 +1232,7 @@ resource "yandex_alb_target_group" "test-tg" {
 
 func (suite testSuite) testAccCheckALBTargetGroupValues(tg *apploadbalancer.TargetGroup, expectedInstanceNames []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

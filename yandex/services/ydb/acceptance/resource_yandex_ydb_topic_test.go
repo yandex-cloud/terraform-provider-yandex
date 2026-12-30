@@ -12,7 +12,7 @@ import (
 )
 
 func TestAccYandexYDBTopic_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	ydbResourceName := fmt.Sprintf("ydb-topic-test-%s", acctest.RandString(5))
 	topicName := fmt.Sprintf("test-%s", acctest.RandString(5))
 	topicResourceName := fmt.Sprintf("ydb-test-topic-%s", acctest.RandString(5))
@@ -22,7 +22,7 @@ func TestAccYandexYDBTopic_basic(t *testing.T) {
 	existingTopicResourceName := fmt.Sprintf("yandex_ydb_topic.%s", topicResourceName)
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexYDBDatabaseServerlessDestroy,
 		Steps: []resource.TestStep{
 			{

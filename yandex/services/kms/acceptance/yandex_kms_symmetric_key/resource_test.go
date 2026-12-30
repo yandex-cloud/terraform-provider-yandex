@@ -3,6 +3,7 @@ package yandex_kms_symmetric_key_test
 import (
 	"context"
 	"fmt"
+	"github.com/yandex-cloud/go-sdk/v2"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -11,7 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1"
 	kmsv1sdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -29,9 +31,10 @@ func TestAccKMSSymmetricKey_UpgradeFromSDKv2(t *testing.T) {
 	key2Name := fmt.Sprintf("tf-test-%s", acctest.RandString(10))
 	key3Name := fmt.Sprintf("tf-test-%s", acctest.RandString(10))
 
+	publishedSDK := test.PublishedProviderSDK(t)
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckKMSSymmetricKeyDestroy,
+		CheckDestroy: func(s *terraform.State) error { return testAccCheckKMSSymmetricKeyDestroy(publishedSDK, s) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -42,11 +45,11 @@ func TestAccKMSSymmetricKey_UpgradeFromSDKv2(t *testing.T) {
 				},
 				Config: testAccKMSSymmetricKey_basic(key1Name, key2Name, key3Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckKMSSymmetricKeyExists(
+					testAccCheckKMSSymmetricKeyExists(publishedSDK,
 						"yandex_kms_symmetric_key.key-a", &symmetricKey1),
-					testAccCheckKMSSymmetricKeyExists(
+					testAccCheckKMSSymmetricKeyExists(publishedSDK,
 						"yandex_kms_symmetric_key.key-b", &symmetricKey2),
-					testAccCheckKMSSymmetricKeyExists(
+					testAccCheckKMSSymmetricKeyExists(publishedSDK,
 						"yandex_kms_symmetric_key.key-c", &symmetricKey3),
 					test.AccCheckDuration("yandex_kms_symmetric_key.key-a", "rotation_period", "24h"),
 					test.AccCheckDuration("yandex_kms_symmetric_key.key-b", "rotation_period", "8760h"),
@@ -57,7 +60,7 @@ func TestAccKMSSymmetricKey_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccKMSSymmetricKey_basic(key1Name, key2Name, key3Name),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -82,17 +85,17 @@ func TestAccKMSSymmetricKey_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckKMSSymmetricKeyDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckKMSSymmetricKeyDestroy(test.ProviderSDK(t), s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccKMSSymmetricKey_basic(key1Name, key2Name, key3Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckKMSSymmetricKeyExists(
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t),
 						"yandex_kms_symmetric_key.key-a", &symmetricKey1),
-					testAccCheckKMSSymmetricKeyExists(
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t),
 						"yandex_kms_symmetric_key.key-b", &symmetricKey2),
-					testAccCheckKMSSymmetricKeyExists(
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t),
 						"yandex_kms_symmetric_key.key-c", &symmetricKey3),
 					test.AccCheckDuration("yandex_kms_symmetric_key.key-a", "rotation_period", "24h"),
 					test.AccCheckDuration("yandex_kms_symmetric_key.key-b", "rotation_period", "8760h"),
@@ -134,18 +137,18 @@ func TestAccKMSSymmetricKey_deletion_protection(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckKMSSymmetricKeyDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckKMSSymmetricKeyDestroy(test.ProviderSDK(t), s) },
 
 		Steps: []resource.TestStep{
 			{
 				Config: testAccKMSSymmetricKey_deletion_protection(key1Name, key2Name, key3Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckKMSSymmetricKeyExists(
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t),
 						"yandex_kms_symmetric_key.key-a", &symmetricKey1),
-					testAccCheckKMSSymmetricKeyExists(
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t),
 						"yandex_kms_symmetric_key.key-b", &symmetricKey2),
-					testAccCheckKMSSymmetricKeyExists(
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t),
 						"yandex_kms_symmetric_key.key-c", &symmetricKey3),
 					test.AccCheckBoolValue("yandex_kms_symmetric_key.key-a", "deletion_protection", true),
 					test.AccCheckBoolValue("yandex_kms_symmetric_key.key-b", "deletion_protection", false),
@@ -196,13 +199,13 @@ func TestAccKMSSymmetricKey_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckKMSSymmetricKeyDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckKMSSymmetricKeyDestroy(test.ProviderSDK(t), s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccKMSSymmetricKey_basic(key1Name, key2Name, key3Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckKMSSymmetricKeyExists("yandex_kms_symmetric_key.key-a", &symmetricKey1),
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t), "yandex_kms_symmetric_key.key-a", &symmetricKey1),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-a", "name", key1Name),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-a", "description", "description for key-a"),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-a", "default_algorithm", "AES_128"),
@@ -212,7 +215,7 @@ func TestAccKMSSymmetricKey_update(t *testing.T) {
 					testAccCheckKMSSymmetricKeyContainsLabel(&symmetricKey1, "empty-label", ""),
 					test.AccCheckCreatedAtAttr("yandex_kms_symmetric_key.key-a"),
 
-					testAccCheckKMSSymmetricKeyExists("yandex_kms_symmetric_key.key-b", &symmetricKey2),
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t), "yandex_kms_symmetric_key.key-b", &symmetricKey2),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-b", "name", key2Name),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-b", "description", "description for key-b"),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-b", "default_algorithm", "AES_256"),
@@ -221,7 +224,7 @@ func TestAccKMSSymmetricKey_update(t *testing.T) {
 					testAccCheckKMSSymmetricKeyContainsLabel(&symmetricKey2, "empty-label", ""),
 					test.AccCheckCreatedAtAttr("yandex_kms_symmetric_key.key-b"),
 
-					testAccCheckKMSSymmetricKeyExists("yandex_kms_symmetric_key.key-c", &symmetricKey3),
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t), "yandex_kms_symmetric_key.key-c", &symmetricKey3),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-c", "name", key3Name),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-c", "description", "description for key-c"),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-c", "default_algorithm", "AES_256"),
@@ -234,21 +237,21 @@ func TestAccKMSSymmetricKey_update(t *testing.T) {
 			{
 				Config: testAccKMSSymmetricKey_update(updatedKey1Name, updatedKey2Name, updatedKey3Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckKMSSymmetricKeyExists("yandex_kms_symmetric_key.key-a", &symmetricKey1),
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t), "yandex_kms_symmetric_key.key-a", &symmetricKey1),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-a", "name", updatedKey1Name),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-a", "default_algorithm", "AES_192"),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-a", "rotation_period", ""),
 					testAccCheckKMSSymmetricKeyContainsLabel(&symmetricKey1, "empty-label", "oh-look-theres-a-label-now"),
 					testAccCheckKMSSymmetricKeyContainsLabel(&symmetricKey1, "new-field", "only-shows-up-when-updated"),
 
-					testAccCheckKMSSymmetricKeyExists("yandex_kms_symmetric_key.key-b", &symmetricKey2),
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t), "yandex_kms_symmetric_key.key-b", &symmetricKey2),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-b", "name", updatedKey2Name),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-b", "default_algorithm", "AES_192"),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-b", "rotation_period", ""),
 					testAccCheckKMSSymmetricKeyContainsLabel(&symmetricKey2, "empty-label", "oh-look-theres-a-label-now"),
 					testAccCheckKMSSymmetricKeyContainsLabel(&symmetricKey2, "new-field", "only-shows-up-when-updated"),
 
-					testAccCheckKMSSymmetricKeyExists("yandex_kms_symmetric_key.key-c", &symmetricKey3),
+					testAccCheckKMSSymmetricKeyExists(test.ProviderSDK(t), "yandex_kms_symmetric_key.key-c", &symmetricKey3),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-c", "name", updatedKey3Name),
 					resource.TestCheckResourceAttr("yandex_kms_symmetric_key.key-c", "default_algorithm", "AES_192"),
 					test.AccCheckDuration("yandex_kms_symmetric_key.key-c", "rotation_period", "8760h"),
@@ -276,15 +279,13 @@ func TestAccKMSSymmetricKey_update(t *testing.T) {
 	})
 }
 
-func testAccCheckKMSSymmetricKeyDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
+func testAccCheckKMSSymmetricKeyDestroy(client func() *sdk.SDK, s *terraform.State) error {
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_kms_symmetric_key" {
 			continue
 		}
 
-		_, err := kmsv1sdk.NewSymmetricKeyClient(config.SDKv2).Get(context.Background(), &kms.GetSymmetricKeyRequest{
+		_, err := kmsv1sdk.NewSymmetricKeyClient(client()).Get(context.Background(), &kms.GetSymmetricKeyRequest{
 			KeyId: rs.Primary.ID,
 		})
 		if err == nil {
@@ -295,7 +296,7 @@ func testAccCheckKMSSymmetricKeyDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckKMSSymmetricKeyExists(name string, symmetricKey *kms.SymmetricKey) resource.TestCheckFunc {
+func testAccCheckKMSSymmetricKeyExists(getSDK func() *sdk.SDK, name string, symmetricKey *kms.SymmetricKey) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -306,9 +307,7 @@ func testAccCheckKMSSymmetricKeyExists(name string, symmetricKey *kms.SymmetricK
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
-		found, err := kmsv1sdk.NewSymmetricKeyClient(config.SDKv2).Get(context.Background(), &kms.GetSymmetricKeyRequest{
+		found, err := kmsv1sdk.NewSymmetricKeyClient(getSDK()).Get(context.Background(), &kms.GetSymmetricKeyRequest{
 			KeyId: rs.Primary.ID,
 		})
 		if err != nil {

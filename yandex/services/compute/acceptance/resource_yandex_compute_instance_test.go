@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -20,7 +21,6 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	"github.com/yandex-cloud/go-sdk/v2/pkg/sdkresolvers"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 	svc_compute "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/pluginsdk"
@@ -40,7 +40,7 @@ func computeInstanceImportStep() resource.TestStep {
 }
 
 func TestAccComputeInstance_basic1(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -48,7 +48,7 @@ func TestAccComputeInstance_basic1(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -78,13 +78,13 @@ func TestAccComputeInstance_basic1(t *testing.T) {
 }
 
 func TestAccComputeInstance_Gpus(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var instance compute.Instance
 	var instanceName = fmt.Sprintf("instance-test-gpus-%s", acctest.RandString(10))
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -102,7 +102,7 @@ func TestAccComputeInstance_Gpus(t *testing.T) {
 }
 
 func TestAccComputeInstance_basic2(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -110,7 +110,7 @@ func TestAccComputeInstance_basic2(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -129,7 +129,7 @@ func TestAccComputeInstance_basic2(t *testing.T) {
 }
 
 func TestAccComputeInstance_basic3(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -137,7 +137,7 @@ func TestAccComputeInstance_basic3(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -154,7 +154,7 @@ func TestAccComputeInstance_basic3(t *testing.T) {
 }
 
 func TestAccComputeInstance_basic4(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -162,7 +162,7 @@ func TestAccComputeInstance_basic4(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -179,7 +179,7 @@ func TestAccComputeInstance_basic4(t *testing.T) {
 }
 
 func TestAccComputeInstance_basic5(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -187,7 +187,7 @@ func TestAccComputeInstance_basic5(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -204,7 +204,7 @@ func TestAccComputeInstance_basic5(t *testing.T) {
 }
 
 func TestAccComputeInstance_basic6(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -212,7 +212,7 @@ func TestAccComputeInstance_basic6(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -229,7 +229,7 @@ func TestAccComputeInstance_basic6(t *testing.T) {
 }
 
 func TestAccComputeInstance_SecurityGroups(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -237,7 +237,7 @@ func TestAccComputeInstance_SecurityGroups(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -255,13 +255,13 @@ func TestAccComputeInstance_SecurityGroups(t *testing.T) {
 }
 
 func TestAccComputeInstance_NatIP(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var instance compute.Instance
 	var instanceName = fmt.Sprintf("instance-test-%s", acctest.RandString(10))
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -277,7 +277,7 @@ func TestAccComputeInstance_NatIP(t *testing.T) {
 }
 
 func TestAccComputeInstance_attachedDisk(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -286,7 +286,7 @@ func TestAccComputeInstance_attachedDisk(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -303,7 +303,7 @@ func TestAccComputeInstance_attachedDisk(t *testing.T) {
 }
 
 func TestAccComputeInstance_attachedDisk_sourceUrl(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -312,7 +312,7 @@ func TestAccComputeInstance_attachedDisk_sourceUrl(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -329,7 +329,7 @@ func TestAccComputeInstance_attachedDisk_sourceUrl(t *testing.T) {
 }
 
 func TestAccComputeInstance_attachedDisk_modeRo(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Skip("Does not support READ_ONLY mode right now")
 	t.Parallel()
 
@@ -339,7 +339,7 @@ func TestAccComputeInstance_attachedDisk_modeRo(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -356,7 +356,7 @@ func TestAccComputeInstance_attachedDisk_modeRo(t *testing.T) {
 }
 
 func TestAccComputeInstance_attachedDiskUpdate(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -366,7 +366,7 @@ func TestAccComputeInstance_attachedDiskUpdate(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -401,7 +401,7 @@ func TestAccComputeInstance_attachedDiskUpdate(t *testing.T) {
 }
 
 func TestAccComputeInstance_attachedDiskDelete(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -410,7 +410,7 @@ func TestAccComputeInstance_attachedDiskDelete(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -436,7 +436,7 @@ func TestAccComputeInstance_attachedDiskDelete(t *testing.T) {
 }
 
 func TestAccComputeInstance_bootDisk_source(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -445,7 +445,7 @@ func TestAccComputeInstance_bootDisk_source(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -462,7 +462,7 @@ func TestAccComputeInstance_bootDisk_source(t *testing.T) {
 }
 
 func TestAccComputeInstance_bootDisk_size(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -470,7 +470,7 @@ func TestAccComputeInstance_bootDisk_size(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -486,7 +486,7 @@ func TestAccComputeInstance_bootDisk_size(t *testing.T) {
 }
 
 func TestAccComputeInstance_bootDisk_type(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -495,7 +495,7 @@ func TestAccComputeInstance_bootDisk_type(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -511,7 +511,7 @@ func TestAccComputeInstance_bootDisk_type(t *testing.T) {
 }
 
 func TestAccComputeInstance_forceNewAndChangeMetadata(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -519,7 +519,7 @@ func TestAccComputeInstance_forceNewAndChangeMetadata(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -543,7 +543,7 @@ func TestAccComputeInstance_forceNewAndChangeMetadata(t *testing.T) {
 }
 
 func TestAccComputeInstance_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -551,7 +551,7 @@ func TestAccComputeInstance_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -626,7 +626,7 @@ func TestAccComputeInstance_update(t *testing.T) {
 }
 
 func TestAccComputeInstance_stopInstanceToUpdate(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -634,7 +634,7 @@ func TestAccComputeInstance_stopInstanceToUpdate(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			// Set fields that require stopping the instance to update
@@ -674,7 +674,7 @@ func TestAccComputeInstance_stopInstanceToUpdate(t *testing.T) {
 }
 
 func TestAccComputeInstance_stopInstanceToUpdateResourcesAndPlatform(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -682,7 +682,7 @@ func TestAccComputeInstance_stopInstanceToUpdateResourcesAndPlatform(t *testing.
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			// Set fields that require stopping the instance to update
@@ -711,13 +711,13 @@ func TestAccComputeInstance_stopInstanceToUpdateResourcesAndPlatform(t *testing.
 }
 
 func TestAccComputeInstance_stopInstanceToUpdateAttachDetachNetworkIfaces(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var instance compute.Instance
 	var instanceName = fmt.Sprintf("instance-test-%s", acctest.RandString(10))
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -742,7 +742,7 @@ func TestAccComputeInstance_stopInstanceToUpdateAttachDetachNetworkIfaces(t *tes
 }
 
 func TestAccComputeInstance_subnet_auto(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Skip("waiting implementation of yandex_vpc_network with auto provisioning of subnets")
 	t.Parallel()
 
@@ -751,7 +751,7 @@ func TestAccComputeInstance_subnet_auto(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -768,7 +768,7 @@ func TestAccComputeInstance_subnet_auto(t *testing.T) {
 }
 
 func TestAccComputeInstance_subnet_custom(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -776,7 +776,7 @@ func TestAccComputeInstance_subnet_custom(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -793,7 +793,7 @@ func TestAccComputeInstance_subnet_custom(t *testing.T) {
 }
 
 func TestAccComputeInstance_address_auto(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -801,7 +801,7 @@ func TestAccComputeInstance_address_auto(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -817,7 +817,7 @@ func TestAccComputeInstance_address_auto(t *testing.T) {
 }
 
 func TestAccComputeInstance_address_custom(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -826,7 +826,7 @@ func TestAccComputeInstance_address_custom(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -842,7 +842,7 @@ func TestAccComputeInstance_address_custom(t *testing.T) {
 }
 
 func TestAccComputeInstance_multiNic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Skip("Currently only one network interface is supported per instance")
 	t.Parallel()
 
@@ -853,7 +853,7 @@ func TestAccComputeInstance_multiNic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -869,7 +869,7 @@ func TestAccComputeInstance_multiNic(t *testing.T) {
 }
 
 func TestAccComputeInstance_preemptible(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -877,7 +877,7 @@ func TestAccComputeInstance_preemptible(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -895,7 +895,7 @@ func TestAccComputeInstance_preemptible(t *testing.T) {
 }
 
 func TestAccComputeInstance_update_scheduling_policy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -903,7 +903,7 @@ func TestAccComputeInstance_update_scheduling_policy(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -927,7 +927,7 @@ func TestAccComputeInstance_update_scheduling_policy(t *testing.T) {
 }
 
 func TestAccComputeInstance_service_account(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -936,7 +936,7 @@ func TestAccComputeInstance_service_account(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -963,7 +963,7 @@ func TestAccComputeInstance_service_account(t *testing.T) {
 }
 
 func TestAccComputeInstance_network_acceleration_type(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -971,7 +971,7 @@ func TestAccComputeInstance_network_acceleration_type(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			// create without setting acceleration type
@@ -1019,7 +1019,7 @@ func TestAccComputeInstance_network_acceleration_type(t *testing.T) {
 }
 
 func TestAccComputeInstance_nat_create_specific(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Skip("Need address reservation api")
 	t.Parallel()
 
@@ -1030,7 +1030,7 @@ func TestAccComputeInstance_nat_create_specific(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			// create with nat, not set address
@@ -1047,7 +1047,7 @@ func TestAccComputeInstance_nat_create_specific(t *testing.T) {
 }
 
 func TestAccComputeInstance_nat(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Skip("Need address reservation api")
 	t.Parallel()
 
@@ -1069,7 +1069,7 @@ func TestAccComputeInstance_nat(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			// create with nat, not set address
@@ -1211,7 +1211,7 @@ func TestComputeInstancePlacementPolicyRequest(t *testing.T) {
 }
 
 func TestAccComputeInstance_placement_host_rules(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -1226,7 +1226,7 @@ func TestAccComputeInstance_placement_host_rules(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1295,7 +1295,7 @@ func TestAccComputeInstance_placement_host_rules(t *testing.T) {
 }
 
 func TestAccComputeInstance_move(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	targetFolderID := os.Getenv("COMPUTE_TARGET_FOLDER")
@@ -1309,7 +1309,7 @@ func TestAccComputeInstance_move(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1430,7 +1430,7 @@ func TestComputeInstanceLocalDisksRequest(t *testing.T) {
 }
 
 func TestAccComputeInstance_local_disks(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -1448,7 +1448,7 @@ func TestAccComputeInstance_local_disks(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1464,7 +1464,7 @@ func TestAccComputeInstance_local_disks(t *testing.T) {
 }
 
 func TestAccComputeInstance_filesystem(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -1477,7 +1477,7 @@ func TestAccComputeInstance_filesystem(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			// Create instance with a filesystem attached to it
@@ -1515,7 +1515,7 @@ func TestAccComputeInstance_filesystem(t *testing.T) {
 }
 
 func TestAccComputeInstance_GpuCluster(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Skip("We don't have resources in Prod cluster for this test")
 	t.Parallel()
 
@@ -1527,7 +1527,7 @@ func TestAccComputeInstance_GpuCluster(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			// Create instance within a GPU cluster
@@ -1546,7 +1546,7 @@ func TestAccComputeInstance_GpuCluster(t *testing.T) {
 }
 
 func TestAccComputeInstance_Nat(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -1556,7 +1556,7 @@ func TestAccComputeInstance_Nat(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			// Create instance with a filesystem attached to it
@@ -1580,7 +1580,7 @@ func TestAccComputeInstance_Nat(t *testing.T) {
 }
 
 func TestAccComputeInstance_Maintenance(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -1589,7 +1589,7 @@ func TestAccComputeInstance_Maintenance(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1606,7 +1606,7 @@ func TestAccComputeInstance_Maintenance(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckComputeInstanceDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -1638,7 +1638,7 @@ func (suite testSuite) testAccCheckComputeInstanceExists(n string, instance *com
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1699,7 +1699,7 @@ func testAccCheckComputeInstanceFqdn(instance *compute.Instance, hostname string
 
 func (suite testSuite) testAccCheckComputeInstanceDisk(instance *compute.Instance, diskName string, delete bool, boot bool) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1733,7 +1733,7 @@ func (suite testSuite) testAccCheckComputeInstanceDisk(instance *compute.Instanc
 
 func (suite testSuite) testAccCheckComputeInstanceAttachedDisks(instance *compute.Instance, diskNames ...string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1794,7 +1794,7 @@ func (suite testSuite) testAccCheckComputeInstanceBootDisk(instance *compute.Ins
 			return fmt.Errorf("no disks")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1816,7 +1816,7 @@ func (suite testSuite) testAccCheckComputeInstanceBootDisk(instance *compute.Ins
 
 func (suite testSuite) testAccCheckComputeInstanceBootDiskType(instanceName string, diskType string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -2156,7 +2156,7 @@ func testAccCheckComputeInstanceHasLocalDisk(instance *compute.Instance, localDi
 
 func (suite testSuite) testAccCheckComputeInstanceFilesystem(instance *compute.Instance, fsNames []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

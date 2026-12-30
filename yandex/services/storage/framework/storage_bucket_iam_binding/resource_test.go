@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	storage "github.com/yandex-cloud/go-genproto/yandex/cloud/storage/v1"
 	storagesdk "github.com/yandex-cloud/go-sdk/v2/services/storage/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/framework/storage_bucket_iam_binding"
 	fixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/testfixtures"
@@ -34,14 +35,14 @@ func TestAccStorageBucketResourceIamBinding(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckBucketDestroy(bucketClient, bucketName),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckBucketDestroy(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccStorageBucketIamBindingConfig(bucketName, test.GetExampleFolderID(), role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					fixtures.BucketExists(bucketClient, bucketName),
-					testAccStorageBucketProjectIam(bindingResourceName, role, []string{"system:" + userID}),
+					fixtures.BucketExists(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
+					testAccStorageBucketProjectIam(t, bindingResourceName, role, []string{"system:" + userID}),
 				),
 			},
 		},
@@ -61,33 +62,33 @@ func TestAccStorageBucketResourceIamBindingUpdate(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckBucketDestroy(bucketClient, bucketName),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckBucketDestroy(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
 		Steps: []resource.TestStep{
 			// Create binding with one user and role
 			{
 				Config: testAccStorageBucketIamBindingConfig(bucketName, test.GetExampleFolderID(), role1, userID1),
 				Check: resource.ComposeTestCheckFunc(
-					fixtures.BucketExists(bucketClient, bucketName),
-					testAccStorageBucketProjectIam(bindingResourceName, role1, []string{"system:" + userID1}),
+					fixtures.BucketExists(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
+					testAccStorageBucketProjectIam(t, bindingResourceName, role1, []string{"system:" + userID1}),
 				),
 			},
 			// Update binding - change role
 			{
 				Config: testAccStorageBucketIamBindingConfig(bucketName, test.GetExampleFolderID(), role2, userID1),
 				Check: resource.ComposeTestCheckFunc(
-					fixtures.BucketExists(bucketClient, bucketName),
-					testAccStorageBucketProjectIam(bindingResourceName, role2, []string{"system:" + userID1}),
+					fixtures.BucketExists(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
+					testAccStorageBucketProjectIam(t, bindingResourceName, role2, []string{"system:" + userID1}),
 					// Check that old role is removed
-					testAccStorageBucketProjectIamNotExists(bindingResourceName, role1),
+					testAccStorageBucketProjectIamNotExists(t, bindingResourceName, role1),
 				),
 			},
 			// Update binding - add second user
 			{
 				Config: testAccStorageBucketIamBindingConfigMultipleMembers(bucketName, test.GetExampleFolderID(), role2, userID1, userID2),
 				Check: resource.ComposeTestCheckFunc(
-					fixtures.BucketExists(bucketClient, bucketName),
-					testAccStorageBucketProjectIam(bindingResourceName, role2, []string{"system:" + userID1, "system:" + userID2}),
+					fixtures.BucketExists(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
+					testAccStorageBucketProjectIam(t, bindingResourceName, role2, []string{"system:" + userID1, "system:" + userID2}),
 				),
 			},
 		},
@@ -109,9 +110,9 @@ resource "yandex_storage_bucket_iam_binding" "test-bucket-binding" {
 `, bucketName, folderID, role, userID)
 }
 
-func testAccStorageBucketProjectIam(resourceName, role string, members []string) resource.TestCheckFunc {
+func testAccStorageBucketProjectIam(t *testing.T, resourceName, role string, members []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
@@ -172,9 +173,9 @@ resource "yandex_storage_bucket_iam_binding" "test-bucket-binding" {
 `, bucketName, folderID, role, userID1, userID2)
 }
 
-func testAccStorageBucketProjectIamNotExists(resourceName, role string) resource.TestCheckFunc {
+func testAccStorageBucketProjectIamNotExists(t *testing.T, resourceName, role string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {

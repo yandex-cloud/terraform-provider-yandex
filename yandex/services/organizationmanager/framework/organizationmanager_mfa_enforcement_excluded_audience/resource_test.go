@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	organizationmanagersdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -27,13 +28,13 @@ func TestAccOrganizationManagerMfaEnforcementExcludedAudienceCreate(t *testing.T
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: subjectConfig + testAccMfaEnforcement(organizationId) + testAccMfaEnforcementExcludedAudience("yandex_organizationmanager_idp_user.subject1"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMfaEnforcementWithExcludedAudienceExists("yandex_organizationmanager_mfa_enforcement.foo", "yandex_organizationmanager_mfa_enforcement_excluded_audience.bar"),
+					testAccCheckMfaEnforcementWithExcludedAudienceExists(t, "yandex_organizationmanager_mfa_enforcement.foo", "yandex_organizationmanager_mfa_enforcement_excluded_audience.bar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_mfa_enforcement.foo", "organization_id", organizationId),
 					resource.TestCheckResourceAttrPair("yandex_organizationmanager_mfa_enforcement_excluded_audience.bar", "subject_id", "yandex_organizationmanager_idp_user.subject1", "user_id"),
 				),
@@ -49,20 +50,20 @@ func TestAccOrganizationManagerMfaEnforcementExcludedAudienceRecreateForNewSubje
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: subjectsConfig + testAccMfaEnforcement(organizationId) + testAccMfaEnforcementExcludedAudience("yandex_organizationmanager_idp_user.subject1"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMfaEnforcementWithExcludedAudienceExists("yandex_organizationmanager_mfa_enforcement.foo", "yandex_organizationmanager_mfa_enforcement_excluded_audience.bar"),
+					testAccCheckMfaEnforcementWithExcludedAudienceExists(t, "yandex_organizationmanager_mfa_enforcement.foo", "yandex_organizationmanager_mfa_enforcement_excluded_audience.bar"),
 					resource.TestCheckResourceAttrPair("yandex_organizationmanager_mfa_enforcement_excluded_audience.bar", "subject_id", "yandex_organizationmanager_idp_user.subject1", "user_id"),
 				),
 			},
 			{
 				Config: subjectsConfig + testAccMfaEnforcement(organizationId) + testAccMfaEnforcementExcludedAudience("yandex_organizationmanager_idp_user.subject2"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMfaEnforcementWithExcludedAudienceExists("yandex_organizationmanager_mfa_enforcement.foo", "yandex_organizationmanager_mfa_enforcement_excluded_audience.bar"),
+					testAccCheckMfaEnforcementWithExcludedAudienceExists(t, "yandex_organizationmanager_mfa_enforcement.foo", "yandex_organizationmanager_mfa_enforcement_excluded_audience.bar"),
 					resource.TestCheckResourceAttrPair("yandex_organizationmanager_mfa_enforcement_excluded_audience.bar", "subject_id", "yandex_organizationmanager_idp_user.subject2", "user_id"),
 				),
 			},
@@ -77,16 +78,16 @@ func TestAccOrganizationManagerMfaEnforcementExcludedAudienceDelete(t *testing.T
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: subjectConfig + testAccMfaEnforcement(organizationId) + testAccMfaEnforcementExcludedAudience("yandex_organizationmanager_idp_user.subject1"),
-				Check:  testAccCheckMfaEnforcementWithExcludedAudienceExists("yandex_organizationmanager_mfa_enforcement.foo", "yandex_organizationmanager_mfa_enforcement_excluded_audience.bar"),
+				Check:  testAccCheckMfaEnforcementWithExcludedAudienceExists(t, "yandex_organizationmanager_mfa_enforcement.foo", "yandex_organizationmanager_mfa_enforcement_excluded_audience.bar"),
 			},
 			{
 				Config: subjectConfig + testAccMfaEnforcement(organizationId),
-				Check:  testAccCheckMfaEnforcementWithExcludedAudienceExists("yandex_organizationmanager_mfa_enforcement.foo"),
+				Check:  testAccCheckMfaEnforcementWithExcludedAudienceExists(t, "yandex_organizationmanager_mfa_enforcement.foo"),
 			},
 		},
 	})
@@ -150,9 +151,9 @@ resource "yandex_organizationmanager_idp_user" "subject2" {
 `, suffix)
 }
 
-func testAccCheckMfaEnforcementWithExcludedAudienceExists(mfaEnforcement string, audiences ...string) resource.TestCheckFunc {
+func testAccCheckMfaEnforcementWithExcludedAudienceExists(t *testing.T, mfaEnforcement string, audiences ...string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		client := organizationmanagersdk.NewMfaEnforcementClient(config.SDKv2)
 		mfaEnforcementRS, err := resourceState(s, mfaEnforcement)
 		if err != nil {
@@ -231,8 +232,8 @@ func resourceState(s *terraform.State, resourceName string) (*terraform.Resource
 	return rs, nil
 }
 
-func testAccCheckDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 	var err error
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type == "yandex_organizationmanager_mfa_enforcement" {

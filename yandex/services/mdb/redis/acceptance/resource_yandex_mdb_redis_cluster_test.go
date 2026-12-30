@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
@@ -22,8 +23,6 @@ import (
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	redissdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/redis/v1"
-
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	svc_redis "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/redis/pluginsdk"
 )
@@ -50,7 +49,7 @@ func mdbRedisClusterImportStep(name string) resource.TestStep {
 
 // Test that a Redis Cluster can be created, updated and destroyed
 func TestAccMDBRedisCluster_full_networkssd(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r redis.Cluster
@@ -80,8 +79,8 @@ func TestAccMDBRedisCluster_full_networkssd(t *testing.T) {
 		updateVersion := "8.1-valkey"
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
-			CheckDestroy:             vpcfixtures.CheckNetworkDestroy(suite.Config),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+			CheckDestroy:             vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 			Steps: []resource.TestStep{
 				// Create Redis Cluster
 				{
@@ -228,7 +227,7 @@ func TestAccMDBRedisCluster_full_networkssd(t *testing.T) {
 }
 
 func TestAccMDBRedisCluster_enable_sharding(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r redis.Cluster
@@ -250,8 +249,8 @@ func TestAccMDBRedisCluster_enable_sharding(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
-			CheckDestroy:             vpcfixtures.CheckNetworkDestroy(suite.Config),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+			CheckDestroy:             vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 			Steps: []resource.TestStep{
 				// Create Redis Cluster
 				{
@@ -318,7 +317,7 @@ func TestAccMDBRedisCluster_enable_sharding(t *testing.T) {
 }
 
 func TestAccMDBRedisCluster_full_localssd(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r redis.Cluster
@@ -353,8 +352,8 @@ func TestAccMDBRedisCluster_full_localssd(t *testing.T) {
 		}
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
-			CheckDestroy:             vpcfixtures.CheckNetworkDestroy(suite.Config),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+			CheckDestroy:             vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 			Steps: []resource.TestStep{
 				// Create Redis Cluster
 				{
@@ -466,7 +465,7 @@ func TestAccMDBRedisCluster_full_localssd(t *testing.T) {
 
 // Test that a sharded Redis Cluster can be created, updated and destroyed
 func TestAccMDBRedisCluster_sharded(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r redis.Cluster
@@ -484,8 +483,8 @@ func TestAccMDBRedisCluster_sharded(t *testing.T) {
 	for _, version := range []string{"8.1-valkey"} {
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
-			CheckDestroy:             vpcfixtures.CheckNetworkDestroy(suite.Config),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+			CheckDestroy:             vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 			Steps: []resource.TestStep{
 				// Create Redis Cluster
 				{
@@ -529,7 +528,7 @@ func TestAccMDBRedisCluster_sharded(t *testing.T) {
 }
 
 func TestAccMDBRedisCluster_EncryptedDisk(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var cluster redis.Cluster
@@ -537,9 +536,9 @@ func TestAccMDBRedisCluster_EncryptedDisk(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBRedisClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}
@@ -560,7 +559,7 @@ func TestAccMDBRedisCluster_EncryptedDisk(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckMDBRedisClusterDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -594,7 +593,7 @@ func (suite testSuite) testAccCheckMDBRedisClusterExists(n string, r *redis.Clus
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -646,7 +645,7 @@ func (suite testSuite) testAccCheckMDBRedisClusterExists(n string, r *redis.Clus
 
 func (suite testSuite) testAccCheckMDBRedisClusterHasShards(r *redis.Cluster, shards []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -30,13 +31,13 @@ func TestAccCloudRegistryRegistry_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistryRegistryConfig(registryName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists(cloudRegistryResource),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResource),
 					resource.TestCheckResourceAttrSet(cloudRegistryResource, "id"),
 					resource.TestCheckResourceAttrSet(cloudRegistryResource, "folder_id"),
 					resource.TestCheckResourceAttr(cloudRegistryResource, "name", registryName),
@@ -66,34 +67,34 @@ func TestAccCloudRegistryRegistry_patternFilter(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistryRegistryConfigWithPatternFilter(registryName, initialInclude, initialExclude),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists(cloudRegistryResource),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResource),
 					resource.TestCheckResourceAttr(cloudRegistryResource, "pattern_filter.include_patterns.#", fmt.Sprint(len(initialInclude))),
 					resource.TestCheckResourceAttr(cloudRegistryResource, "pattern_filter.exclude_patterns.#", fmt.Sprint(len(initialExclude))),
-					testAccCheckCloudRegistryPatternFilter(cloudRegistryResource, initialInclude, initialExclude),
+					testAccCheckCloudRegistryPatternFilter(t, cloudRegistryResource, initialInclude, initialExclude),
 				),
 			},
 			{
 				Config: testAccCloudRegistryRegistryConfigWithPatternFilter(registryName, updatedInclude, updatedExclude),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists(cloudRegistryResource),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResource),
 					resource.TestCheckResourceAttr(cloudRegistryResource, "pattern_filter.include_patterns.#", fmt.Sprint(len(updatedInclude))),
 					resource.TestCheckResourceAttr(cloudRegistryResource, "pattern_filter.exclude_patterns.#", fmt.Sprint(len(updatedExclude))),
-					testAccCheckCloudRegistryPatternFilter(cloudRegistryResource, updatedInclude, updatedExclude),
+					testAccCheckCloudRegistryPatternFilter(t, cloudRegistryResource, updatedInclude, updatedExclude),
 				),
 			},
 			{
 				Config: testAccCloudRegistryRegistryConfigWithPatternFilter(registryName, updatedInclude, []string{}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists(cloudRegistryResource),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResource),
 					resource.TestCheckResourceAttr(cloudRegistryResource, "pattern_filter.include_patterns.#", fmt.Sprint(len(updatedInclude))),
 					resource.TestCheckResourceAttr(cloudRegistryResource, "pattern_filter.exclude_patterns.#", "0"),
-					testAccCheckCloudRegistryPatternFilter(cloudRegistryResource, updatedInclude, nil),
+					testAccCheckCloudRegistryPatternFilter(t, cloudRegistryResource, updatedInclude, nil),
 				),
 			},
 			{
@@ -147,14 +148,14 @@ func quoteJoin(items []string) string {
 	return `"` + strings.Join(items, `", "`) + `"`
 }
 
-func testAccCheckCloudRegistryPatternFilter(n string, wantInclude, wantExclude []string) resource.TestCheckFunc {
+func testAccCheckCloudRegistryPatternFilter(t *testing.T, n string, wantInclude, wantExclude []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		found, err := cloudregistrysdk.NewRegistryClient(config.SDKv2).Get(context.Background(), &cloudregistry.GetRegistryRequest{
 			RegistryId: rs.Primary.ID,
 		})
@@ -183,7 +184,7 @@ func testAccCheckCloudRegistryPatternFilter(n string, wantInclude, wantExclude [
 	}
 }
 
-func testAccCheckCloudRegistryExists(n string) resource.TestCheckFunc {
+func testAccCheckCloudRegistryExists(t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -194,7 +195,7 @@ func testAccCheckCloudRegistryExists(n string) resource.TestCheckFunc {
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := cloudregistrysdk.NewRegistryClient(config.SDKv2).Get(context.Background(), &cloudregistry.GetRegistryRequest{
 			RegistryId: rs.Primary.ID,
@@ -211,8 +212,8 @@ func testAccCheckCloudRegistryExists(n string) resource.TestCheckFunc {
 	}
 }
 
-func testAccCheckCloudRegistryDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckCloudRegistryDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_cloudregistry_registry" {

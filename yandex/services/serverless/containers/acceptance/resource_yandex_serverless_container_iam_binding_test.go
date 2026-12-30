@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	containerfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/containers/testfixtures"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -11,7 +12,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/containers/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func importServerlessContainerIDFunc(container *containers.Container, role string) func(*terraform.State) (string, error) {
@@ -21,7 +21,7 @@ func importServerlessContainerIDFunc(container *containers.Container, role strin
 }
 
 func TestAccServerlessContainerIamBinding(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var container containers.Container
 	containerName := acctest.RandomWithPrefix("tf-container")
 	memory := (1 + acctest.RandIntRange(1, 4)) * 128
@@ -31,7 +31,7 @@ func TestAccServerlessContainerIamBinding(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccServerlessContainerIamBinding_basic(containerName, memory, containerfixtures.DemoImage, role, userID),

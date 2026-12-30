@@ -5,20 +5,20 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	functionfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/functions/testfixtures"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/functions/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_cloud_functions "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/functions/pluginsdk"
 )
 
 var functionScalingPolicyResource = "yandex_function_scaling_policy.test-function-scaling"
 
 func TestAccYandexFunctionScalingPolicy_single(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var policies []*functions.ScalingPolicy
@@ -26,7 +26,7 @@ func TestAccYandexFunctionScalingPolicy_single(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			suite.singleYandexFunctionScalingPolicyTestStep(functionName, 2, 3, &policies),
 			suite.singleYandexFunctionScalingPolicyTestStep(functionName, 5, 6, &policies),
@@ -35,7 +35,7 @@ func TestAccYandexFunctionScalingPolicy_single(t *testing.T) {
 }
 
 func TestAccYandexFunctionScalingPolicy_multiple(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var function functions.Function
@@ -45,7 +45,7 @@ func TestAccYandexFunctionScalingPolicy_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			suite.createYandexFunctionWithTagTestStep(functionName, "my_tag", &function),
 			suite.multipleYandexFunctionScalingPolicyTestStep(functionName, "my_tag", 2, 3, &policies),
@@ -58,7 +58,7 @@ func (suite testSuite) createYandexFunctionWithTagTestStep(functionName, tag str
 	return resource.TestStep{
 		Config: testYandexFunctionWithTag(functionName, tag),
 		Check: resource.ComposeTestCheckFunc(
-			functionfixtures.CheckExists(suite.Config, functionResource, function),
+			functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(suite.t), functionResource, function),
 			resource.TestCheckResourceAttr(functionResource, "name", functionName),
 		),
 	}
@@ -96,7 +96,7 @@ func (suite testSuite) testYandexFunctionScalingPolicyExists(name string, expect
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

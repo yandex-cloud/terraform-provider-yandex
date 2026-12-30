@@ -1,17 +1,18 @@
-package yandex
+package yandex_test
 
 import (
 	"os"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceYandexClientConfig(t *testing.T) {
 	t.Parallel()
 
 	resource.Test(t, resource.TestCase{
-		Providers: testAccProviders,
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceYandexClientConfig(),

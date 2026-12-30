@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -22,13 +23,13 @@ func TestAccDataSourceMDBMySQLDatabase_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLDatabaseDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLDatabaseDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceMDBMySQLDatabaseConfig(clusterName, dbName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName),
 					testAccCheckMDBMySQLDatabaseResourceIDField(mysqlDatabaseResourceName),
 					testAccDataSourceMDBMySQLDatabaseAttributesCheck(
 						mysqlDatabaseDataSourceName,
@@ -59,15 +60,15 @@ func TestAccDataSourceMDBMySQLDatabase_withDeletionProtection(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLDatabaseDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLDatabaseDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceMDBMySQLDatabaseWithDeletionProtectionConfig(
 					clusterName, dbName,
 				),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName),
 					testAccDataSourceMDBMySQLDatabaseAttributesCheck(
 						mysqlDatabaseDataSourceName,
 						mysqlDatabaseResourceName,
@@ -82,7 +83,7 @@ func TestAccDataSourceMDBMySQLDatabase_withDeletionProtection(t *testing.T) {
 			{
 				Config: testAccDataSourceMDBMySQLDatabaseConfig(clusterName, dbName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName),
 					resource.TestCheckResourceAttr(
 						mysqlDatabaseDataSourceName,
 						"deletion_protection_mode",

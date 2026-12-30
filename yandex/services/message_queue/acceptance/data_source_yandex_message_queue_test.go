@@ -4,23 +4,22 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	iamfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testfixtures"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceYandexMessageQueue_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	var randInt int = acctest.RandInt()
 	resourceName := "yandex_message_queue.test"
 	datasourceName := "data.yandex_message_queue.by_name"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceYandexMessageQueueConfig(randInt),

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	functionfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/functions/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -20,14 +21,13 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/functions/v1"
 	functionssdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/functions/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
 const functionResource = "yandex_function.test-function"
 
 func TestAccYandexFunction_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var function functions.Function
@@ -40,7 +40,7 @@ func TestAccYandexFunction_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionDestroy,
 		Steps: []resource.TestStep{
 			suite.basicYandexFunctionTestStep(functionName, functionDesc, labelKey, labelValue, zipFilename, &function),
@@ -50,7 +50,7 @@ func TestAccYandexFunction_basic(t *testing.T) {
 }
 
 func TestAccYandexFunction_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var function functions.Function
@@ -68,7 +68,7 @@ func TestAccYandexFunction_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionDestroy,
 		Steps: []resource.TestStep{
 			suite.basicYandexFunctionTestStep(functionName, functionDesc, labelKey, labelValue, zipFilename, &function),
@@ -80,7 +80,7 @@ func TestAccYandexFunction_update(t *testing.T) {
 }
 
 func TestAccYandexFunction_updateAfterVersionCreateError(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var functionFirstApply functions.Function
@@ -108,19 +108,19 @@ func TestAccYandexFunction_updateAfterVersionCreateError(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: newConfig("-3"),
 				Check: resource.ComposeTestCheckFunc(
-					functionfixtures.CheckExists(suite.Config, resourcePath, &functionFirstApply),
+					functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), resourcePath, &functionFirstApply),
 					suite.testYandexFunctionNoVersionsExists(resourcePath),
 				),
 			},
 			{
 				Config: newConfig("3"),
 				Check: resource.ComposeTestCheckFunc(
-					functionfixtures.CheckExists(suite.Config, resourcePath, &functionSecondApply),
+					functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), resourcePath, &functionSecondApply),
 					func(*terraform.State) error {
 						if functionFirstApply.GetId() != functionSecondApply.GetId() {
 							return fmt.Errorf("Must not create new function")
@@ -135,7 +135,7 @@ func TestAccYandexFunction_updateAfterVersionCreateError(t *testing.T) {
 }
 
 func TestAccYandexFunction_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var function functions.Function
@@ -248,7 +248,7 @@ func TestAccYandexFunction_full(t *testing.T) {
 		return resource.TestStep{
 			Config: testYandexFunctionFull(params),
 			Check: resource.ComposeTestCheckFunc(
-				functionfixtures.CheckExists(suite.Config, functionResource, &function),
+				functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), functionResource, &function),
 				resource.TestCheckResourceAttr(functionResource, "name", params.name),
 				resource.TestCheckResourceAttr(functionResource, "description", params.desc),
 				resource.TestCheckResourceAttrSet(functionResource, "folder_id"),
@@ -299,7 +299,7 @@ func TestAccYandexFunction_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionDestroy,
 		Steps: []resource.TestStep{
 			testConfigFunc(params),
@@ -311,7 +311,7 @@ func TestAccYandexFunction_full(t *testing.T) {
 }
 
 func TestAccYandexFunction_logOptions(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	folderID := os.Getenv("YC_FOLDER_ID")
@@ -355,7 +355,7 @@ func TestAccYandexFunction_logOptions(t *testing.T) {
 	applyFunctionNoLogOptions := resource.TestStep{
 		Config: newConfig(),
 		Check: resource.ComposeTestCheckFunc(
-			functionfixtures.CheckExists(suite.Config, resourcePath, &function),
+			functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), resourcePath, &function),
 			suite.testYandexFunctionVersionExists(resourcePath, &version),
 			resource.TestCheckResourceAttr(resourcePath, "log_options.#", "0"),
 			testYandexFunctionVersionLogOptions(&version, &functions.LogOptions{
@@ -380,7 +380,7 @@ func TestAccYandexFunction_logOptions(t *testing.T) {
 			),
 		),
 		Check: resource.ComposeTestCheckFunc(
-			functionfixtures.CheckExists(suite.Config, resourcePath, &function),
+			functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), resourcePath, &function),
 			suite.testYandexFunctionVersionExists(resourcePath, &version),
 			resource.TestCheckResourceAttr(resourcePath, "log_options.#", "1"),
 			resource.TestCheckResourceAttr(resourcePath, "log_options.0.disabled", "true"),
@@ -414,7 +414,7 @@ func TestAccYandexFunction_logOptions(t *testing.T) {
 			),
 		),
 		Check: resource.ComposeTestCheckFunc(
-			functionfixtures.CheckExists(suite.Config, resourcePath, &function),
+			functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), resourcePath, &function),
 			suite.testYandexFunctionVersionExists(resourcePath, &version),
 			resource.TestCheckResourceAttr(resourcePath, "log_options.#", "1"),
 			resource.TestCheckResourceAttr(resourcePath, "log_options.0.disabled", "false"),
@@ -440,7 +440,7 @@ func TestAccYandexFunction_logOptions(t *testing.T) {
 			),
 		),
 		Check: resource.ComposeTestCheckFunc(
-			functionfixtures.CheckExists(suite.Config, resourcePath, &function),
+			functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), resourcePath, &function),
 			suite.testYandexFunctionVersionExists(resourcePath, &version),
 			func(s *terraform.State) error {
 				rs, ok := s.RootModule().Resources["yandex_logging_group.logging-group"]
@@ -484,7 +484,7 @@ func TestAccYandexFunction_logOptions(t *testing.T) {
 				"ERROR"),
 		),
 		Check: resource.ComposeTestCheckFunc(
-			functionfixtures.CheckExists(suite.Config, resourcePath, &function),
+			functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), resourcePath, &function),
 			suite.testYandexFunctionVersionExists(resourcePath, &version),
 			resource.TestCheckResourceAttr(resourcePath, "log_options.#", "1"),
 			resource.TestCheckResourceAttr(resourcePath, "log_options.0.disabled", "false"),
@@ -510,7 +510,7 @@ func TestAccYandexFunction_logOptions(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionDestroy,
 		Steps: []resource.TestStep{
 			applyFunctionNoLogOptions,
@@ -532,7 +532,7 @@ func TestAccYandexFunction_logOptions(t *testing.T) {
 }
 
 func TestAccYandexFunction_mounts(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var function functions.Function
 	var version *functions.Version
 	functionName := acctest.RandomWithPrefix("tf-function-mounts")
@@ -560,7 +560,7 @@ func TestAccYandexFunction_mounts(t *testing.T) {
 			return sb.String()
 		}(),
 		Check: resource.ComposeTestCheckFunc(
-			functionfixtures.CheckExists(suite.Config, resourcePath, &function),
+			functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), resourcePath, &function),
 			suite.testYandexFunctionVersionExists(resourcePath, &version),
 			resource.TestCheckResourceAttr(resourcePath, "mounts.#", "1"),
 			resource.TestCheckResourceAttr(resourcePath, "mounts.0.name", "mp-name-1"),
@@ -584,7 +584,7 @@ func TestAccYandexFunction_mounts(t *testing.T) {
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionDestroy,
 		Steps: []resource.TestStep{
 			applyFunctionMountNoMode,
@@ -621,7 +621,7 @@ func (suite testSuite) basicYandexFunctionTestStep(functionName, functionDesc, l
 	return resource.TestStep{
 		Config: testYandexFunctionBasic(functionName, functionDesc, labelKey, labelValue, zipFilename),
 		Check: resource.ComposeTestCheckFunc(
-			functionfixtures.CheckExists(suite.Config, functionResource, function),
+			functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(suite.t), functionResource, function),
 			resource.TestCheckResourceAttr(functionResource, "name", functionName),
 			resource.TestCheckResourceAttr(functionResource, "description", functionDesc),
 			resource.TestCheckResourceAttrSet(functionResource, "folder_id"),
@@ -632,7 +632,7 @@ func (suite testSuite) basicYandexFunctionTestStep(functionName, functionDesc, l
 }
 
 func (suite testSuite) testYandexFunctionDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -671,7 +671,7 @@ func (suite testSuite) testYandexFunctionVersionExists(name string, versionPtr *
 			)
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -714,7 +714,7 @@ func (suite testSuite) testYandexFunctionNoVersionsExists(resourcePath string) r
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

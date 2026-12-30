@@ -1,11 +1,14 @@
 package yandex_datacatalog_catalog_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -22,10 +25,10 @@ func TestAccDatacatalogCatalogResource_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             AccCheckCatalogDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return AccCheckCatalogDestroy(t, s) },
 		Steps: []resource.TestStep{
-			basicCatalogTestStep(folderId, catalogName, catalogDescription, labelKey, labelValue),
+			basicCatalogTestStep(t, folderId, catalogName, catalogDescription, labelKey, labelValue),
 		},
 	})
 }
@@ -42,11 +45,11 @@ func TestAccDatacatalogCatalogResource_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             AccCheckCatalogDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return AccCheckCatalogDestroy(t, s) },
 		Steps: []resource.TestStep{
-			basicCatalogTestStep(folderId, catalogName, catalogDescription, labelKey, labelValue),
-			updateCatalogTestStep(folderId, catalogName, updatedDescription, labelKey, labelKey),
+			basicCatalogTestStep(t, folderId, catalogName, catalogDescription, labelKey, labelValue),
+			updateCatalogTestStep(t, folderId, catalogName, updatedDescription, labelKey, labelKey),
 		},
 	})
 }
@@ -64,11 +67,11 @@ resource "yandex_datacatalog_catalog" "test-catalog" {
 `, folderID, name, description, labelKey, labelValue)
 }
 
-func basicCatalogTestStep(folderId, name, description, labelKey, labelValue string) resource.TestStep {
+func basicCatalogTestStep(t *testing.T, folderId, name, description, labelKey, labelValue string) resource.TestStep {
 	return resource.TestStep{
 		Config: testCatalogBasic(folderId, name, description, labelKey, labelValue),
 		Check: resource.ComposeTestCheckFunc(
-			CatalogExists(testCatalogResourceName),
+			CatalogExists(t, testCatalogResourceName),
 			resource.TestCheckResourceAttr(testCatalogResourceName, "folder_id", folderId),
 			resource.TestCheckResourceAttr(testCatalogResourceName, "name", name),
 			resource.TestCheckResourceAttr(testCatalogResourceName, "description", description),
@@ -80,11 +83,11 @@ func basicCatalogTestStep(folderId, name, description, labelKey, labelValue stri
 	}
 }
 
-func updateCatalogTestStep(folderId, name, updatedDescription, labelKey, labelValue string) resource.TestStep {
+func updateCatalogTestStep(t *testing.T, folderId, name, updatedDescription, labelKey, labelValue string) resource.TestStep {
 	return resource.TestStep{
 		Config: testCatalogBasic(folderId, name, updatedDescription, labelKey, labelValue),
 		Check: resource.ComposeTestCheckFunc(
-			CatalogExists(testCatalogResourceName),
+			CatalogExists(t, testCatalogResourceName),
 			resource.TestCheckResourceAttr(testCatalogResourceName, "folder_id", folderId),
 			resource.TestCheckResourceAttr(testCatalogResourceName, "name", name),
 			resource.TestCheckResourceAttr(testCatalogResourceName, "description", updatedDescription),

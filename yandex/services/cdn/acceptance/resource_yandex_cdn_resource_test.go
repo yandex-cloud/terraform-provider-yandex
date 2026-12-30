@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -16,11 +17,10 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	cdnsdk "github.com/yandex-cloud/go-sdk/v2/services/cdn/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccCDNResource_basicByGroupID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	folderID := acceptanceenv.FolderID()
@@ -32,7 +32,7 @@ func TestAccCDNResource_basicByGroupID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -62,7 +62,7 @@ func TestAccCDNResource_basicByGroupID(t *testing.T) {
 }
 
 func TestAccCDNResource_basicByName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	folderID := acceptanceenv.FolderID()
@@ -74,7 +74,7 @@ func TestAccCDNResource_basicByName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -95,7 +95,7 @@ func TestAccCDNResource_basicByName(t *testing.T) {
 }
 
 func TestAccCDNResource_basicByNameWithFolderID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	folderID := acceptanceenv.FolderID()
@@ -107,7 +107,7 @@ func TestAccCDNResource_basicByNameWithFolderID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -128,7 +128,7 @@ func TestAccCDNResource_basicByNameWithFolderID(t *testing.T) {
 }
 
 func TestAccCDNResource_basicUpdate(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	folderID := acceptanceenv.FolderID()
 
 	groupName := fmt.Sprintf("tf-test-cdn-resource-%s", acctest.RandString(10))
@@ -138,7 +138,7 @@ func TestAccCDNResource_basicUpdate(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -176,7 +176,7 @@ func TestAccCDNResource_basicUpdate(t *testing.T) {
 }
 
 func TestAccCDNResource_updateGroupById(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	folderID := acceptanceenv.FolderID()
@@ -190,7 +190,7 @@ func TestAccCDNResource_updateGroupById(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -227,7 +227,7 @@ func TestAccCDNResource_updateGroupById(t *testing.T) {
 }
 
 func TestAccCDNResource_updateGroupByName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	folderID := acceptanceenv.FolderID()
@@ -241,7 +241,7 @@ func TestAccCDNResource_updateGroupByName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -279,7 +279,7 @@ func TestAccCDNResource_updateGroupByName(t *testing.T) {
 }
 
 func TestAccCDNResource_CName_ForceNew(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	groupName := fmt.Sprintf("tf-test-cdn-resource-%s", acctest.RandString(10))
@@ -288,7 +288,7 @@ func TestAccCDNResource_CName_ForceNew(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			// Create the CDN resource with the initial CNAME.
@@ -312,7 +312,7 @@ func TestAccCDNResource_CName_ForceNew(t *testing.T) {
 }
 
 func TestAccCDNResource_Labels(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	folderID := acceptanceenv.FolderID()
 
 	groupName := fmt.Sprintf("tf-test-cdn-resource-%s", acctest.RandString(10))
@@ -322,7 +322,7 @@ func TestAccCDNResource_Labels(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -380,7 +380,7 @@ func TestAccCDNResource_Labels(t *testing.T) {
 }
 
 func TestAccCDNResource_Shielding(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	groupName := fmt.Sprintf("tf-og-%s", acctest.RandString(10))
 	cname := fmt.Sprintf("cdn-%s.yandex.net", acctest.RandString(4))
@@ -388,7 +388,7 @@ func TestAccCDNResource_Shielding(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -410,7 +410,7 @@ func TestAccCDNResource_Shielding(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_EdgeCacheSettings(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	groupName := fmt.Sprintf("tfog%s", acctest.RandString(10))
@@ -418,7 +418,7 @@ func TestAccCDNResource_Option_EdgeCacheSettings(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -494,7 +494,7 @@ func TestAccCDNResource_Option_EdgeCacheSettings(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_BrowserCacheSettings(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
@@ -502,7 +502,7 @@ func TestAccCDNResource_Option_BrowserCacheSettings(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -534,15 +534,15 @@ func TestAccCDNResource_Option_BrowserCacheSettings(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_QueryParams(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	t.Run("empty_config", func(t *testing.T) {
+		suite := testSuite{t: t}
 		groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
 		resourceCName := fmt.Sprintf("tf%s.yandex.net", acctest.RandString(4))
 		resource.ParallelTest(t, resource.TestCase{
 			PreCheck:     func() { acceptance.PreCheck(t) },
-			Providers:    suite.Providers(),
+			Providers:    acceptance.PluginSDKProviders(t),
 			CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 			Steps: []resource.TestStep{
 				{
@@ -558,11 +558,12 @@ func TestAccCDNResource_Option_QueryParams(t *testing.T) {
 	})
 
 	t.Run("ignore_query_params", func(t *testing.T) {
+		suite := testSuite{t: t}
 		groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
 		resourceCName := fmt.Sprintf("tf%s.yandex.net", acctest.RandString(4))
 		resource.ParallelTest(t, resource.TestCase{
 			PreCheck:     func() { acceptance.PreCheck(t) },
-			Providers:    suite.Providers(),
+			Providers:    acceptance.PluginSDKProviders(t),
 			CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 			Steps: []resource.TestStep{
 				{
@@ -586,11 +587,12 @@ func TestAccCDNResource_Option_QueryParams(t *testing.T) {
 	})
 
 	t.Run("whitelist", func(t *testing.T) {
+		suite := testSuite{t: t}
 		groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
 		resourceCName := fmt.Sprintf("tf%s.yandex.net", acctest.RandString(4))
 		resource.ParallelTest(t, resource.TestCase{
 			PreCheck:     func() { acceptance.PreCheck(t) },
-			Providers:    suite.Providers(),
+			Providers:    acceptance.PluginSDKProviders(t),
 			CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 			Steps: []resource.TestStep{
 				{
@@ -625,12 +627,13 @@ func TestAccCDNResource_Option_QueryParams(t *testing.T) {
 	})
 
 	t.Run("blacklist", func(t *testing.T) {
+		suite := testSuite{t: t}
 		groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
 		resourceCName := fmt.Sprintf("tf%s.yandex.net", acctest.RandString(4))
 
 		resource.ParallelTest(t, resource.TestCase{
 			PreCheck:     func() { acceptance.PreCheck(t) },
-			Providers:    suite.Providers(),
+			Providers:    acceptance.PluginSDKProviders(t),
 			CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 			Steps: []resource.TestStep{
 				{
@@ -666,16 +669,16 @@ func TestAccCDNResource_Option_QueryParams(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_CompressionOptions(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	t.Run("fetched_compressed", func(t *testing.T) {
 		t.Skip("current provider implementation assumes bug")
+		suite := testSuite{t: t}
 		groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
 		resourceCName := fmt.Sprintf("tf%s.yandex.net", acctest.RandString(4))
 		resource.ParallelTest(t, resource.TestCase{
 			PreCheck:     func() { acceptance.PreCheck(t) },
-			Providers:    suite.Providers(),
+			Providers:    acceptance.PluginSDKProviders(t),
 			CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 			Steps: []resource.TestStep{
 				{
@@ -704,11 +707,12 @@ func TestAccCDNResource_Option_CompressionOptions(t *testing.T) {
 	})
 	t.Run("gzip_on", func(t *testing.T) {
 		t.Skip("current provider implementation assumes bug")
+		suite := testSuite{t: t}
 		groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
 		resourceCName := fmt.Sprintf("tf%s.yandex.net", acctest.RandString(4))
 		resource.ParallelTest(t, resource.TestCase{
 			PreCheck:     func() { acceptance.PreCheck(t) },
-			Providers:    suite.Providers(),
+			Providers:    acceptance.PluginSDKProviders(t),
 			CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 			Steps: []resource.TestStep{
 				{
@@ -738,7 +742,6 @@ func TestAccCDNResource_Option_CompressionOptions(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_HostOption(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	stepEmptyConfig := func(groupName, resourceCName string) resource.TestStep {
@@ -752,11 +755,12 @@ func TestAccCDNResource_Option_HostOption(t *testing.T) {
 	}
 
 	t.Run("empty_config", func(t *testing.T) {
+		suite := testSuite{t: t}
 		groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
 		resourceCName := fmt.Sprintf("tf%s.yandex.net", acctest.RandString(4))
 		resource.ParallelTest(t, resource.TestCase{
 			PreCheck:     func() { acceptance.PreCheck(t) },
-			Providers:    suite.Providers(),
+			Providers:    acceptance.PluginSDKProviders(t),
 			CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 			Steps: []resource.TestStep{
 				stepEmptyConfig(groupName, resourceCName),
@@ -765,11 +769,12 @@ func TestAccCDNResource_Option_HostOption(t *testing.T) {
 	})
 
 	t.Run("forward_host_header", func(t *testing.T) {
+		suite := testSuite{t: t}
 		groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
 		resourceCName := fmt.Sprintf("tf%s.yandex.net", acctest.RandString(4))
 		resource.ParallelTest(t, resource.TestCase{
 			PreCheck:     func() { acceptance.PreCheck(t) },
-			Providers:    suite.Providers(),
+			Providers:    acceptance.PluginSDKProviders(t),
 			CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 			Steps: []resource.TestStep{
 				{
@@ -785,11 +790,12 @@ func TestAccCDNResource_Option_HostOption(t *testing.T) {
 	})
 
 	t.Run("custom_host_header", func(t *testing.T) {
+		suite := testSuite{t: t}
 		groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
 		resourceCName := fmt.Sprintf("tf%s.yandex.net", acctest.RandString(4))
 		resource.Test(t, resource.TestCase{
 			PreCheck:     func() { acceptance.PreCheck(t) },
-			Providers:    suite.Providers(),
+			Providers:    acceptance.PluginSDKProviders(t),
 			CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 			Steps: []resource.TestStep{
 				{
@@ -813,7 +819,7 @@ func TestAccCDNResource_Option_HostOption(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_StaticHeaders(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
@@ -821,7 +827,7 @@ func TestAccCDNResource_Option_StaticHeaders(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -865,7 +871,7 @@ func TestAccCDNResource_Option_StaticHeaders(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_Cors(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
@@ -873,7 +879,7 @@ func TestAccCDNResource_Option_Cors(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -908,7 +914,7 @@ func TestAccCDNResource_Option_Cors(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_Stale(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
@@ -916,7 +922,7 @@ func TestAccCDNResource_Option_Stale(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -951,7 +957,7 @@ func TestAccCDNResource_Option_Stale(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_AllowedHttpMethods(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	t.Skip("current provider implementation assumes bug")
@@ -960,7 +966,7 @@ func TestAccCDNResource_Option_AllowedHttpMethods(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1000,8 +1006,9 @@ func TestAccCDNResource_Option_AllowedHttpMethods(t *testing.T) {
 	})
 }
 
-func (suite testSuite) testCdnBoolOption(t *testing.T, option string, defaultValue bool) {
+func testCdnBoolOption(t *testing.T, option string, defaultValue bool) {
 	t.Parallel()
+	suite := testSuite{t: t}
 
 	path := fmt.Sprintf("options.0.%s", option)
 	first := fmt.Sprint(defaultValue)
@@ -1012,7 +1019,7 @@ func (suite testSuite) testCdnBoolOption(t *testing.T, option string, defaultVal
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1038,16 +1045,15 @@ func (suite testSuite) testCdnBoolOption(t *testing.T, option string, defaultVal
 }
 
 func TestAccCDNResource_Option_BoolOptions(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
-	t.Run("IgnoreCookie", func(t *testing.T) { suite.testCdnBoolOption(t, "ignore_cookie", true) })
-	t.Run("DisableProxyForceRanges", func(t *testing.T) { suite.testCdnBoolOption(t, "disable_proxy_force_ranges", false) })
-	t.Run("ProxyCacheMethodsSet", func(t *testing.T) { suite.testCdnBoolOption(t, "proxy_cache_methods_set", false) })
-	t.Run("Slice", func(t *testing.T) { suite.testCdnBoolOption(t, "slice", false) })
+	t.Run("IgnoreCookie", func(t *testing.T) { testCdnBoolOption(t, "ignore_cookie", true) })
+	t.Run("DisableProxyForceRanges", func(t *testing.T) { testCdnBoolOption(t, "disable_proxy_force_ranges", false) })
+	t.Run("ProxyCacheMethodsSet", func(t *testing.T) { testCdnBoolOption(t, "proxy_cache_methods_set", false) })
+	t.Run("Slice", func(t *testing.T) { testCdnBoolOption(t, "slice", false) })
 }
 
 func TestAccCDNResource_Option_StaticRequestHeaders(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
@@ -1055,7 +1061,7 @@ func TestAccCDNResource_Option_StaticRequestHeaders(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1099,7 +1105,7 @@ func TestAccCDNResource_Option_StaticRequestHeaders(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_IgnoreCookie(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
@@ -1107,7 +1113,7 @@ func TestAccCDNResource_Option_IgnoreCookie(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1133,7 +1139,7 @@ func TestAccCDNResource_Option_IgnoreCookie(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_Rewrite(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	groupName := fmt.Sprintf("tf%s", acctest.RandString(10))
@@ -1141,7 +1147,7 @@ func TestAccCDNResource_Option_Rewrite(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1190,7 +1196,7 @@ func TestAccCDNResource_Option_Rewrite(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_SecureKey(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	folderID := acceptanceenv.FolderID()
 
 	groupName := fmt.Sprintf("tf-test-cdn-resource-%s", acctest.RandString(10))
@@ -1200,7 +1206,7 @@ func TestAccCDNResource_Option_SecureKey(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1220,7 +1226,7 @@ func TestAccCDNResource_Option_SecureKey(t *testing.T) {
 }
 
 func TestAccCDNResource_Option_IPAddressACL(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	folderID := acceptanceenv.FolderID()
 
 	groupName := fmt.Sprintf("tf-test-cdn-resource-%s", acctest.RandString(10))
@@ -1230,7 +1236,7 @@ func TestAccCDNResource_Option_IPAddressACL(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNResourceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1252,7 +1258,7 @@ func TestAccCDNResource_Option_IPAddressACL(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckCDNResourceDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -1287,7 +1293,7 @@ func (suite testSuite) testCDNResourceExists(resourceName string, cdnResource *c
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

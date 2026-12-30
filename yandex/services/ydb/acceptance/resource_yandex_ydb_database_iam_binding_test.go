@@ -9,10 +9,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_ydb "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/ydb/pluginsdk"
 )
 
@@ -25,7 +25,7 @@ func importYDBDatabaseIDFunc(database *ydb.Database, role string) func(*terrafor
 }
 
 func TestAccYDBDatabaseIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var database ydb.Database
 	databaseName := acctest.RandomWithPrefix("tf-ydb-database")
 	ydbLocationId := ydbLocationId
@@ -35,7 +35,7 @@ func TestAccYDBDatabaseIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccYDBDatabaseIamBindingBasic(databaseName, role, userID, ydbLocationId),
@@ -55,7 +55,7 @@ func TestAccYDBDatabaseIamBinding_basic(t *testing.T) {
 }
 
 func TestAccYDBDatabaseIamBinding_remove(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var database ydb.Database
 	databaseName := acctest.RandomWithPrefix("tf-ydb-database")
 	ydbLocationId := ydbLocationId
@@ -65,7 +65,7 @@ func TestAccYDBDatabaseIamBinding_remove(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare data source
 			{
@@ -158,7 +158,7 @@ func (suite testSuite) testAccCheckYDBDatabaseIam(resourceName, role string, mem
 }
 
 func (suite testSuite) getYDBDatabaseResourceAccessBindings(s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return nil, configErr
 	}

@@ -3,18 +3,18 @@ package acceptance
 import (
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	k8s "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
 //revive:disable:var-naming
 func TestAccDataSourceKubernetesClusterZonal_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoWithSecurityGroupsNetworkAndMaintenancePolicies("testAccDataSourceKubernetesClusterZonalConfig_basic",
 		true, true, dailyMaintenancePolicy)
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
@@ -24,7 +24,7 @@ func TestAccDataSourceKubernetesClusterZonal_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -41,7 +41,7 @@ func TestAccDataSourceKubernetesClusterZonal_basic(t *testing.T) {
 }
 
 func TestAccDataSourceKubernetesClusterRegional_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoWithSecurityGroupsNetworkAndMaintenancePolicies("testAccDataSourceKubernetesClusterRegionalConfig_basic", false,
 		false, weeklyMaintenancePolicy)
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
@@ -51,7 +51,7 @@ func TestAccDataSourceKubernetesClusterRegional_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -68,7 +68,7 @@ func TestAccDataSourceKubernetesClusterRegional_basic(t *testing.T) {
 }
 
 func TestAccDataSourceKubernetesClusterRegional_externalIPv6Address(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoExternalIPv6Address("testAccDataSourceKubernetesClusterRegional_externalIPv6Address")
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
 	clusterDataSourceFullName := clusterResource.ResourceFullName(false)
@@ -85,7 +85,7 @@ func TestAccDataSourceKubernetesClusterRegional_externalIPv6Address(t *testing.T
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -102,7 +102,7 @@ func TestAccDataSourceKubernetesClusterRegional_externalIPv6Address(t *testing.T
 }
 
 func TestAccDataSourceKubernetesClusterZonal_networkImplementationCilium(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccDataSourceKubernetesClusterZonal_networkImplementationCilium", true)
 
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
@@ -114,7 +114,7 @@ func TestAccDataSourceKubernetesClusterZonal_networkImplementationCilium(t *test
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{

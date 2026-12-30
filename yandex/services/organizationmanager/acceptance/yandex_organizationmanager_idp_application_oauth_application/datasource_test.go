@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	oauth "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/oauth"
 	oauthsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp/application/oauth"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -23,8 +24,10 @@ func TestAccDataSourceOrganizationManagerIdpApplicationOauthApplication_byID(t *
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpApplicationOauthApplicationDataSourceDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy: func(s *terraform.State) error {
+			return testAccCheckIdpApplicationOauthApplicationDataSourceDestroy(t, s)
+		},
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceIdpApplicationOauthApplicationConfig(appName, organizationID, clientName, oauthClientFolderID, true),
@@ -92,8 +95,8 @@ data "yandex_organizationmanager_idp_application_oauth_application" "source" {
 }
 `
 
-func testAccCheckIdpApplicationOauthApplicationDataSourceDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckIdpApplicationOauthApplicationDataSourceDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_organizationmanager_idp_application_oauth_application" {

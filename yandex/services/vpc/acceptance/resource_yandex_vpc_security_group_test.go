@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -13,11 +14,10 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccVPCSecurityGroup_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var securityGroup vpc.SecurityGroup
 
 	networkName := fmt.Sprintf("tf-test-%s", acctest.RandString(10))
@@ -25,7 +25,7 @@ func TestAccVPCSecurityGroup_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCSecurityGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -53,7 +53,7 @@ func TestAccVPCSecurityGroup_basic(t *testing.T) {
 }
 
 func TestAccVPCSecurityGroup_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var securityGroup vpc.SecurityGroup
 	var securityGroup2 vpc.SecurityGroup
 
@@ -62,7 +62,7 @@ func TestAccVPCSecurityGroup_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCSecurityGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -131,7 +131,7 @@ func (suite testSuite) testAccCheckVPCSecurityGroupExists(name string, securityG
 			return fmt.Errorf("no ID is set")
 		}
 
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -244,7 +244,7 @@ resource "yandex_vpc_security_group" "sg1" {
 }
 
 func (suite testSuite) testAccCheckVPCSecurityGroupDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

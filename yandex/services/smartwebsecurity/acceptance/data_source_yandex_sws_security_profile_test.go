@@ -10,11 +10,10 @@ import (
 )
 
 func TestAccDataSourceSmartwebsecuritySecurityProfile_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	name := acctest.RandomWithPrefix("tf-yc-sp")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceSecurityProfileConfig(name, true),
@@ -25,11 +24,10 @@ func TestAccDataSourceSmartwebsecuritySecurityProfile_byID(t *testing.T) {
 }
 
 func TestAccDataSourceSmartwebsecuritySecurityProfile_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	name := acctest.RandomWithPrefix("tf-yc-sp")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceSecurityProfileConfig(name, false),

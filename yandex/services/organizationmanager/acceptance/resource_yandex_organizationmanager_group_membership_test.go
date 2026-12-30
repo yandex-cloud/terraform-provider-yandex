@@ -8,19 +8,19 @@ import (
 	"strings"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	organizationmanagersdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_organization_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/pluginsdk"
 )
 
 // Test that a Group Membership can be applied to an organization.
 func TestAccOrganizationManagerGroupMembership_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	userID := acceptanceenv.UserID1()
 
@@ -30,7 +30,7 @@ func TestAccOrganizationManagerGroupMembership_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply a group membership
 			{
@@ -51,7 +51,7 @@ func TestAccOrganizationManagerGroupMembership_basic(t *testing.T) {
 
 // Test that a Group Membership can work with existing members.
 func TestAccOrganizationManagerGroupMembership_existingMember(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	userID := acceptanceenv.UserID1()
 	userID2 := acceptanceenv.UserID2()
@@ -62,7 +62,7 @@ func TestAccOrganizationManagerGroupMembership_existingMember(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Add a member for the first user.
 			{
@@ -98,7 +98,7 @@ func TestAccOrganizationManagerGroupMembership_existingMember(t *testing.T) {
 
 // Test that a Group Membership can remove users from membership
 func TestAccOrganizationManagerGroupMembership_deleteUser(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	userID1 := acceptanceenv.UserID1()
 	userID2 := acceptanceenv.UserID2()
@@ -109,7 +109,7 @@ func TestAccOrganizationManagerGroupMembership_deleteUser(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply a group membership with 2 users.
 			{
@@ -143,7 +143,7 @@ func TestAccOrganizationManagerGroupMembership_deleteUser(t *testing.T) {
 
 // Test that a Group Membership can add users to an existing membership
 func TestAccOrganizationManagerGroupMembership_addUser(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	userID1 := acceptanceenv.UserID1()
 	userID2 := acceptanceenv.UserID2()
@@ -154,7 +154,7 @@ func TestAccOrganizationManagerGroupMembership_addUser(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply a group membership with one user.
 			{
@@ -188,7 +188,7 @@ func TestAccOrganizationManagerGroupMembership_addUser(t *testing.T) {
 
 // Test that a Group Membership restores the config when a member is deleted from outside of Terraform.
 func TestAccOrganizationManagerGroupMembership_restoresDeleted(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	userID1 := acceptanceenv.UserID1()
 	userID2 := acceptanceenv.UserID2()
@@ -202,7 +202,7 @@ func TestAccOrganizationManagerGroupMembership_restoresDeleted(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply a Group Membership with 2 users, then delete the first user from the group and ensure there is
 			// only the second user in the group.
@@ -243,7 +243,7 @@ func TestAccOrganizationManagerGroupMembership_restoresDeleted(t *testing.T) {
 
 // Test that a Group Membership can change users.
 func TestAccOrganizationManagerGroupMembership_changeUser(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	userID1 := acceptanceenv.UserID1()
 	userID2 := acceptanceenv.UserID2()
@@ -254,7 +254,7 @@ func TestAccOrganizationManagerGroupMembership_changeUser(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply a Group Membership
 			{
@@ -298,7 +298,7 @@ func (suite testSuite) testAccCheckGroupMembership(group *organizationmanager.Gr
 		ctx, cancel := context.WithTimeout(context.Background(), svc_organization_manager.YandexOrganizationManagerGroupMembershipDefaultTimeout)
 		defer cancel()
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -336,7 +336,7 @@ func (suite testSuite) testAccOrganizationManagerGroupMembershipAddMember(group 
 			},
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -373,7 +373,7 @@ func (suite testSuite) testAccOrganizationManagerGroupMembershipRemoveMember(gro
 			},
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

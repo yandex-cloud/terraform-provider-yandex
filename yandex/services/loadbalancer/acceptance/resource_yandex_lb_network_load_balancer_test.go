@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -13,7 +14,6 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/loadbalancer/v1"
 	loadbalancersdk "github.com/yandex-cloud/go-sdk/v2/services/loadbalancer/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
@@ -28,7 +28,7 @@ func networkLoadBalancerImportStep() resource.TestStep {
 }
 
 func TestAccLBNetworkLoadBalancer_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var nlb loadbalancer.NetworkLoadBalancer
@@ -36,7 +36,7 @@ func TestAccLBNetworkLoadBalancer_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBNetworkLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -58,7 +58,7 @@ func TestAccLBNetworkLoadBalancer_basic(t *testing.T) {
 }
 
 func TestAccLBNetworkLoadBalancer_deletion_protection(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var nlb loadbalancer.NetworkLoadBalancer
@@ -67,7 +67,7 @@ func TestAccLBNetworkLoadBalancer_deletion_protection(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBNetworkLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -100,7 +100,7 @@ func TestAccLBNetworkLoadBalancer_deletion_protection(t *testing.T) {
 }
 
 func TestAccLBNetworkLoadBalancer_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var nlb loadbalancer.NetworkLoadBalancer
@@ -109,7 +109,7 @@ func TestAccLBNetworkLoadBalancer_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBNetworkLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -168,12 +168,12 @@ func TestAccLBNetworkLoadBalancer_full(t *testing.T) {
 }
 
 func TestAccLBNetworkLoadBalancer_defaults(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var nlb loadbalancer.NetworkLoadBalancer
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBNetworkLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -202,7 +202,7 @@ func TestAccLBNetworkLoadBalancer_defaults(t *testing.T) {
 }
 
 func TestAccLBNetworkLoadBalancer_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var nlb loadbalancer.NetworkLoadBalancer
 	nlbDefaults := lbDefaultNLBValues()
 	nlbUpdated := map[string]interface{}{
@@ -240,7 +240,7 @@ func TestAccLBNetworkLoadBalancer_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBNetworkLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -299,7 +299,7 @@ func TestAccLBNetworkLoadBalancer_update(t *testing.T) {
 }
 
 func TestAccLBNetworkLoadBalancer_update_healthcheck(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var nlb loadbalancer.NetworkLoadBalancer
 	nlbDefaults := lbDefaultNLBValues()
 
@@ -342,7 +342,7 @@ func TestAccLBNetworkLoadBalancer_update_healthcheck(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBNetworkLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -415,7 +415,7 @@ func TestAccLBNetworkLoadBalancer_update_healthcheck(t *testing.T) {
 }
 
 func TestAccLBNetworkLoadBalancer_update_listener(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var nlb loadbalancer.NetworkLoadBalancer
 	nlbDefaults := lbDefaultNLBValues()
 
@@ -445,7 +445,7 @@ func TestAccLBNetworkLoadBalancer_update_listener(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBNetworkLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -505,7 +505,7 @@ func copyNlbSettings(settings map[string]interface{}) map[string]interface{} {
 }
 
 func (suite testSuite) testAccCheckLBNetworkLoadBalancerDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -539,7 +539,7 @@ func (suite testSuite) testAccCheckLBNetworkLoadBalancerExists(n string, nlb *lo
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

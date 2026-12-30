@@ -7,10 +7,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
 	dataprocsdk "github.com/yandex-cloud/go-sdk/v2/services/dataproc/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
 
@@ -27,7 +27,7 @@ const (
 )
 
 func TestAccDataprocClusterIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var (
@@ -43,7 +43,7 @@ func TestAccDataprocClusterIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataprocClusterIamBindingConfig(t, role, userID, templateParams),
@@ -58,7 +58,7 @@ func TestAccDataprocClusterIamBinding_basic(t *testing.T) {
 }
 
 func TestAccDataprocClusterIamBinding_multiple(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var (
@@ -75,7 +75,7 @@ func TestAccDataprocClusterIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare cluster without IAM
 			{
@@ -115,7 +115,7 @@ func TestAccDataprocClusterIamBinding_multiple(t *testing.T) {
 
 func (suite testSuite) testAccDataprocClusterIAMClient(t *testing.T) iam.ClientFactory {
 	return func() (iam.BindingsGetter, error) {
-		cfg, configErr := suite.Config()
+		cfg, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return nil, configErr
 		}

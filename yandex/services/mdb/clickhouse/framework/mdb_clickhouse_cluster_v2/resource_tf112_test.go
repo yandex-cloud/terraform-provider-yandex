@@ -2,6 +2,8 @@
 
 package mdb_clickhouse_cluster_v2_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"regexp"
@@ -11,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -55,8 +58,8 @@ variable "external_replica_password" {
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
 		TerraformVersionChecks:   []tfversion.TerraformVersionCheck{tfversion.SkipBelow(tfversion.Version1_11_0)},
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: configuration(1, 100, 0), ConfigVariables: variables("strong_external_password"),
@@ -95,7 +98,7 @@ func TestAccMDBClickHouseClusterV2AdminPasswordWo_TF1_12(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_11_0),
 		},
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBClickHouseClusterV2AdminPasswordWoConfig(clusterName, "initialP@ssw0rd", 1),

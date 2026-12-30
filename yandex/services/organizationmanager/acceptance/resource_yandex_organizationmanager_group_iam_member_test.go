@@ -7,6 +7,7 @@ import (
 	"sort"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -14,13 +15,12 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	organizationmanagersdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_organization_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/pluginsdk"
 )
 
 // Test that an IAM member can be applied to a Group.
 func TestAccOrganizationManagerGroupIamMember_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	role := "viewer"
 	userID := acceptanceenv.UserID1()
@@ -31,7 +31,7 @@ func TestAccOrganizationManagerGroupIamMember_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM member
 			{
@@ -55,7 +55,7 @@ func TestAccOrganizationManagerGroupIamMember_basic(t *testing.T) {
 
 // Test that an IAM member can work with existing bindings.
 func TestAccOrganizationManagerGroupIamMember_existingBinding(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	role := "viewer"
 	userID := acceptanceenv.UserID1()
@@ -67,7 +67,7 @@ func TestAccOrganizationManagerGroupIamMember_existingBinding(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Add an access binding for the first user.
 			{
@@ -117,7 +117,7 @@ func TestAccOrganizationManagerGroupIamMember_existingBinding(t *testing.T) {
 
 // Test that an IAM member can change role.
 func TestAccOrganizationManagerGroupIamMember_changeRole(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	role1 := "viewer"
 	role2 := "editor"
@@ -129,7 +129,7 @@ func TestAccOrganizationManagerGroupIamMember_changeRole(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM member
 			{
@@ -162,7 +162,7 @@ func TestAccOrganizationManagerGroupIamMember_changeRole(t *testing.T) {
 
 // Test that an IAM member can change users.
 func TestAccOrganizationManagerGroupIamMember_changeUser(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	role := "viewer"
 	userID1 := acceptanceenv.UserID1()
@@ -174,7 +174,7 @@ func TestAccOrganizationManagerGroupIamMember_changeUser(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM member
 			{
@@ -209,7 +209,7 @@ func TestAccOrganizationManagerGroupIamMember_changeUser(t *testing.T) {
 
 // Test that an IAM member can be applied to two users in one Group.
 func TestAccOrganizationManagerGroupIamMember_separateMembers(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	role := "viewer"
 	userID1 := acceptanceenv.UserID1()
@@ -221,7 +221,7 @@ func TestAccOrganizationManagerGroupIamMember_separateMembers(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply two IAM members. Check that both records are visible.
 			{
@@ -295,7 +295,7 @@ func groupIamMemberImportStep(resourceName string, group *organizationmanager.Gr
 
 func (suite testSuite) testAccCheckGroupIam(group *organizationmanager.Group, role string, members []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -328,7 +328,7 @@ func (suite testSuite) testAccCheckGroupIam(group *organizationmanager.Group, ro
 }
 
 func (suite testSuite) testAccGroupAddAccessBinding(groupID, role, userID string) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

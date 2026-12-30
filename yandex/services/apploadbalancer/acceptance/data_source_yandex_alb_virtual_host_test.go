@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -14,7 +15,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	albsdk "github.com/yandex-cloud/go-sdk/v2/services/apploadbalancer/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	svc_alb "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/apploadbalancer/pluginsdk"
 )
@@ -22,7 +22,7 @@ import (
 const albVirtualHostDataSourceResource = "data.yandex_alb_virtual_host.test-virtual-host-ds"
 
 func TestAccDataSourceALBVirtualHost_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	vhName := acctest.RandomWithPrefix("tf-virtual-host")
@@ -33,7 +33,7 @@ func TestAccDataSourceALBVirtualHost_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -49,7 +49,7 @@ func TestAccDataSourceALBVirtualHost_byID(t *testing.T) {
 }
 
 func TestAccDataSourceALBVirtualHost_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	vhName := acctest.RandomWithPrefix("tf-virtual-host")
@@ -60,7 +60,7 @@ func TestAccDataSourceALBVirtualHost_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -76,7 +76,7 @@ func TestAccDataSourceALBVirtualHost_byName(t *testing.T) {
 }
 
 func TestAccDataSourceALBVirtualHost_httpRouteWithHTTPRouteAction(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	VHResource := albVirtualHostInfo()
@@ -88,7 +88,7 @@ func TestAccDataSourceALBVirtualHost_httpRouteWithHTTPRouteAction(t *testing.T) 
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -139,7 +139,7 @@ func TestAccDataSourceALBVirtualHost_httpRouteWithHTTPRouteAction(t *testing.T) 
 }
 
 func TestAccDataSourceTestAccDataSourceALBVirtualHost_httpRouteWithRedirectAction(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	VHResource := albVirtualHostInfo()
@@ -151,7 +151,7 @@ func TestAccDataSourceTestAccDataSourceALBVirtualHost_httpRouteWithRedirectActio
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -181,7 +181,7 @@ func TestAccDataSourceTestAccDataSourceALBVirtualHost_httpRouteWithRedirectActio
 }
 
 func TestAccDataSourceALBVirtualHost_httpRouteWithDirectResponseAction(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	VHResource := albVirtualHostInfo()
@@ -193,7 +193,7 @@ func TestAccDataSourceALBVirtualHost_httpRouteWithDirectResponseAction(t *testin
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -244,7 +244,7 @@ func TestAccDataSourceALBVirtualHost_httpRouteWithDirectResponseAction(t *testin
 }
 
 func TestAccDataSourceALBVirtualHost_grpcRouteWithGRPCRouteAction(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	VHResource := albVirtualHostInfo()
@@ -256,7 +256,7 @@ func TestAccDataSourceALBVirtualHost_grpcRouteWithGRPCRouteAction(t *testing.T) 
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -307,7 +307,7 @@ func TestAccDataSourceALBVirtualHost_grpcRouteWithGRPCRouteAction(t *testing.T) 
 }
 
 func TestAccDataSourceALBVirtualHost_grpcRouteWithGRPCStatusResponseAction(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	VHResource := albVirtualHostInfo()
@@ -319,7 +319,7 @@ func TestAccDataSourceALBVirtualHost_grpcRouteWithGRPCStatusResponseAction(t *te
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -376,7 +376,7 @@ func (suite testSuite) testAccDataSourceALBVirtualHostExists(n string, virtualHo
 			httpRouterID, virtualHostName = svc_alb.RetrieveDataFromVirtualHostID(ds.Primary.ID)
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -429,7 +429,7 @@ resource "yandex_alb_virtual_host" "test-virtual-host" {
 }
 
 func TestAccDataSourceALBVirtualHost_ClientCertificateForward(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	vhPath := ""
@@ -437,7 +437,7 @@ func TestAccDataSourceALBVirtualHost_ClientCertificateForward(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBVirtualHostDestroy,
 		Steps: []resource.TestStep{
 			{

@@ -7,10 +7,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
 	mongodbsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mongodb/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
 
@@ -27,7 +27,7 @@ const (
 )
 
 func TestAccMDBMongoDBClusterIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	var (
 		cluster    mongodb.Cluster
@@ -44,14 +44,14 @@ func TestAccMDBMongoDBClusterIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBMongoDBClusterIamBindingConfig(role, userID) + makeConfig(t, &configData, nil),
 				Check: resource.ComposeTestCheckFunc(
 					suite.testAccCheckMDBMongoDBClusterExists(mongodbResourceFoo, &cluster, 2),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -66,7 +66,7 @@ func TestAccMDBMongoDBClusterIamBinding_basic(t *testing.T) {
 }
 
 func TestAccMDBMongoDBClusterIamBinding_multiple(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	var (
 		cluster    mongodb.Cluster
@@ -84,7 +84,7 @@ func TestAccMDBMongoDBClusterIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare cluster without IAM bindings
 			{
@@ -92,7 +92,7 @@ func TestAccMDBMongoDBClusterIamBinding_multiple(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					suite.testAccCheckMDBMongoDBClusterExists(mongodbResourceFoo, &cluster, 2),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -106,7 +106,7 @@ func TestAccMDBMongoDBClusterIamBinding_multiple(t *testing.T) {
 				Config: testAccMDBMongoDBClusterIamBindingConfig(roleFoo, userID) + makeConfig(t, &configData, nil),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -121,7 +121,7 @@ func TestAccMDBMongoDBClusterIamBinding_multiple(t *testing.T) {
 				Config: testAccMDBMongoDBClusterIamBindingMultipleConfig(roleFoo, roleBar, userID) + makeConfig(t, &configData, nil),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -129,7 +129,7 @@ func TestAccMDBMongoDBClusterIamBinding_multiple(t *testing.T) {
 						return mongodbsdk.NewClusterClient(cfg.SDK), nil
 					}, &cluster, roleFoo, []string{userID}),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -145,7 +145,7 @@ func TestAccMDBMongoDBClusterIamBinding_multiple(t *testing.T) {
 				Config: makeConfig(t, &configData, nil),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -153,7 +153,7 @@ func TestAccMDBMongoDBClusterIamBinding_multiple(t *testing.T) {
 						return mongodbsdk.NewClusterClient(cfg.SDK), nil
 					}, &cluster, roleFoo),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}

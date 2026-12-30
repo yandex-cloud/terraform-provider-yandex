@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	functionfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/functions/testfixtures"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -11,7 +12,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/functions/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func importFunctionIDFunc(function *functions.Function, role string) func(*terraform.State) (string, error) {
@@ -21,7 +21,7 @@ func importFunctionIDFunc(function *functions.Function, role string) func(*terra
 }
 
 func TestAccFunctionIamBinding(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var function functions.Function
 	functionName := acctest.RandomWithPrefix("tf-function")
 	zipFilename := "../../../../test-fixtures/serverless/main.zip"
@@ -31,12 +31,12 @@ func TestAccFunctionIamBinding(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccFunctionIamBinding_basic(functionName, zipFilename, role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					functionfixtures.CheckExists(suite.Config, functionResource, &function),
+					functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), functionResource, &function),
 					suite.testAccCheckFunctionIam(functionResource, role, []string{"system:" + userID}),
 				),
 			},

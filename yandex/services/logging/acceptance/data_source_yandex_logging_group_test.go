@@ -25,14 +25,14 @@ const (
 )
 
 func TestAccDataSourceYandexLoggingGroup_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var group logging.LogGroup
 	name := acctest.RandomWithPrefix("tf-yandex-logging-group")
 	desc := acctest.RandomWithPrefix("tf-yandex-logging-group-desc")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexLoggingGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -54,14 +54,14 @@ func TestAccDataSourceYandexLoggingGroup_byID(t *testing.T) {
 }
 
 func TestAccDataSourceYandexLoggingGroup_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var group logging.LogGroup
 	name := acctest.RandomWithPrefix("tf-yandex-logging-group")
 	desc := acctest.RandomWithPrefix("tf-yandex-logging-group-desc")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexLoggingGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -83,7 +83,7 @@ func TestAccDataSourceYandexLoggingGroup_byName(t *testing.T) {
 }
 
 func TestAccDataSourceYandexLoggingGroup_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var group logging.LogGroup
 	params := testYandexLoggingGroupParameters{
 		name:            acctest.RandomWithPrefix("tf-yandex-logging-group"),
@@ -96,7 +96,7 @@ func TestAccDataSourceYandexLoggingGroup_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexLoggingGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -123,7 +123,7 @@ func TestAccDataSourceYandexLoggingGroup_full(t *testing.T) {
 }
 
 func (suite testSuite) testYandexLoggingGroupDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -153,7 +153,7 @@ func (suite testSuite) testYandexLoggingGroupExists(name string, group *logging.
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

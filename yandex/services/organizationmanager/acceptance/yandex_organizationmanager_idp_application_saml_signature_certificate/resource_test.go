@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/saml"
 	samlsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp/application/saml"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -31,13 +32,13 @@ func TestAccOrganizationManagerIdpApplicationSamlSignatureCertificate_basic(t *t
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpSamlSignatureCertificateDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpSamlSignatureCertificateDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpSamlSignatureCertificateConfig(appName, certName, "initial description", organizationID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpSamlSignatureCertificateExists(resourceName, certName, "initial description"),
+					testAccCheckIdpSamlSignatureCertificateExists(t, resourceName, certName, "initial description"),
 					test.AccCheckCreatedAtAttr(resourceName),
 					resource.TestCheckResourceAttr(resourceName, "name", certName),
 					resource.TestCheckResourceAttr(resourceName, "description", "initial description"),
@@ -60,13 +61,13 @@ func TestAccOrganizationManagerIdpApplicationSamlSignatureCertificate_update(t *
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpSamlSignatureCertificateDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpSamlSignatureCertificateDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpSamlSignatureCertificateConfig(appName, initialName, "initial description", organizationID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpSamlSignatureCertificateExists(resourceName, initialName, "initial description"),
+					testAccCheckIdpSamlSignatureCertificateExists(t, resourceName, initialName, "initial description"),
 					resource.TestCheckResourceAttr(resourceName, "name", initialName),
 					resource.TestCheckResourceAttr(resourceName, "description", "initial description"),
 				),
@@ -74,7 +75,7 @@ func TestAccOrganizationManagerIdpApplicationSamlSignatureCertificate_update(t *
 			{
 				Config: testAccIdpSamlSignatureCertificateConfig(appName, updatedName, "updated description", organizationID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpSamlSignatureCertificateExists(resourceName, updatedName, "updated description"),
+					testAccCheckIdpSamlSignatureCertificateExists(t, resourceName, updatedName, "updated description"),
 					resource.TestCheckResourceAttr(resourceName, "name", updatedName),
 					resource.TestCheckResourceAttr(resourceName, "description", "updated description"),
 					resource.TestCheckResourceAttr(resourceName, "status", saml.SignatureCertificate_INACTIVE.String()),
@@ -91,8 +92,8 @@ func TestAccOrganizationManagerIdpApplicationSamlSignatureCertificate_update(t *
 	})
 }
 
-func testAccCheckIdpSamlSignatureCertificateDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckIdpSamlSignatureCertificateDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_organizationmanager_idp_application_saml_signature_certificate" {
@@ -116,7 +117,7 @@ func testAccCheckIdpSamlSignatureCertificateDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckIdpSamlSignatureCertificateExists(resourceName, expectedName, expectedDescription string) resource.TestCheckFunc {
+func testAccCheckIdpSamlSignatureCertificateExists(t *testing.T, resourceName, expectedName, expectedDescription string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
@@ -127,7 +128,7 @@ func testAccCheckIdpSamlSignatureCertificateExists(resourceName, expectedName, e
 			return fmt.Errorf("no ID is set for %s", resourceName)
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := samlsdk.NewSignatureCertificateClient(config.SDKv2).Get(context.Background(), &saml.GetSignatureCertificateRequest{
 			SignatureCertificateId: rs.Primary.ID,

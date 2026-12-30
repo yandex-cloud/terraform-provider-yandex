@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -13,7 +14,6 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func (suite testSuite) makeCheck(sg *vpc.SecurityGroup, folderID, name, desc string) resource.TestCheckFunc {
@@ -31,7 +31,7 @@ func (suite testSuite) makeCheck(sg *vpc.SecurityGroup, folderID, name, desc str
 }
 
 func TestAccDataSourceVPCSecurityGroup_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	name := acctest.RandomWithPrefix("tf-sg")
@@ -42,7 +42,7 @@ func TestAccDataSourceVPCSecurityGroup_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCSecurityGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -58,7 +58,7 @@ func TestAccDataSourceVPCSecurityGroup_byID(t *testing.T) {
 }
 
 func TestAccDataSourceVPCSecurityGroup_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	name := acctest.RandomWithPrefix("tf-sg")
@@ -69,7 +69,7 @@ func TestAccDataSourceVPCSecurityGroup_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCSecurityGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -91,7 +91,7 @@ func (suite testSuite) testAccDataSourceVPCSecurityGroupExists(n string, sg *vpc
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

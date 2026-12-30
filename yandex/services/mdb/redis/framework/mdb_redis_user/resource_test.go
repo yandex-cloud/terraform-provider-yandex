@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/stretchr/testify/assert"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -51,7 +52,7 @@ func TestAccMDBRedisUser_full(t *testing.T) {
 	clusterName := acctest.RandomWithPrefix("tf-redis-user")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBRedisUserConfigStep1(clusterName),
@@ -113,7 +114,7 @@ func mdbRedisUserImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccLoadRedisUser(s *terraform.State, username string) (*redis.User, error) {
+func testAccLoadRedisUser(t *testing.T, s *terraform.State, username string) (*redis.User, error) {
 	rs, ok := s.RootModule().Resources[redisClusterResourceName]
 
 	if !ok {
@@ -123,7 +124,7 @@ func testAccLoadRedisUser(s *terraform.State, username string) (*redis.User, err
 		return nil, fmt.Errorf("no ID is set")
 	}
 
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+	config := test.ProviderConfig(t)
 	return redissdk.NewUserClient(config.SDKv2).Get(context.Background(), &redis.GetUserRequest{
 		ClusterId: rs.Primary.ID,
 		UserName:  username,
@@ -132,7 +133,7 @@ func testAccLoadRedisUser(s *terraform.State, username string) (*redis.User, err
 
 func testAccCheckMDBRedisUserComparePermissions(t *testing.T, username string, expected Permissions) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		user, err := testAccLoadRedisUser(s, username)
+		user, err := testAccLoadRedisUser(t, s, username)
 		if err != nil {
 			return err
 		}

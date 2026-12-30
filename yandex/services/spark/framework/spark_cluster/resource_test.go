@@ -17,7 +17,8 @@ import (
 	"github.com/stretchr/testify/require"
 	sparkv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/spark/v1"
 	sparksdk "github.com/yandex-cloud/go-sdk/v2/services/spark/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -220,8 +221,8 @@ resource "yandex_spark_cluster" "spark_cluster" {
 	return fmt.Sprintf("%s\n%s", infraResources(t, params.RandSuffix, params.Zone), b.String())
 }
 
-func testAccCheckSparkClusterDestroy(s *terraform.State) error {
-	sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+func testAccCheckSparkClusterDestroy(t *testing.T, s *terraform.State) error {
+	sdk := testhelpers.ProviderConfig(t).SDKv2
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != sparkResourceType {
@@ -248,7 +249,7 @@ func sparkClusterImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccCheckSparkExists(name string, cluster *sparkv1.Cluster) resource.TestCheckFunc {
+func testAccCheckSparkExists(t *testing.T, name string, cluster *sparkv1.Cluster) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -259,7 +260,7 @@ func testAccCheckSparkExists(name string, cluster *sparkv1.Cluster) resource.Tes
 			return fmt.Errorf("ID is not set")
 		}
 
-		sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+		sdk := testhelpers.ProviderConfig(t).SDKv2
 		found, err := sparksdk.NewClusterClient(sdk).Get(context.Background(), &sparkv1.GetClusterRequest{
 			ClusterId: rs.Primary.ID,
 		})
@@ -302,8 +303,8 @@ resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckSparkClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckSparkClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: sparkClusterConfig(t, sparkClusterConfigParams{
@@ -322,7 +323,7 @@ resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
 				}) + moniumWriter,
 				ConfigStateChecks: []statecheck.StateCheck{disabledLogging},
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckSparkExists("yandex_spark_cluster.spark_cluster", &cluster),
+					testAccCheckSparkExists(t, "yandex_spark_cluster.spark_cluster", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_spark_cluster.spark_cluster", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_spark_cluster.spark_cluster", "network.subnet_ids.0"),
 					resource.TestCheckResourceAttr("yandex_spark_cluster.spark_cluster", "name", fmt.Sprintf("spark-%s", randSuffix)),
@@ -375,7 +376,7 @@ resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
 				}) + moniumWriter,
 				ConfigStateChecks: []statecheck.StateCheck{enabledLogging},
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckSparkExists("yandex_spark_cluster.spark_cluster", &cluster),
+					testAccCheckSparkExists(t, "yandex_spark_cluster.spark_cluster", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_spark_cluster.spark_cluster", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_spark_cluster.spark_cluster", "network.subnet_ids.0"),
 					resource.TestCheckResourceAttrSet("yandex_spark_cluster.spark_cluster", "network.security_group_ids.0"),
@@ -428,7 +429,7 @@ resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
 				}) + moniumWriter,
 				ConfigStateChecks: []statecheck.StateCheck{disabledLogging},
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckSparkExists("yandex_spark_cluster.spark_cluster", &cluster),
+					testAccCheckSparkExists(t, "yandex_spark_cluster.spark_cluster", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_spark_cluster.spark_cluster", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_spark_cluster.spark_cluster", "network.subnet_ids.0"),
 					resource.TestCheckResourceAttr("yandex_spark_cluster.spark_cluster", "name", fmt.Sprintf("spark-%s", randSuffix)),

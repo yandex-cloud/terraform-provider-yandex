@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	cloudregistryv1sdk "github.com/yandex-cloud/go-sdk/v2/services/cloudregistry/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -28,12 +29,12 @@ func TestAccCloudRegistryFolderIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistryFolderIamBindingBasic(registryName, cloudRegistryFolderIamRole, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryFolderIam(cloudRegistryFolderResource, cloudRegistryFolderIamRole, []string{userID}),
+					testAccCheckCloudRegistryFolderIam(t, cloudRegistryFolderResource, cloudRegistryFolderIamRole, []string{userID}),
 				),
 			},
 			{
@@ -53,27 +54,27 @@ func TestAccCloudRegistryFolderIamBinding_remove(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare a folder without any bindings.
 			{
 				Config: testAccCloudRegistryFolder(registryName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryFolderEmptyIam(cloudRegistryFolderResource),
+					testAccCheckCloudRegistryFolderEmptyIam(t, cloudRegistryFolderResource),
 				),
 			},
 			// Apply IAM binding.
 			{
 				Config: testAccCloudRegistryFolderIamBindingBasic(registryName, cloudRegistryFolderIamRole, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryFolderIam(cloudRegistryFolderResource, cloudRegistryFolderIamRole, []string{userID}),
+					testAccCheckCloudRegistryFolderIam(t, cloudRegistryFolderResource, cloudRegistryFolderIamRole, []string{userID}),
 				),
 			},
 			// Remove the binding.
 			{
 				Config: testAccCloudRegistryFolder(registryName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryFolderEmptyIam(cloudRegistryFolderResource),
+					testAccCheckCloudRegistryFolderEmptyIam(t, cloudRegistryFolderResource),
 				),
 			},
 		},
@@ -116,9 +117,9 @@ resource "yandex_cloudregistry_folder_iam_binding" "puller" {
 `, role, userID)
 }
 
-func testAccCheckCloudRegistryFolderEmptyIam(resourceName string) resource.TestCheckFunc {
+func testAccCheckCloudRegistryFolderEmptyIam(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		bindings, err := getCloudRegistryFolderAccessBindings(s, resourceName)
+		bindings, err := getCloudRegistryFolderAccessBindings(t, s, resourceName)
 		if err != nil {
 			return err
 		}
@@ -131,9 +132,9 @@ func testAccCheckCloudRegistryFolderEmptyIam(resourceName string) resource.TestC
 	}
 }
 
-func testAccCheckCloudRegistryFolderIam(resourceName, role string, members []string) resource.TestCheckFunc {
+func testAccCheckCloudRegistryFolderIam(t *testing.T, resourceName, role string, members []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		bindings, err := getCloudRegistryFolderAccessBindings(s, resourceName)
+		bindings, err := getCloudRegistryFolderAccessBindings(t, s, resourceName)
 		if err != nil {
 			return err
 		}
@@ -156,8 +157,8 @@ func testAccCheckCloudRegistryFolderIam(resourceName, role string, members []str
 	}
 }
 
-func getCloudRegistryFolderAccessBindings(s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func getCloudRegistryFolderAccessBindings(t *testing.T, s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
+	config := test.ProviderConfig(t)
 
 	rs, ok := s.RootModule().Resources[resourceName]
 	if !ok {

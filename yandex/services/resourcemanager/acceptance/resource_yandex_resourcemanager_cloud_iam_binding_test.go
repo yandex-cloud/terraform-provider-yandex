@@ -6,18 +6,18 @@ import (
 	"sort"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_resource_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/pluginsdk"
 )
 
 // Test that an IAM binding can be applied to a cloud
 func TestAccCloudIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	cloudID := acceptanceenv.CloudID()
 	role := "viewer"
 	userID := acceptanceenv.UserID2()
@@ -26,7 +26,7 @@ func TestAccCloudIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM binding
 			{
@@ -41,7 +41,7 @@ func TestAccCloudIamBinding_basic(t *testing.T) {
 
 // Test that multiple IAM bindings can be applied to a cloud, one at a time
 func TestAccCloudIamBinding_multiple(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	cloudID := acceptanceenv.CloudID()
 	role1 := "editor"
 	role2 := "viewer"
@@ -50,7 +50,7 @@ func TestAccCloudIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM binding
 			{
@@ -75,7 +75,6 @@ func TestAccCloudIamBinding_multiple(t *testing.T) {
 
 // Test that multiple IAM bindings can be applied to a cloud all at once
 func TestAccCloudIamBinding_multipleAtOnce(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	cloudID := acceptanceenv.CloudID()
 	role := "editor"
 	role2 := "viewer"
@@ -84,7 +83,7 @@ func TestAccCloudIamBinding_multipleAtOnce(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare data source about cloud ID
 			{
@@ -102,7 +101,6 @@ func TestAccCloudIamBinding_multipleAtOnce(t *testing.T) {
 
 // Test that an IAM binding can be updated once applied to a cloud
 func TestAccCloudIamBinding_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	cloudID := acceptanceenv.CloudID()
 	role := "editor"
 	userID1 := acceptanceenv.UserID1()
@@ -110,7 +108,7 @@ func TestAccCloudIamBinding_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM binding
 			{
@@ -133,7 +131,6 @@ func TestAccCloudIamBinding_update(t *testing.T) {
 
 // Test that an IAM binding can be removed from a cloud
 func TestAccCloudIamBinding_remove(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	cloudID := acceptanceenv.CloudID()
 	role1 := "editor"
 	role2 := "viewer"
@@ -142,7 +139,7 @@ func TestAccCloudIamBinding_remove(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare data source about cloud ID
 			{
@@ -164,7 +161,7 @@ func TestAccCloudIamBinding_remove(t *testing.T) {
 
 func (suite testSuite) testAccCheckCloudIam(cloudID, role string, members []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

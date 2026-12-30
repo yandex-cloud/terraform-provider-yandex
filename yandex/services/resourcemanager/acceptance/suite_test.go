@@ -8,7 +8,7 @@ import (
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex"
 )
 
-type testSuite struct{ *acceptance.Session }
+type testSuite struct{ t *testing.T }
 
 func (suite testSuite) defaultAndEmptyFolderProviders(t *testing.T) []map[string]*schema.Provider {
 	t.Helper()
@@ -16,5 +16,5 @@ func (suite testSuite) defaultAndEmptyFolderProviders(t *testing.T) []map[string
 	if err != nil {
 		t.Fatalf("register acceptance provider without a default folder: %v", err)
 	}
-	return []map[string]*schema.Provider{suite.Providers(), {"yandex": p}}
+	return []map[string]*schema.Provider{acceptance.PluginSDKProviders(suite.t), {"yandex": p}}
 }

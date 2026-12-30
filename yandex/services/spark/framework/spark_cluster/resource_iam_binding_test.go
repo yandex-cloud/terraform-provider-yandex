@@ -7,10 +7,11 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	sparkv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/spark/v1"
 	sparksdk "github.com/yandex-cloud/go-sdk/v2/services/spark/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
@@ -41,14 +42,14 @@ func TestAccSparkClusterIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSparkClusterIamBindingConfig(t, role, userID, clusterName, clusterDesc),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckSparkExists(sparkResourceType+".spark_cluster", &cluster),
+					testAccCheckSparkExists(t, sparkResourceType+".spark_cluster", &cluster),
 					iam.TestAccCheckIamBindingContainsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return sparksdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, role, []string{userID}),
 				),
@@ -74,7 +75,7 @@ func TestAccSparkClusterIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare cluster
 			{
@@ -89,9 +90,9 @@ func TestAccSparkClusterIamBinding_multiple(t *testing.T) {
 					ExecutorMaxSize:          2,
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckSparkExists(sparkResourceType+".spark_cluster", &cluster),
+					testAccCheckSparkExists(t, sparkResourceType+".spark_cluster", &cluster),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return sparksdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 				),
@@ -101,7 +102,7 @@ func TestAccSparkClusterIamBinding_multiple(t *testing.T) {
 			{
 				Config: testAccSparkClusterIamBindingConfig(t, roleFoo, userID, clusterName, clusterDesc),
 				Check: iam.TestAccCheckIamBindingContainsMembers(ctx, func() (iam.BindingsGetter, error) {
-					cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+					cfg := testhelpers.ProviderConfig(t)
 					return sparksdk.NewClusterClient(cfg.SDKv2), nil
 				}, &cluster, roleFoo, []string{userID}),
 			},
@@ -111,11 +112,11 @@ func TestAccSparkClusterIamBinding_multiple(t *testing.T) {
 				Config: testAccSparkClusterIamBindingMultipleConfig(t, roleFoo, roleBar, userID, clusterName, clusterDesc),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingContainsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return sparksdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo, []string{userID}),
 					iam.TestAccCheckIamBindingContainsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return sparksdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar, []string{userID}),
 				),
@@ -136,11 +137,11 @@ func TestAccSparkClusterIamBinding_multiple(t *testing.T) {
 				}),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return sparksdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return sparksdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar),
 				),

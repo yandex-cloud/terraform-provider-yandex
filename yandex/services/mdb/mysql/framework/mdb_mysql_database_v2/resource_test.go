@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -26,13 +27,13 @@ func TestAccMDBMySQLDatabase_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLDatabaseDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLDatabaseDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBMySQLDatabaseBasic(clusterName, dbName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName),
 					testAccCheckMDBMySQLDatabaseResourceIDField(mysqlDatabaseResourceName),
 					resource.TestCheckResourceAttr(
 						mysqlDatabaseResourceName, "name", dbName,
@@ -60,13 +61,13 @@ func TestAccMDBMySQLDatabase_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLDatabaseDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLDatabaseDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBMySQLDatabaseBasic(clusterName, dbName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName),
 					resource.TestCheckResourceAttr(
 						mysqlDatabaseResourceName,
 						"deletion_protection_mode",
@@ -77,7 +78,7 @@ func TestAccMDBMySQLDatabase_update(t *testing.T) {
 			{
 				Config: testAccMDBMySQLDatabaseWithDeletionProtection(clusterName, dbName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName),
 					resource.TestCheckResourceAttr(
 						mysqlDatabaseResourceName,
 						"deletion_protection_mode",
@@ -89,7 +90,7 @@ func TestAccMDBMySQLDatabase_update(t *testing.T) {
 			{
 				Config: testAccMDBMySQLDatabaseBasic(clusterName, dbName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName),
 					resource.TestCheckResourceAttr(
 						mysqlDatabaseResourceName,
 						"deletion_protection_mode",
@@ -109,13 +110,13 @@ func TestAccMDBMySQLDatabase_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLDatabaseDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLDatabaseDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBMySQLDatabaseConfigStep1(clusterName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName),
 					resource.TestCheckResourceAttr(
 						mysqlDatabaseResourceName, "name", "testdb",
 					),
@@ -144,8 +145,8 @@ func TestAccMDBMySQLDatabase_full(t *testing.T) {
 			{
 				Config: testAccMDBMySQLDatabaseConfigStep3(clusterName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName),
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName1),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName1),
 					resource.TestCheckResourceAttr(
 						mysqlDatabaseResourceName1, "name", "testdb1",
 					),
@@ -168,8 +169,8 @@ func TestAccMDBMySQLDatabase_full(t *testing.T) {
 			{
 				Config: testAccMDBMySQLDatabaseConfigStep4(clusterName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName),
-					testAccCheckMDBMySQLDatabaseExists(mysqlDatabaseResourceName1),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName),
+					testAccCheckMDBMySQLDatabaseExists(t, mysqlDatabaseResourceName1),
 					resource.TestCheckResourceAttr(
 						mysqlDatabaseResourceName1,
 						"deletion_protection_mode",

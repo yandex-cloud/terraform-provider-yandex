@@ -13,10 +13,10 @@ import (
 const lifecyclePolicyDatasourceName = "data.yandex_container_repository_lifecycle_policy.my_lifecycle_policy"
 
 func TestAccDataSourceContainerRepositoryLifecyclePolicy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	t.Run("test data_yandex_container_repository_lifecycle_policy by ID", func(t *testing.T) {
+		suite := testSuite{t: t}
 		var (
 			registryName        = acctest.RandomWithPrefix("tf-registry")
 			repositoryName      = acctest.RandomWithPrefix("tf-repository")
@@ -25,7 +25,7 @@ func TestAccDataSourceContainerRepositoryLifecyclePolicy(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
 				suite.testAccCheckContainerRegistryDestroy,
 				suite.testAccCheckContainerRepositoryDestroy,
@@ -38,6 +38,7 @@ func TestAccDataSourceContainerRepositoryLifecyclePolicy(t *testing.T) {
 	})
 
 	t.Run("test data_yandex_container_repository_lifecycle_policy by name", func(t *testing.T) {
+		suite := testSuite{t: t}
 		var (
 			registryName        = acctest.RandomWithPrefix("tf-registry")
 			repositoryName      = acctest.RandomWithPrefix("tf-repository")
@@ -46,7 +47,7 @@ func TestAccDataSourceContainerRepositoryLifecyclePolicy(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
 				suite.testAccCheckContainerRegistryDestroy,
 				suite.testAccCheckContainerRepositoryDestroy,

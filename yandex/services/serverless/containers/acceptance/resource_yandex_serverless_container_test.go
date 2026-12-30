@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	containerfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/containers/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -21,7 +22,6 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/containers/v1"
 	containerssdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/containers/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
@@ -39,7 +39,7 @@ const serverlessContainerTestImage2 = "cr.yandex/yc/demo/nginx-hostname:cli"
 const serverlessContainerTestImage3 = "cr.yandex/mirror/library/hello-world"
 
 func TestAccYandexServerlessContainer_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var container containers.Container
 	var revision containers.Revision
 	containerName := acctest.RandomWithPrefix("tf-container")
@@ -48,7 +48,7 @@ func TestAccYandexServerlessContainer_basic(t *testing.T) {
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexServerlessContainerDestroy,
 		Steps: []resource.TestStep{
 			suite.basicYandexServerlessContainerTestStep(containerName, containerDesc, memory, containerfixtures.DemoImage, &container, &revision, true),
@@ -58,7 +58,7 @@ func TestAccYandexServerlessContainer_basic(t *testing.T) {
 }
 
 func TestAccYandexServerlessContainer_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var container containers.Container
 	var revision containers.Revision
 	containerName := acctest.RandomWithPrefix("tf-container")
@@ -71,7 +71,7 @@ func TestAccYandexServerlessContainer_update(t *testing.T) {
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexServerlessContainerDestroy,
 		Steps: []resource.TestStep{
 			// create container
@@ -122,7 +122,7 @@ func (suite testSuite) basicYandexServerlessContainerTestStep(containerName stri
 }
 
 func TestAccYandexServerlessContainer_updateAfterRevisionDeployError(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var containerFirstApply containers.Container
 	var containerSecondApply containers.Container
 	var revision containers.Revision
@@ -145,7 +145,7 @@ func TestAccYandexServerlessContainer_updateAfterRevisionDeployError(t *testing.
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: newConfig(
@@ -174,7 +174,7 @@ func TestAccYandexServerlessContainer_updateAfterRevisionDeployError(t *testing.
 }
 
 func TestAccYandexServerlessContainer_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var container containers.Container
 	var revision containers.Revision
 	params := testYandexServerlessContainerParameters{}
@@ -348,7 +348,7 @@ func TestAccYandexServerlessContainer_full(t *testing.T) {
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexServerlessContainerDestroy,
 		Steps: []resource.TestStep{
 			testConfigFunc(params),
@@ -360,7 +360,7 @@ func TestAccYandexServerlessContainer_full(t *testing.T) {
 }
 
 func TestAccYandexServerlessContainer_logOptions(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	folderID := os.Getenv("YC_FOLDER_ID")
 	var container containers.Container
 	var revision containers.Revision
@@ -554,7 +554,7 @@ func TestAccYandexServerlessContainer_logOptions(t *testing.T) {
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexServerlessContainerDestroy,
 		Steps: []resource.TestStep{
 			applyServerlessContainerNoLogOptions,
@@ -576,7 +576,7 @@ func TestAccYandexServerlessContainer_logOptions(t *testing.T) {
 }
 
 func TestAccYandexServerlessContainer_mounts(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var container containers.Container
 	var revision containers.Revision
 	name := acctest.RandomWithPrefix("tf-serverless-container-mounts")
@@ -629,7 +629,7 @@ func TestAccYandexServerlessContainer_mounts(t *testing.T) {
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexServerlessContainerDestroy,
 		Steps: []resource.TestStep{
 			applyServerlessContainerMountNoMode,
@@ -638,7 +638,7 @@ func TestAccYandexServerlessContainer_mounts(t *testing.T) {
 }
 
 func (suite testSuite) testYandexServerlessContainerDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -667,7 +667,7 @@ func (suite testSuite) testYandexServerlessContainerExists(name string, containe
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -693,7 +693,7 @@ func (suite testSuite) testYandexServerlessContainerRevisionExists(name string, 
 			return fmt.Errorf("Not found: %s", name)
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -731,7 +731,7 @@ func (suite testSuite) testYandexServerlessContainerRevisionNotExists(resourcePa
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

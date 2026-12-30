@@ -1,9 +1,12 @@
 package vpc_security_group_rule_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -12,8 +15,8 @@ func TestAccDataSourceVPCSecurityGroupRule(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckVPCSecurityGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckVPCSecurityGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceVPCSecurityGroupRuleResourceConfig(),

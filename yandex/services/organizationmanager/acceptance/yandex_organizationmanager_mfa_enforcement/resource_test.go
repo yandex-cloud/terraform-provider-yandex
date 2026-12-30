@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	organizationmanager "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1"
 	organizationmanagersdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -23,13 +24,13 @@ func TestAccOrganizationManagerMfaEnforcementCreate(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMfaEnforcementDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMfaEnforcementDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMfaEnforcementCreate(name, organizationId, acrId),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMfaEnforcementExists("yandex_organizationmanager_mfa_enforcement.foobar"),
+					testAccCheckMfaEnforcementExists(t, "yandex_organizationmanager_mfa_enforcement.foobar"),
 					test.AccCheckCreatedAtAttr("yandex_organizationmanager_mfa_enforcement.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_mfa_enforcement.foobar", "name", name),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_mfa_enforcement.foobar", "ttl", "5m0s"),
@@ -50,19 +51,19 @@ func TestAccOrganizationManagerMfaEnforcementUpdate(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMfaEnforcementDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMfaEnforcementDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMfaEnforcementCreate(name, organizationId, acrId),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMfaEnforcementExists("yandex_organizationmanager_mfa_enforcement.foobar"),
+					testAccCheckMfaEnforcementExists(t, "yandex_organizationmanager_mfa_enforcement.foobar"),
 				),
 			},
 			{
 				Config: testAccMfaEnforcementUpdate("new-name", organizationId, "phr", "new description", "MFA_ENFORCEMENT_STATUS_INACTIVE"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMfaEnforcementExists("yandex_organizationmanager_mfa_enforcement.foobar"),
+					testAccCheckMfaEnforcementExists(t, "yandex_organizationmanager_mfa_enforcement.foobar"),
 					test.AccCheckCreatedAtAttr("yandex_organizationmanager_mfa_enforcement.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_mfa_enforcement.foobar", "name", "new-name"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_mfa_enforcement.foobar", "description", "new description"),
@@ -80,8 +81,8 @@ func TestAccOrganizationManagerMfaEnforcementUpdate(t *testing.T) {
 	})
 }
 
-func testAccCheckMfaEnforcementDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckMfaEnforcementDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_organizationmanager_mfa_enforcement" {
@@ -105,7 +106,7 @@ func testAccCheckMfaEnforcementDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckMfaEnforcementExists(n string) resource.TestCheckFunc {
+func testAccCheckMfaEnforcementExists(t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -116,7 +117,7 @@ func testAccCheckMfaEnforcementExists(n string) resource.TestCheckFunc {
 			return fmt.Errorf("No id is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := organizationmanagersdk.NewMfaEnforcementClient(config.SDKv2).Get(context.Background(), &organizationmanager.GetMfaEnforcementRequest{
 			MfaEnforcementId: rs.Primary.ID,

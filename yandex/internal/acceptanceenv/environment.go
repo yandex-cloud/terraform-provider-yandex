@@ -6,8 +6,8 @@ import (
 	"os"
 	"sync"
 
-	"github.com/yandex-cloud/terraform-provider-yandex/common"
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/envlookup"
+	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -22,15 +22,25 @@ var testUserLogin2 = "no user login"
 var testUserID1 = "no user id"
 var testUserID2 = "no user id"
 
-var load = sync.OnceFunc(func() {
-	if os.Getenv("TF_ACC") != "" {
-		if err := setTestIDs(); err != nil {
-			panic(fmt.Errorf("initialize acceptance environment: %w", err))
-		}
-	}
-})
+var initialized struct {
+	sync.Mutex
+	done bool
+}
 
-func Load() { load() }
+func Load() {
+	if os.Getenv("TF_ACC") == "" {
+		return
+	}
+	initialized.Lock()
+	defer initialized.Unlock()
+	if initialized.done {
+		return
+	}
+	if err := setTestIDs(); err != nil {
+		panic(fmt.Errorf("initialize acceptance environment: %w", err))
+	}
+	initialized.done = true
+}
 
 func FolderName() string {
 	Load()
@@ -84,13 +94,12 @@ func UserLogin2() string {
 
 func setTestIDs() error {
 	// init sdk client based on env var
-	envEndpoint := os.Getenv("YC_ENDPOINT")
-	if envEndpoint == "" {
-		envEndpoint = common.DefaultEndpoint
-	}
+	transport := envlookup.EnvironmentTransport()
 
 	providerConfig := &providerconfig.Config{
-		Endpoint:                       envEndpoint,
+		Endpoint:                       transport.Endpoint,
+		Plaintext:                      transport.Plaintext,
+		Insecure:                       transport.Insecure,
 		Token:                          os.Getenv("YC_TOKEN"),
 		ServiceAccountKeyFileOrContent: os.Getenv("YC_SERVICE_ACCOUNT_KEY_FILE"),
 	}
@@ -99,18 +108,23 @@ func setTestIDs() error {
 		return err
 	}
 
+	if providerConfig.SDK != nil && providerConfig.SDK != config.AcceptanceSDK {
+		defer providerConfig.SDK.Shutdown(ctx)
+	}
+
 	// setup example ID values for test cases
 	testCloudID = os.Getenv("YC_CLOUD_ID")
 	testOrganizationID = os.Getenv("YC_ORGANIZATION_ID")
 
 	testFolderID = os.Getenv("YC_FOLDER_ID")
-	folder := envlookup.FolderByID(providerConfig.SDK, testFolderID)
+	folder, err := transport.FolderByID(ctx, providerConfig.SDK, testCloudID, testFolderID)
+	if err != nil {
+		return err
+	}
 	if folder != nil {
 		testFolderName = folder.Name
 		if testCloudID == "" {
 			testCloudID = folder.CloudId
-		} else if testCloudID != folder.CloudId {
-			return fmt.Errorf("Invalid cloud id: %s != %s", testCloudID, folder.CloudId)
 		}
 	} else {
 		testFolderName = "no folder name detected"

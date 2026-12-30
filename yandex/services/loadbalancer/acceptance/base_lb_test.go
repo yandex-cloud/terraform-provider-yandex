@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/stretchr/testify/assert"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/loadbalancer/v1"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
@@ -73,7 +74,7 @@ func lbDefaultNLBValues() map[string]interface{} {
 
 func (suite testSuite) testAccCheckLBTargetGroupValues(tg *loadbalancer.TargetGroup, expectedInstanceNames []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

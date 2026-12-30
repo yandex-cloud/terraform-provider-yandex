@@ -10,8 +10,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1/workload"
+	"github.com/yandex-cloud/go-sdk/v2"
 	workloadsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1/workload"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -24,9 +26,12 @@ func TestAccIAMWorkloadIdentityFederatedCredential_UpgradeFromSDKv2(t *testing.T
 	folderID := test.GetExampleFolderID()
 	resourceName := "yandex_iam_workload_identity_federated_credential.acceptance"
 
+	publishedSDK := test.PublishedProviderSDK(t)
 	resource.Test(t, resource.TestCase{
-		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckWorkloadIdentityFederatedCredentialDestroy,
+		PreCheck: func() { test.AccPreCheck(t) },
+		CheckDestroy: func(s *terraform.State) error {
+			return testAccCheckWorkloadIdentityFederatedCredentialDestroy(publishedSDK, s)
+		},
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -37,7 +42,7 @@ func TestAccIAMWorkloadIdentityFederatedCredential_UpgradeFromSDKv2(t *testing.T
 				},
 				Config: testAccWorkloadIdentityFederatedCredentialConfig(federationName, folderID, saName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckWorkloadIdentityFederatedCredentialExists(resourceName),
+					testAccCheckWorkloadIdentityFederatedCredentialExists(publishedSDK, resourceName),
 					resource.TestCheckResourceAttrSet(resourceName, "service_account_id"),
 					resource.TestCheckResourceAttrSet(resourceName, "federation_id"),
 					resource.TestCheckResourceAttr(resourceName, "external_subject_id", "test_external_subject_id"),
@@ -45,7 +50,7 @@ func TestAccIAMWorkloadIdentityFederatedCredential_UpgradeFromSDKv2(t *testing.T
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccWorkloadIdentityFederatedCredentialConfig(federationName, folderID, saName),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -64,13 +69,15 @@ func TestAccIAMWorkloadIdentityFederatedCredential(t *testing.T) {
 	resourceName := "yandex_iam_workload_identity_federated_credential.acceptance"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckWorkloadIdentityFederatedCredentialDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy: func(s *terraform.State) error {
+			return testAccCheckWorkloadIdentityFederatedCredentialDestroy(test.ProviderSDK(t), s)
+		},
 		Steps: []resource.TestStep{
 			{
 				Config: testAccWorkloadIdentityFederatedCredentialConfig(federationName, folderID, saName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckWorkloadIdentityFederatedCredentialExists(resourceName),
+					testAccCheckWorkloadIdentityFederatedCredentialExists(test.ProviderSDK(t), resourceName),
 					resource.TestCheckResourceAttrSet(resourceName, "service_account_id"),
 					resource.TestCheckResourceAttrSet(resourceName, "federation_id"),
 					resource.TestCheckResourceAttr(resourceName, "external_subject_id", "test_external_subject_id"),
@@ -81,7 +88,7 @@ func TestAccIAMWorkloadIdentityFederatedCredential(t *testing.T) {
 	})
 }
 
-func testAccCheckWorkloadIdentityFederatedCredentialExists(r string) resource.TestCheckFunc {
+func testAccCheckWorkloadIdentityFederatedCredentialExists(getSDK func() *sdk.SDK, r string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 
 		rs, ok := s.RootModule().Resources[r]
@@ -92,9 +99,7 @@ func testAccCheckWorkloadIdentityFederatedCredentialExists(r string) resource.Te
 		if rs.Primary.ID == "" {
 			return fmt.Errorf("no ID is set")
 		}
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
-		_, err := workloadsdk.NewFederatedCredentialClient(config.SDKv2).Get(context.Background(), &workload.GetFederatedCredentialRequest{
+		_, err := workloadsdk.NewFederatedCredentialClient(getSDK()).Get(context.Background(), &workload.GetFederatedCredentialRequest{
 			FederatedCredentialId: rs.Primary.ID,
 		})
 
@@ -102,15 +107,13 @@ func testAccCheckWorkloadIdentityFederatedCredentialExists(r string) resource.Te
 	}
 }
 
-func testAccCheckWorkloadIdentityFederatedCredentialDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
+func testAccCheckWorkloadIdentityFederatedCredentialDestroy(client func() *sdk.SDK, s *terraform.State) error {
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_iam_workload_identity_federated_credential" {
 			continue
 		}
 
-		_, err := workloadsdk.NewFederatedCredentialClient(config.SDKv2).Get(context.Background(), &workload.GetFederatedCredentialRequest{
+		_, err := workloadsdk.NewFederatedCredentialClient(client()).Get(context.Background(), &workload.GetFederatedCredentialRequest{
 			FederatedCredentialId: rs.Primary.ID,
 		})
 		if err == nil {

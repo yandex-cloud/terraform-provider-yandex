@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/resourceid"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
@@ -46,7 +46,7 @@ func mdbMySQLUserV2ImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccCheckMDBMySQLUserV2Exists(resourceName string) resource.TestCheckFunc {
+func testAccCheckMDBMySQLUserV2Exists(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
@@ -56,7 +56,7 @@ func testAccCheckMDBMySQLUserV2Exists(resourceName string) resource.TestCheckFun
 			return fmt.Errorf("no ID is set for %s", resourceName)
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		clusterID, userName, err := resourceid.Deconstruct(rs.Primary.ID)
 		if err != nil {
 			return err
@@ -76,8 +76,8 @@ func testAccCheckMDBMySQLUserV2Exists(resourceName string) resource.TestCheckFun
 	}
 }
 
-func testAccCheckMDBMySQLUserV2Destroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckMDBMySQLUserV2Destroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_mdb_mysql_user_v2" {
@@ -127,7 +127,7 @@ func testAccCheckMDBMySQLUserV2ResourceIDField(resourceName string) resource.Tes
 	}
 }
 
-func testAccLoadMySQLUserV2(s *terraform.State, userName string) (*mysql.User, error) {
+func testAccLoadMySQLUserV2(t *testing.T, s *terraform.State, userName string) (*mysql.User, error) {
 	rs, ok := s.RootModule().Resources[mysqlClusterV2Resource]
 	if !ok {
 		return nil, fmt.Errorf("resource %q not found", mysqlClusterV2Resource)
@@ -136,7 +136,7 @@ func testAccLoadMySQLUserV2(s *terraform.State, userName string) (*mysql.User, e
 		return nil, fmt.Errorf("no ID is set for cluster resource")
 	}
 
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+	config := test.ProviderConfig(t)
 	return mysqlsdk.NewUserClient(config.SDKv2).Get(
 		context.Background(),
 		&mysql.GetUserRequest{
@@ -152,7 +152,7 @@ func testAccCheckMDBMySQLClusterHasUserV2(
 	deletionProtectionMode string,
 ) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		user, err := testAccLoadMySQLUserV2(s, userName)
+		user, err := testAccLoadMySQLUserV2(t, s, userName)
 		if err != nil {
 			return err
 		}

@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 	"google.golang.org/grpc/codes"
@@ -39,15 +40,15 @@ func TestAccComputeSnapshot_basicIamMember(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeSnapshotDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeSnapshotDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccComputeSnapshot_basic(snapshotName, diskName, "my-value-for-tag", role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeSnapshotExists("yandex_compute_snapshot.foobar", &snapshot),
+					testAccCheckComputeSnapshotExists(t, "yandex_compute_snapshot.foobar", &snapshot),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := test.ProviderConfig(t)
 						return computesdk.NewSnapshotClient(cfg.SDKv2), nil
 					}, &snapshot, role, []string{"system:" + userID}),
 				),
@@ -56,8 +57,8 @@ func TestAccComputeSnapshot_basicIamMember(t *testing.T) {
 	})
 }
 
-func testAccCheckComputeSnapshotDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckComputeSnapshotDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_compute_snapshot" {
@@ -81,7 +82,7 @@ func testAccCheckComputeSnapshotDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckComputeSnapshotExists(n string, snapshot *compute.Snapshot) resource.TestCheckFunc {
+func testAccCheckComputeSnapshotExists(t *testing.T, n string, snapshot *compute.Snapshot) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -92,7 +93,7 @@ func testAccCheckComputeSnapshotExists(n string, snapshot *compute.Snapshot) res
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := computesdk.NewSnapshotClient(config.SDKv2).Get(context.Background(), &compute.GetSnapshotRequest{
 			SnapshotId: rs.Primary.ID,

@@ -1,6 +1,7 @@
 package acceptance
 
 import (
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
@@ -30,8 +31,6 @@ import (
 	mysqlsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mysql/v1"
 
 	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
-
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 
@@ -76,7 +75,7 @@ type MockPermission struct {
 
 // Test that a MySQL Cluster can be created, updated and destroyed
 func TestAccMDBMySQLCluster_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var cluster mysql.Cluster
@@ -88,7 +87,7 @@ func TestAccMDBMySQLCluster_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBMysqlClusterDestroy,
 		Steps: []resource.TestStep{
 			// Create MySQL Cluster
@@ -226,7 +225,7 @@ func TestAccMDBMySQLCluster_full(t *testing.T) {
 }
 
 func TestAccMDBMySQLCluster_connectionManager(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var cluster mysql.Cluster
@@ -235,7 +234,7 @@ func TestAccMDBMySQLCluster_connectionManager(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBMysqlClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -261,7 +260,7 @@ func TestAccMDBMySQLCluster_connectionManager(t *testing.T) {
 }
 
 func TestAccMDBMySQLClusterHA_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var cluster mysql.Cluster
@@ -270,7 +269,7 @@ func TestAccMDBMySQLClusterHA_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBMysqlClusterDestroy,
 		Steps: []resource.TestStep{
 			// Add new host
@@ -372,7 +371,7 @@ func TestAccMDBMySQLClusterHA_update(t *testing.T) {
 
 // Test that MySQL cluster can be restored
 func TestAccMDBMySQLCluster_restore(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	restoreVariables := testconfig.Variables{}
@@ -384,7 +383,7 @@ func TestAccMDBMySQLCluster_restore(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             resource.ComposeTestCheckFunc(suite.testAccCheckMDBMysqlClusterDestroy),
 		Steps: []resource.TestStep{
 			{
@@ -425,7 +424,7 @@ func TestAccMDBMySQLCluster_restore(t *testing.T) {
 
 // Test that MySQL cluster can be restored from source cluster
 func TestAccMDBMySQLCluster_restoreFromSourceCluster(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	restoreVariables := testconfig.Variables{}
@@ -437,7 +436,7 @@ func TestAccMDBMySQLCluster_restoreFromSourceCluster(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             resource.ComposeTestCheckFunc(suite.testAccCheckMDBMysqlClusterDestroy),
 		Steps: []resource.TestStep{
 			{
@@ -464,7 +463,7 @@ func TestAccMDBMySQLCluster_restoreFromSourceCluster(t *testing.T) {
 }
 
 func TestAccMDBMySQLCluster_EncryptedDisk(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var cluster mysql.Cluster
@@ -472,9 +471,9 @@ func TestAccMDBMySQLCluster_EncryptedDisk(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBMysqlClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}
@@ -496,7 +495,7 @@ func TestAccMDBMySQLCluster_EncryptedDisk(t *testing.T) {
 
 // Test that encrypted MySQL Cluster can restore and remove encryption
 func TestAccMDBMySQLCluster_dropDiskEncryption(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	restoreVariables := testconfig.Variables{}
@@ -508,9 +507,9 @@ func TestAccMDBMySQLCluster_dropDiskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBMysqlClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}
@@ -537,7 +536,7 @@ func TestAccMDBMySQLCluster_dropDiskEncryption(t *testing.T) {
 
 // Test that encrypted MySQL Cluster can be restored with encryption
 func TestAccMDBMySQLCluster_addDiskEncryption(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	restoreVariables := testconfig.Variables{}
@@ -549,9 +548,9 @@ func TestAccMDBMySQLCluster_addDiskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBMysqlClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}
@@ -619,7 +618,7 @@ func resolvePITRTime(finishedAt time.Time) string {
 }
 
 func (suite testSuite) testAccCheckMDBMysqlClusterDestroy(state *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -667,7 +666,7 @@ func (suite testSuite) testAccCheckMDBMySQLClusterExists(resource string, cluste
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -700,7 +699,7 @@ func (suite testSuite) testAccCheckMDBMySQLClusterHasDatabases(resource string, 
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -742,7 +741,7 @@ func (suite testSuite) testAccCheckMDBMysqlClusterHasHosts(resource string, expe
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -774,7 +773,7 @@ func (suite testSuite) testAccCheckMDBMysqlClusterHasUsers(resource string, perm
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -896,7 +895,7 @@ func (suite testSuite) testAccCheckMDBMysqlClusterSettingsPerformanceDiagnostics
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -938,7 +937,7 @@ func (suite testSuite) testAccCheckMDBMysqlClusterSettingsDiskSizeAutoscaling(r 
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -980,7 +979,7 @@ func (suite testSuite) testAccMDBMysqlGetHostNames(resource string, hostNames *[
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1009,7 +1008,7 @@ func (suite testSuite) testAccMDBMysqlCompareHostNames(resource string, oldHosts
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1668,7 +1667,7 @@ func TestAccMDBMySQLCluster_mysql97(t *testing.T) {
 	for _, resourceType := range []string{"yandex_mdb_mysql_cluster", "yandex_mdb_mysql_cluster_v2"} {
 		for _, initialVersion := range []string{"9.7", "8.4"} {
 			t.Run(resourceType+"/from_"+initialVersion, func(t *testing.T) {
-				suite := testSuite{acceptance.New(t)}
+				suite := testSuite{t: t}
 				name := acctest.RandomWithPrefix("tf-mysql97")
 				resourceName := resourceType + ".mysql97"
 				var cluster mysql.Cluster
@@ -1696,9 +1695,9 @@ func TestAccMDBMySQLCluster_mysql97(t *testing.T) {
 				resetConfig := testAccMySQL97Config(resourceType, name, "9.7", 200, false)
 				resource.Test(t, resource.TestCase{
 					PreCheck:                 func() { acceptance.PreCheck(t) },
-					ProtoV6ProviderFactories: suite.Protocol6Factories(),
+					ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 					CheckDestroy: func(s *terraform.State) error {
-						cfg, err := suite.Config()
+						cfg, err := acceptance.PluginSDKConfig(t)
 						if err != nil {
 							return err
 						}
@@ -1728,7 +1727,7 @@ func TestAccMDBMySQLCluster_mysql97(t *testing.T) {
 								if initialVersion != "8.4" {
 									return
 								}
-								cfg, err := suite.Config()
+								cfg, err := acceptance.PluginSDKConfig(t)
 								if err != nil {
 									t.Fatal(err)
 								}

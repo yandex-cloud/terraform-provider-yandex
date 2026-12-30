@@ -8,9 +8,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/monitoring/v3"
 	monitoringsdk "github.com/yandex-cloud/go-sdk/v2/services/monitoring/v3"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 const (
@@ -18,12 +18,12 @@ const (
 )
 
 func TestAccResourceMonitoringDashboard(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMonitoringDashboardDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -289,7 +289,7 @@ func (suite testSuite) testAccResourceMonitoringDashboardExists() resource.TestC
 		if rs.Primary.Attributes["dashboard_id"] == "" {
 			return fmt.Errorf("No monitoring dashboard id specified!")
 		}
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

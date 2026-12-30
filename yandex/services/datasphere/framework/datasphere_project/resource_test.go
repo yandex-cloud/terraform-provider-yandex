@@ -6,6 +6,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	fixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/datasphere/testfixtures"
 )
@@ -22,10 +23,10 @@ func TestAccDatasphereProjectResource_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckProjectDestroy(projectClient),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckProjectDestroy(func() fixtures.ProjectClient { return projectClient(t) }),
 		Steps: []resource.TestStep{
-			basicDatasphereProjectTestStep(communityName, projectName, projectDesc, labelKey, labelValue),
+			basicDatasphereProjectTestStep(t, communityName, projectName, projectDesc, labelKey, labelValue),
 			datasphereProjectImportTestStep(),
 		},
 	})
@@ -42,13 +43,13 @@ func TestAccDatasphereProjectResource_fullData(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckProjectDestroy(projectClient),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckProjectDestroy(func() fixtures.ProjectClient { return projectClient(t) }),
 		Steps: []resource.TestStep{
 			{
 				Config: testDatasphereProjectFullConfig(communityName, projectName, projectDesc, saName),
 				Check: resource.ComposeTestCheckFunc(
-					fixtures.ProjectExists(projectClient, fixtures.ProjectResourceName),
+					fixtures.ProjectExists(func() fixtures.ProjectClient { return projectClient(t) }, fixtures.ProjectResourceName),
 					resource.TestCheckResourceAttr(fixtures.ProjectResourceName, "name", projectName),
 					resource.TestCheckResourceAttr(fixtures.ProjectResourceName, "description", projectDesc),
 					resource.TestCheckResourceAttrSet(fixtures.ProjectResourceName, "created_at"),
@@ -82,12 +83,12 @@ func TestAccDatasphereProjectResource_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckProjectDestroy(projectClient),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckProjectDestroy(func() fixtures.ProjectClient { return projectClient(t) }),
 		Steps: []resource.TestStep{
-			basicDatasphereProjectTestStep(communityName, projectName, projectDesc, labelKey, labelValue),
+			basicDatasphereProjectTestStep(t, communityName, projectName, projectDesc, labelKey, labelValue),
 			datasphereProjectImportTestStep(),
-			basicDatasphereProjectTestStep(communityName, projectNameUpdated, projectDescUpdated, labelKeyUpdated, labelValueUpdated),
+			basicDatasphereProjectTestStep(t, communityName, projectNameUpdated, projectDescUpdated, labelKeyUpdated, labelValueUpdated),
 			datasphereProjectImportTestStep(),
 		},
 	})
@@ -101,11 +102,11 @@ func datasphereProjectImportTestStep() resource.TestStep {
 	}
 }
 
-func basicDatasphereProjectTestStep(communityName, projectName, projectDesc, labelKey, labelValue string) resource.TestStep {
+func basicDatasphereProjectTestStep(t *testing.T, communityName, projectName, projectDesc, labelKey, labelValue string) resource.TestStep {
 	return resource.TestStep{
 		Config: testDatasphereProjectBasicConfig(communityName, projectName, projectDesc, labelKey, labelValue),
 		Check: resource.ComposeTestCheckFunc(
-			fixtures.ProjectExists(projectClient, fixtures.ProjectResourceName),
+			fixtures.ProjectExists(func() fixtures.ProjectClient { return projectClient(t) }, fixtures.ProjectResourceName),
 			resource.TestCheckResourceAttr(fixtures.ProjectResourceName, "name", projectName),
 			resource.TestCheckResourceAttr(fixtures.ProjectResourceName, "description", projectDesc),
 			resource.TestCheckResourceAttr(fixtures.ProjectResourceName, fmt.Sprintf("labels.%s", labelKey), labelValue),

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/lockbox/v1"
@@ -17,7 +18,6 @@ import (
 	"github.com/hashicorp/vault/helper/pgpkeys"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	svc_iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/pluginsdk"
 	svc_lockbox "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/lockbox/pluginsdk"
@@ -25,7 +25,7 @@ import (
 
 // Test that a service account key can be created and destroyed
 func TestAccServiceAccountKey_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_service_account_key.acceptance"
@@ -33,7 +33,7 @@ func TestAccServiceAccountKey_basic(t *testing.T) {
 	accountDesc := "Terraform Test"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckServiceAccountKeyDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -58,7 +58,7 @@ func TestAccServiceAccountKey_basic(t *testing.T) {
 }
 
 func TestAccServiceAccountKey_encrypted(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_service_account_key.acceptance"
@@ -68,7 +68,7 @@ func TestAccServiceAccountKey_encrypted(t *testing.T) {
 	fingerprints, _ := pgpkeys.GetFingerprints([]string{publicKey}, nil)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckServiceAccountKeyDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -87,7 +87,7 @@ func TestAccServiceAccountKey_encrypted(t *testing.T) {
 }
 
 func TestAccServiceAccountKey_output_to_lockbox_on_create(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_service_account_key.acceptance"
@@ -96,7 +96,7 @@ func TestAccServiceAccountKey_output_to_lockbox_on_create(t *testing.T) {
 	lockboxVersionID := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckServiceAccountKeyDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -132,7 +132,7 @@ func TestAccServiceAccountKey_output_to_lockbox_on_create(t *testing.T) {
 }
 
 func TestAccServiceAccountKey_output_to_lockbox_on_destroy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_service_account_key.acceptance"
@@ -141,7 +141,7 @@ func TestAccServiceAccountKey_output_to_lockbox_on_destroy(t *testing.T) {
 	lockboxVersionID := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckServiceAccountKeyDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -172,7 +172,7 @@ func TestAccServiceAccountKey_output_to_lockbox_on_destroy(t *testing.T) {
 }
 
 func TestAccServiceAccountKey_output_to_lockbox_added_and_removed(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_service_account_key.acceptance"
@@ -182,7 +182,7 @@ func TestAccServiceAccountKey_output_to_lockbox_added_and_removed(t *testing.T) 
 	lockboxVersionID := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckServiceAccountKeyDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -234,7 +234,7 @@ func TestAccServiceAccountKey_output_to_lockbox_added_and_removed(t *testing.T) 
 }
 
 func TestAccServiceAccountKey_output_to_lockbox_updated_secret(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_service_account_key.acceptance"
@@ -245,7 +245,7 @@ func TestAccServiceAccountKey_output_to_lockbox_updated_secret(t *testing.T) {
 	lockboxVersionID2 := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckServiceAccountKeyDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -308,7 +308,7 @@ func TestAccServiceAccountKey_output_to_lockbox_updated_secret(t *testing.T) {
 
 // This test is almost equal to the previous one, but here we change entries
 func TestAccServiceAccountKey_output_to_lockbox_updated_entries(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resourceName := "yandex_iam_service_account_key.acceptance"
@@ -319,7 +319,7 @@ func TestAccServiceAccountKey_output_to_lockbox_updated_entries(t *testing.T) {
 	lockboxVersionID2 := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckServiceAccountKeyDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -381,7 +381,7 @@ func TestAccServiceAccountKey_output_to_lockbox_updated_entries(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckServiceAccountKeyDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -415,7 +415,7 @@ func (suite testSuite) testAccCheckServiceAccountKeyExists(r string) resource.Te
 		if rs.Primary.ID == "" {
 			return fmt.Errorf("no ID is set")
 		}
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -431,7 +431,7 @@ func (suite testSuite) testAccCheckServiceAccountKeyExists(r string) resource.Te
 }
 
 func (suite testSuite) testAccCheckLockboxVersionDestroyed(s *terraform.State, secretResourceName, versionID string) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

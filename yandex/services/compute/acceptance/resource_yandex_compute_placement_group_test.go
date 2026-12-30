@@ -12,7 +12,7 @@ import (
 )
 
 func TestAccComputeInstance_createPlacementGroup(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -20,7 +20,7 @@ func TestAccComputeInstance_createPlacementGroup(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -35,7 +35,7 @@ func TestAccComputeInstance_createPlacementGroup(t *testing.T) {
 }
 
 func TestAccComputeInstance_createAndErasePlacementGroup(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -43,7 +43,7 @@ func TestAccComputeInstance_createAndErasePlacementGroup(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -61,7 +61,7 @@ func TestAccComputeInstance_createAndErasePlacementGroup(t *testing.T) {
 }
 
 func TestAccComputeInstance_createAndChangePlacementGroup(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -70,7 +70,7 @@ func TestAccComputeInstance_createAndChangePlacementGroup(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -93,7 +93,7 @@ func TestAccComputeInstance_createAndChangePlacementGroup(t *testing.T) {
 }
 
 func TestAccComputeInstance_createEmptyPlacementGroupAndAssignLater(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var instance compute.Instance
@@ -101,7 +101,7 @@ func TestAccComputeInstance_createEmptyPlacementGroupAndAssignLater(t *testing.T
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeInstanceDestroy,
 		Steps: []resource.TestStep{
 			{

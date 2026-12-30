@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -25,7 +26,7 @@ func TestAccComputeGpuCluster_UpgradeFromSDKv2(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckComputeGpuClusterDestroy,
+		CheckDestroy: func(s *terraform.State) error { return testAccCheckComputeGpuClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -45,7 +46,7 @@ func TestAccComputeGpuCluster_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccComputeGpuCluster_basic(gpuClusterName),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -65,13 +66,13 @@ func TestAccComputeGpuCluster_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeGpuClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeGpuClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccComputeGpuCluster_basic(gpuClusterName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeGpuClusterExists("yandex_compute_gpu_cluster.foobar", &gpuCluster),
+					testAccCheckComputeGpuClusterExists(t, "yandex_compute_gpu_cluster.foobar", &gpuCluster),
 					resource.TestCheckResourceAttr("yandex_compute_gpu_cluster.foobar", "name", gpuClusterName),
 					resource.TestCheckResourceAttrSet("yandex_compute_gpu_cluster.foobar", "zone"),
 					resource.TestCheckResourceAttr("yandex_compute_gpu_cluster.foobar",
@@ -95,13 +96,13 @@ func TestAccComputeGpuCluster_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeGpuClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeGpuClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccComputeGpuCluster_basic(gpuClusterName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeGpuClusterExists("yandex_compute_gpu_cluster.foobar", &gpuCluster),
+					testAccCheckComputeGpuClusterExists(t, "yandex_compute_gpu_cluster.foobar", &gpuCluster),
 					resource.TestCheckResourceAttr("yandex_compute_gpu_cluster.foobar", "name", gpuClusterName),
 					resource.TestCheckResourceAttrSet("yandex_compute_gpu_cluster.foobar", "zone"),
 					resource.TestCheckResourceAttr("yandex_compute_gpu_cluster.foobar",
@@ -113,7 +114,7 @@ func TestAccComputeGpuCluster_update(t *testing.T) {
 			{
 				Config: testAccComputeGpuCluster_updated(newgpuClusterName, newDesc),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeGpuClusterExists("yandex_compute_gpu_cluster.foobar", &gpuCluster),
+					testAccCheckComputeGpuClusterExists(t, "yandex_compute_gpu_cluster.foobar", &gpuCluster),
 					resource.TestCheckResourceAttr("yandex_compute_gpu_cluster.foobar", "name", newgpuClusterName),
 					resource.TestCheckResourceAttr("yandex_compute_gpu_cluster.foobar", "description", newDesc),
 				),
@@ -122,8 +123,8 @@ func TestAccComputeGpuCluster_update(t *testing.T) {
 	})
 }
 
-func testAccCheckComputeGpuClusterDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckComputeGpuClusterDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_compute_gpu_cluster" {
@@ -141,7 +142,7 @@ func testAccCheckComputeGpuClusterDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckComputeGpuClusterExists(n string, gpuCluster *compute.GpuCluster) resource.TestCheckFunc {
+func testAccCheckComputeGpuClusterExists(t *testing.T, n string, gpuCluster *compute.GpuCluster) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -152,7 +153,7 @@ func testAccCheckComputeGpuClusterExists(n string, gpuCluster *compute.GpuCluste
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := computesdk.NewGpuClusterClient(config.SDKv2).Get(context.Background(), &compute.GetGpuClusterRequest{
 			GpuClusterId: rs.Primary.ID,

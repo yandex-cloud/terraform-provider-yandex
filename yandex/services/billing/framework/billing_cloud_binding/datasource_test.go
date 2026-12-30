@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -20,9 +21,9 @@ func TestAccDataSourceBillingCloudBinding_BindExistingCloudToExistingBillingAcco
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: func(state *terraform.State) error {
-			return testAccCheckBillingCloudBindingDestroy(state)
+			return testAccCheckBillingCloudBindingDestroy(t, state)
 		},
 		Steps: []resource.TestStep{
 			{
@@ -48,7 +49,7 @@ func TestAccDataSourceBillingCloudBinding_CheckNonExistingBillingAccountData(t *
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccDataSourceBillingCloudBindingGetDataSource(billingAccountId, cloudId),
@@ -64,7 +65,7 @@ func TestAccDataSourceBillingCloudBinding_CheckNonExistingCloudData(t *testing.T
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccDataSourceBillingCloudBindingGetDataSource(billingAccountId, cloudId),
@@ -80,7 +81,7 @@ func TestAccDataSourceBillingCloudBinding_CheckNonExistingBillingAccountNonExist
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccDataSourceBillingCloudBindingGetDataSource(billingAccountId, cloudId),

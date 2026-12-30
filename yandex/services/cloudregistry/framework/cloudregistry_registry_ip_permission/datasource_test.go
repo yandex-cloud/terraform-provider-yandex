@@ -1,11 +1,14 @@
 package cloudregistry_registry_ip_permission_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -21,10 +24,10 @@ func TestAccDataSourceCloudRegistryIPPermission(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			testAccCheckCloudRegistryDestroy,
-			testAccCheckCloudRegistryIPPermissionDestroy,
+			func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
+			func(s *terraform.State) error { return testAccCheckCloudRegistryIPPermissionDestroy(t, s) },
 		),
 		Steps: []resource.TestStep{
 			// by Name

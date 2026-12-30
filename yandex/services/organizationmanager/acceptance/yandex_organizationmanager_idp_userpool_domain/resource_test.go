@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	idpsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -25,13 +26,13 @@ func TestAccOrganizationManagerIdpUserpoolDomain_basic(t *testing.T) {
 	testDomain := acctest.RandomWithPrefix("tf-acc-test") + ".example.com"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpUserpoolDomainDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpUserpoolDomainDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpUserpoolDomain_basic(userpoolName, organizationID, testSubdomain, testDomain),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpUserpoolDomainExists("yandex_organizationmanager_idp_userpool_domain.foobar"),
+					testAccCheckIdpUserpoolDomainExists(t, "yandex_organizationmanager_idp_userpool_domain.foobar"),
 					test.AccCheckCreatedAtAttr("yandex_organizationmanager_idp_userpool_domain.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_userpool_domain.foobar", "domain", testDomain),
 					resource.TestCheckResourceAttrSet("yandex_organizationmanager_idp_userpool_domain.foobar", "userpool_id"),
@@ -45,8 +46,8 @@ func TestAccOrganizationManagerIdpUserpoolDomain_basic(t *testing.T) {
 		},
 	})
 }
-func testAccCheckIdpUserpoolDomainDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckIdpUserpoolDomainDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_organizationmanager_idp_userpool_domain" {
 			continue
@@ -71,7 +72,7 @@ func testAccCheckIdpUserpoolDomainDestroy(s *terraform.State) error {
 	}
 	return nil
 }
-func testAccCheckIdpUserpoolDomainExists(n string) resource.TestCheckFunc {
+func testAccCheckIdpUserpoolDomainExists(t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -80,7 +81,7 @@ func testAccCheckIdpUserpoolDomainExists(n string) resource.TestCheckFunc {
 		if rs.Primary.ID == "" {
 			return fmt.Errorf("No ID is set")
 		}
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		userpoolID := rs.Primary.Attributes["userpool_id"]
 		domain := rs.Primary.Attributes["domain"]
 		if userpoolID == "" || domain == "" {

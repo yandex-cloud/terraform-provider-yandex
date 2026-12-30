@@ -16,7 +16,6 @@ var redisPasswordWoPairError = regexp.MustCompile(
 )
 
 func TestAccMDBRedisClusterPasswordWo_TF1_12(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-redis-password-wo")
 
@@ -25,7 +24,7 @@ func TestAccMDBRedisClusterPasswordWo_TF1_12(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_11_0),
 		},
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBRedisClusterConfigPasswordWo(clusterName, "initialP@ssw0rd", 1),

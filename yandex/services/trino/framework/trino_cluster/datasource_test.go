@@ -1,5 +1,7 @@
 package trino_cluster_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"os"
@@ -8,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -17,12 +20,12 @@ func TestAccDataSourceMDBTrinoCluster_basic(t *testing.T) {
 	randSuffix := fmt.Sprintf("%d", acctest.RandInt())
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckTrinoClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckTrinoClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: trinoDatasourceClusterConfig(t, randSuffix, true),
-				Check:  datasourceTestCheckComposeFunc(randSuffix),
+				Check:  datasourceTestCheckComposeFunc(t, randSuffix),
 				ConfigStateChecks: []statecheck.StateCheck{
 					eventListenersStateCheck("yandex_trino_cluster.trino_cluster", true),
 					eventListenersStateCheck("data.yandex_trino_cluster.trino_cluster", true),
@@ -30,7 +33,7 @@ func TestAccDataSourceMDBTrinoCluster_basic(t *testing.T) {
 			},
 			{
 				Config: trinoDatasourceClusterConfig(t, randSuffix, false),
-				Check:  datasourceTestCheckComposeFunc(randSuffix),
+				Check:  datasourceTestCheckComposeFunc(t, randSuffix),
 				ConfigStateChecks: []statecheck.StateCheck{
 					eventListenersStateCheck("yandex_trino_cluster.trino_cluster", true),
 					eventListenersStateCheck("data.yandex_trino_cluster.trino_cluster", true),
@@ -98,10 +101,10 @@ func trinoDatasourceClusterConfig(t *testing.T, randSuffix string, byID bool) st
 	return fmt.Sprintf("%s\n%s", resource, datasource)
 }
 
-func datasourceTestCheckComposeFunc(randSuffix string) resource.TestCheckFunc {
+func datasourceTestCheckComposeFunc(t *testing.T, randSuffix string) resource.TestCheckFunc {
 	folderID := os.Getenv("YC_FOLDER_ID")
 	return resource.ComposeTestCheckFunc(
-		testAccCheckTrinoExists("yandex_trino_cluster.trino_cluster", nil),
+		testAccCheckTrinoExists(t, "yandex_trino_cluster.trino_cluster", nil),
 		resource.TestCheckResourceAttrSet("data.yandex_trino_cluster.trino_cluster", "service_account_id"),
 		resource.TestCheckResourceAttrSet("data.yandex_trino_cluster.trino_cluster", "subnet_ids.0"),
 		resource.TestCheckResourceAttr("data.yandex_trino_cluster.trino_cluster", "name", fmt.Sprintf("trino-%s", randSuffix)),

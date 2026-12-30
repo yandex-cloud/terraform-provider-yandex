@@ -24,7 +24,6 @@ func importDNSZoneIDFunc(dnsZone *dns.DnsZone, role string) func(*terraform.Stat
 }
 
 func TestAccDNSZoneIamBinding_basic(t *testing.T) {
-	suite := acceptance.New(t)
 	var dnsZone dns.DnsZone
 	symmetricKeyName := acctest.RandomWithPrefix("tf-dns-zone")
 
@@ -33,13 +32,13 @@ func TestAccDNSZoneIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDNSZoneIamBindingBasic(symmetricKeyName, role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsZoneExists(suite, dnsZoneResource, &dnsZone),
-					testAccCheckDNSZoneIam(suite, dnsZoneResource, role, []string{userID}),
+					testAccCheckDnsZoneExists(t, dnsZoneResource, &dnsZone),
+					testAccCheckDNSZoneIam(t, dnsZoneResource, role, []string{userID}),
 				),
 			},
 			{
@@ -53,7 +52,6 @@ func TestAccDNSZoneIamBinding_basic(t *testing.T) {
 }
 
 func TestAccDNSZoneIamBinding_remove(t *testing.T) {
-	suite := acceptance.New(t)
 	var dnsZone dns.DnsZone
 	symmetricKeyName := acctest.RandomWithPrefix("tf-dns-zone")
 
@@ -62,28 +60,28 @@ func TestAccDNSZoneIamBinding_remove(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare data source
 			{
 				Config: testAccDNSZone(symmetricKeyName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsZoneExists(suite, dnsZoneResource, &dnsZone),
-					testAccCheckDNSZoneEmptyIam(suite, dnsZoneResource),
+					testAccCheckDnsZoneExists(t, dnsZoneResource, &dnsZone),
+					testAccCheckDNSZoneEmptyIam(t, dnsZoneResource),
 				),
 			},
 			// Apply IAM bindings
 			{
 				Config: testAccDNSZoneIamBindingBasic(symmetricKeyName, role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneIam(suite, dnsZoneResource, role, []string{userID}),
+					testAccCheckDNSZoneIam(t, dnsZoneResource, role, []string{userID}),
 				),
 			},
 			// Remove the bindings
 			{
 				Config: testAccDNSZone(symmetricKeyName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneEmptyIam(suite, dnsZoneResource),
+					testAccCheckDNSZoneEmptyIam(t, dnsZoneResource),
 				),
 			},
 		},
@@ -114,9 +112,9 @@ resource "yandex_dns_zone" "test-key" {
 `, symmetricKeyName)
 }
 
-func testAccCheckDNSZoneEmptyIam(suite *acceptance.Session, resourceName string) resource.TestCheckFunc {
+func testAccCheckDNSZoneEmptyIam(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		bindings, err := getDNSZoneResourceAccessBindings(suite, s, resourceName)
+		bindings, err := getDNSZoneResourceAccessBindings(t, s, resourceName)
 		if err != nil {
 			return err
 		}
@@ -129,9 +127,9 @@ func testAccCheckDNSZoneEmptyIam(suite *acceptance.Session, resourceName string)
 	}
 }
 
-func testAccCheckDNSZoneIam(suite *acceptance.Session, resourceName, role string, members []string) resource.TestCheckFunc {
+func testAccCheckDNSZoneIam(t *testing.T, resourceName, role string, members []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		bindings, err := getDNSZoneResourceAccessBindings(suite, s, resourceName)
+		bindings, err := getDNSZoneResourceAccessBindings(t, s, resourceName)
 		if err != nil {
 			return err
 		}
@@ -154,8 +152,8 @@ func testAccCheckDNSZoneIam(suite *acceptance.Session, resourceName, role string
 	}
 }
 
-func getDNSZoneResourceAccessBindings(suite *acceptance.Session, s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
-	config, configErr := suite.Config()
+func getDNSZoneResourceAccessBindings(t *testing.T, s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
+	config, configErr := acceptance.PluginSDKConfig(t)
 	if configErr != nil {
 		return nil, configErr
 	}

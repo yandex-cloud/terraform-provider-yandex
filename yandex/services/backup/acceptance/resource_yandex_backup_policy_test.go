@@ -8,14 +8,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	backuppb "github.com/yandex-cloud/go-genproto/yandex/cloud/backup/v1"
 	backupsdk "github.com/yandex-cloud/go-sdk/v2/services/backup/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccResourceBackupPolicyBasic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	policyName := fmt.Sprintf("tf-test-backup-policy-basic-%s", acctest.RandString(10))
 	folderID := acceptance.FolderID()
 
@@ -24,7 +24,7 @@ func TestAccResourceBackupPolicyBasic(t *testing.T) {
 	var policy backuppb.Policy
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckBackupPolicyDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -82,7 +82,7 @@ func TestAccResourceBackupPolicyBasic(t *testing.T) {
 }
 
 func TestAccResourceBackupPolicyMultipleBackupSets(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	policyName := fmt.Sprintf("tf-test-backup-policy-multiple-backup-sets-%s", acctest.RandString(10))
 	folderID := acceptance.FolderID()
 
@@ -91,7 +91,7 @@ func TestAccResourceBackupPolicyMultipleBackupSets(t *testing.T) {
 	var policy backuppb.Policy
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckBackupPolicyDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -243,7 +243,7 @@ func testAccBackupPolicyMultipleBackupSetsConfig(policyName string) (config, out
 }
 
 func (suite testSuite) testAccCheckBackupPolicyDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -279,7 +279,7 @@ func (suite testSuite) testBackupPolicyExists(resourceName string, policy *backu
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

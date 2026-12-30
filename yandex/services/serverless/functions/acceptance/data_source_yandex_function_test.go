@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	functionfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/functions/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -14,13 +15,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/functions/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 const functionDataSource = "data.yandex_function.test-function"
 
 func TestAccDataSourceYandexFunction_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var function functions.Function
@@ -30,13 +30,13 @@ func TestAccDataSourceYandexFunction_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionDestroy,
 		Steps: []resource.TestStep{
 			{
 				Config: testYandexFunctionByID(functionName, functionDesc, zipFilename),
 				Check: resource.ComposeTestCheckFunc(
-					functionfixtures.CheckExists(suite.Config, functionDataSource, &function),
+					functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), functionDataSource, &function),
 					resource.TestCheckResourceAttrSet(functionDataSource, "function_id"),
 					resource.TestCheckResourceAttr(functionDataSource, "name", functionName),
 					resource.TestCheckResourceAttr(functionDataSource, "description", functionDesc),
@@ -49,7 +49,7 @@ func TestAccDataSourceYandexFunction_byID(t *testing.T) {
 }
 
 func TestAccDataSourceYandexFunction_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var function functions.Function
@@ -59,13 +59,13 @@ func TestAccDataSourceYandexFunction_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionDestroy,
 		Steps: []resource.TestStep{
 			{
 				Config: testYandexFunctionByName(functionName, functionDesc, zipFilename),
 				Check: resource.ComposeTestCheckFunc(
-					functionfixtures.CheckExists(suite.Config, functionDataSource, &function),
+					functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), functionDataSource, &function),
 					resource.TestCheckResourceAttrSet(functionDataSource, "function_id"),
 					resource.TestCheckResourceAttr(functionDataSource, "name", functionName),
 					resource.TestCheckResourceAttr(functionDataSource, "description", functionDesc),
@@ -78,7 +78,7 @@ func TestAccDataSourceYandexFunction_byName(t *testing.T) {
 }
 
 func TestAccDataSourceYandexFunction_noVersion(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var function functions.Function
@@ -88,7 +88,7 @@ func TestAccDataSourceYandexFunction_noVersion(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -115,7 +115,7 @@ func TestAccDataSourceYandexFunction_noVersion(t *testing.T) {
 				}(),
 				Check: resource.ComposeTestCheckFunc(
 					// function exists
-					functionfixtures.CheckExists(suite.Config, resourcePath, &function),
+					functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), resourcePath, &function),
 					// function version not exists
 					suite.testYandexFunctionNoVersionsExists(resourcePath),
 					// all function attributes are set
@@ -148,7 +148,7 @@ func TestAccDataSourceYandexFunction_noVersion(t *testing.T) {
 }
 
 func TestAccDataSourceYandexFunction_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var function functions.Function
@@ -205,13 +205,13 @@ func TestAccDataSourceYandexFunction_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexFunctionDestroy,
 		Steps: []resource.TestStep{
 			{
 				Config: testYandexFunctionDataSource(params),
 				Check: resource.ComposeTestCheckFunc(
-					functionfixtures.CheckExists(suite.Config, functionDataSource, &function),
+					functionfixtures.CheckExists(acceptance.PluginSDKConfigFunc(t), functionDataSource, &function),
 					resource.TestCheckResourceAttr(functionDataSource, "name", params.name),
 					resource.TestCheckResourceAttr(functionDataSource, "description", params.desc),
 					resource.TestCheckResourceAttrSet(functionDataSource, "folder_id"),

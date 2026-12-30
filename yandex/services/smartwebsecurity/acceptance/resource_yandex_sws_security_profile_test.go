@@ -1,6 +1,7 @@
 package acceptance
 
 import (
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 	resourcemanagerfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
 
@@ -14,15 +15,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1"
 	smartwebsecuritysdk "github.com/yandex-cloud/go-sdk/v2/services/smartwebsecurity/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccSmartwebsecuritySecurityProfile_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	name := acctest.RandomWithPrefix("tf-yc-sc")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSmartwebsecuritySecurityProfileBasic(name),
@@ -44,7 +43,6 @@ func TestAccSmartwebsecuritySecurityProfile_basic(t *testing.T) {
 }
 
 func TestAccSmartwebsecuritySecurityProfile_defaultsRoundTrip(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	name := acctest.RandomWithPrefix("tf-yc-sws-default-captcha")
 	explicitConfig := testAccSmartwebsecuritySecurityProfileExplicitDefaults(name)
 	clearedConfig := testAccSmartwebsecuritySecurityProfileClearedDefaults(name)
@@ -52,7 +50,7 @@ func TestAccSmartwebsecuritySecurityProfile_defaultsRoundTrip(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: explicitConfig,
@@ -98,13 +96,12 @@ func TestAccSmartwebsecuritySecurityProfile_defaultsRoundTrip(t *testing.T) {
 }
 
 func TestAccSmartwebsecuritySecurityProfile_bodySizeOmission(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	name := acctest.RandomWithPrefix("tf-yc-sws-default-body-size")
 	config := testAccSmartwebsecuritySecurityProfileBodySizeOmission(name)
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: config,
@@ -132,7 +129,6 @@ func TestAccSmartwebsecuritySecurityProfile_bodySizeOmission(t *testing.T) {
 }
 
 func TestAccSmartwebsecuritySecurityProfile_arlDetach(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	name := acctest.RandomWithPrefix("tf-yc-sws-default-arl")
 	explicitConfig := testAccSmartwebsecuritySecurityProfileWithARL(name, true, false)
 	clearedConfig := testAccSmartwebsecuritySecurityProfileWithARL(name, false, true)
@@ -140,7 +136,7 @@ func TestAccSmartwebsecuritySecurityProfile_arlDetach(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: explicitConfig,
@@ -278,14 +274,13 @@ resource "yandex_sws_advanced_rate_limiter_profile" "this" {
 }
 
 func TestAccSmartwebsecuritySecurityProfile_UpgradeFromSDKv2(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	name := acctest.RandomWithPrefix("tf-yc-sc")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		CheckDestroy: resourcemanagerfixtures.CheckFolderDestroy(suite.Config),
+		CheckDestroy: resourcemanagerfixtures.CheckFolderDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -301,7 +296,7 @@ func TestAccSmartwebsecuritySecurityProfile_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: suite.Protocol6Factories(),
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccSmartwebsecuritySecurityProfileBasicMigration(name),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{

@@ -2,6 +2,7 @@ package acceptance
 
 import (
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	iamfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testfixtures"
@@ -33,8 +34,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1"
 
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
-
 	testenv "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
@@ -43,7 +42,6 @@ import (
 )
 
 func TestAccStorageBucket_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
@@ -57,9 +55,10 @@ func TestAccStorageBucket_basic(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			suite := testSuite{t: t}
 			resource.Test(t, resource.TestCase{
 				PreCheck:                 func() { acceptance.PreCheck(t) },
-				ProtoV6ProviderFactories: suite.Protocol6Factories(),
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 				Steps: []resource.TestStep{
 					{
@@ -81,13 +80,13 @@ func TestAccStorageBucket_basic(t *testing.T) {
 }
 
 func TestAccStorageBucket_namePrefix(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -102,13 +101,13 @@ func TestAccStorageBucket_namePrefix(t *testing.T) {
 }
 
 func TestAccStorageBucket_generatedName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -122,13 +121,13 @@ func TestAccStorageBucket_generatedName(t *testing.T) {
 }
 
 func TestAccStorageBucket_Policy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -143,13 +142,13 @@ func TestAccStorageBucket_Policy(t *testing.T) {
 }
 
 func TestAccStorageBucket_PolicyNone(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -164,13 +163,13 @@ func TestAccStorageBucket_PolicyNone(t *testing.T) {
 }
 
 func TestAccStorageBucket_PolicyEmpty(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -185,13 +184,13 @@ func TestAccStorageBucket_PolicyEmpty(t *testing.T) {
 }
 
 func TestAccStorageBucket_updateAcl(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -226,13 +225,13 @@ func TestAccStorageBucket_updateAcl(t *testing.T) {
 }
 
 func TestAccStorageBucket_Website_Simple(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -270,13 +269,13 @@ func TestAccStorageBucket_Website_Simple(t *testing.T) {
 }
 
 func TestAccStorageBucket_WebsiteRedirect(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -292,13 +291,13 @@ func TestAccStorageBucket_WebsiteRedirect(t *testing.T) {
 }
 
 func TestAccStorageBucket_WebsiteHttpsRedirect(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -314,13 +313,13 @@ func TestAccStorageBucket_WebsiteHttpsRedirect(t *testing.T) {
 }
 
 func TestAccStorageBucket_WebsiteRoutingRules(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -352,13 +351,13 @@ func TestAccStorageBucket_WebsiteRoutingRules(t *testing.T) {
 }
 
 func TestAccStorageBucket_shouldFailNotFound(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -375,13 +374,13 @@ func TestAccStorageBucket_shouldFailNotFound(t *testing.T) {
 }
 
 func TestAccStorageBucket_VersioningNone(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -396,13 +395,13 @@ func TestAccStorageBucket_VersioningNone(t *testing.T) {
 }
 
 func TestAccStorageBucket_VersioningEnabled(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -424,13 +423,13 @@ func TestAccStorageBucket_VersioningEnabled(t *testing.T) {
 }
 
 func TestAccStorageBucket_cors_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -505,7 +504,7 @@ func TestAccStorageBucket_cors_update(t *testing.T) {
 }
 
 func TestAccStorageBucket_MaxSize(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	const (
 		resourceName = "yandex_storage_bucket.test"
 		maxSize      = 1024
@@ -515,7 +514,7 @@ func TestAccStorageBucket_MaxSize(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -530,7 +529,7 @@ func TestAccStorageBucket_MaxSize(t *testing.T) {
 }
 
 func TestAccStorageBucket_HTTPSConfig(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	const resourceName = "yandex_storage_bucket.test"
 
 	externalCertificateID := os.Getenv("STORAGE_TEST_CERTIFICATE_ID")
@@ -547,7 +546,7 @@ func TestAccStorageBucket_HTTPSConfig(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -569,13 +568,13 @@ func TestAccStorageBucket_HTTPSConfig(t *testing.T) {
 }
 
 func TestAccStorageBucket_AnonymousAccessFlags(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	const resourceName = "yandex_storage_bucket.test"
 	rInt := acctest.RandInt()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -593,14 +592,14 @@ func TestAccStorageBucket_AnonymousAccessFlags(t *testing.T) {
 }
 
 func TestAccStorageBucket_StorageClass(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	const resourceName = "yandex_storage_bucket.test"
 
 	rInt := acctest.RandInt()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -615,7 +614,7 @@ func TestAccStorageBucket_StorageClass(t *testing.T) {
 }
 
 func TestAccStorageBucket_FolderID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	const resourceName = "yandex_storage_bucket.test"
 
 	rInt := acctest.RandInt()
@@ -623,7 +622,7 @@ func TestAccStorageBucket_FolderID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -638,13 +637,13 @@ func TestAccStorageBucket_FolderID(t *testing.T) {
 }
 
 func TestAccStorageBucket_cors_delete(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -694,13 +693,13 @@ func TestAccStorageBucket_cors_delete(t *testing.T) {
 }
 
 func TestAccStorageBucket_cors_emptyOrigin(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -737,7 +736,7 @@ func TestAccStorageBucket_cors_emptyOrigin(t *testing.T) {
 }
 
 func TestAccStorageBucket_SSE(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
@@ -746,13 +745,13 @@ func TestAccStorageBucket_SSE(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketSSEDestroy,
 		Steps: []resource.TestStep{
 			{
 				Config: testAccStorageBucketSSEDefault(keyName, rInt),
 				Check: resource.ComposeTestCheckFunc(
-					kmsfixtures.CheckSymmetricKeyExists(suite.Config,
+					kmsfixtures.CheckSymmetricKeyExists(acceptance.PluginSDKConfigFunc(t),
 						"yandex_kms_symmetric_key.key-a", &symmetricKey),
 					suite.testAccCheckStorageBucketExists(resourceName),
 					suite.testAccCheckStorageBucketSSE(resourceName,
@@ -774,14 +773,14 @@ func TestAccStorageBucket_SSE(t *testing.T) {
 }
 
 func TestAccStorageBucket_ObjectLockNone(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	resourceName := "yandex_storage_bucket.test"
 
 	rInt := acctest.RandInt()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -796,14 +795,14 @@ func TestAccStorageBucket_ObjectLockNone(t *testing.T) {
 }
 
 func TestAccStorageBucket_ObjectLockEnabled(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	resourceName := "yandex_storage_bucket.test"
 
 	rInt := acctest.RandInt()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -823,14 +822,14 @@ func TestAccStorageBucket_ObjectLockEnabled(t *testing.T) {
 }
 
 func TestAccStorageBucket_ObjectLockWithDefaultRetentionDays(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	resourceName := "yandex_storage_bucket.test"
 
 	rInt := acctest.RandInt()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -856,14 +855,14 @@ func TestAccStorageBucket_ObjectLockWithDefaultRetentionDays(t *testing.T) {
 }
 
 func TestAccStorageBucket_ObjectLockWithDefaultRetentionYears(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	resourceName := "yandex_storage_bucket.test"
 
 	rInt := acctest.RandInt()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -889,7 +888,7 @@ func TestAccStorageBucket_ObjectLockWithDefaultRetentionYears(t *testing.T) {
 }
 
 func TestAccStorageBucket_Tagging(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
@@ -899,7 +898,7 @@ func TestAccStorageBucket_Tagging(t *testing.T) {
 	}}
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		ErrorCheck:               checkErrorSkipNotImplemented(t),
 		Steps: []resource.TestStep{
@@ -1029,16 +1028,16 @@ func TestSweepStorageBucketsForceDeletes(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckStorageBucketDestroy(s *terraform.State) error {
-	return testAccCheckStorageBucketDestroyWithProvider(s, suite.Provider())
+	return testAccCheckStorageBucketDestroyWithProvider(s, acceptance.PluginSDKProvider(suite.t))
 }
 
 func (suite testSuite) testAccCheckStorageBucketSSEDestroy(s *terraform.State) error {
-	err := testAccCheckStorageBucketDestroyWithProvider(s, suite.Provider())
+	err := testAccCheckStorageBucketDestroyWithProvider(s, acceptance.PluginSDKProvider(suite.t))
 	if err != nil {
 		return err
 	}
 	return kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-		config, err := suite.Config()
+		config, err := acceptance.PluginSDKConfig(suite.t)
 		if err != nil {
 			return nil, err
 		}
@@ -1090,7 +1089,7 @@ func testAccDelay(delay time.Duration) resource.TestCheckFunc {
 }
 
 func (suite testSuite) testAccCheckStorageBucketExists(n string) resource.TestCheckFunc {
-	return testAccCheckStorageBucketExistsWithProvider(n, func() *schema.Provider { return suite.Provider() })
+	return testAccCheckStorageBucketExistsWithProvider(n, func() *schema.Provider { return acceptance.PluginSDKProvider(suite.t) })
 }
 
 func testAccCheckStorageBucketExistsWithProvider(n string, providerF func() *schema.Provider) resource.TestCheckFunc {
@@ -1142,7 +1141,7 @@ func (suite testSuite) testAccCheckStorageDestroyBucket(n string) resource.TestC
 			return fmt.Errorf("no storage bucket ID is set")
 		}
 
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1175,7 +1174,7 @@ func (suite testSuite) testAccCheckStorageDestroyBucket(n string) resource.TestC
 func (suite testSuite) testAccCheckStorageBucketPolicy(n string, policy string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs := s.RootModule().Resources[n]
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1241,7 +1240,7 @@ func (suite testSuite) testAccCheckStorageBucketWebsite(
 ) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs := s.RootModule().Resources[n]
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1309,7 +1308,7 @@ func (suite testSuite) testAccCheckStorageBucketWebsite(
 func (suite testSuite) testAccCheckStorageBucketWebsiteRoutingRules(n string, routingRules []*awsS3.RoutingRule) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs := s.RootModule().Resources[n]
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1346,7 +1345,7 @@ func (suite testSuite) testAccCheckStorageBucketWebsiteRoutingRules(n string, ro
 func (suite testSuite) testAccCheckStorageBucketVersioning(n string, versioningStatus string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs := s.RootModule().Resources[n]
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1386,7 +1385,7 @@ func (suite testSuite) testAccCheckStorageBucketVersioning(n string, versioningS
 func (suite testSuite) testAccCheckStorageBucketCors(n string, corsRules []*awsS3.CORSRule) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs := s.RootModule().Resources[n]
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1419,7 +1418,7 @@ func (suite testSuite) testAccCheckStorageBucketCors(n string, corsRules []*awsS
 func (suite testSuite) testAccCheckStorageBucketLogging(n, b, p string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs := s.RootModule().Resources[n]
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1475,7 +1474,7 @@ func (suite testSuite) testAccCheckStorageBucketLogging(n, b, p string) resource
 func (suite testSuite) testAccCheckStorageBucketSSE(n string, config *awsS3.ServerSideEncryptionConfiguration) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs := s.RootModule().Resources[n]
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1512,7 +1511,7 @@ func (suite testSuite) testAccCheckStorageBucketSSE(n string, config *awsS3.Serv
 func (suite testSuite) testAccCheckStorageBucketTagsConfiguration(n string, config []*awsS3.Tag) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs := s.RootModule().Resources[n]
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1547,7 +1546,7 @@ func (suite testSuite) testAccCheckStorageBucketObjectLockConfiguration(
 ) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs := s.RootModule().Resources[n]
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -2499,7 +2498,7 @@ func testAccStorageBucketDisabledStaticKeyAuth(randInt int, disabled bool) strin
 }
 
 func TestAccStorageBucket_DisabledStaticKeyAuth(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	const resourceName = "yandex_storage_bucket.test"
 	rInt := acctest.RandInt()
 
@@ -2515,7 +2514,7 @@ func TestAccStorageBucket_DisabledStaticKeyAuth(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2537,13 +2536,13 @@ func TestAccStorageBucket_DisabledStaticKeyAuth(t *testing.T) {
 }
 
 func TestAccStorageBucket_Logging(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2558,13 +2557,13 @@ func TestAccStorageBucket_Logging(t *testing.T) {
 }
 
 func TestAccStorageBucket_LifecycleBasic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2587,13 +2586,13 @@ func TestAccStorageBucket_LifecycleBasic(t *testing.T) {
 }
 
 func TestAccStorageBucket_LifecycleVersioning(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2624,13 +2623,13 @@ func TestAccStorageBucket_LifecycleVersioning(t *testing.T) {
 
 // Reference: https://github.com/hashicorp/terraform-provider-aws/issues/11420
 func TestAccStorageBucket_LifecycleRule_Expiration_EmptyConfigurationBlock(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2645,13 +2644,13 @@ func TestAccStorageBucket_LifecycleRule_Expiration_EmptyConfigurationBlock(t *te
 
 // Reference: https://github.com/hashicorp/terraform-provider-aws/issues/15138
 func TestAccStorageBucket_LifecycleRule_AbortIncompleteMultipartUploadDays_NoExpiration(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2665,13 +2664,13 @@ func TestAccStorageBucket_LifecycleRule_AbortIncompleteMultipartUploadDays_NoExp
 }
 
 func TestAccStorageBucket_LifecycleRule_TransitionToIceStorage(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2686,13 +2685,13 @@ func TestAccStorageBucket_LifecycleRule_TransitionToIceStorage(t *testing.T) {
 }
 
 func TestAccStorageBucket_LifecycleRule_NonCurrentVersionTransitionToIceStorage(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2711,13 +2710,13 @@ func TestAccStorageBucket_LifecycleRule_NonCurrentVersionTransitionToIceStorage(
 }
 
 func TestAccStorageBucketLifecycleNewerNoncurrentVersions(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2760,13 +2759,13 @@ func TestAccStorageBucketLifecycleNewerNoncurrentVersions(t *testing.T) {
 }
 
 func TestAccStorageBucket_Grants(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2800,13 +2799,13 @@ func TestAccStorageBucket_Grants(t *testing.T) {
 }
 
 func TestAccStorageBucket_LifecycleFilter(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2867,13 +2866,13 @@ func TestAccStorageBucket_LifecycleFilter(t *testing.T) {
 
 // Test yandex_storage_bucket import with policy operation
 func TestAccStorageBucket_ImportBasic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_bucket.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageBucketDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -2901,7 +2900,7 @@ func wrapWithRetries(f resource.TestCheckFunc) resource.TestCheckFunc {
 func (suite testSuite) ensureBucketDeleted(n string) resource.TestCheckFunc {
 	return wrapWithRetries(func(s *terraform.State) error {
 		rs := s.RootModule().Resources[n]
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -1,5 +1,7 @@
 package mdb_redis_cluster_v2_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"regexp"
@@ -11,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/redis/framework/mdb_redis_cluster_v2"
 )
@@ -53,8 +56,8 @@ func TestAccMDBRedisClusterV2_host_changes(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBRedisClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBRedisClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			//1 Create Redis Cluster
 			{
@@ -71,7 +74,7 @@ func TestAccMDBRedisClusterV2_host_changes(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 3, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 3, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc),
@@ -85,7 +88,7 @@ func TestAccMDBRedisClusterV2_host_changes(t *testing.T) {
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_2.assign_public_ip", "false"),
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_2.replica_priority", "100"),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
-					testAccCheckMDBRedisOperations(redisResource, ops[:1]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:1]),
 				),
 			},
 			//2
@@ -101,12 +104,12 @@ func TestAccMDBRedisClusterV2_host_changes(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 4, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 4, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttrSet(redisResource, "hosts.hst_3.fqdn"),
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_3.assign_public_ip", "false"),
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_3.replica_priority", "100"),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
-					testAccCheckMDBRedisOperations(redisResource, ops[:2]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:2]),
 				),
 			},
 			//4
@@ -136,7 +139,7 @@ func TestAccMDBRedisClusterV2_host_changes(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 4, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 4, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc),
@@ -145,7 +148,7 @@ func TestAccMDBRedisClusterV2_host_changes(t *testing.T) {
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_5.assign_public_ip", "false"),
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_5.replica_priority", "100"),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
-					testAccCheckMDBRedisOperations(redisResource, ops[:2]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:2]),
 				),
 			},
 			//8
@@ -160,7 +163,7 @@ func TestAccMDBRedisClusterV2_host_changes(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 3, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 3, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc),
@@ -178,7 +181,7 @@ func TestAccMDBRedisClusterV2_host_changes(t *testing.T) {
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_q5.assign_public_ip", "false"),
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_q5.replica_priority", "100"),
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_q5.zone", "ru-central1-a"),
-					testAccCheckMDBRedisOperations(redisResource, ops),
+					testAccCheckMDBRedisOperations(t, redisResource, ops),
 				),
 			},
 			//10
@@ -224,8 +227,8 @@ func TestAccMDBRedisClusterV2_create_without_settings(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBRedisClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBRedisClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			//1 Create Redis Cluster1
 			{
@@ -239,7 +242,7 @@ func TestAccMDBRedisClusterV2_create_without_settings(t *testing.T) {
 					DeletionProtection: newPtr(true),
 				}),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 1, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 1, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc),
@@ -248,7 +251,7 @@ func TestAccMDBRedisClusterV2_create_without_settings(t *testing.T) {
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_0.replica_priority", "100"),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
 					resource.TestCheckResourceAttr(redisResource, "deletion_protection", "true"),
-					testAccCheckMDBRedisOperations(redisResource, ops[:1]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:1]),
 
 					resource.TestCheckNoResourceAttr(redisResource, "security_group_ids"),
 					resource.TestCheckResourceAttr(redisResource, "labels.%", "0"),
@@ -260,7 +263,7 @@ func TestAccMDBRedisClusterV2_create_without_settings(t *testing.T) {
 			{
 				Config: makeConfig(t, conf, testAccAllSettingsConfig(redisName, redisDesc2, version, baseDiskSize, diskTypeId, baseFlavor, nonShardedHosts)),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 1, tlsEnabled, true, true, "OFF"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 1, tlsEnabled, true, true, "OFF"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc2),
@@ -291,7 +294,7 @@ func TestAccMDBRedisClusterV2_create_without_settings(t *testing.T) {
 					resource.TestCheckResourceAttr(redisResource, "config.backup_window_start.minutes", "11"),
 					resource.TestCheckResourceAttr(redisResource, "disk_size_autoscaling.disk_size_limit", fmt.Sprintf("%d", baseDiskSize*2)),
 					resource.TestCheckResourceAttr(redisResource, "disk_size_autoscaling.emergency_usage_threshold", "83"),
-					testAccCheckMDBRedisOperations(redisResource, ops[:3]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:3]),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_search.enabled", "false"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_json.enabled", "true"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_bloom.enabled", "false"),
@@ -313,9 +316,9 @@ func TestAccMDBRedisClusterV2_create_without_settings(t *testing.T) {
 					DeletionProtection: newPtr(false),
 				}),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 1, tlsEnabled, true, true, "OFF"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 1, tlsEnabled, true, true, "OFF"),
 					resource.TestCheckResourceAttr(redisResource, "deletion_protection", "false"),
-					testAccCheckMDBRedisOperations(redisResource, ops[:4]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:4]),
 				),
 			},
 			//7
@@ -330,9 +333,9 @@ func TestAccMDBRedisClusterV2_create_without_settings(t *testing.T) {
 				}),
 				Check: resource.ComposeAggregateTestCheckFunc(
 
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 1, tlsEnabled, true, true, "OFF"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 1, tlsEnabled, true, true, "OFF"),
 					testAccCheckMDBRedisClusterHasResources(&r, updatedFlavor, updatedDiskSize, diskTypeId),
-					testAccCheckMDBRedisOperations(redisResource, ops),
+					testAccCheckMDBRedisOperations(t, redisResource, ops),
 				),
 			},
 			//9
@@ -382,14 +385,14 @@ func TestAccMDBRedisClusterV2_create_with_settings(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBRedisClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBRedisClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create Redis Cluster
 			{
 				Config: makeConfig(t, confg, nil),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 3, tlsEnabled, true, true, "OFF"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 3, tlsEnabled, true, true, "OFF"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc),
@@ -430,7 +433,7 @@ func TestAccMDBRedisClusterV2_create_with_settings(t *testing.T) {
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_search.enabled", "false"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_json.enabled", "true"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_bloom.enabled", "false"),
-					testAccCheckMDBRedisOperations(redisResource, ops[:1]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:1]),
 				),
 			},
 			mdbRedisClusterImportStep(redisResource),
@@ -438,7 +441,7 @@ func TestAccMDBRedisClusterV2_create_with_settings(t *testing.T) {
 			{
 				Config: makeConfig(t, confg, testAccAllSettingsConfigChanged(redisNameUp, redisDescUp, version, baseDiskSize, diskTypeId, baseFlavor, nonShardedHosts)),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 3, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 3, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisNameUp),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDescUp),
@@ -481,7 +484,7 @@ func TestAccMDBRedisClusterV2_create_with_settings(t *testing.T) {
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_search.writer_threads", "3"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_json.enabled", "true"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_bloom.enabled", "true"),
-					testAccCheckMDBRedisOperations(redisResource, ops[:3]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:3]),
 				),
 			},
 			mdbRedisClusterImportStep(redisResource),
@@ -501,7 +504,7 @@ func TestAccMDBRedisClusterV2_create_with_settings(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 3, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 3, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisNameUp),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDescUp),
@@ -529,7 +532,7 @@ func TestAccMDBRedisClusterV2_create_with_settings(t *testing.T) {
 					resource.TestCheckResourceAttr(redisResource, "config.backup_retain_period_days", "31"),
 					resource.TestCheckResourceAttr(redisResource, "config.backup_window_start.hours", "20"),
 					resource.TestCheckResourceAttr(redisResource, "config.backup_window_start.minutes", "15"),
-					testAccCheckMDBRedisOperations(redisResource, ops),
+					testAccCheckMDBRedisOperations(t, redisResource, ops),
 				),
 			},
 			mdbRedisClusterImportStep(redisResource),
@@ -549,10 +552,10 @@ func TestAccMDBRedisClusterV2_create_with_settings(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 3, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 3, tlsEnabled, false, false, "ON"),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
 					resource.TestCheckResourceAttr(redisResource, "resources.disk_size", strconv.Itoa(baseDiskSize)),
-					testAccCheckMDBRedisOperations(redisResource, ops),
+					testAccCheckMDBRedisOperations(t, redisResource, ops),
 				),
 			},
 			mdbRedisClusterImportStep(redisResource),
@@ -644,20 +647,20 @@ func TestAccMDBRedisClusterV2_create_with_disabled_modules(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBRedisClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBRedisClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			//1
 			{
 				Config: modulesDisabledConfig,
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 1, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 1, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc),
 					resource.TestCheckResourceAttrSet(redisResource, "hosts.hst_0.fqdn"),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
-					testAccCheckMDBRedisOperations(redisResource, ops[:1]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:1]),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_search.enabled", "false"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_json.enabled", "false"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_bloom.enabled", "false"),
@@ -669,13 +672,13 @@ func TestAccMDBRedisClusterV2_create_with_disabled_modules(t *testing.T) {
 			{
 				Config: modulesExplicitlyDisabledConfig,
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 1, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 1, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc),
 					resource.TestCheckResourceAttrSet(redisResource, "hosts.hst_0.fqdn"),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
-					testAccCheckMDBRedisOperations(redisResource, ops[:1]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:1]),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_search.enabled", "false"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_json.enabled", "false"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_bloom.enabled", "false"),
@@ -687,13 +690,13 @@ func TestAccMDBRedisClusterV2_create_with_disabled_modules(t *testing.T) {
 			{
 				Config: modulesEnabledConfig,
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 1, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 1, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc),
 					resource.TestCheckResourceAttrSet(redisResource, "hosts.hst_0.fqdn"),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
-					testAccCheckMDBRedisOperations(redisResource, ops[:2]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:2]),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_search.enabled", "true"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_search.reader_threads", "4"),
 					resource.TestCheckResourceAttr(redisResource, "modules.valkey_search.writer_threads", "4"),
@@ -746,8 +749,8 @@ func TestAccMDBRedisClusterV2_enable_sharding(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBRedisClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBRedisClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create Redis Cluster
 			{
@@ -763,12 +766,12 @@ func TestAccMDBRedisClusterV2_enable_sharding(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 3, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 3, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
 					resource.TestCheckResourceAttr(redisResource, "sharded", "false"),
-					testAccCheckMDBRedisOperations(redisResource, ops[:1]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:1]),
 				),
 			},
 			mdbRedisClusterImportStep(redisResource),
@@ -784,13 +787,13 @@ func TestAccMDBRedisClusterV2_enable_sharding(t *testing.T) {
 					Sharded: newPtr(true),
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 4, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 4, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
-					testAccCheckMDBRedisClusterHasShards(&r, []string{"shard1", "second"}),
+					testAccCheckMDBRedisClusterHasShards(t, &r, []string{"shard1", "second"}),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
 					resource.TestCheckResourceAttr(redisResource, "sharded", "true"),
-					testAccCheckMDBRedisOperations(redisResource, ops),
+					testAccCheckMDBRedisOperations(t, redisResource, ops),
 				),
 			},
 			mdbRedisClusterImportStep(redisResource),
@@ -806,13 +809,13 @@ func TestAccMDBRedisClusterV2_enable_sharding(t *testing.T) {
 					Sharded: newPtr(true),
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 4, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 4, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
-					testAccCheckMDBRedisClusterHasShards(&r, []string{"shard1", "second"}),
+					testAccCheckMDBRedisClusterHasShards(t, &r, []string{"shard1", "second"}),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
 					resource.TestCheckResourceAttr(redisResource, "sharded", "true"),
-					testAccCheckMDBRedisOperations(redisResource, ops),
+					testAccCheckMDBRedisOperations(t, redisResource, ops),
 				),
 			},
 			mdbRedisClusterImportStep(redisResource),
@@ -859,8 +862,8 @@ func TestAccMDBRedisClusterV2_sharded(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBRedisClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBRedisClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create Redis Cluster
 			{
@@ -877,12 +880,12 @@ func TestAccMDBRedisClusterV2_sharded(t *testing.T) {
 					Sharded: newPtr(true),
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 3, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 3, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
-					testAccCheckMDBRedisClusterHasShards(&r, []string{"first", "second", "third"}),
+					testAccCheckMDBRedisClusterHasShards(t, &r, []string{"first", "second", "third"}),
 					testAccCheckMDBRedisClusterHasResources(&r, "hm3-c2-m8", baseDiskSize, diskTypeId),
-					testAccCheckMDBRedisOperations(redisResource, ops[:1]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:1]),
 				),
 			},
 			// Can't change shard in host
@@ -907,11 +910,11 @@ func TestAccMDBRedisClusterV2_sharded(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 3, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 3, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
-					testAccCheckMDBRedisClusterHasShards(&r, []string{"first", "second", "new"}),
+					testAccCheckMDBRedisClusterHasShards(t, &r, []string{"first", "second", "new"}),
 					testAccCheckMDBRedisClusterHasResources(&r, "hm3-c2-m8", baseDiskSize, diskTypeId),
-					testAccCheckMDBRedisOperations(redisResource, ops[:4]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:4]),
 				),
 			},
 			mdbRedisClusterImportStep(redisResource),
@@ -923,11 +926,11 @@ func TestAccMDBRedisClusterV2_sharded(t *testing.T) {
 						Password: &password,
 					}}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 3, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 3, tlsEnabled, announceHostnames, authSentinel, persistenceMode),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
-					testAccCheckMDBRedisClusterHasShards(&r, []string{"first", "second", "new"}),
+					testAccCheckMDBRedisClusterHasShards(t, &r, []string{"first", "second", "new"}),
 					testAccCheckMDBRedisClusterHasResources(&r, "hm3-c2-m8", baseDiskSize, diskTypeId),
-					testAccCheckMDBRedisOperations(redisResource, ops),
+					testAccCheckMDBRedisOperations(t, redisResource, ops),
 				),
 			},
 			mdbRedisClusterImportStep(redisResource),
@@ -960,8 +963,8 @@ func TestAccMDBRedisClusterV2_empty_labels(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBRedisClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBRedisClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			//1 Create Redis Cluster with empty labels
 			{
@@ -983,7 +986,7 @@ func TestAccMDBRedisClusterV2_empty_labels(t *testing.T) {
 					EmptyLabels: true,
 				}),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 1, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 1, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc),
@@ -991,7 +994,7 @@ func TestAccMDBRedisClusterV2_empty_labels(t *testing.T) {
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_0.assign_public_ip", "false"),
 					resource.TestCheckResourceAttr(redisResource, "hosts.hst_0.replica_priority", "100"),
 					testAccCheckMDBRedisClusterHasResources(&r, baseFlavor, baseDiskSize, diskTypeId),
-					testAccCheckMDBRedisOperations(redisResource, ops[:1]),
+					testAccCheckMDBRedisOperations(t, redisResource, ops[:1]),
 					resource.TestCheckResourceAttr(redisResource, "labels.%", "0"),
 				),
 			},
@@ -1056,14 +1059,14 @@ func TestAccMDBRedisClusterV2_create_with_falsy_config(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBRedisClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBRedisClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create Redis Cluster with falsy config values
 			{
 				Config: makeConfig(t, conf, falsyConfig(newPtr(""))),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 1, tlsEnabled, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 1, tlsEnabled, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc),
@@ -1073,7 +1076,7 @@ func TestAccMDBRedisClusterV2_create_with_falsy_config(t *testing.T) {
 					resource.TestCheckResourceAttr(redisResource, "config.notify_keyspace_events", ""),
 					resource.TestCheckResourceAttr(redisResource, "config.use_luajit", "false"),
 					resource.TestCheckResourceAttr(redisResource, "config.io_threads_allowed", "false"),
-					testAccCheckMDBRedisOperations(redisResource, ops),
+					testAccCheckMDBRedisOperations(t, redisResource, ops),
 				),
 			},
 			// Import: notify_keyspace_events="" is normalized to nil by API on import (no prior state)
@@ -1095,7 +1098,7 @@ func TestAccMDBRedisClusterV2_create_with_falsy_config(t *testing.T) {
 				Config: makeConfig(t, conf, falsyConfig(newPtr("Ex"))),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(redisResource, "config.notify_keyspace_events", "Ex"),
-					testAccCheckMDBRedisOperations(redisResource, modifiedOps),
+					testAccCheckMDBRedisOperations(t, redisResource, modifiedOps),
 				),
 			},
 			// Reset notify_keyspace_events to an explicit empty string through the API
@@ -1103,7 +1106,7 @@ func TestAccMDBRedisClusterV2_create_with_falsy_config(t *testing.T) {
 				Config: makeConfig(t, conf, falsyConfig(newPtr(""))),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(redisResource, "config.notify_keyspace_events", ""),
-					testAccCheckMDBRedisOperations(redisResource, resetOps),
+					testAccCheckMDBRedisOperations(t, redisResource, resetOps),
 				),
 			},
 			// Remove notify_keyspace_events: "" and unset are the same server value, no API call
@@ -1111,7 +1114,7 @@ func TestAccMDBRedisClusterV2_create_with_falsy_config(t *testing.T) {
 				Config: makeConfig(t, conf, falsyConfig(nil)),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckNoResourceAttr(redisResource, "config.notify_keyspace_events"),
-					testAccCheckMDBRedisOperations(redisResource, resetOps),
+					testAccCheckMDBRedisOperations(t, redisResource, resetOps),
 				),
 			},
 			// Add notify_keyspace_events="" to the existing cluster, no API call
@@ -1119,7 +1122,7 @@ func TestAccMDBRedisClusterV2_create_with_falsy_config(t *testing.T) {
 				Config: makeConfig(t, conf, falsyConfig(newPtr(""))),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(redisResource, "config.notify_keyspace_events", ""),
-					testAccCheckMDBRedisOperations(redisResource, resetOps),
+					testAccCheckMDBRedisOperations(t, redisResource, resetOps),
 				),
 			},
 		},
@@ -1170,9 +1173,9 @@ func TestConfigEvalUpdateMaskNotifyKeyspaceEvents(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             resource.ComposeTestCheckFunc(testAccCheckMDBRedisClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-   config := test.AccProvider.(*provider.Provider).GetConfig()
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             resource.ComposeTestCheckFunc(func(s *terraform.State) error { return testAccCheckMDBRedisClusterDestroy(t, s) }, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
+   config := test.ProviderConfig(t)
    return kmssdk.NewSymmetricKeyClient(config.SDKv2), nil
   })),
 		Steps: []resource.TestStep{
@@ -1189,7 +1192,7 @@ func TestConfigEvalUpdateMaskNotifyKeyspaceEvents(t *testing.T) {
 					DiskEncryptionKeyId: newPtr("${yandex_kms_symmetric_key.disk_encrypt.id}"),
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisClusterExists(redisResource, &r, 1, false, false, false, "ON"),
+					testAccCheckMDBRedisClusterExists(t, redisResource, &r, 1, false, false, false, "ON"),
 					resource.TestCheckResourceAttr(redisResource, "name", redisName),
 					resource.TestCheckResourceAttr(redisResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(redisResource, "description", redisDesc),

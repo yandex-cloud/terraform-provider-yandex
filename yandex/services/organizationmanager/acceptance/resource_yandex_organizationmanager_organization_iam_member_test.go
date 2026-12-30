@@ -4,24 +4,24 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 // Test that an IAM member can be applied to an organization.
 func TestAccOrganizationIamMember_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	organizationID := acceptanceenv.OrganizationID()
 	role := "viewer"
 	userID := acceptanceenv.UserID1()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM member
 			{
@@ -42,7 +42,7 @@ func TestAccOrganizationIamMember_basic(t *testing.T) {
 
 // Test that an IAM member can work with existing bindings.
 func TestAccOrganizationIamMember_existingBinding(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	organizationID := acceptanceenv.OrganizationID()
 	cloudID := acceptanceenv.CloudID()
 	role := "viewer"
@@ -51,7 +51,7 @@ func TestAccOrganizationIamMember_existingBinding(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Add an access binding for the first user.
 			{
@@ -88,7 +88,7 @@ func TestAccOrganizationIamMember_existingBinding(t *testing.T) {
 
 // Test that an IAM member can change role.
 func TestAccOrganizationIamMember_changeRole(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	organizationID := acceptanceenv.OrganizationID()
 	role1 := "viewer"
 	role2 := "editor"
@@ -96,7 +96,7 @@ func TestAccOrganizationIamMember_changeRole(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM member
 			{
@@ -125,7 +125,7 @@ func TestAccOrganizationIamMember_changeRole(t *testing.T) {
 
 // Test that an IAM member can change users.
 func TestAccOrganizationIamMember_changeUser(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	organizationID := acceptanceenv.OrganizationID()
 	role := "viewer"
 	userID1 := acceptanceenv.UserID1()
@@ -133,7 +133,7 @@ func TestAccOrganizationIamMember_changeUser(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM member
 			{
@@ -162,7 +162,7 @@ func TestAccOrganizationIamMember_changeUser(t *testing.T) {
 
 // Test that an IAM member can be applied to two users in one organization.
 func TestAccOrganizationIamMember_separateMembers(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	organizationID := acceptanceenv.OrganizationID()
 	role := "viewer"
 	userID1 := acceptanceenv.UserID1()
@@ -170,7 +170,7 @@ func TestAccOrganizationIamMember_separateMembers(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply two IAM members. Check that both records are visible.
 			{

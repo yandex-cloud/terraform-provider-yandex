@@ -1,5 +1,7 @@
 package mdb_opensearch_cluster_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"context"
 	"fmt"
@@ -9,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
 	opensearchsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/opensearch/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
@@ -42,15 +45,15 @@ func TestAccMDBOpenSearchClusterIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBOpenSearchClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBOpenSearchClusterIamBindingConfig(role, userID, clusterName, clusterDesc, environment, randInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResourcePrefix+clusterName, &cluster, 1),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResourcePrefix+clusterName, &cluster, 1),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return opensearchsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, role, []string{userID}),
 				),
@@ -77,16 +80,16 @@ func TestAccMDBOpenSearchClusterIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBOpenSearchClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Prepare cluster
 			{
 				Config: testSingleAccMDBOpenSearchClusterConfig(clusterName, clusterDesc, environment, randInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResourcePrefix+clusterName, &cluster, 1),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResourcePrefix+clusterName, &cluster, 1),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return opensearchsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 				),
@@ -96,7 +99,7 @@ func TestAccMDBOpenSearchClusterIamBinding_multiple(t *testing.T) {
 			{
 				Config: testAccMDBOpenSearchClusterIamBindingConfig(roleFoo, userID, clusterName, clusterDesc, environment, randInt),
 				Check: iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-					cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+					cfg := testhelpers.ProviderConfig(t)
 					return opensearchsdk.NewClusterClient(cfg.SDKv2), nil
 				}, &cluster, roleFoo, []string{userID}),
 			},
@@ -106,11 +109,11 @@ func TestAccMDBOpenSearchClusterIamBinding_multiple(t *testing.T) {
 				Config: testAccMDBOpenSearchClusterIamBindingMultipleConfig(roleFoo, roleBar, userID, clusterName, clusterDesc, environment, randInt),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return opensearchsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo, []string{userID}),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return opensearchsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar, []string{userID}),
 				),
@@ -122,11 +125,11 @@ func TestAccMDBOpenSearchClusterIamBinding_multiple(t *testing.T) {
 				Config: testSingleAccMDBOpenSearchClusterConfig(clusterName, clusterDesc, environment, randInt),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return opensearchsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return opensearchsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar),
 				),

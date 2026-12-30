@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 	dnsv1sdk "github.com/yandex-cloud/go-sdk/v2/services/dns/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
@@ -24,13 +25,13 @@ func TestAccDNSFirewall_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckDnsFirewallDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDnsFirewallDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDnsFirewallBasic(folderID, name, "test description", "label-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsFirewallExists("yandex_dns_firewall.test"),
+					testAccCheckDnsFirewallExists(t, "yandex_dns_firewall.test"),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "name", name),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "description", "test description"),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "folder_id", folderID),
@@ -57,13 +58,13 @@ func TestAccDNSFirewall_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckDnsFirewallDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDnsFirewallDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDnsFirewallBasic(folderID, name, "initial description", "initial-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsFirewallExists("yandex_dns_firewall.test"),
+					testAccCheckDnsFirewallExists(t, "yandex_dns_firewall.test"),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "description", "initial description"),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "labels.test-label", "initial-value"),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "enabled", "true"),
@@ -72,7 +73,7 @@ func TestAccDNSFirewall_update(t *testing.T) {
 			{
 				Config: testAccDnsFirewallUpdated(folderID, name, "updated description", "updated-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsFirewallExists("yandex_dns_firewall.test"),
+					testAccCheckDnsFirewallExists(t, "yandex_dns_firewall.test"),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "description", "updated description"),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "labels.test-label", "updated-value"),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "enabled", "false"),
@@ -95,13 +96,13 @@ func TestAccDNSFirewall_withFqdns(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckDnsFirewallDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDnsFirewallDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDnsFirewallWithFqdns(folderID, name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsFirewallExists("yandex_dns_firewall.test"),
+					testAccCheckDnsFirewallExists(t, "yandex_dns_firewall.test"),
 					resource.TestCheckTypeSetElemAttr("yandex_dns_firewall.test", "whitelist_fqdns.*", "allowed.example.com."),
 					resource.TestCheckTypeSetElemAttr("yandex_dns_firewall.test", "blacklist_fqdns.*", "blocked.example.com."),
 				),
@@ -123,13 +124,13 @@ func TestAccDNSFirewall_withResourceConfig(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckDnsFirewallDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDnsFirewallDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDnsFirewallWithResourceConfig(folderID, name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsFirewallExists("yandex_dns_firewall.test"),
+					testAccCheckDnsFirewallExists(t, "yandex_dns_firewall.test"),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "resource_config.type", "NETWORK"),
 				),
 			},
@@ -150,20 +151,20 @@ func TestAccDNSFirewall_deletionProtection(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckDnsFirewallDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDnsFirewallDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDnsFirewallDeletionProtection(folderID, name, true),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsFirewallExists("yandex_dns_firewall.test"),
+					testAccCheckDnsFirewallExists(t, "yandex_dns_firewall.test"),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "deletion_protection", "true"),
 				),
 			},
 			{
 				Config: testAccDnsFirewallDeletionProtection(folderID, name, false),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsFirewallExists("yandex_dns_firewall.test"),
+					testAccCheckDnsFirewallExists(t, "yandex_dns_firewall.test"),
 					resource.TestCheckResourceAttr("yandex_dns_firewall.test", "deletion_protection", "false"),
 				),
 			},
@@ -176,8 +177,8 @@ func TestAccDNSFirewall_deletionProtection(t *testing.T) {
 	})
 }
 
-func testAccCheckDnsFirewallDestroy(s *terraform.State) error {
-	config := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckDnsFirewallDestroy(t *testing.T, s *terraform.State) error {
+	config := testhelpers.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_dns_firewall" {
@@ -199,7 +200,7 @@ func testAccCheckDnsFirewallDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckDnsFirewallExists(resourceName string) resource.TestCheckFunc {
+func testAccCheckDnsFirewallExists(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
@@ -210,7 +211,7 @@ func testAccCheckDnsFirewallExists(resourceName string) resource.TestCheckFunc {
 			return fmt.Errorf("no ID is set for %s", resourceName)
 		}
 
-		config := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := testhelpers.ProviderConfig(t)
 
 		md := new(metadata.MD)
 		found, err := dnsv1sdk.NewDnsFirewallClient(config.SDKv2).Get(

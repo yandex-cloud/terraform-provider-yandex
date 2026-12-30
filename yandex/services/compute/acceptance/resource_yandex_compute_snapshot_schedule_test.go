@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -16,7 +17,6 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_compute "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/pluginsdk"
 )
 
@@ -26,7 +26,7 @@ const (
 
 //revive:disable:var-naming
 func TestAccComputeSnapshotSchedule_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	scheduleName := fmt.Sprintf("tf-test-%s", acctest.RandString(10))
@@ -36,7 +36,7 @@ func TestAccComputeSnapshotSchedule_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(t),
 		CheckDestroy:      suite.testAccCheckComputeSnapshotScheduleDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -71,7 +71,7 @@ func TestAccComputeSnapshotSchedule_basic(t *testing.T) {
 }
 
 func TestAccComputeSnapshotSchedule_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var schedule compute.SnapshotSchedule
@@ -80,7 +80,7 @@ func TestAccComputeSnapshotSchedule_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeSnapshotScheduleDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -107,7 +107,7 @@ func TestAccComputeSnapshotSchedule_update(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckComputeSnapshotScheduleDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -144,7 +144,7 @@ func (suite testSuite) testAccCheckComputeSnapshotScheduleExists(n string, sched
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

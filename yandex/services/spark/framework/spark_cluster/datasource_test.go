@@ -1,5 +1,7 @@
 package spark_cluster_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"os"
@@ -7,6 +9,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -16,16 +19,16 @@ func TestAccDataSourceSparkCluster_basic(t *testing.T) {
 	randSuffix := fmt.Sprintf("%d", acctest.RandInt())
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckSparkClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckSparkClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: sparkDatasourceClusterConfig(t, randSuffix, true),
-				Check:  datasourceTestCheckComposeFunc(randSuffix),
+				Check:  datasourceTestCheckComposeFunc(t, randSuffix),
 			},
 			{
 				Config: sparkDatasourceClusterConfig(t, randSuffix, false),
-				Check:  datasourceTestCheckComposeFunc(randSuffix),
+				Check:  datasourceTestCheckComposeFunc(t, randSuffix),
 			},
 		},
 	})
@@ -77,11 +80,11 @@ data "yandex_spark_cluster" "spark_cluster" {
 	return fmt.Sprintf("%s\n%s", resource, datasource)
 }
 
-func datasourceTestCheckComposeFunc(randSuffix string) resource.TestCheckFunc {
+func datasourceTestCheckComposeFunc(t *testing.T, randSuffix string) resource.TestCheckFunc {
 	metastoreClusterID := os.Getenv("YC_METASTORE_ID")
 
 	return resource.ComposeTestCheckFunc(
-		testAccCheckSparkExists("yandex_spark_cluster.spark_cluster", nil),
+		testAccCheckSparkExists(t, "yandex_spark_cluster.spark_cluster", nil),
 		resource.TestCheckResourceAttrSet("data.yandex_spark_cluster.spark_cluster", "service_account_id"),
 		resource.TestCheckResourceAttrSet("data.yandex_spark_cluster.spark_cluster", "network.subnet_ids.0"),
 		resource.TestCheckResourceAttrSet("data.yandex_spark_cluster.spark_cluster", "network.security_group_ids.0"),

@@ -8,21 +8,19 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
 
 	computefixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/testfixtures"
-
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceYandexIAMPolicy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	resource.Test(t, resource.TestCase{
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: func(s *terraform.State) error {
-			providerConfig, configErr := suite.Config()
+			providerConfig, configErr := acceptance.PluginSDKConfig(t)
 			if configErr != nil {
 				return configErr
 			}
@@ -42,13 +40,12 @@ func TestAccDataSourceYandexIAMPolicy(t *testing.T) {
 
 //revive:disable:var-naming
 func TestAccDataSourceYandexIAMPolicy_invalidConfig(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	resource.Test(t, resource.TestCase{
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: func(s *terraform.State) error {
-			providerConfig, configErr := suite.Config()
+			providerConfig, configErr := acceptance.PluginSDKConfig(t)
 			if configErr != nil {
 				return configErr
 			}

@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/resourceid"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
@@ -44,13 +45,13 @@ func TestAccMDBClickHouseDatabase_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBClickHouseDatabaseDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBClickHouseDatabaseDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBClickHouseDatabaseBasicConfig(clusterName, description, []string{chDBResourceName1}) + testAccMDBClickHouseDatabaseWithEngine(chDBResourceName2, "atomic"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterHasDatabases(chClusterResourceID, []string{chDBResourceName1, chDBResourceName2}),
+					testAccCheckMDBClickHouseClusterHasDatabases(t, chClusterResourceID, []string{chDBResourceName1, chDBResourceName2}),
 				),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(dbResource1, tfjsonpath.New("name"), knownvalue.StringExact(chDBResourceName1)),
@@ -65,7 +66,7 @@ func TestAccMDBClickHouseDatabase_basic(t *testing.T) {
 			{
 				Config: testAccMDBClickHouseDatabaseBasicConfig(clusterName, description, []string{chDBResourceName1}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterHasDatabases(chClusterResourceID, []string{chDBResourceName1}),
+					testAccCheckMDBClickHouseClusterHasDatabases(t, chClusterResourceID, []string{chDBResourceName1}),
 				),
 				ConfigStateChecks: []statecheck.StateCheck{
 					makeClickHouseDatabaseResourceIDComparer(dbResource1),
@@ -74,7 +75,7 @@ func TestAccMDBClickHouseDatabase_basic(t *testing.T) {
 			{
 				Config: testAccMDBClickHouseDatabaseBasicConfig(clusterName, description, []string{chDBResourceName3, chDBResourceName4}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBClickHouseClusterHasDatabases(chClusterResourceID, []string{chDBResourceName3, chDBResourceName4}),
+					testAccCheckMDBClickHouseClusterHasDatabases(t, chClusterResourceID, []string{chDBResourceName3, chDBResourceName4}),
 				),
 			},
 		},
@@ -129,10 +130,10 @@ func testAccCheckMDBClickHouseDatabaseResourceIDField(resourceName string) resou
 	}
 }
 
-func testAccCheckMDBClickHouseClusterHasDatabases(r string, databases []string) resource.TestCheckFunc {
+func testAccCheckMDBClickHouseClusterHasDatabases(t *testing.T, r string, databases []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		rs, ok := s.RootModule().Resources[r]
 		if !ok {

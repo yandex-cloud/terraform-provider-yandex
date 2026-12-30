@@ -20,7 +20,7 @@ import (
 	"github.com/stretchr/testify/require"
 	trinov1 "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
 	trinosdk "github.com/yandex-cloud/go-sdk/v2/services/trino/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	"github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/trino/framework/trino_cluster"
 )
@@ -326,8 +326,8 @@ EOT
 	return fmt.Sprintf("%s\n%s", infraResources(t, params.RandSuffix), b.String())
 }
 
-func testAccCheckTrinoClusterDestroy(s *terraform.State) error {
-	sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+func testAccCheckTrinoClusterDestroy(t *testing.T, s *terraform.State) error {
+	sdk := testhelpers.ProviderConfig(t).SDKv2
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != trinoResourceType {
@@ -358,7 +358,7 @@ func trinoClusterImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccCheckTrinoExists(name string, cluster *trinov1.Cluster) resource.TestCheckFunc {
+func testAccCheckTrinoExists(t *testing.T, name string, cluster *trinov1.Cluster) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -369,7 +369,7 @@ func testAccCheckTrinoExists(name string, cluster *trinov1.Cluster) resource.Tes
 			return fmt.Errorf("ID is not set")
 		}
 
-		sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+		sdk := testhelpers.ProviderConfig(t).SDKv2
 		found, err := trinosdk.NewClusterClient(sdk).Get(context.Background(), &trinov1.GetClusterRequest{
 			ClusterId: rs.Primary.ID,
 		})
@@ -398,8 +398,8 @@ func TestAccMDBTrinoCluster_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckTrinoClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckTrinoClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: trinoClusterConfig(t, trinoClusterConfigParams{
@@ -430,7 +430,7 @@ func TestAccMDBTrinoCluster_basic(t *testing.T) {
 					eventListenersStateCheck("yandex_trino_cluster.trino_cluster", false),
 				},
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoExists("yandex_trino_cluster.trino_cluster", &cluster),
+					testAccCheckTrinoExists(t, "yandex_trino_cluster.trino_cluster", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_trino_cluster.trino_cluster", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_trino_cluster.trino_cluster", "subnet_ids.0"),
 					resource.TestCheckResourceAttr("yandex_trino_cluster.trino_cluster", "name", fmt.Sprintf("trino-%s", randSuffix)),
@@ -501,7 +501,7 @@ func TestAccMDBTrinoCluster_basic(t *testing.T) {
 					eventListenersStateCheck("yandex_trino_cluster.trino_cluster", true),
 				},
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoExists("yandex_trino_cluster.trino_cluster", &cluster),
+					testAccCheckTrinoExists(t, "yandex_trino_cluster.trino_cluster", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_trino_cluster.trino_cluster", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_trino_cluster.trino_cluster", "subnet_ids.0"),
 					resource.TestCheckResourceAttr("yandex_trino_cluster.trino_cluster", "name", fmt.Sprintf("trino-%s", randSuffix)),
@@ -559,7 +559,7 @@ func TestAccMDBTrinoCluster_basic(t *testing.T) {
 					statecheck.ExpectKnownValue("yandex_trino_cluster.trino_cluster", tfjsonpath.New("additional_properties"), knownvalue.Null()),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckTrinoExists("yandex_trino_cluster.trino_cluster", &cluster),
+					testAccCheckTrinoExists(t, "yandex_trino_cluster.trino_cluster", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_trino_cluster.trino_cluster", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_trino_cluster.trino_cluster", "subnet_ids.0"),
 					resource.TestCheckResourceAttr("yandex_trino_cluster.trino_cluster", "name", fmt.Sprintf("trino-%s", randSuffix)),
@@ -619,8 +619,8 @@ resource "yandex_resourcemanager_folder_iam_member" "trino-monium-writer" {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckTrinoClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckTrinoClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			step(withoutLogging, knownvalue.Null()),
 			step(withLogging, knownvalue.ObjectExact(map[string]knownvalue.Check{
@@ -664,8 +664,8 @@ func TestAccMDBTrinoCluster_autoScaling(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckTrinoClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckTrinoClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			step(`
         cpu_utilization_target          = 70

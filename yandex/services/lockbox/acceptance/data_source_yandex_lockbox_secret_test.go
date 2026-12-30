@@ -15,12 +15,12 @@ import (
 )
 
 func TestAccDataSourceLockboxSecret_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	secretName := "a" + acctest.RandString(10)
 	secretDesc := "Terraform Test"
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(t),
 		CheckDestroy:      suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -32,12 +32,12 @@ func TestAccDataSourceLockboxSecret_byID(t *testing.T) {
 }
 
 func TestAccDataSourceLockboxSecret__byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	secretName := "a" + acctest.RandString(10)
 	secretDesc := "Terraform Test"
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(t),
 		CheckDestroy:      suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -112,7 +112,7 @@ func (suite testSuite) testAccDataSourceLockboxSecretExists(name string) resourc
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

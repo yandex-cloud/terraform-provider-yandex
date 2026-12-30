@@ -1,5 +1,7 @@
 package mdb_redis_cluster_v2_test
 
+import "testing"
+
 import (
 	"context"
 	"fmt"
@@ -12,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -55,8 +57,8 @@ func mdbRedisClusterImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccCheckMDBRedisClusterDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*provider.Provider).GetConfig()
+func testAccCheckMDBRedisClusterDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_mdb_redis_cluster_v2" {
@@ -75,7 +77,7 @@ func testAccCheckMDBRedisClusterDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckMDBRedisClusterExists(n string, r *redis.Cluster, hosts int, tlsEnabled, announceHostnames bool,
+func testAccCheckMDBRedisClusterExists(t *testing.T, n string, r *redis.Cluster, hosts int, tlsEnabled, announceHostnames bool,
 	authSentinel bool, persistenceMode string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
@@ -87,7 +89,7 @@ func testAccCheckMDBRedisClusterExists(n string, r *redis.Cluster, hosts int, tl
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := redissdk.NewClusterClient(config.SDKv2).Get(context.Background(), &redis.GetClusterRequest{
 			ClusterId: rs.Primary.ID,
@@ -134,7 +136,7 @@ func testAccCheckMDBRedisClusterExists(n string, r *redis.Cluster, hosts int, tl
 	}
 }
 
-func testAccCheckMDBRedisOperations(n string, ops []Op) resource.TestCheckFunc {
+func testAccCheckMDBRedisOperations(t *testing.T, n string, ops []Op) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -145,7 +147,7 @@ func testAccCheckMDBRedisOperations(n string, ops []Op) resource.TestCheckFunc {
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		resp, err := redissdk.NewClusterClient(config.SDKv2).ListOperations(context.Background(), &redis.ListClusterOperationsRequest{
 			ClusterId: rs.Primary.ID,
@@ -281,9 +283,9 @@ func testAccCheckMDBRedisClusterHasResources(r *redis.Cluster, resourcePresetID 
 	}
 }
 
-func testAccCheckMDBRedisClusterHasShards(r *redis.Cluster, shards []string) resource.TestCheckFunc {
+func testAccCheckMDBRedisClusterHasShards(t *testing.T, r *redis.Cluster, shards []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		resp, err := redissdk.NewClusterClient(config.SDKv2).ListShards(context.Background(), &redis.ListClusterShardsRequest{
 			ClusterId: r.Id,

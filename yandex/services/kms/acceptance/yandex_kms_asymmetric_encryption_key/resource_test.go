@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	kms "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricencryption"
 	asymmetricencryptionsdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1/asymmetricencryption"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -24,7 +25,7 @@ func TestAccKMSAsymmetricEncryptionKey_UpgradeFromSDKv2(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckKMSAsymmetricEncryptionKeyDestroy,
+		CheckDestroy: func(s *terraform.State) error { return testAccCheckKMSAsymmetricEncryptionKeyDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -41,7 +42,7 @@ func TestAccKMSAsymmetricEncryptionKey_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccKMSAsymmetricEncryptionKey_basic(key1Name, key2Name, key3Name),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -66,17 +67,17 @@ func TestAccKMSAsymmetricEncryptionKey_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckKMSAsymmetricEncryptionKeyDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckKMSAsymmetricEncryptionKeyDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccKMSAsymmetricEncryptionKey_basic(key1Name, key2Name, key3Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckKMSAsymmetricEncryptionKeyExists(
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t,
 						"yandex_kms_asymmetric_encryption_key.key-a", &asymmetricEncryptionKey1),
-					testAccCheckKMSAsymmetricEncryptionKeyExists(
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t,
 						"yandex_kms_asymmetric_encryption_key.key-b", &asymmetricEncryptionKey2),
-					testAccCheckKMSAsymmetricEncryptionKeyExists(
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t,
 						"yandex_kms_asymmetric_encryption_key.key-c", &asymmetricEncryptionKey3),
 					test.AccCheckCreatedAtAttr("yandex_kms_asymmetric_encryption_key.key-a"),
 					test.AccCheckCreatedAtAttr("yandex_kms_asymmetric_encryption_key.key-b"),
@@ -115,18 +116,18 @@ func TestAccKMSAsymmetricEncryptionKey_deletion_protection(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckKMSAsymmetricEncryptionKeyDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckKMSAsymmetricEncryptionKeyDestroy(t, s) },
 
 		Steps: []resource.TestStep{
 			{
 				Config: testAccKMSAsymmetricEncryptionKey_deletion_protection(key1Name, key2Name, key3Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckKMSAsymmetricEncryptionKeyExists(
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t,
 						"yandex_kms_asymmetric_encryption_key.key-a", &asymmetricEncryptionKey1),
-					testAccCheckKMSAsymmetricEncryptionKeyExists(
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t,
 						"yandex_kms_asymmetric_encryption_key.key-b", &asymmetricEncryptionKey2),
-					testAccCheckKMSAsymmetricEncryptionKeyExists(
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t,
 						"yandex_kms_asymmetric_encryption_key.key-c", &asymmetricEncryptionKey3),
 					test.AccCheckBoolValue("yandex_kms_asymmetric_encryption_key.key-a", "deletion_protection", true),
 					test.AccCheckBoolValue("yandex_kms_asymmetric_encryption_key.key-b", "deletion_protection", false),
@@ -177,13 +178,13 @@ func TestAccKMSAsymmetricEncryptionKey_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckKMSAsymmetricEncryptionKeyDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckKMSAsymmetricEncryptionKeyDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccKMSAsymmetricEncryptionKey_basic(key1Name, key2Name, key3Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckKMSAsymmetricEncryptionKeyExists("yandex_kms_asymmetric_encryption_key.key-a", &asymmetricEncryptionKey1),
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t, "yandex_kms_asymmetric_encryption_key.key-a", &asymmetricEncryptionKey1),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-a", "name", key1Name),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-a", "description", "description for key-a"),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-a", "encryption_algorithm", "RSA_2048_ENC_OAEP_SHA_256"),
@@ -192,7 +193,7 @@ func TestAccKMSAsymmetricEncryptionKey_update(t *testing.T) {
 					testAccCheckKMSAsymmetricEncryptionKeyContainsLabel(&asymmetricEncryptionKey1, "empty-label", ""),
 					test.AccCheckCreatedAtAttr("yandex_kms_asymmetric_encryption_key.key-a"),
 
-					testAccCheckKMSAsymmetricEncryptionKeyExists("yandex_kms_asymmetric_encryption_key.key-b", &asymmetricEncryptionKey2),
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t, "yandex_kms_asymmetric_encryption_key.key-b", &asymmetricEncryptionKey2),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-b", "name", key2Name),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-b", "description", "description for key-b"),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-b", "encryption_algorithm", "RSA_4096_ENC_OAEP_SHA_256"),
@@ -200,7 +201,7 @@ func TestAccKMSAsymmetricEncryptionKey_update(t *testing.T) {
 					testAccCheckKMSAsymmetricEncryptionKeyContainsLabel(&asymmetricEncryptionKey2, "empty-label", ""),
 					test.AccCheckCreatedAtAttr("yandex_kms_asymmetric_encryption_key.key-b"),
 
-					testAccCheckKMSAsymmetricEncryptionKeyExists("yandex_kms_asymmetric_encryption_key.key-c", &asymmetricEncryptionKey3),
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t, "yandex_kms_asymmetric_encryption_key.key-c", &asymmetricEncryptionKey3),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-c", "name", key3Name),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-c", "description", "description for key-c"),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-c", "encryption_algorithm", "RSA_3072_ENC_OAEP_SHA_256"),
@@ -212,19 +213,19 @@ func TestAccKMSAsymmetricEncryptionKey_update(t *testing.T) {
 			{
 				Config: testAccKMSAsymmetricEncryptionKey_update(updatedKey1Name, updatedKey2Name, updatedKey3Name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckKMSAsymmetricEncryptionKeyExists("yandex_kms_asymmetric_encryption_key.key-a", &asymmetricEncryptionKey1),
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t, "yandex_kms_asymmetric_encryption_key.key-a", &asymmetricEncryptionKey1),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-a", "name", updatedKey1Name),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-a", "encryption_algorithm", "RSA_2048_ENC_OAEP_SHA_256"),
 					testAccCheckKMSAsymmetricEncryptionKeyContainsLabel(&asymmetricEncryptionKey1, "empty-label", "oh-look-theres-a-label-now"),
 					testAccCheckKMSAsymmetricEncryptionKeyContainsLabel(&asymmetricEncryptionKey1, "new-field", "only-shows-up-when-updated"),
 
-					testAccCheckKMSAsymmetricEncryptionKeyExists("yandex_kms_asymmetric_encryption_key.key-b", &asymmetricEncryptionKey2),
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t, "yandex_kms_asymmetric_encryption_key.key-b", &asymmetricEncryptionKey2),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-b", "name", updatedKey2Name),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-b", "encryption_algorithm", "RSA_4096_ENC_OAEP_SHA_256"),
 					testAccCheckKMSAsymmetricEncryptionKeyContainsLabel(&asymmetricEncryptionKey2, "empty-label", "oh-look-theres-a-label-now"),
 					testAccCheckKMSAsymmetricEncryptionKeyContainsLabel(&asymmetricEncryptionKey2, "new-field", "only-shows-up-when-updated"),
 
-					testAccCheckKMSAsymmetricEncryptionKeyExists("yandex_kms_asymmetric_encryption_key.key-c", &asymmetricEncryptionKey3),
+					testAccCheckKMSAsymmetricEncryptionKeyExists(t, "yandex_kms_asymmetric_encryption_key.key-c", &asymmetricEncryptionKey3),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-c", "name", updatedKey3Name),
 					resource.TestCheckResourceAttr("yandex_kms_asymmetric_encryption_key.key-c", "encryption_algorithm", "RSA_3072_ENC_OAEP_SHA_256"),
 					testAccCheckKMSAsymmetricEncryptionKeyContainsLabel(&asymmetricEncryptionKey3, "empty-label", "oh-look-theres-a-label-now"),
@@ -251,8 +252,8 @@ func TestAccKMSAsymmetricEncryptionKey_update(t *testing.T) {
 	})
 }
 
-func testAccCheckKMSAsymmetricEncryptionKeyDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckKMSAsymmetricEncryptionKeyDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_kms_asymmetric_encryption_key" {
@@ -270,7 +271,7 @@ func testAccCheckKMSAsymmetricEncryptionKeyDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckKMSAsymmetricEncryptionKeyExists(name string, asymmetricEncryptionKey *kms.AsymmetricEncryptionKey) resource.TestCheckFunc {
+func testAccCheckKMSAsymmetricEncryptionKeyExists(t *testing.T, name string, asymmetricEncryptionKey *kms.AsymmetricEncryptionKey) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -281,7 +282,7 @@ func testAccCheckKMSAsymmetricEncryptionKeyExists(name string, asymmetricEncrypt
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := asymmetricencryptionsdk.NewAsymmetricEncryptionKeyClient(config.SDKv2).Get(context.Background(), &kms.GetAsymmetricEncryptionKeyRequest{
 			KeyId: rs.Primary.ID,

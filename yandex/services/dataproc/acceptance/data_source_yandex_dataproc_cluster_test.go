@@ -12,7 +12,7 @@ import (
 )
 
 func TestAccDataSourceDataprocCluster_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	templateParams := defaultDataprocConfigParams(t)
 	config := testAccDataprocClusterConfig(t, templateParams) + `
 		data "yandex_dataproc_cluster" "tf-dataproc-cluster" {
@@ -21,7 +21,7 @@ func TestAccDataSourceDataprocCluster_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataprocClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -36,7 +36,7 @@ func TestAccDataSourceDataprocCluster_byName(t *testing.T) {
 }
 
 func TestAccDataSourceDataprocCluster_byId(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	templateParams := defaultDataprocConfigParams(t)
 	config := testAccDataprocClusterConfig(t, templateParams) + `
 		data "yandex_dataproc_cluster" "tf-dataproc-cluster" {
@@ -45,7 +45,7 @@ func TestAccDataSourceDataprocCluster_byId(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataprocClusterDestroy,
 		Steps: []resource.TestStep{
 			{

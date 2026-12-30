@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	vpcfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -12,11 +13,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccVPCNetwork_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	var network vpc.Network
@@ -25,13 +24,13 @@ func TestAccVPCNetwork_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: vpcfixtures.CheckNetworkDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCNetwork_basic(networkName, networkDesc),
 				Check: resource.ComposeTestCheckFunc(
-					vpcfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.foo", &network),
+					vpcfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.foo", &network),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "name", networkName),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "description", networkDesc),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "subnet_ids.#", "0"),
@@ -52,7 +51,6 @@ func TestAccVPCNetwork_basic(t *testing.T) {
 }
 
 func TestAccVPCNetwork_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	var network vpc.Network
@@ -63,13 +61,13 @@ func TestAccVPCNetwork_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: vpcfixtures.CheckNetworkDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCNetwork_basic(networkName, networkDesc),
 				Check: resource.ComposeTestCheckFunc(
-					vpcfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.foo", &network),
+					vpcfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.foo", &network),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "name", networkName),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "description", networkDesc),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "subnet_ids.#", "0"),
@@ -80,7 +78,7 @@ func TestAccVPCNetwork_update(t *testing.T) {
 			{
 				Config: testAccVPCNetwork_update(updatedNetworkName, updatedNetworkDesc),
 				Check: resource.ComposeTestCheckFunc(
-					vpcfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.foo", &network),
+					vpcfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.foo", &network),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "name", updatedNetworkName),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "description", updatedNetworkDesc),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "subnet_ids.#", "0"),
@@ -98,7 +96,6 @@ func TestAccVPCNetwork_update(t *testing.T) {
 }
 
 func TestAccVPCNetwork_addSubnets(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	var network vpc.Network
@@ -107,13 +104,13 @@ func TestAccVPCNetwork_addSubnets(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: vpcfixtures.CheckNetworkDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCNetwork_basic(networkName, networkDesc),
 				Check: resource.ComposeTestCheckFunc(
-					vpcfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.foo", &network),
+					vpcfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.foo", &network),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "name", networkName),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "description", networkDesc),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "subnet_ids.#", "0"),
@@ -126,7 +123,7 @@ func TestAccVPCNetwork_addSubnets(t *testing.T) {
 			{
 				Config: testAccVPCNetwork_addSubnets(networkName, ""),
 				Check: resource.ComposeTestCheckFunc(
-					vpcfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.foo", &network),
+					vpcfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.foo", &network),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "name", networkName),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "description", ""),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "subnet_ids.#", "0"),
@@ -135,7 +132,7 @@ func TestAccVPCNetwork_addSubnets(t *testing.T) {
 			{
 				Config: testAccVPCNetwork_addSubnets(networkName, ""),
 				Check: resource.ComposeTestCheckFunc(
-					vpcfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.foo", &network),
+					vpcfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.foo", &network),
 					resource.TestCheckResourceAttr("yandex_vpc_network.foo", "subnet_ids.#", "2"),
 				),
 			},

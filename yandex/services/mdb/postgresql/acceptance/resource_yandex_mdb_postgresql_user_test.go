@@ -25,13 +25,13 @@ const (
 
 // Test that a PostgreSQL User can be created, updated and destroyed
 func TestAccMDBPostgreSQLUser_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-postgresql-user")
 	folderID := acceptance.FolderID()
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBPostgreSQLUserConfigStep1(clusterName),
@@ -168,12 +168,11 @@ func TestAccMDBPostgreSQLUser_full(t *testing.T) {
 
 // Test that a PostgreSQL User can't be created with grants = [""]
 func TestAccMDBPostgreSQLUserIncorrectGrants(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-postgresql-user")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBPostgreSQLUserConfigStep0(clusterName) + `
@@ -216,7 +215,7 @@ func (suite testSuite) testAccLoadPostgreSQLUser(s *terraform.State, username st
 		return nil, fmt.Errorf("no ID is set")
 	}
 
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return nil, configErr
 	}
@@ -250,7 +249,7 @@ func (suite testSuite) testAccCheckMDBPostgreSQLUserHasSettings(t *testing.T, us
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -332,7 +331,7 @@ func (suite testSuite) testAccCheckMDBPostgreSQLUserHasNoSettings(t *testing.T, 
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

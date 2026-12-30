@@ -45,7 +45,7 @@ func (suite testSuite) commonTestAccLockboxVersion_basic(t *testing.T, versionOp
 	}
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(suite.t),
 		CheckDestroy:      suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -85,7 +85,7 @@ func (suite testSuite) commonTestAccLockboxVersion_add_and_delete(t *testing.T, 
 	}
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(suite.t),
 		CheckDestroy:      suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -160,7 +160,7 @@ func (suite testSuite) commonTestAccLockboxVersion_update_description(t *testing
 	}
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(suite.t),
 		CheckDestroy:      suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -217,7 +217,7 @@ func (suite testSuite) commonTestAccLockboxVersion_update_entries(t *testing.T, 
 	}
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(suite.t),
 		CheckDestroy:      suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -269,7 +269,7 @@ func (suite testSuite) commonTestAccLockboxVersion_delete_current_version(t *tes
 	}
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(suite.t),
 		CheckDestroy:      suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -338,7 +338,7 @@ resource "%s" "%s" {
 
 func (suite testSuite) testAccCheckYandexLockboxSecretVersionStatusCounts(secretResource string, expectedStatusCounts map[string]int) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -375,7 +375,7 @@ func (suite testSuite) testAccCheckYandexLockboxSecretVersionStatusCounts(secret
 // We can't check entries in state because the resource doesn't read the entries.
 func (suite testSuite) testAccCheckYandexLockboxVersionEntries(versionResource string, expectedEntries []*svc_lockbox.LockboxEntryCheck) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
@@ -35,15 +36,15 @@ func TestAccComputeImage_basicIamMember(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeImageDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeImageDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccComputeImageWithIAM_basic("image-test-"+acctest.RandString(8), role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeImageExists("yandex_compute_image.foobar", &image),
+					testAccCheckComputeImageExists(t, "yandex_compute_image.foobar", &image),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := test.ProviderConfig(t)
 						return computesdk.NewImageClient(cfg.SDKv2), nil
 					}, &image, role, []string{"system:" + userID}),
 				),
@@ -52,7 +53,7 @@ func TestAccComputeImage_basicIamMember(t *testing.T) {
 	})
 }
 
-func testAccCheckComputeImageExists(n string, image *compute.Image) resource.TestCheckFunc {
+func testAccCheckComputeImageExists(t *testing.T, n string, image *compute.Image) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -63,7 +64,7 @@ func testAccCheckComputeImageExists(n string, image *compute.Image) resource.Tes
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := computesdk.NewImageClient(config.SDKv2).Get(context.Background(), &compute.GetImageRequest{
 			ImageId: rs.Primary.ID,
@@ -107,8 +108,8 @@ resource "yandex_compute_image_iam_binding" "test-image-bind" {
 `, name, role, userID)
 }
 
-func testAccCheckComputeImageDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckComputeImageDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_compute_image" {

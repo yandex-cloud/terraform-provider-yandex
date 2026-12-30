@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"google.golang.org/grpc/codes"
@@ -16,7 +17,6 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	albsdk "github.com/yandex-cloud/go-sdk/v2/services/apploadbalancer/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	computefixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/testfixtures"
 )
 
@@ -31,7 +31,7 @@ func albTargetGroupImportStep() resource.TestStep {
 }
 
 func TestAccALBTargetGroup_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var tg apploadbalancer.TargetGroup
@@ -40,7 +40,7 @@ func TestAccALBTargetGroup_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBTargetGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -62,7 +62,7 @@ func TestAccALBTargetGroup_basic(t *testing.T) {
 }
 
 func TestAccALBTargetGroup_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var tg apploadbalancer.TargetGroup
@@ -71,7 +71,7 @@ func TestAccALBTargetGroup_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBTargetGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -110,7 +110,7 @@ func TestAccALBTargetGroup_full(t *testing.T) {
 }
 
 func TestAccALBTargetGroup_externalAddress(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var tg apploadbalancer.TargetGroup
@@ -120,7 +120,7 @@ func TestAccALBTargetGroup_externalAddress(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBTargetGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -139,13 +139,13 @@ func TestAccALBTargetGroup_externalAddress(t *testing.T) {
 }
 
 func TestAccALBTargetGroup_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var tg apploadbalancer.TargetGroup
 	instancePrefix := acctest.RandomWithPrefix("tf-instance")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBTargetGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -183,7 +183,7 @@ func TestAccALBTargetGroup_update(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckALBTargetGroupDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -217,7 +217,7 @@ func (suite testSuite) testAccCheckALBTargetGroupExists(tgName string, tg *applo
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

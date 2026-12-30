@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	redis "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1"
 	redisv1sdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/redis/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -25,13 +26,13 @@ func TestAccMDBRedisBackupRetentionPolicy(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Step 1: create policy, verify attributes
 			{
 				Config: testAccMDBRedisBRPConfig(clusterName, "keep-weekly", "Weekly backups for 30 days", 30, "*", "1", "*"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisBRPExists(redisBRPResource),
+					testAccCheckMDBRedisBRPExists(t, redisBRPResource),
 					resource.TestCheckResourceAttrSet(redisBRPResource, "id"),
 					resource.TestCheckResourceAttrSet(redisBRPResource, "policy_id"),
 					resource.TestCheckResourceAttrSet(redisBRPResource, "cluster_id"),
@@ -55,7 +56,7 @@ func TestAccMDBRedisBackupRetentionPolicy(t *testing.T) {
 			{
 				Config: testAccMDBRedisBRPConfig(clusterName, "keep-weekly", "Weekly backups for 60 days", 60, "*", "1", "*"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBRedisBRPExists(redisBRPResource),
+					testAccCheckMDBRedisBRPExists(t, redisBRPResource),
 					resource.TestCheckResourceAttr(redisBRPResource, "retain_for_days", "60"),
 					resource.TestCheckResourceAttr(redisBRPResource, "description", "Weekly backups for 60 days"),
 				),
@@ -64,7 +65,7 @@ func TestAccMDBRedisBackupRetentionPolicy(t *testing.T) {
 	})
 }
 
-func testAccCheckMDBRedisBRPExists(resourceName string) resource.TestCheckFunc {
+func testAccCheckMDBRedisBRPExists(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
@@ -74,7 +75,7 @@ func testAccCheckMDBRedisBRPExists(resourceName string) resource.TestCheckFunc {
 			return fmt.Errorf("no ID is set for %s", resourceName)
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		_, err := redisv1sdk.NewBackupRetentionPolicyClient(config.SDKv2).Get(
 			context.Background(),
 			&redis.GetBackupRetentionPolicyRequest{

@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -14,13 +15,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	albsdk "github.com/yandex-cloud/go-sdk/v2/services/apploadbalancer/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 const albBgDataSourceResource = "data.yandex_alb_backend_group.test-bg-ds"
 
 func TestAccDataSourceALBBackendGroup_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	bgName := acctest.RandomWithPrefix("tf-bg")
@@ -31,7 +31,7 @@ func TestAccDataSourceALBBackendGroup_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -52,7 +52,7 @@ func TestAccDataSourceALBBackendGroup_byID(t *testing.T) {
 }
 
 func TestAccDataSourceALBBackendGroup_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	bgName := acctest.RandomWithPrefix("tf-bg")
@@ -63,7 +63,7 @@ func TestAccDataSourceALBBackendGroup_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -84,7 +84,7 @@ func TestAccDataSourceALBBackendGroup_byName(t *testing.T) {
 }
 
 func TestAccDataSourceALBBackendGroup_fullWithHTTPBackend(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -96,7 +96,7 @@ func TestAccDataSourceALBBackendGroup_fullWithHTTPBackend(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -150,7 +150,7 @@ func TestAccDataSourceALBBackendGroup_fullWithHTTPBackend(t *testing.T) {
 }
 
 func TestAccDataSourceALBBackendGroup_withClientCertificate(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -164,7 +164,7 @@ func TestAccDataSourceALBBackendGroup_withClientCertificate(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -208,7 +208,7 @@ func TestAccDataSourceALBBackendGroup_withClientCertificate(t *testing.T) {
 }
 
 func TestAccDataSourceALBBackendGroup_fullWithHTTPBackendForStorageBucket(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -222,7 +222,7 @@ func TestAccDataSourceALBBackendGroup_fullWithHTTPBackendForStorageBucket(t *tes
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -258,7 +258,7 @@ func TestAccDataSourceALBBackendGroup_fullWithHTTPBackendForStorageBucket(t *tes
 }
 
 func TestAccDataSourceALBBackendGroup_withSessionAffinityHeader(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -271,7 +271,7 @@ func TestAccDataSourceALBBackendGroup_withSessionAffinityHeader(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -295,7 +295,7 @@ func TestAccDataSourceALBBackendGroup_withSessionAffinityHeader(t *testing.T) {
 }
 
 func TestAccDataSourceALBBackendGroup_withSessionAffinityCookie(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -308,7 +308,7 @@ func TestAccDataSourceALBBackendGroup_withSessionAffinityCookie(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -341,7 +341,7 @@ func TestAccDataSourceALBBackendGroup_withSessionAffinityCookie(t *testing.T) {
 }
 
 func TestAccDataSourceALBBackendGroup_fullWithStreamBackend(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -353,7 +353,7 @@ func TestAccDataSourceALBBackendGroup_fullWithStreamBackend(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -407,7 +407,7 @@ func TestAccDataSourceALBBackendGroup_fullWithStreamBackend(t *testing.T) {
 }
 
 func TestAccDataSourceALBBackendGroup_fullWithGrpcBackend(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -419,7 +419,7 @@ func TestAccDataSourceALBBackendGroup_fullWithGrpcBackend(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -483,7 +483,7 @@ func (suite testSuite) testAccDataSourceALBBackendGroupExists(bgName string, bg 
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	apifixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/serverless/apigateway/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -11,13 +12,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/apigateway/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 const apiGatewayDataSource = "data.yandex_api_gateway.test-api-gateway"
 
 func TestAccDataSourceYandexAPIGateway_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var apiGateway apigateway.ApiGateway
@@ -26,7 +26,7 @@ func TestAccDataSourceYandexAPIGateway_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexAPIGatewayDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -45,7 +45,7 @@ func TestAccDataSourceYandexAPIGateway_byID(t *testing.T) {
 }
 
 func TestAccDataSourceYandexAPIGateway_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var apiGateway apigateway.ApiGateway
@@ -54,7 +54,7 @@ func TestAccDataSourceYandexAPIGateway_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexAPIGatewayDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -73,7 +73,7 @@ func TestAccDataSourceYandexAPIGateway_byName(t *testing.T) {
 }
 
 func TestAccDataSourceYandexAPIGateway_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var apiGateway apigateway.ApiGateway
@@ -92,7 +92,7 @@ func TestAccDataSourceYandexAPIGateway_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testYandexAPIGatewayDestroy,
 		Steps: []resource.TestStep{
 			{

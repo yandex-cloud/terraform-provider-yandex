@@ -13,7 +13,6 @@ import (
 
 // Test that a PostgreSQL User can be created with password_wo and updated by incrementing password_wo_version
 func TestAccMDBPostgreSQLUserPasswordWo_TF1_12(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-postgresql-user-pw-wo")
 	resource.Test(t, resource.TestCase{
@@ -21,7 +20,7 @@ func TestAccMDBPostgreSQLUserPasswordWo_TF1_12(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_11_0),
 		},
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBPostgreSQLUserConfigPasswordWo(clusterName, "initialP@ssw0rd", 1, "USER_PASSWORD_ENCRYPTION_MD5"),

@@ -22,12 +22,12 @@ const (
 
 // Test that a PostgreSQL Database can be created, updated and destroyed
 func TestAccMDBPostgreSQLDatabase_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-postgresql-database")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBPostgreSQLDatabaseConfigStep1(clusterName),
@@ -105,7 +105,7 @@ func (suite testSuite) testAccLoadPostgreSQLDatabase(s *terraform.State, dbname 
 		return nil, fmt.Errorf("no ID is set")
 	}
 
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return nil, configErr
 	}

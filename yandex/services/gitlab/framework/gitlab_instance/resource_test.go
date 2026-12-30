@@ -15,7 +15,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/gitlab/v1"
 	gitlabsdk "github.com/yandex-cloud/go-sdk/v2/services/gitlab/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -115,8 +116,8 @@ resource "yandex_gitlab_instance" "gitlab_instance" {
 	return fmt.Sprintf("%s\n%s", infraResources(t, params.RandSuffix), b.String())
 }
 
-func testAccCheckGitlabInstanceDestroy(s *terraform.State) error {
-	sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+func testAccCheckGitlabInstanceDestroy(t *testing.T, s *terraform.State) error {
+	sdk := testhelpers.ProviderConfig(t).SDKv2
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_gitlab_instance" {
@@ -135,7 +136,7 @@ func testAccCheckGitlabInstanceDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckGitlabInstanceExists(name string, instance *gitlab.Instance) resource.TestCheckFunc {
+func testAccCheckGitlabInstanceExists(t *testing.T, name string, instance *gitlab.Instance) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -146,7 +147,7 @@ func testAccCheckGitlabInstanceExists(name string, instance *gitlab.Instance) re
 			return fmt.Errorf("ID is not set")
 		}
 
-		sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+		sdk := testhelpers.ProviderConfig(t).SDKv2
 		found, err := gitlabsdk.NewInstanceClient(sdk).Get(context.Background(), &gitlab.GetInstanceRequest{
 			InstanceId: rs.Primary.ID,
 		})
@@ -174,8 +175,8 @@ func TestAccGitlabInstance1_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckGitlabInstanceDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckGitlabInstanceDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: gitlabInstanceConfig(t, gitlabInstanceConfigParams{
@@ -188,7 +189,7 @@ func TestAccGitlabInstance1_basic(t *testing.T) {
 					ApprovalRulesId:        "NONE",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckGitlabInstanceExists("yandex_gitlab_instance.gitlab_instance", &instance),
+					testAccCheckGitlabInstanceExists(t, "yandex_gitlab_instance.gitlab_instance", &instance),
 					resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "name", fmt.Sprintf("gitlab-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "resource_preset_id", "s2.micro"),
 					resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "disk_size", fmt.Sprintf("%d", 30)),
@@ -220,8 +221,8 @@ func TestAccGitlabInstance2_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckGitlabInstanceDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckGitlabInstanceDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: gitlabInstanceConfig(t, gitlabInstanceConfigParams{
@@ -240,7 +241,7 @@ func TestAccGitlabInstance2_basic(t *testing.T) {
 					ApprovalRulesId:           "BASIC",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckGitlabInstanceExists("yandex_gitlab_instance.gitlab_instance", &instance),
+					testAccCheckGitlabInstanceExists(t, "yandex_gitlab_instance.gitlab_instance", &instance),
 					resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "name", fmt.Sprintf("gitlab-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "description", "description"),
 					resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "labels.key", "value"),
@@ -347,7 +348,7 @@ func TestAccGitlabInstance2_basic(t *testing.T) {
 					ApprovalRulesId:           "NONE",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckGitlabInstanceExists("yandex_gitlab_instance.gitlab_instance", &instance),
+					testAccCheckGitlabInstanceExists(t, "yandex_gitlab_instance.gitlab_instance", &instance),
 					resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "name", fmt.Sprintf("gitlab-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "description", "description"),
 					resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "labels.key", "value"),

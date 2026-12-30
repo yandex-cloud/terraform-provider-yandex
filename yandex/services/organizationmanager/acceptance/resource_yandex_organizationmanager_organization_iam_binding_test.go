@@ -7,6 +7,7 @@ import (
 	"sort"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
 
@@ -14,20 +15,19 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	organizationmanagersdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_organization_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/organizationmanager/pluginsdk"
 )
 
 // Test that an IAM binding can be applied to an organization
 func TestAccOrganizationIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	organizationID := acceptanceenv.OrganizationID()
 	role := "viewer"
 	userID := acceptanceenv.UserID2()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM binding
 			{
@@ -44,7 +44,7 @@ func TestAccOrganizationIamBinding_basic(t *testing.T) {
 
 // Test that an IAM binding can be applied to an organization with an existing binding.
 func TestAccOrganizationIamBinding_existingBinding(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	organizationID := acceptanceenv.OrganizationID()
 	cloudID := acceptanceenv.CloudID()
 	role := "viewer"
@@ -53,7 +53,7 @@ func TestAccOrganizationIamBinding_existingBinding(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Add an access binding for the first user.
 			{
@@ -76,7 +76,7 @@ func TestAccOrganizationIamBinding_existingBinding(t *testing.T) {
 
 // Test that multiple IAM bindings can be applied to an organization, one at a time
 func TestAccOrganizationIamBinding_multiple(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	organizationID := acceptanceenv.OrganizationID()
 	role1 := "editor"
 	role2 := "viewer"
@@ -85,7 +85,7 @@ func TestAccOrganizationIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM binding
 			{
@@ -117,7 +117,6 @@ func TestAccOrganizationIamBinding_multiple(t *testing.T) {
 
 // Test that multiple IAM bindings can be applied to an organization all at once.
 func TestAccOrganizationIamBinding_multipleAtOnce(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	organizationID := acceptanceenv.OrganizationID()
 	role := "editor"
 	role2 := "viewer"
@@ -126,7 +125,7 @@ func TestAccOrganizationIamBinding_multipleAtOnce(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM binding
 			{
@@ -145,7 +144,7 @@ func TestAccOrganizationIamBinding_multipleAtOnce(t *testing.T) {
 
 // Test that an IAM binding can be updated once applied to an organization.
 func TestAccOrganizationIamBinding_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	organizationID := acceptanceenv.OrganizationID()
 	role := "editor"
 	userID1 := acceptanceenv.UserID1()
@@ -153,7 +152,7 @@ func TestAccOrganizationIamBinding_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Apply an IAM binding
 			{
@@ -191,7 +190,6 @@ func TestAccOrganizationIamBinding_update(t *testing.T) {
 
 // Test that an IAM binding can be removed from an organization.
 func TestAccOrganizationIamBinding_remove(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	cloudID := acceptanceenv.CloudID()
 	organizationID := acceptanceenv.OrganizationID()
 	role1 := "editor"
@@ -201,7 +199,7 @@ func TestAccOrganizationIamBinding_remove(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare data source about cloud ID
 			{
@@ -223,7 +221,7 @@ func TestAccOrganizationIamBinding_remove(t *testing.T) {
 
 func (suite testSuite) testAccCheckOrganizationIam(organizationID, role string, members []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -311,7 +309,7 @@ resource "yandex_organizationmanager_organization_iam_binding" "acceptance" {
 }
 
 func (suite testSuite) testAccOrganizationAddAccessBinding(organizationID, role, userID string) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -347,7 +345,7 @@ func (suite testSuite) testAccOrganizationAddAccessBinding(organizationID, role,
 }
 
 func (suite testSuite) testAccOrganizationRemoveAccessBinding(organizationID, role, userID string) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

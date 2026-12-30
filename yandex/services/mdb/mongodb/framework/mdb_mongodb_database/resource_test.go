@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/stretchr/testify/assert"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -45,7 +46,7 @@ func TestAccMDBMongoDBDatabase_full(t *testing.T) {
 	clusterName := acctest.RandomWithPrefix(testMongoDBDatabasePrefix)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBMongoDBDatabaseConfigStep1(clusterName),
@@ -103,7 +104,7 @@ func mdbMongoDBDatabaseImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccLoadMongoDBDatabase(s *terraform.State, dbname string) (*mongodb.Database, error) {
+func testAccLoadMongoDBDatabase(t *testing.T, s *terraform.State, dbname string) (*mongodb.Database, error) {
 	rs, ok := s.RootModule().Resources[mgClusterResourceName]
 
 	if !ok {
@@ -113,7 +114,7 @@ func testAccLoadMongoDBDatabase(s *terraform.State, dbname string) (*mongodb.Dat
 		return nil, fmt.Errorf("no ID is set")
 	}
 
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+	config := test.ProviderConfig(t)
 	return mongodbsdk.NewDatabaseClient(config.SDKv2).Get(context.Background(), &mongodb.GetDatabaseRequest{
 		ClusterId:    rs.Primary.ID,
 		DatabaseName: dbname,
@@ -122,7 +123,7 @@ func testAccLoadMongoDBDatabase(s *terraform.State, dbname string) (*mongodb.Dat
 
 func testAccCheckMDBMongoDBClusterHasDatabase(t *testing.T, dbname string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		db, err := testAccLoadMongoDBDatabase(s, dbname)
+		db, err := testAccLoadMongoDBDatabase(t, s, dbname)
 		if err != nil {
 			return err
 		}
@@ -133,7 +134,7 @@ func testAccCheckMDBMongoDBClusterHasDatabase(t *testing.T, dbname string) resou
 
 func testAccCheckMDBMongoDBDatabaseDeletionProtection(t *testing.T, dbname string, expected bool) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		db, err := testAccLoadMongoDBDatabase(s, dbname)
+		db, err := testAccLoadMongoDBDatabase(t, s, dbname)
 		if err != nil {
 			return err
 		}

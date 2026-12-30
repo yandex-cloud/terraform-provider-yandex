@@ -4,20 +4,19 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	resourcemanagerfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccSmartwebsecurityWafProfile_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	name := acctest.RandomWithPrefix("tf-yc-wafp")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSmartwebsecurityWafProfileBasic(name),
@@ -37,13 +36,12 @@ func TestAccSmartwebsecurityWafProfile_basic(t *testing.T) {
 }
 
 func TestAccSmartwebsecurityWafProfile_defaultCaseSensitivity(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	name := acctest.RandomWithPrefix("tf-yc-waf-default-case")
 	config := testAccSmartwebsecurityWafProfileDefaultCaseSensitivity(name)
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: config,
@@ -72,14 +70,13 @@ func TestAccSmartwebsecurityWafProfile_defaultCaseSensitivity(t *testing.T) {
 }
 
 func TestAccSmartwebsecurityWAF_UpgradeFromSDKv2(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	name := acctest.RandomWithPrefix("tf-yc-sc")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		CheckDestroy: resourcemanagerfixtures.CheckFolderDestroy(suite.Config),
+		CheckDestroy: resourcemanagerfixtures.CheckFolderDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -94,7 +91,7 @@ func TestAccSmartwebsecurityWAF_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: suite.Protocol6Factories(),
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccSmartwebsecurityWAFBasicMigration(name),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{

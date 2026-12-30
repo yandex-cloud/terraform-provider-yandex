@@ -16,12 +16,12 @@ const (
 
 // Test that a MySQL Database can be created, updated and destroyed
 func TestAccMDBMySQLDatabase_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-mysql")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBMySQLDatabaseConfigStep1(clusterName),

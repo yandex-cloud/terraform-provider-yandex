@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/stretchr/testify/require"
 	trinov1 "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -686,8 +687,8 @@ resource "yandex_trino_access_control" "trino_access_control" {
 	return fmt.Sprintf("%s\n%s", infraResources(t, params.RandSuffix, params.FolderID), b.String())
 }
 
-func testAccCheckTrinoAccessControlDestroy(s *terraform.State) error {
-	sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+func testAccCheckTrinoAccessControlDestroy(t *testing.T, s *terraform.State) error {
+	sdk := testhelpers.ProviderConfig(t).SDKv2
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_trino_access_control" {
@@ -731,7 +732,7 @@ func trinoAccessControlImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccCheckTrinoAccessControlExists(name string) resource.TestCheckFunc {
+func testAccCheckTrinoAccessControlExists(t *testing.T, name string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -740,7 +741,7 @@ func testAccCheckTrinoAccessControlExists(name string) resource.TestCheckFunc {
 		if rs.Primary.ID == "" {
 			return fmt.Errorf("ID is not set")
 		}
-		sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+		sdk := testhelpers.ProviderConfig(t).SDKv2
 		clusterID := rs.Primary.Attributes["cluster_id"]
 		found, err := trinosdk.NewClusterClient(sdk).Get(context.Background(), &trinov1.GetClusterRequest{
 			ClusterId: clusterID,
@@ -762,8 +763,8 @@ func TestAccMDBTrinoAccessControl_basic(t *testing.T) {
 	folderID := os.Getenv("YC_FOLDER_ID")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckTrinoAccessControlDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckTrinoAccessControlDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: trinoAccessControlConfig(t, trinoAccessControlConfigParams{
@@ -912,7 +913,7 @@ func TestAccMDBTrinoAccessControl_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckTrinoAccessControlExists("yandex_trino_access_control.trino_access_control"),
+					testAccCheckTrinoAccessControlExists(t, "yandex_trino_access_control.trino_access_control"),
 					resource.TestCheckResourceAttrSet("yandex_trino_access_control.trino_access_control", "cluster_id"),
 
 					// catalogs rules
@@ -1110,7 +1111,7 @@ func TestAccMDBTrinoAccessControl_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckTrinoAccessControlExists("yandex_trino_access_control.trino_access_control"),
+					testAccCheckTrinoAccessControlExists(t, "yandex_trino_access_control.trino_access_control"),
 					resource.TestCheckResourceAttrSet("yandex_trino_access_control.trino_access_control", "cluster_id"),
 
 					resource.TestCheckResourceAttr("yandex_trino_access_control.trino_access_control", "catalogs.#", "1"),

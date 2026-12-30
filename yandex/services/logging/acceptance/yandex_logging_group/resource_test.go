@@ -3,6 +3,7 @@ package yandex_logging_group_test
 import (
 	"context"
 	"fmt"
+	"github.com/yandex-cloud/go-sdk/v2"
 	"math/rand"
 	"testing"
 	"time"
@@ -13,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/logging/v1"
 	loggingv1sdk "github.com/yandex-cloud/go-sdk/v2/services/logging/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -34,9 +36,10 @@ func TestAccYandexLoggingGroup_UpgradeFromSDKv2(t *testing.T) {
 	labelKey := acctest.RandomWithPrefix("tf-yandex-logging-group-label")
 	labelValue := acctest.RandomWithPrefix("tf-yandex-logging-group-label-value")
 
+	publishedSDK := test.PublishedProviderSDK(t)
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testYandexLoggingGroupDestroy,
+		CheckDestroy: func(s *terraform.State) error { return testYandexLoggingGroupDestroy(publishedSDK, s) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -47,7 +50,7 @@ func TestAccYandexLoggingGroup_UpgradeFromSDKv2(t *testing.T) {
 				},
 				Config: testYandexLoggingGroupBasic(name, desc, labelKey, labelValue),
 				Check: resource.ComposeTestCheckFunc(
-					testYandexLoggingGroupExists(yandexLoggingGroupResource, &group),
+					testYandexLoggingGroupExists(publishedSDK, yandexLoggingGroupResource, &group),
 					resource.TestCheckResourceAttr(yandexLoggingGroupResource, "name", name),
 					resource.TestCheckResourceAttr(yandexLoggingGroupResource, "description", desc),
 					resource.TestCheckResourceAttrSet(yandexLoggingGroupResource, "retention_period"),
@@ -59,7 +62,7 @@ func TestAccYandexLoggingGroup_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testYandexLoggingGroupBasic(name, desc, labelKey, labelValue),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -72,10 +75,10 @@ func TestAccYandexLoggingGroup_UpgradeFromSDKv2(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testYandexLoggingGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testYandexLoggingGroupDestroy(test.ProviderSDK(t), s) },
 		Steps: []resource.TestStep{
-			basicYandexLoggingGroupTestStep(name, desc, labelKey, labelValue, &group),
+			basicYandexLoggingGroupTestStep(t, name, desc, labelKey, labelValue, &group),
 		},
 	})
 }
@@ -89,10 +92,10 @@ func TestAccYandexLoggingGroup_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testYandexLoggingGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testYandexLoggingGroupDestroy(test.ProviderSDK(t), s) },
 		Steps: []resource.TestStep{
-			basicYandexLoggingGroupTestStep(name, desc, labelKey, labelValue, &group),
+			basicYandexLoggingGroupTestStep(t, name, desc, labelKey, labelValue, &group),
 		},
 	})
 }
@@ -111,11 +114,11 @@ func TestAccYandexLoggingGroup_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testYandexLoggingGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testYandexLoggingGroupDestroy(test.ProviderSDK(t), s) },
 		Steps: []resource.TestStep{
-			basicYandexLoggingGroupTestStep(name, desc, labelKey, labelValue, &group),
-			basicYandexLoggingGroupTestStep(nameUpdated, descUpdated, labelKeyUpdated, labelValueUpdated, &group),
+			basicYandexLoggingGroupTestStep(t, name, desc, labelKey, labelValue, &group),
+			basicYandexLoggingGroupTestStep(t, nameUpdated, descUpdated, labelKeyUpdated, labelValueUpdated, &group),
 		},
 	})
 }
@@ -147,7 +150,7 @@ func TestAccYandexLoggingGroup_full(t *testing.T) {
 				databasePath := s.RootModule().Resources["yandex_ydb_database_serverless."+ydbResource].Primary.Attributes["database_path"]
 				dataStreamFullName := databasePath + "/" + params.dataStream
 				return resource.ComposeTestCheckFunc(
-					testYandexLoggingGroupExists(yandexLoggingGroupResource, &group),
+					testYandexLoggingGroupExists(test.ProviderSDK(t), yandexLoggingGroupResource, &group),
 					resource.TestCheckResourceAttr(yandexLoggingGroupResource, "name", params.name),
 					resource.TestCheckResourceAttr(yandexLoggingGroupResource, "description", params.desc),
 					resource.TestCheckResourceAttr(yandexLoggingGroupResource, "data_stream", dataStreamFullName),
@@ -164,8 +167,8 @@ func TestAccYandexLoggingGroup_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testYandexLoggingGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testYandexLoggingGroupDestroy(test.ProviderSDK(t), s) },
 		Steps: []resource.TestStep{
 			testConfigFunc(base),
 			testConfigFunc(updated),
@@ -173,11 +176,11 @@ func TestAccYandexLoggingGroup_full(t *testing.T) {
 	})
 }
 
-func basicYandexLoggingGroupTestStep(name, desc, labelKey, labelValue string, group *logging.LogGroup) resource.TestStep {
+func basicYandexLoggingGroupTestStep(t *testing.T, name, desc, labelKey, labelValue string, group *logging.LogGroup) resource.TestStep {
 	return resource.TestStep{
 		Config: testYandexLoggingGroupBasic(name, desc, labelKey, labelValue),
 		Check: resource.ComposeTestCheckFunc(
-			testYandexLoggingGroupExists(yandexLoggingGroupResource, group),
+			testYandexLoggingGroupExists(test.ProviderSDK(t), yandexLoggingGroupResource, group),
 			resource.TestCheckResourceAttr(yandexLoggingGroupResource, "name", name),
 			resource.TestCheckResourceAttr(yandexLoggingGroupResource, "description", desc),
 			resource.TestCheckResourceAttrSet(yandexLoggingGroupResource, "retention_period"),
@@ -190,15 +193,13 @@ func basicYandexLoggingGroupTestStep(name, desc, labelKey, labelValue string, gr
 	}
 }
 
-func testYandexLoggingGroupDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
+func testYandexLoggingGroupDestroy(client func() *sdk.SDK, s *terraform.State) error {
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_logging_group" {
 			continue
 		}
 
-		_, err := loggingv1sdk.NewLogGroupClient(config.SDKv2).Get(context.Background(), &logging.GetLogGroupRequest{
+		_, err := loggingv1sdk.NewLogGroupClient(client()).Get(context.Background(), &logging.GetLogGroupRequest{
 			LogGroupId: rs.Primary.ID,
 		})
 		if err == nil {
@@ -209,7 +210,7 @@ func testYandexLoggingGroupDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testYandexLoggingGroupExists(name string, group *logging.LogGroup) resource.TestCheckFunc {
+func testYandexLoggingGroupExists(getSDK func() *sdk.SDK, name string, group *logging.LogGroup) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -220,9 +221,7 @@ func testYandexLoggingGroupExists(name string, group *logging.LogGroup) resource
 			return fmt.Errorf("no ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
-
-		found, err := loggingv1sdk.NewLogGroupClient(config.SDKv2).Get(context.Background(), &logging.GetLogGroupRequest{
+		found, err := loggingv1sdk.NewLogGroupClient(getSDK()).Get(context.Background(), &logging.GetLogGroupRequest{
 			LogGroupId: rs.Primary.ID,
 		})
 		if err != nil {

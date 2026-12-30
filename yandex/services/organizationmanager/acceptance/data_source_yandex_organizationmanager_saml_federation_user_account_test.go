@@ -10,7 +10,7 @@ import (
 )
 
 func TestAccDataSourceOrganizationManagerSamlFederationUserAccount_byNameID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	info := newSamlFederationInfo()
@@ -22,7 +22,7 @@ func TestAccDataSourceOrganizationManagerSamlFederationUserAccount_byNameID(t *t
 	var fed saml.Federation
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckSamlFederationDestroy,
 		Steps: []resource.TestStep{
 			{

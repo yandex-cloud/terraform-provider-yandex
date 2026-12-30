@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
 
@@ -12,11 +13,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceComputeSnapshot_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	diskName := acctest.RandomWithPrefix("tf-disk")
@@ -25,12 +25,12 @@ func TestAccDataSourceComputeSnapshot_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckComputeDiskDestroy,
 			suite.testAccCheckComputeSnapshotDestroy,
 			kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-				config, err := suite.Config()
+				config, err := acceptance.PluginSDKConfig(t)
 				if err != nil {
 					return nil, err
 				}
@@ -61,7 +61,7 @@ func TestAccDataSourceComputeSnapshot_byID(t *testing.T) {
 }
 
 func TestAccDataSourceComputeSnapshot_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	diskName := acctest.RandomWithPrefix("tf-disk")
@@ -70,12 +70,12 @@ func TestAccDataSourceComputeSnapshot_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckComputeDiskDestroy,
 			suite.testAccCheckComputeSnapshotDestroy,
 			kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-				config, err := suite.Config()
+				config, err := acceptance.PluginSDKConfig(t)
 				if err != nil {
 					return nil, err
 				}

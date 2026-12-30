@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
@@ -18,8 +19,6 @@ import (
 	greenplumsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/greenplum/v1"
 
 	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
-
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 const (
@@ -52,7 +51,7 @@ func mdbGreenplumClusterImportStep(name string) resource.TestStep {
 
 // Test that a Greenplum Cluster can be created, updated and destroyed
 func TestAccMDBGreenplumCluster_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	clusterName := acctest.RandomWithPrefix("tf-greenplum")
@@ -63,7 +62,7 @@ func TestAccMDBGreenplumCluster_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBGreenplumClusterDestroy,
 		Steps: []resource.TestStep{
 			// Create Greenplum Cluster
@@ -232,7 +231,7 @@ func TestAccMDBGreenplumCluster_full(t *testing.T) {
 // CheckDestroy is called after the resource is finally destroyed
 // to allow the tester to test that the resource is truly gone.
 func (suite testSuite) testAccCheckMDBGreenplumClusterDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -273,7 +272,7 @@ func (suite testSuite) testAccCheckMDBGreenplumClusterExists(resourceName string
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

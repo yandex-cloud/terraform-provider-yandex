@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -17,12 +18,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/saml"
 	samlsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/saml"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
 func TestAccOrganizationManagerSamlFederation_createAndUpdate(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	// We do not expect to test every possible Create and Update scenarios in one run but we will eventually do this
@@ -31,7 +31,7 @@ func TestAccOrganizationManagerSamlFederation_createAndUpdate(t *testing.T) {
 }
 
 func TestAccOrganizationManagerSamlFederation_import(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	info := newSamlFederationInfo()
@@ -40,7 +40,7 @@ func TestAccOrganizationManagerSamlFederation_import(t *testing.T) {
 	var fed saml.Federation
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckSamlFederationDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -57,7 +57,7 @@ func TestAccOrganizationManagerSamlFederation_import(t *testing.T) {
 // The config here should match as closely as possible to the one presented to the user in the docs.
 // Serves as a proof that the example config is viable.
 func TestAccOrganizationManagerSamlFederation_example(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	config := fmt.Sprintf(`
@@ -73,7 +73,7 @@ resource "yandex_organizationmanager_saml_federation" federation {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckSamlFederationDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -92,7 +92,7 @@ func (suite testSuite) testAccSamlFederationRunTest(t *testing.T, fun SamlFedera
 		var fed saml.Federation
 		resource.Test(t, resource.TestCase{
 			PreCheck:     func() { acceptance.PreCheck(t) },
-			Providers:    suite.Providers(),
+			Providers:    acceptance.PluginSDKProviders(suite.t),
 			CheckDestroy: suite.testAccCheckSamlFederationDestroy,
 			Steps: []resource.TestStep{
 				{
@@ -118,7 +118,7 @@ func (suite testSuite) testAccCheckSamlFederationExists(n string, federation *sa
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -177,7 +177,7 @@ func samlFederationResourceTestCheckFunc(fed *saml.Federation, info *resourceSam
 }
 
 func (suite testSuite) testAccCheckSamlFederationDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

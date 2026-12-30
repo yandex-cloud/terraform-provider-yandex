@@ -10,7 +10,7 @@ import (
 )
 
 func TestAccDataSourceComputeInstanceGroup_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	igName := acctest.RandomWithPrefix("tf-test")
@@ -18,7 +18,7 @@ func TestAccDataSourceComputeInstanceGroup_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -30,13 +30,13 @@ func TestAccDataSourceComputeInstanceGroup_byID(t *testing.T) {
 }
 
 func TestAccDataSourceComputeInstanceGroup_GpusByID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	igName := acctest.RandomWithPrefix("tf-test")
 	saName := acctest.RandomWithPrefix("tf-test")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -48,13 +48,13 @@ func TestAccDataSourceComputeInstanceGroup_GpusByID(t *testing.T) {
 }
 
 func TestAccDataSourceComputeInstanceGroup_AutoscaleByID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	igName := acctest.RandomWithPrefix("tf-test")
 	saName := acctest.RandomWithPrefix("tf-test")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -66,13 +66,13 @@ func TestAccDataSourceComputeInstanceGroup_AutoscaleByID(t *testing.T) {
 }
 
 func TestAccDataSourceComputeInstanceGroup_InstanceTagsPool(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	igName := acctest.RandomWithPrefix("tf-test")
 	saName := acctest.RandomWithPrefix("tf-test")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckComputeInstanceGroupDestroy,
 		Steps: []resource.TestStep{
 			{

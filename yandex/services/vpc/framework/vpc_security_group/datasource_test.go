@@ -6,7 +6,8 @@ import (
 	"testing"
 
 	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -16,9 +17,9 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 )
 
-func makeCheck(sg *vpc.SecurityGroup, folderID, name, desc string) resource.TestCheckFunc {
+func makeCheck(t *testing.T, sg *vpc.SecurityGroup, folderID, name, desc string) resource.TestCheckFunc {
 	return resource.ComposeTestCheckFunc(
-		testAccDataSourceVPCSecurityGroupExists("data.yandex_vpc_security_group.sg1", sg),
+		testAccDataSourceVPCSecurityGroupExists(t, "data.yandex_vpc_security_group.sg1", sg),
 		test.AccCheckResourceIDField("data.yandex_vpc_security_group.sg1", "security_group_id"),
 		resource.TestCheckResourceAttr("data.yandex_vpc_security_group.sg1", "name", name),
 		resource.TestCheckResourceAttr("data.yandex_vpc_security_group.sg1", "description", desc),
@@ -41,16 +42,16 @@ func TestAccDataSourceVPCSecurityGroup_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckVPCSecurityGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckVPCSecurityGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceVPCSecurityGroupConfig(name, desc, true),
-				Check:  makeCheck(&sg, folderID, name, desc),
+				Check:  makeCheck(t, &sg, folderID, name, desc),
 			},
 			{
 				Config: testAccDataSourceVPCSecurityGroupConfig(name, desc, false),
-				Check:  makeCheck(&sg, folderID, name, desc),
+				Check:  makeCheck(t, &sg, folderID, name, desc),
 			},
 		},
 	})
@@ -67,18 +68,18 @@ func TestAccDataSourceVPCSecurityGroup_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckVPCSecurityGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckVPCSecurityGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceVPCSecurityGroupConfig(name, desc, false),
-				Check:  makeCheck(&sg, folderID, name, desc),
+				Check:  makeCheck(t, &sg, folderID, name, desc),
 			},
 		},
 	})
 }
 
-func testAccDataSourceVPCSecurityGroupExists(n string, sg *vpc.SecurityGroup) resource.TestCheckFunc {
+func testAccDataSourceVPCSecurityGroupExists(t *testing.T, n string, sg *vpc.SecurityGroup) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		ds, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -89,7 +90,7 @@ func testAccDataSourceVPCSecurityGroupExists(n string, sg *vpc.SecurityGroup) re
 			return fmt.Errorf("no ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := vpcsdk.NewSecurityGroupClient(config.SDKv2).Get(context.Background(), &vpc.GetSecurityGroupRequest{
 			SecurityGroupId: ds.Primary.ID,

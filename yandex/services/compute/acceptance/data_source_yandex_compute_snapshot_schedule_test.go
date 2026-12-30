@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 const (
@@ -16,7 +16,7 @@ const (
 )
 
 func TestAccDataSourceComputeSnapshotSchedule_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	scheduleName := acctest.RandomWithPrefix("tf-disk")
@@ -25,7 +25,7 @@ func TestAccDataSourceComputeSnapshotSchedule_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckComputeSnapshotScheduleDestroy,
 		),
@@ -54,7 +54,7 @@ func TestAccDataSourceComputeSnapshotSchedule_byID(t *testing.T) {
 }
 
 func TestAccDataSourceComputeSnapshotSchedule_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	scheduleName := acctest.RandomWithPrefix("tf-disk")
@@ -63,7 +63,7 @@ func TestAccDataSourceComputeSnapshotSchedule_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckComputeSnapshotScheduleDestroy,
 		),

@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	cloudregistry "github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 	cloudregistryv1sdk "github.com/yandex-cloud/go-sdk/v2/services/cloudregistry/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -26,16 +27,16 @@ func TestAccCloudRegistryFolder_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			testAccCheckCloudRegistryFolderDestroy,
-			testAccCheckCloudRegistryDestroy,
+			func(s *terraform.State) error { return testAccCheckCloudRegistryFolderDestroy(t, s) },
+			func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistryFolderConfig(registryName, cloudRegistryFolderPath),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryFolderExists(cloudRegistryFolderResource),
+					testAccCheckCloudRegistryFolderExists(t, cloudRegistryFolderResource),
 					resource.TestCheckResourceAttrSet(cloudRegistryFolderResource, "id"),
 					resource.TestCheckResourceAttrSet(cloudRegistryFolderResource, "artifact_id"),
 					resource.TestCheckResourceAttrSet(cloudRegistryFolderResource, "registry_id"),
@@ -70,7 +71,7 @@ resource "yandex_cloudregistry_folder" "test-folder" {
 `, registryName, path)
 }
 
-func testAccCheckCloudRegistryFolderExists(n string) resource.TestCheckFunc {
+func testAccCheckCloudRegistryFolderExists(t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -81,7 +82,7 @@ func testAccCheckCloudRegistryFolderExists(n string) resource.TestCheckFunc {
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := cloudregistryv1sdk.NewArtifactClient(config.SDKv2).Get(context.Background(), &cloudregistry.GetArtifactRequest{
 			ArtifactId: rs.Primary.ID,
@@ -110,8 +111,8 @@ func testAccCheckCloudRegistryFolderExists(n string) resource.TestCheckFunc {
 	}
 }
 
-func testAccCheckCloudRegistryFolderDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckCloudRegistryFolderDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_cloudregistry_folder" {
@@ -137,8 +138,8 @@ func testAccCheckCloudRegistryFolderDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckCloudRegistryDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckCloudRegistryDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_cloudregistry_registry" {

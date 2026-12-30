@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/serverless/workflows/v1"
 	workflowsv1sdk "github.com/yandex-cloud/go-sdk/v2/services/serverless/workflows/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
@@ -44,13 +45,13 @@ func TestAccServerlessWorkflow_basic(t *testing.T) {
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testYandexServerlessWorkflowDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testYandexServerlessWorkflowDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testYandexServerlessWorkflowBasic(name, desc, labelKey, labelValue, minimalWorkflowSpecYAML),
 				Check: resource.ComposeTestCheckFunc(
-					testYandexServerlessWorkflowExists(serverlessWorkflowResource, &wf),
+					testYandexServerlessWorkflowExists(t, serverlessWorkflowResource, &wf),
 					resource.TestCheckResourceAttr(serverlessWorkflowResource, "name", name),
 					resource.TestCheckResourceAttr(serverlessWorkflowResource, "description", desc),
 					resource.TestCheckResourceAttrSet(serverlessWorkflowResource, "folder_id"),
@@ -80,20 +81,20 @@ func TestAccServerlessWorkflow_update(t *testing.T) {
 
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testYandexServerlessWorkflowDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testYandexServerlessWorkflowDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testYandexServerlessWorkflowBasic(name, desc, labelKey, labelValue, minimalWorkflowSpecYAML),
 				Check: resource.ComposeTestCheckFunc(
-					testYandexServerlessWorkflowExists(serverlessWorkflowResource, &wf),
+					testYandexServerlessWorkflowExists(t, serverlessWorkflowResource, &wf),
 				),
 			},
 			serverlessWorkflowImportTestStep(),
 			{
 				Config: testYandexServerlessWorkflowBasic(name, desc, labelKey, labelValue, updatedWorkflowSpecYAML),
 				Check: resource.ComposeTestCheckFunc(
-					testYandexServerlessWorkflowExists(serverlessWorkflowResource, &wfSpecificationUpdated),
+					testYandexServerlessWorkflowExists(t, serverlessWorkflowResource, &wfSpecificationUpdated),
 					resource.TestCheckResourceAttrWith(serverlessWorkflowResource, "id", func(w *workflows.Workflow) resource.CheckResourceAttrWithFunc {
 						return func(id string) error {
 							if id == w.Id {
@@ -109,7 +110,7 @@ func TestAccServerlessWorkflow_update(t *testing.T) {
 			{
 				Config: testYandexServerlessWorkflowBasic(nameUpdated, descUpdated, labelKeyUpdated, labelValueUpdated, updatedWorkflowSpecYAML),
 				Check: resource.ComposeTestCheckFunc(
-					testYandexServerlessWorkflowExists(serverlessWorkflowResource, &wfUpdated),
+					testYandexServerlessWorkflowExists(t, serverlessWorkflowResource, &wfUpdated),
 					resource.TestCheckResourceAttrWith(serverlessWorkflowResource, "id", func(w *workflows.Workflow) resource.CheckResourceAttrWithFunc {
 						return func(id string) error {
 							if id == w.Id {
@@ -131,8 +132,8 @@ func TestAccServerlessWorkflow_update(t *testing.T) {
 	})
 }
 
-func testYandexServerlessWorkflowDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testYandexServerlessWorkflowDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_serverless_workflow" {
@@ -156,7 +157,7 @@ func serverlessWorkflowImportTestStep() resource.TestStep {
 	}
 }
 
-func testYandexServerlessWorkflowExists(name string, wf *workflows.Workflow) resource.TestCheckFunc {
+func testYandexServerlessWorkflowExists(t *testing.T, name string, wf *workflows.Workflow) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -167,7 +168,7 @@ func testYandexServerlessWorkflowExists(name string, wf *workflows.Workflow) res
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := testGetServerlessWorkflowByID(config.Config, rs.Primary.ID)
 		if err != nil {

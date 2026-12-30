@@ -1,5 +1,7 @@
 package metastore_cluster_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"context"
 	"fmt"
@@ -8,10 +10,11 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/metastore/v1"
 	metastoresdk "github.com/yandex-cloud/go-sdk/v2/services/metastore/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
@@ -42,15 +45,15 @@ func TestAccMDBMetastoreClusterIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckMetastoreClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMetastoreClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBMetastoreClusterIamBindingConfig(t, role, userID, clusterName, description),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMetastoreExists(metastoreResourceType+".metastore_cluster", &cluster),
+					testAccCheckMetastoreExists(t, metastoreResourceType+".metastore_cluster", &cluster),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return metastoresdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, role, []string{userID}),
 				),
@@ -75,8 +78,8 @@ func TestAccMDBMetastoreClusterIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckMetastoreClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMetastoreClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Prepare cluster
 			{
@@ -92,9 +95,9 @@ func TestAccMDBMetastoreClusterIamBinding_multiple(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMetastoreExists(metastoreResourceType+".metastore_cluster", &cluster),
+					testAccCheckMetastoreExists(t, metastoreResourceType+".metastore_cluster", &cluster),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return metastoresdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 				),
@@ -103,7 +106,7 @@ func TestAccMDBMetastoreClusterIamBinding_multiple(t *testing.T) {
 			{
 				Config: testAccMDBMetastoreClusterIamBindingConfig(t, roleFoo, userID, clusterName, description),
 				Check: iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-					cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+					cfg := testhelpers.ProviderConfig(t)
 					return metastoresdk.NewClusterClient(cfg.SDKv2), nil
 				}, &cluster, roleFoo, []string{userID}),
 			},
@@ -113,11 +116,11 @@ func TestAccMDBMetastoreClusterIamBinding_multiple(t *testing.T) {
 				Config: testAccMDBMetastoreClusterIamBindingMultipleConfig(t, roleFoo, roleBar, userID, clusterName, description),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return metastoresdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo, []string{userID}),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return metastoresdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar, []string{userID}),
 				),
@@ -139,11 +142,11 @@ func TestAccMDBMetastoreClusterIamBinding_multiple(t *testing.T) {
 				}),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return metastoresdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return metastoresdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar),
 				),

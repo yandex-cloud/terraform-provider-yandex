@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/billing/v1"
 	billingsdk "github.com/yandex-cloud/go-sdk/v2/services/billing/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	yandex_billing_cloud_binding "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/billing/framework/billing_cloud_binding"
 )
@@ -34,13 +35,13 @@ func TestAccResourceBillingCloudBinding_BindExistingCloudToExistingBillingAccoun
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckBillingCloudBindingDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckBillingCloudBindingDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccResourceBillingCloudBindingBindCloudToBillingAccount(firstBillingAccountId, cloudId),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckBillingCloudBindingExists(billingCloudBindingBindingResource),
+					testAccCheckBillingCloudBindingExists(t, billingCloudBindingBindingResource),
 					resource.TestCheckResourceAttr(billingCloudBindingBindingResource, "billing_account_id", firstBillingAccountId),
 					resource.TestCheckResourceAttr(billingCloudBindingBindingResource, "cloud_id", cloudId),
 				),
@@ -53,7 +54,7 @@ func TestAccResourceBillingCloudBinding_BindExistingCloudToExistingBillingAccoun
 			{
 				Config: testAccResourceBillingCloudBindingBindCloudToBillingAccount(secondBillingAccountId, cloudId),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckBillingCloudBindingExists(billingCloudBindingBindingResource),
+					testAccCheckBillingCloudBindingExists(t, billingCloudBindingBindingResource),
 					resource.TestCheckResourceAttr(billingCloudBindingBindingResource, "billing_account_id", secondBillingAccountId),
 					resource.TestCheckResourceAttr(billingCloudBindingBindingResource, "cloud_id", cloudId),
 				),
@@ -69,13 +70,13 @@ func TestAccResourceBillingCloudBinding_BindExistingCloudToExistingBillingAccoun
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckBillingCloudBindingDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckBillingCloudBindingDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccResourceBillingCloudBindingBindCloudToBillingAccount(firstBillingAccountId, cloudId),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckBillingCloudBindingExists(billingCloudBindingBindingResource),
+					testAccCheckBillingCloudBindingExists(t, billingCloudBindingBindingResource),
 					resource.TestCheckResourceAttr(billingCloudBindingBindingResource, "billing_account_id", firstBillingAccountId),
 					resource.TestCheckResourceAttr(billingCloudBindingBindingResource, "cloud_id", cloudId),
 				),
@@ -83,7 +84,7 @@ func TestAccResourceBillingCloudBinding_BindExistingCloudToExistingBillingAccoun
 			{
 				Config: testAccResourceBillingCloudBindingBindCloudToBillingAccount(firstBillingAccountId, cloudId),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckBillingCloudBindingExists(billingCloudBindingBindingResource),
+					testAccCheckBillingCloudBindingExists(t, billingCloudBindingBindingResource),
 					resource.TestCheckResourceAttr(billingCloudBindingBindingResource, "billing_account_id", firstBillingAccountId),
 					resource.TestCheckResourceAttr(billingCloudBindingBindingResource, "cloud_id", cloudId),
 				),
@@ -96,7 +97,7 @@ func TestAccResourceBillingCloudBinding_BindExistingCloudToExistingBillingAccoun
 			{
 				Config: testAccResourceBillingCloudBindingBindCloudToBillingAccount(secondBillingAccountId, cloudId),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckBillingCloudBindingExists(billingCloudBindingBindingResource),
+					testAccCheckBillingCloudBindingExists(t, billingCloudBindingBindingResource),
 					resource.TestCheckResourceAttr(billingCloudBindingBindingResource, "billing_account_id", secondBillingAccountId),
 					resource.TestCheckResourceAttr(billingCloudBindingBindingResource, "cloud_id", cloudId),
 				),
@@ -111,8 +112,8 @@ func TestAccResourceBillingCloudBinding_BindNonExistingCloudToExistingBillingAcc
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckBillingCloudBindingDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckBillingCloudBindingDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccResourceBillingCloudBindingBindCloudToBillingAccount(nonExistingBillingAccountId, cloudId),
@@ -128,8 +129,8 @@ func TestAccResourceBillingCloudBinding_BindExistingCloudToNonExistingBillingAcc
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckBillingCloudBindingDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckBillingCloudBindingDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccResourceBillingCloudBindingBindCloudToBillingAccount(billingAccountId, cloudId),
@@ -145,8 +146,8 @@ func TestAccResourceBillingCloudBinding_BindNonExistingCloudToNonExistingBilling
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckBillingCloudBindingDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckBillingCloudBindingDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccResourceBillingCloudBindingBindCloudToBillingAccount(billingAccountId, cloudId),
@@ -156,8 +157,8 @@ func TestAccResourceBillingCloudBinding_BindNonExistingCloudToNonExistingBilling
 	})
 }
 
-func testAccCheckBillingCloudBindingDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckBillingCloudBindingDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_billing_cloud_binding" {
@@ -188,7 +189,7 @@ func testAccCheckBillingCloudBindingDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckBillingCloudBindingExists(name string) resource.TestCheckFunc {
+func testAccCheckBillingCloudBindingExists(t *testing.T, name string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -205,7 +206,7 @@ func testAccCheckBillingCloudBindingExists(name string) resource.TestCheckFunc {
 			return err
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		it := billingsdk.NewBillingAccountClient(config.SDKv2).BillableObjectBindingsIterator(
 			context.Background(),

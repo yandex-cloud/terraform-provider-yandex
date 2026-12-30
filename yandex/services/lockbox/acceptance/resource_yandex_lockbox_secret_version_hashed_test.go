@@ -13,32 +13,32 @@ import (
 )
 
 func TestAccLockboxVersionHashed_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	suite.commonTestAccLockboxVersion_basic(t, lockboxVersionHashedOptions)
 }
 
 func TestAccLockboxVersionHashed_update_description(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	suite.commonTestAccLockboxVersion_update_description(t, lockboxVersionHashedOptions)
 }
 
 func TestAccLockboxVersionHashed_update_entries(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	suite.commonTestAccLockboxVersion_update_entries(t, lockboxVersionHashedOptions)
 }
 
 func TestAccLockboxVersionHashed_add_and_delete(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	suite.commonTestAccLockboxVersion_add_and_delete(t, lockboxVersionHashedOptions)
 }
 
 func TestAccLockboxVersionHashed_delete_current_version(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	suite.commonTestAccLockboxVersion_delete_current_version(t, lockboxVersionHashedOptions)
 }
 
 func TestAccLockboxVersionHashed_values_hashed_in_state(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	versionOptions := &lockboxVersionOptions{
 		resourceType: "yandex_lockbox_secret_version_hashed",
 		entriesToHcl: linesForSafeEntries,
@@ -51,7 +51,7 @@ func TestAccLockboxVersionHashed_values_hashed_in_state(t *testing.T) {
 	}
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(t),
 		CheckDestroy:      suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{

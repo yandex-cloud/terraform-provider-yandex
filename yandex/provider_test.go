@@ -2,35 +2,20 @@ package yandex
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"strings"
 	"testing"
 
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
-
-	"github.com/hashicorp/terraform-plugin-framework/provider"
-	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	terraform2 "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/stretchr/testify/assert"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
-	"github.com/yandex-cloud/terraform-provider-yandex/internal/providermux"
+	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 )
 
 const providerDefaultValueInsecure = false
 const providerDefaultValuePlaintext = false
 const providerDefaultValueEndpoint = "api.cloud.yandex.net:443"
-
-var testAccProviders map[string]*schema.Provider
-var testAccProviderFactories map[string]func() (*schema.Provider, error)
-
-var testAccProvider *schema.Provider
-var testAccProviderServer tfprotov6.ProviderServer
-var accProvider provider.Provider
-var testAccProviderFactoriesV6 map[string]func() (tfprotov6.ProviderServer, error)
 
 var testAccEnvVars = []string{
 	"YC_FOLDER_ID",
@@ -44,49 +29,6 @@ var testAccEnvVars = []string{
 var testAccForAuthEnvVars = []string{
 	"YC_TOKEN",
 	"YC_SERVICE_ACCOUNT_KEY_FILE",
-}
-
-func NewFrameworkProviderServer(ctx context.Context) (func() tfprotov6.ProviderServer, error) {
-	return providermux.New(ctx, testAccProvider, accProvider)
-}
-
-func init() {
-	var err error
-	testAccProvider, err = NewPluginSDKProvider()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "initialize acceptance provider:", err)
-		os.Exit(1)
-	}
-	testAccProvider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
-		return providerConfigure(context.Background(), d, testAccProvider, false, true)
-	}
-
-	testAccProviders = map[string]*schema.Provider{
-		"yandex": testAccProvider,
-	}
-
-	testAccProviderFactories = map[string]func() (*schema.Provider, error){
-		"yandex": func() (*schema.Provider, error) {
-			return testAccProvider, nil
-		},
-	}
-
-	accProvider = yandex_framework.NewFrameworkProvider()
-	testAccProviderFunc, err := NewFrameworkProviderServer(context.Background())
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "initialize acceptance provider mux:", err)
-		os.Exit(1)
-	}
-	testAccProviderServer = testAccProviderFunc()
-	testAccProviderFactoriesV6 = map[string]func() (tfprotov6.ProviderServer, error){
-		"yandex": func() (tfprotov6.ProviderServer, error) {
-			return testAccProviderServer, nil
-		},
-	}
-
-	if os.Getenv("TF_ACC") != "" {
-		acceptanceenv.Load()
-	}
 }
 
 func TestProvider(t *testing.T) {

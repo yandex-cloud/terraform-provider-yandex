@@ -16,14 +16,14 @@ import (
 // TestAccDataSourceLockboxSecretVersionEntry_basic verifies that both entries from the same
 // version are correctly retrieved by key in a single Terraform config.
 func TestAccDataSourceLockboxSecretVersionEntry_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	secretName := "a" + acctest.RandString(10)
 	dataSource1 := "data.yandex_lockbox_secret_version_entry.entry_key1"
 	dataSource2 := "data.yandex_lockbox_secret_version_entry.entry_key2"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(t),
 		CheckDestroy:      suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -46,13 +46,13 @@ func TestAccDataSourceLockboxSecretVersionEntry_basic(t *testing.T) {
 }
 
 func TestAccDataSourceLockboxSecretVersionEntry_noVersionID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	secretName := "a" + acctest.RandString(10)
 	dataSource := "data.yandex_lockbox_secret_version_entry.entry_no_version"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { acceptance.PreCheck(t) },
-		ProviderFactories: suite.ProviderFactories(),
+		ProviderFactories: acceptance.PluginSDKProviderFactories(t),
 		CheckDestroy:      suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -80,7 +80,7 @@ func (suite testSuite) testAccDataSourceLockboxSecretVersionEntryExists(name str
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -5,16 +5,13 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 
-	"github.com/hashicorp/terraform-plugin-framework/provider"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	ycsdk "github.com/yandex-cloud/go-sdk/v2"
-	"github.com/yandex-cloud/go-sdk/v2/pkg/options"
-	"github.com/yandex-cloud/terraform-provider-yandex/common"
+	"github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/envlookup"
 	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	"github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
@@ -23,14 +20,21 @@ import (
 )
 
 var AccProviders map[string]tfprotov6.ProviderServer
-var AccProviderFactories map[string]func() (tfprotov6.ProviderServer, error)
 
-// WARNING!!!! do not use testAccProviderEmptyFolder in tests, that use testAccCheck***Destroy functions.
-// testAccCheck***Destroy functions tend to use static testAccProviderServer
-var testAccProviderEmptyFolder map[string]tfprotov6.ProviderServer
+// AccProvider is retained for existing external acceptance overlays.
+var AccProvider = yandex_framework.NewFrameworkProvider()
 
-var testAccProviderServer tfprotov6.ProviderServer
-var AccProvider provider.Provider
+// AccProviderFactories is the compatibility path for older external overlays.
+// Public tests should use acceptance.ProtoV6ProviderFactories(t) to isolate their providers.
+var AccProviderFactories = map[string]func() (tfprotov6.ProviderServer, error){
+	"yandex": sync.OnceValues(func() (tfprotov6.ProviderServer, error) {
+		factory, err := NewFrameworkProviderServer(context.Background())
+		if err != nil {
+			return nil, fmt.Errorf("initialize acceptance provider: %w", err)
+		}
+		return factory(), nil
+	}),
+}
 
 var AccEnvVars = []string{
 	"YC_FOLDER_ID",
@@ -94,36 +98,25 @@ func RunReplayableAcceptance(t *testing.T, methods []string, testCase func(func(
 	resource.Test(t, testCase(acctest.RandString))
 }
 
-func init() {
-	mode := AcceptanceReplayMode()
-	if mode != "" && mode != "record" && mode != "replay" {
-		panic("Acceptance requires record or replay mode")
-	}
-	AccProvider = yandex_framework.NewFrameworkProvider()
-	testAccProviderFunc, err := NewFrameworkProviderServer(context.Background())
-	if err != nil {
-		err = fmt.Errorf("initialize acceptance provider: %w", err)
-	} else {
-		testAccProviderServer = testAccProviderFunc()
-	}
-	AccProviderFactories = map[string]func() (tfprotov6.ProviderServer, error){
-		"yandex": func() (tfprotov6.ProviderServer, error) {
-			return testAccProviderServer, err
-		},
-	}
+var acceptanceEnabled = os.Getenv("TF_ACC") != ""
+var testIDs struct {
+	sync.Mutex
+	loaded bool
+}
 
-	if mode != "" || acceptanceTransferRequested() {
-		// Replay-enabled tests use the configured folder without live discovery.
-		// The selected test prepares the SDK when it attaches to the session.
-		folderID = os.Getenv("YC_FOLDER_ID")
-	} else if os.Getenv("TF_ACC") != "" {
-		if err := setTestIDs(); err != nil {
-			panic(err)
-		}
+func loadTestIDs() {
+	if !acceptanceEnabled || AcceptanceReplayMode() != "" || acceptanceTransferRequested() {
+		return
 	}
-	//testAccProviderEmptyFolder = map[string]provider.Provider{
-	//	"yandex": NewFrameworkProvider(),
-	//}
+	testIDs.Lock()
+	defer testIDs.Unlock()
+	if testIDs.loaded {
+		return
+	}
+	if err := setTestIDs(); err != nil {
+		panic(err)
+	}
+	testIDs.loaded = true
 }
 
 // AcceptanceReplayMode returns the explicit opt-in mode for acceptance tests.
@@ -133,6 +126,13 @@ func AcceptanceReplayMode() string {
 		return ""
 	}
 	return mode
+}
+
+func init() {
+	mode := AcceptanceReplayMode()
+	if mode != "" && mode != "record" && mode != "replay" {
+		panic("Acceptance requires record or replay mode")
+	}
 }
 
 func AccPreCheck(t *testing.T) {
@@ -152,6 +152,9 @@ func AccPreCheck(t *testing.T) {
 
 	for _, varName := range AccForAuthEnvVars {
 		if val := os.Getenv(varName); val != "" {
+			if err := acceptance.CheckCloudFolder(t.Context(), nil); err != nil {
+				t.Fatal(err)
+			}
 			return
 		}
 	}
@@ -159,10 +162,12 @@ func AccPreCheck(t *testing.T) {
 }
 
 func GetExampleFolderName() string {
+	loadTestIDs()
 	return folderName
 }
 
 func GetExampleCloudName() string {
+	loadTestIDs()
 	return cloudName
 }
 
@@ -171,34 +176,45 @@ func GetExampleRoleID() string {
 }
 
 func GetExampleCloudID() string {
+	loadTestIDs()
 	return cloudID
 }
 
 func GetExampleOrganizationID() string {
+	loadTestIDs()
 	return organizationID
 }
 
 func GetExampleFolderID() string {
+	if AcceptanceReplayMode() != "" || acceptanceTransferRequested() {
+		return os.Getenv("YC_FOLDER_ID")
+	}
+	loadTestIDs()
 	return folderID
 }
 
 func GetExampleUserID1() string {
+	loadTestIDs()
 	return userID1
 }
 
 func GetExampleUserID2() string {
+	loadTestIDs()
 	return userID2
 }
 
 func GetExampleUserLogin1() string {
+	loadTestIDs()
 	return userLogin1
 }
 
 func GetExampleUserLogin2() string {
+	loadTestIDs()
 	return userLogin2
 }
 
 func GetExampleStorageEndpoint() string {
+	loadTestIDs()
 	return storageEndpoint
 }
 
@@ -207,41 +223,28 @@ func GetBillingAccountId() string {
 }
 
 func setTestIDs() error {
-	// init sdk client based on env var
-	envEndpoint := os.Getenv("YC_ENDPOINT")
-	if envEndpoint == "" {
-		envEndpoint = common.DefaultEndpoint
-	}
 	ctx := context.Background()
-
-	providerConfig := &config.Config{
-		ProviderState: config.State{
-			Token:                          types.StringValue(os.Getenv("YC_TOKEN")),
-			ServiceAccountKeyFileOrContent: types.StringValue(os.Getenv("YC_SERVICE_ACCOUNT_KEY_FILE")),
-		},
-	}
-	credentials, err := providerConfig.Credentials(ctx)
+	transport := envlookup.EnvironmentTransport()
+	sdk, err := transport.NewEnvironmentSDK(ctx)
 	if err != nil {
 		return err
 	}
 
-	sdk, err := ycsdk.Build(ctx, options.WithCredentials(credentials), options.WithDiscoveryEndpoint(envEndpoint))
-	if err != nil {
-		return err
-	}
+	defer sdk.Shutdown(ctx)
 
 	// setup example ID values for test cases
 	cloudID = os.Getenv("YC_CLOUD_ID")
 	organizationID = os.Getenv("YC_ORGANIZATION_ID")
 
 	folderID = os.Getenv("YC_FOLDER_ID")
-	folder := envlookup.FolderByID(sdk, folderID)
+	folder, err := transport.FolderByID(ctx, sdk, cloudID, folderID)
+	if err != nil {
+		return err
+	}
 	if folder != nil {
 		folderName = folder.Name
 		if cloudID == "" {
 			cloudID = folder.CloudId
-		} else if cloudID != folder.CloudId {
-			return fmt.Errorf("Invalid cloud id: %s != %s", cloudID, folder.CloudId)
 		}
 	} else {
 		folderName = "no folder name detected"

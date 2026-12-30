@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -12,12 +13,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/testfixtures"
 )
 
 func TestAccVPCRouteTable_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var routeTable1 vpc.RouteTable
 	var routeTable2 vpc.RouteTable
 
@@ -27,7 +27,7 @@ func TestAccVPCRouteTable_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCRouteTableDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -60,7 +60,7 @@ func TestAccVPCRouteTable_basic(t *testing.T) {
 }
 
 func TestAccVPCRouteTable_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var network vpc.Network
 	var gateway vpc.Gateway
 	var routeTable1 vpc.RouteTable
@@ -75,13 +75,13 @@ func TestAccVPCRouteTable_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCRouteTableDestroy,
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCRouteTable_basic(networkName, routeTable1Name, routeTable2Name),
 				Check: resource.ComposeTestCheckFunc(
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.foo", &network),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.foo", &network),
 
 					suite.testAccCheckVPCRouteTableExists("yandex_vpc_route_table.rt-a", &routeTable1),
 					resource.TestCheckResourceAttrPtr("yandex_vpc_route_table.rt-a", "network_id", &network.Id),
@@ -145,7 +145,7 @@ func TestAccVPCRouteTable_update(t *testing.T) {
 }
 
 func TestAccVPCRouteTable_updateGatewayToNextHopAddress(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var network vpc.Network
 	var gateway vpc.Gateway
 	var routeTable1 vpc.RouteTable
@@ -158,13 +158,13 @@ func TestAccVPCRouteTable_updateGatewayToNextHopAddress(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCRouteTableDestroy,
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCRouteTable_update(networkName, gatewayName, routeTable1Name, routeTable2Name),
 				Check: resource.ComposeTestCheckFunc(
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.foo", &network),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.foo", &network),
 					suite.testAccCheckVPCGatewayExists("yandex_vpc_gateway.bar", &gateway),
 
 					suite.testAccCheckVPCRouteTableExists("yandex_vpc_route_table.rt-a", &routeTable1),
@@ -267,7 +267,7 @@ func (suite testSuite) testAccCheckVPCRouteTableExists(name string, routeTable *
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -456,7 +456,7 @@ resource "yandex_vpc_route_table" "rt-b" {
 }
 
 func (suite testSuite) testAccCheckVPCRouteTableDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

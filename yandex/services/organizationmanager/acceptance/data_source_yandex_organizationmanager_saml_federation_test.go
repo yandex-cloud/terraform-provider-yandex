@@ -3,12 +3,11 @@ package acceptance
 import (
 	"testing"
 
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
 func TestAccDataSourceOrganizationManagerSamlFederation_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	// One federation should be enough to test data-source.
@@ -16,7 +15,7 @@ func TestAccDataSourceOrganizationManagerSamlFederation_byName(t *testing.T) {
 }
 
 func TestAccDataSourceOrganizationManagerSamlFederation_byId(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	// One federation should be enough to test data-source.

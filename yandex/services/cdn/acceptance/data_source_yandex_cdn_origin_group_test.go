@@ -4,19 +4,19 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 const cdnDataSourceOriginGroup = "data.yandex_cdn_origin_group.test-dev-ds"
 
 func TestAccDataSourceCDNOriginGroup_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	groupName := fmt.Sprintf("tf-test-cdn-origin-group-ds-%s", acctest.RandString(10))
@@ -26,7 +26,7 @@ func TestAccDataSourceCDNOriginGroup_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNOriginGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -44,7 +44,7 @@ func TestAccDataSourceCDNOriginGroup_byID(t *testing.T) {
 }
 
 func TestAccDataSourceCDNOriginGroup_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	groupName := fmt.Sprintf("tf-test-cdn-origin-group-%s", acctest.RandString(10))
@@ -54,7 +54,7 @@ func TestAccDataSourceCDNOriginGroup_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNOriginGroupDestroy,
 		Steps: []resource.TestStep{
 			{

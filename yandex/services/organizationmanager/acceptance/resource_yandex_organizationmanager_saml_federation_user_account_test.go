@@ -13,14 +13,14 @@ import (
 )
 
 func TestAccOrganizationManagerSamlFederationUser_createDestroy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	nameID := acctest.RandomWithPrefix("tf-acc")
 	info := newSamlFederationInfo()
 	federationName := info.getResourceName(true)
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccOrganizationManagerSamlFederationUserCheckDestroy(nameID, federationName),
 		Steps: []resource.TestStep{
 			{
@@ -47,7 +47,7 @@ func testAccOrganizationManagerSamlFederationUser(nameID, federationName string)
 
 func (suite testSuite) testAccOrganizationManagerSamlFederationUserCheckCreate(nameID, federationName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -64,7 +64,7 @@ func (suite testSuite) testAccOrganizationManagerSamlFederationUserCheckCreate(n
 
 func (suite testSuite) testAccOrganizationManagerSamlFederationUserCheckDestroy(nameID, federationName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

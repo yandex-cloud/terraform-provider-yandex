@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -13,7 +14,6 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/loadbalancer/v1"
 	loadbalancersdk "github.com/yandex-cloud/go-sdk/v2/services/loadbalancer/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	computefixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/testfixtures"
 )
 
@@ -28,7 +28,7 @@ func targetGroupImportStep() resource.TestStep {
 }
 
 func TestAccLBTargetGroup_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var tg loadbalancer.TargetGroup
@@ -37,7 +37,7 @@ func TestAccLBTargetGroup_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBTargetGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -59,7 +59,7 @@ func TestAccLBTargetGroup_basic(t *testing.T) {
 }
 
 func TestAccLBTargetGroup_dynamicBlock(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var tg loadbalancer.TargetGroup
@@ -68,7 +68,7 @@ func TestAccLBTargetGroup_dynamicBlock(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBTargetGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -90,7 +90,7 @@ func TestAccLBTargetGroup_dynamicBlock(t *testing.T) {
 }
 
 func TestAccLBTargetGroup_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var tg loadbalancer.TargetGroup
@@ -99,7 +99,7 @@ func TestAccLBTargetGroup_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBTargetGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -138,13 +138,13 @@ func TestAccLBTargetGroup_full(t *testing.T) {
 }
 
 func TestAccLBTargetGroup_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var tg loadbalancer.TargetGroup
 	instancePrefix := acctest.RandomWithPrefix("tf-instance")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBNetworkLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -182,7 +182,7 @@ func TestAccLBTargetGroup_update(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckLBTargetGroupDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -216,7 +216,7 @@ func (suite testSuite) testAccCheckLBTargetGroupExists(tgName string, tg *loadba
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

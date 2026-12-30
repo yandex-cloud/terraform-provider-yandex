@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cloudregistry/v1"
 	cloudregistrysdk "github.com/yandex-cloud/go-sdk/v2/services/cloudregistry/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -39,10 +40,10 @@ func TestAccCloudRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { test.AccPreCheck(t) },
-			ProtoV6ProviderFactories: test.AccProviderFactories,
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
-				testAccCheckCloudRegistryDestroy,
-				testAccCheckCloudRegistryIPPermissionDestroy,
+				func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
+				func(s *terraform.State) error { return testAccCheckCloudRegistryIPPermissionDestroy(t, s) },
 			),
 			Steps: []resource.TestStep{
 				{
@@ -76,10 +77,10 @@ func TestAccCloudRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { test.AccPreCheck(t) },
-			ProtoV6ProviderFactories: test.AccProviderFactories,
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
-				testAccCheckCloudRegistryDestroy,
-				testAccCheckCloudRegistryIPPermissionDestroy,
+				func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
+				func(s *terraform.State) error { return testAccCheckCloudRegistryIPPermissionDestroy(t, s) },
 			),
 			Steps: []resource.TestStep{
 				{
@@ -113,10 +114,10 @@ func TestAccCloudRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { test.AccPreCheck(t) },
-			ProtoV6ProviderFactories: test.AccProviderFactories,
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
-				testAccCheckCloudRegistryDestroy,
-				testAccCheckCloudRegistryIPPermissionDestroy,
+				func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
+				func(s *terraform.State) error { return testAccCheckCloudRegistryIPPermissionDestroy(t, s) },
 			),
 			Steps: []resource.TestStep{
 				{
@@ -151,10 +152,10 @@ func TestAccCloudRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { test.AccPreCheck(t) },
-			ProtoV6ProviderFactories: test.AccProviderFactories,
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
-				testAccCheckCloudRegistryDestroy,
-				testAccCheckCloudRegistryIPPermissionDestroy,
+				func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
+				func(s *terraform.State) error { return testAccCheckCloudRegistryIPPermissionDestroy(t, s) },
 			),
 			Steps: []resource.TestStep{
 				{
@@ -189,10 +190,10 @@ func TestAccCloudRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { test.AccPreCheck(t) },
-			ProtoV6ProviderFactories: test.AccProviderFactories,
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
-				testAccCheckCloudRegistryDestroy,
-				testAccCheckCloudRegistryIPPermissionDestroy,
+				func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
+				func(s *terraform.State) error { return testAccCheckCloudRegistryIPPermissionDestroy(t, s) },
 			),
 			Steps: []resource.TestStep{
 				{
@@ -227,10 +228,10 @@ func TestAccCloudRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { test.AccPreCheck(t) },
-			ProtoV6ProviderFactories: test.AccProviderFactories,
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
-				testAccCheckCloudRegistryDestroy,
-				testAccCheckCloudRegistryIPPermissionDestroy,
+				func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
+				func(s *terraform.State) error { return testAccCheckCloudRegistryIPPermissionDestroy(t, s) },
 			),
 			Steps: []resource.TestStep{
 				{
@@ -265,10 +266,10 @@ func TestAccCloudRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { test.AccPreCheck(t) },
-			ProtoV6ProviderFactories: test.AccProviderFactories,
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
-				testAccCheckCloudRegistryDestroy,
-				testAccCheckCloudRegistryIPPermissionDestroy,
+				func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
+				func(s *terraform.State) error { return testAccCheckCloudRegistryIPPermissionDestroy(t, s) },
 			),
 			Steps: []resource.TestStep{
 				{
@@ -298,8 +299,8 @@ func TestAccCloudRegistryIPPermission(t *testing.T) {
 	})
 }
 
-func testAccCheckCloudRegistryIPPermissionDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckCloudRegistryIPPermissionDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_сloud_registry_ip_permission" {
@@ -325,8 +326,8 @@ func testAccCheckCloudRegistryIPPermissionDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckCloudRegistryDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckCloudRegistryDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_cloudregistry_registry" {

@@ -1,5 +1,7 @@
 package mdb_clickhouse_user_test
 
+import "testing"
+
 import (
 	"context"
 	"fmt"
@@ -8,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/clickhouse/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/resourceid"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
@@ -92,8 +94,8 @@ func testAccMDBClickHouseClusterConfigMain(name, desc string) string {
 	`, name, desc, chVersion, chDBResourceName1, chDBResourceName2)
 }
 
-func testAccCheckMDBClickHouseUserDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckMDBClickHouseUserDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_mdb_clickhouse_user" {

@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 const (
@@ -15,13 +15,12 @@ const (
 )
 
 func TestAccOrganizationManagerOsLoginSettings_import(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 	organizationID := acceptanceenv.OrganizationID()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: nil,
 		Steps: []resource.TestStep{
 			{

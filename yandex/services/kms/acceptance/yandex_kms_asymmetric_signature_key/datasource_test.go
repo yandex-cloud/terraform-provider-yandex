@@ -8,7 +8,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	kms "github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1/asymmetricsignature"
 	asymmetricsignaturesdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1/asymmetricsignature"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -24,7 +25,7 @@ func TestAccDataSourceKMSAsymmetricSignatureKey_UpgradeFromSDKv2(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckYandexKmsAsymmetricSignatureKeyAllDestroyed,
+		CheckDestroy: func(s *terraform.State) error { return testAccCheckYandexKmsAsymmetricSignatureKeyAllDestroyed(t, s) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -47,7 +48,7 @@ func TestAccDataSourceKMSAsymmetricSignatureKey_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccKMSAsymmetricSignatureKeyResourceAndData(keyName, keyDesc),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -66,14 +67,14 @@ func TestAccDataSourceKMSAsymmetricSignatureKey_basic(t *testing.T) {
 	basicData := "data.yandex_kms_asymmetric_signature_key.basic_key"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckYandexKmsAsymmetricSignatureKeyAllDestroyed,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckYandexKmsAsymmetricSignatureKeyAllDestroyed(t, s) },
 		Steps: []resource.TestStep{
 			{
 				// Create secret
 				Config: testAccKMSAsymmetricSignatureKeyResourceAndData(keyName, keyDesc),
 				Check: resource.ComposeTestCheckFunc(
-					testAccDataSourceKmsAsymmetricSignatureKeyExists(basicData),
+					testAccDataSourceKmsAsymmetricSignatureKeyExists(t, basicData),
 					test.AccCheckResourceIDField(basicData, "asymmetric_signature_key_id"),
 					resource.TestCheckResourceAttr(basicData, "folder_id", folderID),
 					resource.TestCheckResourceAttr(basicData, "name", keyName),
@@ -106,7 +107,7 @@ data "yandex_kms_asymmetric_signature_key" "basic_key" {
 `, name, desc)
 }
 
-func testAccDataSourceKmsAsymmetricSignatureKeyExists(name string) resource.TestCheckFunc {
+func testAccDataSourceKmsAsymmetricSignatureKeyExists(t *testing.T, name string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		ds, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -117,7 +118,7 @@ func testAccDataSourceKmsAsymmetricSignatureKeyExists(name string) resource.Test
 			return fmt.Errorf("no ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := asymmetricsignaturesdk.NewAsymmetricSignatureKeyClient(config.SDKv2).Get(context.Background(), &kms.GetAsymmetricSignatureKeyRequest{
 			KeyId: ds.Primary.ID,
@@ -135,20 +136,20 @@ func testAccDataSourceKmsAsymmetricSignatureKeyExists(name string) resource.Test
 	}
 }
 
-func testAccCheckYandexKmsAsymmetricSignatureKeyAllDestroyed(s *terraform.State) error {
+func testAccCheckYandexKmsAsymmetricSignatureKeyAllDestroyed(t *testing.T, s *terraform.State) error {
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_kms_asymmetric_signature_key" {
 			continue
 		}
-		if err := testAccCheckYandexKmsAsymmetricSignatureKeyDestroyed(rs.Primary.ID); err != nil {
+		if err := testAccCheckYandexKmsAsymmetricSignatureKeyDestroyed(t, rs.Primary.ID); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func testAccCheckYandexKmsAsymmetricSignatureKeyDestroyed(id string) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckYandexKmsAsymmetricSignatureKeyDestroyed(t *testing.T, id string) error {
+	config := test.ProviderConfig(t)
 	_, err := asymmetricsignaturesdk.NewAsymmetricSignatureKeyClient(config.SDKv2).Get(context.Background(), &kms.GetAsymmetricSignatureKeyRequest{
 		KeyId: id,
 	})

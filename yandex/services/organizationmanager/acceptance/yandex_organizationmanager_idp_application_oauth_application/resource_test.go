@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	oauth "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/oauth"
 	oauthsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp/application/oauth"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -31,13 +32,13 @@ func TestAccOrganizationManagerIdpApplicationOauthApplication_basic(t *testing.T
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpApplicationOauthApplicationDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpApplicationOauthApplicationDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpApplicationOauthApplication_full(appName, organizationID, clientName, oauthClientFolderID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpApplicationOauthApplicationExists("yandex_organizationmanager_idp_application_oauth_application.foobar"),
+					testAccCheckIdpApplicationOauthApplicationExists(t, "yandex_organizationmanager_idp_application_oauth_application.foobar"),
 					test.AccCheckCreatedAtAttr("yandex_organizationmanager_idp_application_oauth_application.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_oauth_application.foobar", "name", appName),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_oauth_application.foobar", "organization_id", organizationID),
@@ -63,13 +64,13 @@ func TestAccOrganizationManagerIdpApplicationOauthApplication_update(t *testing.
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpApplicationOauthApplicationDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpApplicationOauthApplicationDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpApplicationOauthApplication_full(appName, organizationID, clientName, oauthClientFolderID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpApplicationOauthApplicationExists("yandex_organizationmanager_idp_application_oauth_application.foobar"),
+					testAccCheckIdpApplicationOauthApplicationExists(t, "yandex_organizationmanager_idp_application_oauth_application.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_oauth_application.foobar", "name", appName),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_oauth_application.foobar", "description", "Test OAuth application description"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_oauth_application.foobar", "labels.env", "test"),
@@ -78,7 +79,7 @@ func TestAccOrganizationManagerIdpApplicationOauthApplication_update(t *testing.
 			{
 				Config: testAccIdpApplicationOauthApplication_update(appName+"-updated", organizationID, clientName, oauthClientFolderID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpApplicationOauthApplicationExists("yandex_organizationmanager_idp_application_oauth_application.foobar"),
+					testAccCheckIdpApplicationOauthApplicationExists(t, "yandex_organizationmanager_idp_application_oauth_application.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_oauth_application.foobar", "name", appName+"-updated"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_oauth_application.foobar", "description", "Updated OAuth application description"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_oauth_application.foobar", "labels.env", "production"),
@@ -96,8 +97,8 @@ func TestAccOrganizationManagerIdpApplicationOauthApplication_update(t *testing.
 	})
 }
 
-func testAccCheckIdpApplicationOauthApplicationDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckIdpApplicationOauthApplicationDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_organizationmanager_idp_application_oauth_application" {
@@ -121,7 +122,7 @@ func testAccCheckIdpApplicationOauthApplicationDestroy(s *terraform.State) error
 	return nil
 }
 
-func testAccCheckIdpApplicationOauthApplicationExists(n string) resource.TestCheckFunc {
+func testAccCheckIdpApplicationOauthApplicationExists(t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -132,7 +133,7 @@ func testAccCheckIdpApplicationOauthApplicationExists(n string) resource.TestChe
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := oauthsdk.NewApplicationClient(config.SDKv2).Get(context.Background(), &oauth.GetApplicationRequest{
 			ApplicationId: rs.Primary.ID,

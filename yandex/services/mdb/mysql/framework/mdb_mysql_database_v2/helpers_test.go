@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/resourceid"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
@@ -43,7 +43,7 @@ func mdbMySQLDatabaseImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccCheckMDBMySQLDatabaseExists(resourceName string) resource.TestCheckFunc {
+func testAccCheckMDBMySQLDatabaseExists(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
@@ -54,7 +54,7 @@ func testAccCheckMDBMySQLDatabaseExists(resourceName string) resource.TestCheckF
 			return fmt.Errorf("no ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		clusterID, dbName, err := resourceid.Deconstruct(rs.Primary.ID)
 		if err != nil {
@@ -76,8 +76,8 @@ func testAccCheckMDBMySQLDatabaseExists(resourceName string) resource.TestCheckF
 	}
 }
 
-func testAccCheckMDBMySQLDatabaseDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckMDBMySQLDatabaseDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_mdb_mysql_database_v2" {
@@ -131,7 +131,7 @@ func testAccCheckMDBMySQLDatabaseResourceIDField(resourceName string) resource.T
 	}
 }
 
-func testAccLoadMySQLDatabase(s *terraform.State, dbname string) (*mysql.Database, error) {
+func testAccLoadMySQLDatabase(t *testing.T, s *terraform.State, dbname string) (*mysql.Database, error) {
 	rs, ok := s.RootModule().Resources[mysqlClusterResourceName]
 	if !ok {
 		return nil, fmt.Errorf("resource %q not found", mysqlClusterResourceName)
@@ -140,7 +140,7 @@ func testAccLoadMySQLDatabase(s *terraform.State, dbname string) (*mysql.Databas
 		return nil, fmt.Errorf("no ID is set")
 	}
 
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+	config := test.ProviderConfig(t)
 	return mysqlsdk.NewDatabaseClient(config.SDKv2).Get(
 		context.Background(),
 		&mysql.GetDatabaseRequest{
@@ -156,7 +156,7 @@ func testAccCheckMDBMySQLClusterHasDatabase(
 	deletionProtectionMode string,
 ) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		db, err := testAccLoadMySQLDatabase(s, dbname)
+		db, err := testAccLoadMySQLDatabase(t, s, dbname)
 		if err != nil {
 			return err
 		}

@@ -1,5 +1,7 @@
 package datalens_connection_test
 
+import "testing"
+
 import (
 	"context"
 	"fmt"
@@ -8,7 +10,7 @@ import (
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/resourceid"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig/framework"
@@ -20,8 +22,8 @@ const (
 	dlConnectionDataSource = "data.yandex_datalens_connection.test"
 )
 
-func testAccCheckDatalensConnectionDestroy(s *terraform.State) error {
-	cfg := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckDatalensConnectionDestroy(t *testing.T, s *terraform.State) error {
+	cfg := test.ProviderConfig(t)
 
 	orgID := test.GetExampleOrganizationID()
 
@@ -53,7 +55,7 @@ func testAccCheckDatalensConnectionDestroy(s *terraform.State) error {
 	return result.ErrorOrNil()
 }
 
-func testAccCheckDatalensConnectionExists(resourceName string) resource.TestCheckFunc {
+func testAccCheckDatalensConnectionExists(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
@@ -63,7 +65,7 @@ func testAccCheckDatalensConnectionExists(resourceName string) resource.TestChec
 			return fmt.Errorf("no ID is set for %s", resourceName)
 		}
 
-		cfg := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		cfg := test.ProviderConfig(t)
 		orgID := test.GetExampleOrganizationID()
 
 		dlClient, err := newTestDatalensClient(&cfg)

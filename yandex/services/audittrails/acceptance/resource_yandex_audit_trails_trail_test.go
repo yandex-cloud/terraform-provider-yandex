@@ -1,6 +1,7 @@
 package acceptance
 
 import (
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	object_storagesweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/sweep"
 
 	"bytes"
@@ -16,7 +17,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/audittrails/v1"
 	audittrailssdk "github.com/yandex-cloud/go-sdk/v2/services/audittrails/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
@@ -24,7 +24,7 @@ import (
 // Tests for Storage with Any/Some filters trail create/update/import/delete operations
 // Requires YC_STORAGE_ACCESS_KEY/YC_STORAGE_SECRET_KEY environment variables
 func TestAccResourceAuditTrailsTrail_storage(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	saName := acctest.RandomWithPrefix("tf-acc-trail-storage-sa")
@@ -46,7 +46,7 @@ func TestAccResourceAuditTrailsTrail_storage(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexAuditTrailsTrailAllDestroyed, // delete is called for each resource and checked
 		Steps: []resource.TestStep{
 			// create base infrastructure
@@ -89,7 +89,7 @@ func cleanBuckets() {
 
 // Tests for Logging trail create/update/import/delete operations
 func TestAccResourceAuditTrailsTrail_logging(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	saName := acctest.RandomWithPrefix("tf-acc-trail-logging-sa")
@@ -109,7 +109,7 @@ func TestAccResourceAuditTrailsTrail_logging(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexAuditTrailsTrailAllDestroyed, // delete is called for each resource and checked
 		Steps: []resource.TestStep{
 			// create base logging infrastructure
@@ -135,7 +135,7 @@ func TestAccResourceAuditTrailsTrail_logging(t *testing.T) {
 }
 
 func TestAccResourceAuditTrailsTrail_monium(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	saName := acctest.RandomWithPrefix("tf-acc-trail-monium-sa")
@@ -148,7 +148,7 @@ func TestAccResourceAuditTrailsTrail_monium(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexAuditTrailsTrailAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -169,7 +169,7 @@ func TestAccResourceAuditTrailsTrail_monium(t *testing.T) {
 }
 
 func TestAccResourceAuditTrailsTrail_dataStream(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	saName := acctest.RandomWithPrefix("tf-acc-trail-yds-sa")
@@ -193,7 +193,7 @@ func TestAccResourceAuditTrailsTrail_dataStream(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexAuditTrailsTrailAllDestroyed, // delete is called for each resource and checked
 		Steps: []resource.TestStep{
 			// create YDB infrastructure
@@ -736,7 +736,7 @@ func (suite testSuite) testAccCheckYandexAuditTrailsTrailAllDestroyed(s *terrafo
 }
 
 func (suite testSuite) testAccCheckYandexAuditTrailsTrailDestroyed(id string) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

@@ -1,17 +1,20 @@
 package mdb_sharded_postgresql_cluster_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"context"
 	"fmt"
 	"testing"
 
 	spqrsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/spqr/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
@@ -54,15 +57,15 @@ func TestAccMDBShardedPostgreSQLClusterIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBShardedPostgreSQLClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBShardedPostgreSQLClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBShardedPostgreSQLClusterIamBindingConfig(role, userID, "foo", clusterName, description, environment),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckExistsAndParseMDBShardedPostgreSQLCluster(yandexMDBShardedPostgreSQLClusterResourceType+".foo", &cluster, 1),
+					testAccCheckExistsAndParseMDBShardedPostgreSQLCluster(t, yandexMDBShardedPostgreSQLClusterResourceType+".foo", &cluster, 1),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return spqrsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, role, []string{userID}),
 				),
@@ -88,16 +91,16 @@ func TestAccMDBShardedPostgreSQLClusterIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBShardedPostgreSQLClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBShardedPostgreSQLClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Prepare cluster
 			{
 				Config: testAccMDBShardedPostgreSQLClusterBasic("foo", clusterName, description, environment, spqrLabels, spqrResources),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckExistsAndParseMDBShardedPostgreSQLCluster(yandexMDBShardedPostgreSQLClusterResourceType+".foo", &cluster, 1),
+					testAccCheckExistsAndParseMDBShardedPostgreSQLCluster(t, yandexMDBShardedPostgreSQLClusterResourceType+".foo", &cluster, 1),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return spqrsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 				),
@@ -106,7 +109,7 @@ func TestAccMDBShardedPostgreSQLClusterIamBinding_multiple(t *testing.T) {
 			{
 				Config: testAccMDBShardedPostgreSQLClusterIamBindingConfig(roleFoo, userID, "foo", clusterName, description, environment),
 				Check: iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-					cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+					cfg := testhelpers.ProviderConfig(t)
 					return spqrsdk.NewClusterClient(cfg.SDKv2), nil
 				}, &cluster, roleFoo, []string{userID}),
 			},
@@ -116,11 +119,11 @@ func TestAccMDBShardedPostgreSQLClusterIamBinding_multiple(t *testing.T) {
 				Config: testAccMDBShardedPostgreSQLClusterIamBindingMultipleConfig(roleFoo, roleBar, userID, "foo", clusterName, description, environment),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return spqrsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo, []string{userID}),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return spqrsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar, []string{userID}),
 				),
@@ -132,11 +135,11 @@ func TestAccMDBShardedPostgreSQLClusterIamBinding_multiple(t *testing.T) {
 				Config: testAccMDBShardedPostgreSQLClusterBasic("foo", clusterName, description, environment, spqrLabels, spqrResources),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return spqrsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return spqrsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar),
 				),

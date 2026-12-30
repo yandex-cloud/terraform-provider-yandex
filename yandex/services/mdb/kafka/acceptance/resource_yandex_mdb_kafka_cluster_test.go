@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
@@ -34,7 +35,6 @@ import (
 	mdb "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/v1"
 	kafkasdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/kafka/v1"
 
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/kafka/mocks"
 
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
@@ -1390,7 +1390,7 @@ func TestUpdateKafka3xClusterTopics(t *testing.T) {
 
 // Test that a Kafka Cluster can be created, updated and destroyed in single zone mode
 func TestAccMDBKafkaCluster_single(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r kafka.Cluster
@@ -1401,7 +1401,7 @@ func TestAccMDBKafkaCluster_single(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMDBKafkaClusterDestroy,
 		Steps: []resource.TestStep{
 			// Create Kafka Cluster
@@ -1483,7 +1483,7 @@ func TestAccMDBKafkaCluster_single(t *testing.T) {
 
 // Test that a Kafka Cluster can be created, updated and destroyed in high availability mode
 func TestAccMDBKafkaCluster_HA(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var r kafka.Cluster
@@ -1494,7 +1494,7 @@ func TestAccMDBKafkaCluster_HA(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMDBKafkaClusterDestroy,
 		Steps: []resource.TestStep{
 			// Create Kafka Cluster
@@ -1561,7 +1561,7 @@ func (suite testSuite) testAccCheckMDBKafkaClusterExists(n string, r *kafka.Clus
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1583,7 +1583,7 @@ func (suite testSuite) testAccCheckMDBKafkaClusterExists(n string, r *kafka.Clus
 }
 
 func (suite testSuite) testAccCheckMDBKafkaClusterDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -1904,7 +1904,7 @@ func (suite testSuite) testAccCheckMDBKafkaClusterHasTopics(r string, topics []s
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1946,7 +1946,7 @@ func (suite testSuite) testAccCheckMDBKafkaTopicMaxMessageBytes(r string, topic 
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1977,7 +1977,7 @@ func (suite testSuite) testAccCheckMDBKafkaTopicConfig(r string, topicName strin
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -2008,7 +2008,7 @@ func (suite testSuite) testAccCheckMDBKafkaClusterHasUsers(r string, perms map[s
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -2227,7 +2227,7 @@ resource "yandex_mdb_kafka_cluster" "foo" {
 
 // Test that an encrypted Kafka Cluster can be created
 func TestAccMDBKafkaCluster_diskEncryption(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var cluster kafka.Cluster
@@ -2236,9 +2236,9 @@ func TestAccMDBKafkaCluster_diskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBKafkaClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}

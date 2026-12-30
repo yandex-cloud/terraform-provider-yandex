@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -14,12 +15,11 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/iam/v1"
 	iamsdk "github.com/yandex-cloud/go-sdk/v2/services/iam/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 //revive:disable:var-naming
 func TestAccDataSourceYandexLogin_byLogin(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	testLogin1 := acceptanceenv.UserLogin1()
 	testLogin2 := acceptanceenv.UserLogin2()
 	var user1 iam.UserAccount
@@ -27,7 +27,7 @@ func TestAccDataSourceYandexLogin_byLogin(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCheckYandexLogin(testLogin1, testLogin2),
@@ -49,7 +49,7 @@ func TestAccDataSourceYandexLogin_byLogin(t *testing.T) {
 }
 
 func TestAccDataSourceYandexLogin_byUserID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	testID1 := acceptanceenv.UserID1()
 	testID2 := acceptanceenv.UserID2()
 	var user1 iam.UserAccount
@@ -57,7 +57,7 @@ func TestAccDataSourceYandexLogin_byUserID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCheckYandexUserID(testID1, testID2),
@@ -79,13 +79,12 @@ func TestAccDataSourceYandexLogin_byUserID(t *testing.T) {
 }
 
 func TestAccDataSourceYandexLogin_invalidLogin(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	invalidLogin1 := acctest.RandomWithPrefix("some-login")
 	invalidLogin2 := acctest.RandomWithPrefix("some-login")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccCheckYandexLogin(invalidLogin1, invalidLogin2),
@@ -106,7 +105,7 @@ func (suite testSuite) testAccDataSourceYandexLoginExists(n string, user *iam.Us
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

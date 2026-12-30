@@ -15,7 +15,7 @@ import (
 )
 
 func TestAccLockboxSecret_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	secretName := "a" + acctest.RandString(10)
 	secretDesc := "Terraform Test"
 	folderID := acceptance.FolderID()
@@ -24,7 +24,7 @@ func TestAccLockboxSecret_basic(t *testing.T) {
 	minimalResource := "yandex_lockbox_secret.minimal_secret"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -85,14 +85,14 @@ func TestAccLockboxSecret_basic(t *testing.T) {
 }
 
 func TestAccLockboxSecret_kms(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	secretName := "a" + acctest.RandString(10)
 	folderID := acceptance.FolderID()
 	secretResource := "yandex_lockbox_secret.kms_secret"
 	resourceID := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -129,7 +129,7 @@ func TestAccLockboxSecret_kms(t *testing.T) {
 }
 
 func TestAccLockboxSecret_passwordPayloadSpec(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	secretName := "a" + acctest.RandString(10)
 	secretDesc := "Terraform Test With Password Payload Spec"
 	folderID := acceptance.FolderID()
@@ -137,7 +137,7 @@ func TestAccLockboxSecret_passwordPayloadSpec(t *testing.T) {
 	basicResourceID := ""
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexLockboxSecretAllDestroyed,
 		Steps: []resource.TestStep{
 			{
@@ -305,7 +305,7 @@ func (suite testSuite) testAccCheckYandexLockboxSecretAllDestroyed(s *terraform.
 }
 
 func (suite testSuite) testAccCheckYandexLockboxSecretDestroyed(id string) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

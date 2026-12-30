@@ -2,6 +2,8 @@
 
 package mdb_opensearch_cluster_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"regexp"
@@ -12,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/opensearch/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -28,8 +31,8 @@ func TestAccMDBOpenSearchClusterAdminPasswordWo_TF1_12(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_11_0),
 		},
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBOpenSearchClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBOpenSearchClusterConfigWithAdminPasswordWo(
@@ -38,7 +41,7 @@ func TestAccMDBOpenSearchClusterAdminPasswordWo_TF1_12(t *testing.T) {
 					1,
 				),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &cluster, 1),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &cluster, 1),
 					resource.TestCheckNoResourceAttr(openSearchResource, "config.admin_password"),
 					resource.TestCheckNoResourceAttr(openSearchResource, "config.admin_password_wo"),
 					resource.TestCheckResourceAttr(openSearchResource, "config.admin_password_wo_version", "1"),

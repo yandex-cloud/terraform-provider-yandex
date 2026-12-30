@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	idp "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp"
 	idpsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -27,13 +28,13 @@ func TestAccOrganizationManagerIdpUser_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpUserDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpUserDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpUser_basic(userpoolName, username, organizationID, testSubdomain, password),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpUserExists("yandex_organizationmanager_idp_user.foobar"),
+					testAccCheckIdpUserExists(t, "yandex_organizationmanager_idp_user.foobar"),
 					test.AccCheckCreatedAtAttr("yandex_organizationmanager_idp_user.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_user.foobar", "username", username),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_user.foobar", "full_name", "Test User"),
@@ -57,13 +58,13 @@ func TestAccOrganizationManagerIdpUser_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpUserDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpUserDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpUser_basic(userpoolName, username, organizationID, testSubdomain, password),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpUserExists("yandex_organizationmanager_idp_user.foobar"),
+					testAccCheckIdpUserExists(t, "yandex_organizationmanager_idp_user.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_user.foobar", "full_name", "Test User"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_user.foobar", "email", fmt.Sprintf("%s@example.com", userNameBase)),
 				),
@@ -71,7 +72,7 @@ func TestAccOrganizationManagerIdpUser_update(t *testing.T) {
 			{
 				Config: testAccIdpUser_update(userpoolName, username, organizationID, testSubdomain, password),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpUserExists("yandex_organizationmanager_idp_user.foobar"),
+					testAccCheckIdpUserExists(t, "yandex_organizationmanager_idp_user.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_user.foobar", "full_name", "Updated Test User"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_user.foobar", "email", fmt.Sprintf("updated-%s@example.com", userNameBase)),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_user.foobar", "family_name", "Updated"),
@@ -88,8 +89,8 @@ func TestAccOrganizationManagerIdpUser_update(t *testing.T) {
 	})
 }
 
-func testAccCheckIdpUserDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckIdpUserDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_organizationmanager_idp_user" {
@@ -113,7 +114,7 @@ func testAccCheckIdpUserDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckIdpUserExists(n string) resource.TestCheckFunc {
+func testAccCheckIdpUserExists(t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -124,7 +125,7 @@ func testAccCheckIdpUserExists(n string) resource.TestCheckFunc {
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := idpsdk.NewUserClient(config.SDKv2).Get(context.Background(), &idp.GetUserRequest{
 			UserId: rs.Primary.ID,

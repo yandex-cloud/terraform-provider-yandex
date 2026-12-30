@@ -1,11 +1,14 @@
 package gitlab_instance_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -15,16 +18,16 @@ func TestAccDataSourceGitlabInstance_basic(t *testing.T) {
 	randSuffix := fmt.Sprintf("%d", acctest.RandInt())
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckGitlabInstanceDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckGitlabInstanceDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: gitlabInstanceDatasourceClusterConfig(t, randSuffix, true),
-				Check:  datasourceTestCheckComposeFunc(randSuffix),
+				Check:  datasourceTestCheckComposeFunc(t, randSuffix),
 			},
 			{
 				Config: gitlabInstanceDatasourceClusterConfig(t, randSuffix, false),
-				Check:  datasourceTestCheckComposeFunc(randSuffix),
+				Check:  datasourceTestCheckComposeFunc(t, randSuffix),
 			},
 		},
 	})
@@ -65,9 +68,9 @@ data "yandex_gitlab_instance" "gitlab_instance" {
 	return fmt.Sprintf("%s\n%s", resource, datasource)
 }
 
-func datasourceTestCheckComposeFunc(randSuffix string) resource.TestCheckFunc {
+func datasourceTestCheckComposeFunc(t *testing.T, randSuffix string) resource.TestCheckFunc {
 	return resource.ComposeTestCheckFunc(
-		testAccCheckGitlabInstanceExists("yandex_gitlab_instance.gitlab_instance", nil),
+		testAccCheckGitlabInstanceExists(t, "yandex_gitlab_instance.gitlab_instance", nil),
 		resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "name", fmt.Sprintf("gitlab-%s", randSuffix)),
 		resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "description", "description"),
 		resource.TestCheckResourceAttr("yandex_gitlab_instance.gitlab_instance", "labels.key", "value"),

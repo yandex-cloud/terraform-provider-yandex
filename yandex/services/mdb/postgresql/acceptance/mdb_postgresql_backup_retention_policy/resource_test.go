@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	postgresql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	postgresqlv1sdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/postgresql/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -27,13 +28,13 @@ func TestAccMDBPostgreSQLBackupRetentionPolicy(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Step 1: create policy, verify attributes
 			{
 				Config: testAccMDBPGBRPConfig(clusterName, "keep-weekly", "Weekly backups for 30 days", 30, "*", "1", "*"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBPGBRPExists(pgBRPResource),
+					testAccCheckMDBPGBRPExists(t, pgBRPResource),
 					resource.TestCheckResourceAttrSet(pgBRPResource, "id"),
 					resource.TestCheckResourceAttrSet(pgBRPResource, "policy_id"),
 					resource.TestCheckResourceAttrSet(pgBRPResource, "cluster_id"),
@@ -57,7 +58,7 @@ func TestAccMDBPostgreSQLBackupRetentionPolicy(t *testing.T) {
 			{
 				Config: testAccMDBPGBRPConfig(clusterName, "keep-weekly", "Weekly backups for 60 days", 60, "*", "1", "*"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBPGBRPExists(pgBRPResource),
+					testAccCheckMDBPGBRPExists(t, pgBRPResource),
 					resource.TestCheckResourceAttr(pgBRPResource, "retain_for_days", "60"),
 					resource.TestCheckResourceAttr(pgBRPResource, "description", "Weekly backups for 60 days"),
 				),
@@ -66,7 +67,7 @@ func TestAccMDBPostgreSQLBackupRetentionPolicy(t *testing.T) {
 	})
 }
 
-func testAccCheckMDBPGBRPExists(resourceName string) resource.TestCheckFunc {
+func testAccCheckMDBPGBRPExists(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
@@ -76,7 +77,7 @@ func testAccCheckMDBPGBRPExists(resourceName string) resource.TestCheckFunc {
 			return fmt.Errorf("no ID is set for %s", resourceName)
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		_, err := postgresqlv1sdk.NewBackupRetentionPolicyClient(config.SDKv2).Get(
 			context.Background(),
 			&postgresql.GetBackupRetentionPolicyRequest{

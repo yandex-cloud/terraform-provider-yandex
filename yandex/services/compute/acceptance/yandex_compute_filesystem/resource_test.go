@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -25,7 +26,7 @@ func TestAccComputeFilesystem_UpgradeFromSDKv2(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckComputeFilesystemDestroy,
+		CheckDestroy: func(s *terraform.State) error { return testAccCheckComputeFilesystemDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -45,7 +46,7 @@ func TestAccComputeFilesystem_UpgradeFromSDKv2(t *testing.T) {
 				),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccComputeFilesystem_basic(fsName),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -65,13 +66,13 @@ func TestAccComputeFilesystem_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeFilesystemDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeFilesystemDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccComputeFilesystem_basic(fsName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeFilesystemExists("yandex_compute_filesystem.foobar", &fs),
+					testAccCheckComputeFilesystemExists(t, "yandex_compute_filesystem.foobar", &fs),
 					resource.TestCheckResourceAttr("yandex_compute_filesystem.foobar", "name", fsName),
 					resource.TestCheckResourceAttr("yandex_compute_filesystem.foobar", "size", "10"),
 					resource.TestCheckResourceAttr("yandex_compute_filesystem.foobar",
@@ -96,13 +97,13 @@ func TestAccComputeFilesystem_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeFilesystemDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeFilesystemDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccComputeFilesystem_basic(fsName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeFilesystemExists("yandex_compute_filesystem.foobar", &fs),
+					testAccCheckComputeFilesystemExists(t, "yandex_compute_filesystem.foobar", &fs),
 					resource.TestCheckResourceAttr("yandex_compute_filesystem.foobar", "name", fsName),
 					resource.TestCheckResourceAttr("yandex_compute_filesystem.foobar", "size", "10"),
 					resource.TestCheckResourceAttr("yandex_compute_filesystem.foobar",
@@ -114,7 +115,7 @@ func TestAccComputeFilesystem_update(t *testing.T) {
 			{
 				Config: testAccComputeFilesystem_updated(newFsName, newFsDesc, newFsSize),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeFilesystemExists("yandex_compute_filesystem.foobar", &fs),
+					testAccCheckComputeFilesystemExists(t, "yandex_compute_filesystem.foobar", &fs),
 					resource.TestCheckResourceAttr("yandex_compute_filesystem.foobar", "name", newFsName),
 					resource.TestCheckResourceAttr("yandex_compute_filesystem.foobar", "description", newFsDesc),
 					resource.TestCheckResourceAttr("yandex_compute_filesystem.foobar", "size", newFsSize),
@@ -124,8 +125,8 @@ func TestAccComputeFilesystem_update(t *testing.T) {
 	})
 }
 
-func testAccCheckComputeFilesystemDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckComputeFilesystemDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_compute_filesystem" {
@@ -143,7 +144,7 @@ func testAccCheckComputeFilesystemDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckComputeFilesystemExists(n string, fs *compute.Filesystem) resource.TestCheckFunc {
+func testAccCheckComputeFilesystemExists(t *testing.T, n string, fs *compute.Filesystem) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -154,7 +155,7 @@ func testAccCheckComputeFilesystemExists(n string, fs *compute.Filesystem) resou
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := computesdk.NewFilesystemClient(config.SDKv2).Get(context.Background(), &compute.GetFilesystemRequest{
 			FilesystemId: rs.Primary.ID,

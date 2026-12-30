@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -13,7 +14,6 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
 	ydbsdk "github.com/yandex-cloud/go-sdk/v2/services/ydb/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
@@ -23,7 +23,7 @@ const (
 )
 
 func TestAccYandexYDBDatabaseDedicated_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var database ydb.Database
 	databaseName := acctest.RandomWithPrefix("tf-ydb-database-dedicated")
 	databaseDesc := acctest.RandomWithPrefix("tf-ydb-database-dedicated-desc")
@@ -34,7 +34,7 @@ func TestAccYandexYDBDatabaseDedicated_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexYDBDatabaseDedicatedDestroy,
 		Steps: []resource.TestStep{
 			suite.basicYandexYDBDatabaseDedicatedTestStep(databaseName, databaseDesc, deletionProtection, labelKey, labelValue, ydbLocationId, &database),
@@ -43,7 +43,7 @@ func TestAccYandexYDBDatabaseDedicated_basic(t *testing.T) {
 }
 
 func TestAccYandexYDBDatabaseDedicated_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var database ydb.Database
 	databaseName := acctest.RandomWithPrefix("tf-ydb-database-dedicated")
 	databaseDesc := acctest.RandomWithPrefix("tf-ydb-database-dedicated-desc")
@@ -60,7 +60,7 @@ func TestAccYandexYDBDatabaseDedicated_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexYDBDatabaseDedicatedDestroy,
 		Steps: []resource.TestStep{
 			suite.basicYandexYDBDatabaseDedicatedTestStep(databaseName, databaseDesc, deletionProtection, labelKey, labelValue, ydbLocationId, &database),
@@ -70,7 +70,7 @@ func TestAccYandexYDBDatabaseDedicated_update(t *testing.T) {
 }
 
 func TestAccYandexYDBDatabaseDedicated_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var database ydb.Database
 	params := testYandexYDBDatabaseDedicatedParameters{}
 	params.name = acctest.RandomWithPrefix("tf-ydb-database-dedicated")
@@ -105,7 +105,7 @@ func TestAccYandexYDBDatabaseDedicated_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexYDBDatabaseDedicatedDestroy,
 		Steps: []resource.TestStep{
 			testConfigFunc(params),
@@ -130,7 +130,7 @@ func (suite testSuite) basicYandexYDBDatabaseDedicatedTestStep(databaseName, dat
 }
 
 func (suite testSuite) testYandexYDBDatabaseDedicatedDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -160,7 +160,7 @@ func (suite testSuite) testYandexYDBDatabaseDedicatedExists(name string, databas
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

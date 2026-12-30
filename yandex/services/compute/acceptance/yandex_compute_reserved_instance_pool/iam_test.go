@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers/iam"
 )
@@ -44,8 +45,8 @@ func TestAccComputeReservedInstancePool_IAM(t *testing.T) {
 
 			resource.Test(t, resource.TestCase{
 				PreCheck:                 func() { test.AccPreCheck(t) },
-				ProtoV6ProviderFactories: test.AccProviderFactories,
-				CheckDestroy:             testAccCheckReservedInstancePoolDestroy,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+				CheckDestroy:             func(s *terraform.State) error { return testAccCheckReservedInstancePoolDestroy(t, s) },
 				Steps: []resource.TestStep{
 					{
 						Config: config,
@@ -54,14 +55,14 @@ func TestAccComputeReservedInstancePool_IAM(t *testing.T) {
 							resource.TestCheckResourceAttrSet(iamResource, "id"),
 							resource.TestCheckResourceAttrPair(iamResource, "reserved_instance_pool_id", poolResource, "id"),
 							resource.TestCheckResourceAttr(iamResource, "role", role),
-							testAccCheckReservedInstancePoolIAMAccessBindings(poolResource, role, true),
+							testAccCheckReservedInstancePoolIAMAccessBindings(t, poolResource, role, true),
 						),
 					},
 					{
 						Config: baseConfig,
 						Check: resource.ComposeTestCheckFunc(
 							resource.TestCheckResourceAttr(poolResource, "size", "0"),
-							testAccCheckReservedInstancePoolIAMAccessBindings(poolResource, role, false),
+							testAccCheckReservedInstancePoolIAMAccessBindings(t, poolResource, role, false),
 						),
 					},
 				},
@@ -70,7 +71,7 @@ func TestAccComputeReservedInstancePool_IAM(t *testing.T) {
 	}
 }
 
-func testAccCheckReservedInstancePoolIAMAccessBindings(n string, role string, assigned bool) resource.TestCheckFunc {
+func testAccCheckReservedInstancePoolIAMAccessBindings(t *testing.T, n string, role string, assigned bool) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
@@ -80,7 +81,7 @@ func testAccCheckReservedInstancePoolIAMAccessBindings(n string, role string, as
 			return fmt.Errorf("reserved instance pool is missing from state: pool=%s", n)
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		client := computesdk.NewReservedInstancePoolClient(config.SDKv2)
 		pool, err := client.Get(ctx, &compute.GetReservedInstancePoolRequest{ReservedInstancePoolId: rs.Primary.ID})

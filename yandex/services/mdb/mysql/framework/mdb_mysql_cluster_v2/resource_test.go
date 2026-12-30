@@ -12,6 +12,7 @@ import (
 	"time"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	mysqlsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mysql/v1"
 
@@ -25,7 +26,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	msconfig "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1/config"
 
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	"google.golang.org/genproto/googleapis/type/timeofday"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
@@ -199,8 +199,8 @@ func TestAccMDBMySQLCluster_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create MySQL Cluster
 			{
@@ -211,7 +211,7 @@ func TestAccMDBMySQLCluster_basic(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					append(
 						[]resource.TestCheckFunc{
-							testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+							testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 							testAccCheckClusterStringExact(&cluster, mysql.Cluster_PRODUCTION),
 							testAccCheckClusterMysqlConfigExact(&cluster, &msconfig.MysqlConfig5_7{}, nil),
 						},
@@ -229,7 +229,7 @@ func TestAccMDBMySQLCluster_basic(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					append(
 						[]resource.TestCheckFunc{
-							testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+							testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 							testAccCheckClusterStringExact(&cluster, mysql.Cluster_PRESTABLE),
 							testAccCheckClusterMysqlConfigExact(&cluster, &msconfig.MysqlConfig5_7{}, nil),
 						},
@@ -282,7 +282,7 @@ func TestAccMDBMySQLCluster_basic(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("security_group_ids"), knownvalue.Null()),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterLabelsExact(&cluster, map[string]string{"key4": "value4"}),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-hdd", 12*1024*1024*1024),
 					testAccCheckClusterDeletionProtectionExact(&cluster, false),
@@ -449,8 +449,8 @@ func TestAccMDBMySQLCluster_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create MySQL Cluster
 			{
@@ -532,7 +532,7 @@ func TestAccMDBMySQLCluster_full(t *testing.T) {
 					),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterLabelsExact(&cluster, map[string]string{"key1": "value1", "key2": "value2", "key3": "value3"}),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 					testAccCheckClusterDeletionProtectionExact(&cluster, true),
@@ -707,7 +707,7 @@ func TestAccMDBMySQLCluster_full(t *testing.T) {
 					),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterLabelsExact(&cluster, map[string]string{"key4": "value4"}),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 					testAccCheckClusterDeletionProtectionExact(&cluster, false),
@@ -866,7 +866,7 @@ func TestAccMDBMySQLCluster_full(t *testing.T) {
 					),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterLabelsExact(&cluster, map[string]string{"key4": "value4"}),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 					testAccCheckClusterDeletionProtectionExact(&cluster, false),
@@ -1034,7 +1034,7 @@ func TestAccMDBMySQLCluster_mixed(t *testing.T) {
 				statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("security_group_ids"), knownvalue.Null()),
 			},
 			Check: resource.ComposeAggregateTestCheckFunc(
-				testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+				testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 				testAccCheckClusterLabelsExact(&cluster, map[string]string{"key": "value"}),
 				testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 				testAccCheckClusterDeletionProtectionExact(&cluster, false),
@@ -1125,7 +1125,7 @@ func TestAccMDBMySQLCluster_mixed(t *testing.T) {
 				statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("security_group_ids"), knownvalue.Null()),
 			},
 			Check: resource.ComposeAggregateTestCheckFunc(
-				testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+				testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 				testAccCheckClusterLabelsExact(&cluster, map[string]string{"key": "value"}),
 				testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 
@@ -1203,7 +1203,7 @@ func TestAccMDBMySQLCluster_mixed(t *testing.T) {
 				statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("security_group_ids"), knownvalue.Null()),
 			},
 			Check: resource.ComposeAggregateTestCheckFunc(
-				testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+				testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 				testAccCheckClusterLabelsExact(&cluster, map[string]string{"key": "value"}),
 				testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10*1024*1024*1024),
 				testAccCheckClusterDeletionProtectionExact(&cluster, false),
@@ -1233,8 +1233,8 @@ func TestAccMDBMySQLCluster_mixed(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLClusterDestroy(t, s) },
 		Steps:                    stepsFullBasic,
 	})
 }
@@ -1251,8 +1251,8 @@ func TestAccMDBMySQLCluster_HostTests(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccMDBMySQLClusterHostsStep0(clusterName, version, "# no hosts section specified"),
@@ -1267,7 +1267,7 @@ func TestAccMDBMySQLCluster_HostTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("nd").AtMapKey("zone"), knownvalue.StringExact("ru-central1-d")),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 3),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 3),
 					resource.TestCheckResourceAttrSet(clusterResource, `hosts.na.fqdn`),
 					resource.TestCheckResourceAttrSet(clusterResource, `hosts.nb.fqdn`),
 					resource.TestCheckResourceAttrSet(clusterResource, `hosts.nd.fqdn`),
@@ -1280,7 +1280,7 @@ func TestAccMDBMySQLCluster_HostTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("nb").AtMapKey("zone"), knownvalue.StringExact("ru-central1-d")),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 				),
 			},
 			{
@@ -1295,7 +1295,7 @@ func TestAccMDBMySQLCluster_HostTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("nd").AtMapKey("assign_public_ip"), knownvalue.Bool(true)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 3),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 3),
 				),
 			},
 			{
@@ -1310,7 +1310,7 @@ func TestAccMDBMySQLCluster_HostTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("nd").AtMapKey("assign_public_ip"), knownvalue.Bool(false)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 3),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 3),
 				),
 			},
 		},
@@ -1329,8 +1329,8 @@ func TestAccMDBMySQLCluster_HostSpecialCaseTests(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBMySQLClusterHostsSpecialCaseStep1(clusterName, version),
@@ -1341,7 +1341,7 @@ func TestAccMDBMySQLCluster_HostSpecialCaseTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("cheburek").AtMapKey("zone"), knownvalue.StringExact("ru-central1-d")),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 3),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 3),
 				),
 			},
 			{
@@ -1356,7 +1356,7 @@ func TestAccMDBMySQLCluster_HostSpecialCaseTests(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("hosts").AtMapKey("cheburek").AtMapKey("assign_public_ip"), knownvalue.Bool(false)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 3),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 3),
 				),
 			},
 		},
@@ -1376,8 +1376,8 @@ func TestAccMDBMySQLCluster_restoreFromSourceCluster(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				PreConfig: func() {
@@ -1396,7 +1396,7 @@ func TestAccMDBMySQLCluster_restoreFromSourceCluster(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("deletion_protection"), knownvalue.Bool(false)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10737418240),
 					resource.TestCheckNoResourceAttr(clusterResource, `disk_encryption_key_id`),
 				),
@@ -1418,8 +1418,8 @@ func TestAccMDBMySQLCluster_restore(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				PreConfig: func() {
@@ -1439,7 +1439,7 @@ func TestAccMDBMySQLCluster_restore(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("deletion_protection"), knownvalue.Bool(true)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 					testAccCheckClusterHasResources(&cluster, "s2.micro", "network-ssd", 10737418240),
 					resource.TestCheckNoResourceAttr(clusterResource, `disk_encryption_key_id`),
 				),
@@ -1455,7 +1455,7 @@ func TestAccMDBMySQLCluster_restore(t *testing.T) {
 					statecheck.ExpectKnownValue(clusterResource, tfjsonpath.New("deletion_protection"), knownvalue.Bool(false)),
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 				),
 			},
 		},
@@ -1482,11 +1482,11 @@ func TestAccMDBMySQLCluster_diskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			testAccCheckMDBMySQLClusterDestroy,
+			func(s *terraform.State) error { return testAccCheckMDBMySQLClusterDestroy(t, s) },
 			kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-				config := test.AccProvider.(*provider.Provider).GetConfig()
+				config := test.ProviderConfig(t)
 				return kmssdk.NewSymmetricKeyClient(config.SDKv2), nil
 			}),
 		),
@@ -1495,7 +1495,7 @@ func TestAccMDBMySQLCluster_diskEncryption(t *testing.T) {
 				Config:            testAccMDBMySQLClusterDiskEncryption(resourceId, clusterName, description, version),
 				ConfigStateChecks: stateChecks,
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 					resource.TestCheckResourceAttrSet(clusterResource, "disk_encryption_key_id"),
 				),
 			},
@@ -1516,11 +1516,11 @@ func TestAccMDBMySQLCluster_dropDiskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			testAccCheckMDBMySQLClusterDestroy,
+			func(s *terraform.State) error { return testAccCheckMDBMySQLClusterDestroy(t, s) },
 			kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-				config := test.AccProvider.(*provider.Provider).GetConfig()
+				config := test.ProviderConfig(t)
 				return kmssdk.NewSymmetricKeyClient(config.SDKv2), nil
 			}),
 		),
@@ -1535,7 +1535,7 @@ func TestAccMDBMySQLCluster_dropDiskEncryption(t *testing.T) {
 				Config:          testAccMDBMySQLClusterConfigRestore(clusterResourceName),
 				ConfigVariables: restoreVariables,
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 					resource.TestCheckNoResourceAttr(clusterResource, "disk_encryption_key_id"),
 				),
 			},
@@ -1556,11 +1556,11 @@ func TestAccMDBMySQLCluster_addDiskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
-			testAccCheckMDBMySQLClusterDestroy,
+			func(s *terraform.State) error { return testAccCheckMDBMySQLClusterDestroy(t, s) },
 			kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-				config := test.AccProvider.(*provider.Provider).GetConfig()
+				config := test.ProviderConfig(t)
 				return kmssdk.NewSymmetricKeyClient(config.SDKv2), nil
 			}),
 		),
@@ -1575,7 +1575,7 @@ func TestAccMDBMySQLCluster_addDiskEncryption(t *testing.T) {
 				Config:          testAccMDBMySQLClusterConfigRestore(clusterResourceName),
 				ConfigVariables: restoreVariables,
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckExistsAndParseMDBMySQLCluster(clusterResource, &cluster, 1),
+					testAccCheckExistsAndParseMDBMySQLCluster(t, clusterResource, &cluster, 1),
 					resource.TestCheckResourceAttrSet(clusterResource, "disk_encryption_key_id"),
 				),
 			},
@@ -1625,8 +1625,8 @@ func resolvePITRTime(finishedAt time.Time) string {
 	return pitrTime.UTC().Format("2006-01-02T15:04:05")
 }
 
-func testAccCheckMDBMySQLClusterDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*provider.Provider).GetConfig()
+func testAccCheckMDBMySQLClusterDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_mdb_mysql_cluster_v2" {
@@ -1645,7 +1645,7 @@ func testAccCheckMDBMySQLClusterDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckExistsAndParseMDBMySQLCluster(n string, r *mysql.Cluster, hosts int) resource.TestCheckFunc {
+func testAccCheckExistsAndParseMDBMySQLCluster(t *testing.T, n string, r *mysql.Cluster, hosts int) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -1656,7 +1656,7 @@ func testAccCheckExistsAndParseMDBMySQLCluster(n string, r *mysql.Cluster, hosts
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := mysqlsdk.NewClusterClient(config.SDKv2).Get(context.Background(), &mysql.GetClusterRequest{
 			ClusterId: rs.Primary.ID,

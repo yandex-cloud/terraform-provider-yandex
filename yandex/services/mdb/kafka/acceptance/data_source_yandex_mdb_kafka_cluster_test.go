@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 const mdbKafkaClusterByIDConfig = `
@@ -39,7 +39,7 @@ data "yandex_mdb_kafka_user" "bax" {
 `
 
 func TestAccDataSourceMDBKafkaClusterAndTopicAndUser(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	clusterName := acctest.RandomWithPrefix("ds-kf-by-id")
@@ -51,7 +51,7 @@ func TestAccDataSourceMDBKafkaClusterAndTopicAndUser(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckMDBKafkaClusterDestroy,
 		Steps: []resource.TestStep{
 			{

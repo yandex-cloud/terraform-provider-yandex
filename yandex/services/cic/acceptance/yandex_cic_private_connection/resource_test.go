@@ -6,22 +6,18 @@ import (
 	"os"
 	"testing"
 
-	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	cic "github.com/yandex-cloud/go-genproto/yandex/cloud/cic/v1"
 	cicsdk "github.com/yandex-cloud/go-sdk/v2/services/cic/v1"
-	yandexframework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
-	"github.com/yandex-cloud/terraform-provider-yandex/internal/providermux"
-	"github.com/yandex-cloud/terraform-provider-yandex/yandex"
+	"github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
 func TestAccCICPrivateConnection_basic(t *testing.T) {
 	name := acctest.RandomWithPrefix("tf-cic")
-	provider := yandexframework.NewFrameworkProvider().(*yandexframework.Provider)
 	config := func(attributes string) string {
 		return fmt.Sprintf(`
 resource "yandex_cic_private_connection" "test" {
@@ -73,14 +69,21 @@ data "yandex_cic_point_of_presence" "test" {
 			if os.Getenv("YC_TOKEN") == "" && os.Getenv("YC_SERVICE_ACCOUNT_KEY_FILE") == "" {
 				t.Fatal("YC_TOKEN or YC_SERVICE_ACCOUNT_KEY_FILE must be set for acceptance tests")
 			}
+			if err := acceptance.CheckCloudFolder(t.Context(), nil); err != nil {
+				t.Fatal(err)
+			}
 		},
-		ProtoV6ProviderFactories: privateConnectionAcceptanceFactories(provider),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: func(state *terraform.State) error {
 			for _, rs := range state.RootModule().Resources {
 				if rs.Type != "yandex_cic_private_connection" {
 					continue
 				}
-				_, err := cicsdk.NewPrivateConnectionClient(provider.GetConfig().SDKv2).Get(context.Background(),
+				client := acceptance.New(t).FrameworkConfig().SDKv2
+				if client == nil {
+					return fmt.Errorf("acceptance Framework provider was not configured for this test")
+				}
+				_, err := cicsdk.NewPrivateConnectionClient(client).Get(context.Background(),
 					&cic.GetPrivateConnectionRequest{PrivateConnectionId: rs.Primary.ID})
 				if status.Code(err) != codes.NotFound {
 					return fmt.Errorf("private connection %s: expected NotFound after destroy, got %v", rs.Primary.ID, err)
@@ -117,21 +120,4 @@ data "yandex_cic_point_of_presence" "test" {
 			},
 		},
 	})
-}
-
-func privateConnectionAcceptanceFactories(provider *yandexframework.Provider) map[string]func() (tfprotov6.ProviderServer, error) {
-	return map[string]func() (tfprotov6.ProviderServer, error){
-		"yandex": func() (tfprotov6.ProviderServer, error) {
-			ctx := context.Background()
-			pluginProvider, err := yandex.NewPluginSDKProvider()
-			if err != nil {
-				return nil, err
-			}
-			factory, err := providermux.New(ctx, pluginProvider, provider)
-			if err != nil {
-				return nil, err
-			}
-			return factory(), nil
-		},
-	}
 }

@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	mysql "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mysql/v1"
 	mysqlv1sdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/mysql/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -25,13 +26,13 @@ func TestAccMDBMySQLBackupRetentionPolicy(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Step 1: create policy, verify attributes
 			{
 				Config: testAccMDBMySQLBRPConfig(clusterName, "keep-weekly", "Weekly backups for 30 days", 30, "*", "1", "*"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLBRPExists(myBRPResource),
+					testAccCheckMDBMySQLBRPExists(t, myBRPResource),
 					resource.TestCheckResourceAttrSet(myBRPResource, "id"),
 					resource.TestCheckResourceAttrSet(myBRPResource, "policy_id"),
 					resource.TestCheckResourceAttrSet(myBRPResource, "cluster_id"),
@@ -55,7 +56,7 @@ func TestAccMDBMySQLBackupRetentionPolicy(t *testing.T) {
 			{
 				Config: testAccMDBMySQLBRPConfig(clusterName, "keep-weekly", "Weekly backups for 60 days", 60, "*", "1", "*"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLBRPExists(myBRPResource),
+					testAccCheckMDBMySQLBRPExists(t, myBRPResource),
 					resource.TestCheckResourceAttr(myBRPResource, "retain_for_days", "60"),
 					resource.TestCheckResourceAttr(myBRPResource, "description", "Weekly backups for 60 days"),
 				),
@@ -64,7 +65,7 @@ func TestAccMDBMySQLBackupRetentionPolicy(t *testing.T) {
 	})
 }
 
-func testAccCheckMDBMySQLBRPExists(resourceName string) resource.TestCheckFunc {
+func testAccCheckMDBMySQLBRPExists(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
@@ -74,7 +75,7 @@ func testAccCheckMDBMySQLBRPExists(resourceName string) resource.TestCheckFunc {
 			return fmt.Errorf("no ID is set for %s", resourceName)
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		_, err := mysqlv1sdk.NewBackupRetentionPolicyClient(config.SDKv2).Get(
 			context.Background(),
 			&mysql.GetBackupRetentionPolicyRequest{

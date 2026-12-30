@@ -7,12 +7,13 @@ import (
 	"testing"
 
 	greenplumsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/greenplum/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/greenplum/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -35,20 +36,20 @@ func TestAccMDBGreenplumClusterV2_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckYandexMdbGreenplumClusterV2Destroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckYandexMdbGreenplumClusterV2Destroy(t, s) },
 		Steps: []resource.TestStep{
 			// Test basic creation
 			{
 				Config: testAccResourceYandexMdbGreenplumClusterV2_basic(clusterName, clusterDesc),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("yandex_mdb_greenplum_cluster_v2.test", "cluster_config.pool.pool_discard", "true"),
-					testAccCheckYandexMdbGreenplumClusterV2Exists("yandex_mdb_greenplum_cluster_v2.test", clusterName),
+					testAccCheckYandexMdbGreenplumClusterV2Exists(t, "yandex_mdb_greenplum_cluster_v2.test", clusterName),
 					resource.TestCheckResourceAttr("yandex_mdb_greenplum_cluster_v2.test", "name", clusterName),
 					resource.TestCheckResourceAttr("yandex_mdb_greenplum_cluster_v2.test", "description", clusterDesc),
 					resource.TestCheckResourceAttrSet("yandex_mdb_greenplum_cluster_v2.test", "folder_id"),
 					resource.TestCheckResourceAttrSet("yandex_mdb_greenplum_cluster_v2.test", "created_at"),
-					testAccCheckYandexMdbGreenplumClusterV2HasCloudStorage("yandex_mdb_greenplum_cluster_v2.test", true),
+					testAccCheckYandexMdbGreenplumClusterV2HasCloudStorage(t, "yandex_mdb_greenplum_cluster_v2.test", true),
 					resource.TestCheckResourceAttr("yandex_mdb_greenplum_cluster_v2.test", "config.access.trino", "true"),
 					resource.TestCheckResourceAttr("yandex_mdb_greenplum_cluster_v2.test", "cluster_config.greenplum_config.log_statement", "MOD"),
 					resource.TestCheckResourceAttr("yandex_mdb_greenplum_cluster_v2.test", "segment_host_count", "2"),
@@ -80,7 +81,7 @@ data "yandex_mdb_greenplum_cluster_v2" "test" {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("yandex_mdb_greenplum_cluster_v2.test", "cluster_config.pool.pool_discard", "false"),
 					resource.TestCheckResourceAttr("data.yandex_mdb_greenplum_cluster_v2.test", "cluster_config.pool.pool_discard", "false"),
-					testAccCheckYandexMdbGreenplumClusterV2Exists("yandex_mdb_greenplum_cluster_v2.test", clusterName),
+					testAccCheckYandexMdbGreenplumClusterV2Exists(t, "yandex_mdb_greenplum_cluster_v2.test", clusterName),
 					resource.TestCheckResourceAttr("yandex_mdb_greenplum_cluster_v2.test", "description", updatedDesc),
 					resource.TestCheckResourceAttr("yandex_mdb_greenplum_cluster_v2.test", "cluster_config.background_activities.analyze_and_vacuum.analyze_timeout", "10800"),
 					resource.TestCheckResourceAttr("yandex_mdb_greenplum_cluster_v2.test", "cluster_config.background_activities.analyze_and_vacuum.vacuum_timeout", "10800"),
@@ -256,8 +257,8 @@ resource "yandex_mdb_greenplum_cluster_v2" "test" {
 `, name, desc, testhelpers.GetExampleFolderID())
 }
 
-func testAccCheckYandexMdbGreenplumClusterV2Destroy(s *terraform.State) error {
-	config := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+func testAccCheckYandexMdbGreenplumClusterV2Destroy(t *testing.T, s *terraform.State) error {
+	config := testhelpers.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_mdb_greenplum_cluster_v2" {
@@ -275,7 +276,7 @@ func testAccCheckYandexMdbGreenplumClusterV2Destroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckYandexMdbGreenplumClusterV2Exists(n string, name string) resource.TestCheckFunc {
+func testAccCheckYandexMdbGreenplumClusterV2Exists(t *testing.T, n string, name string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		// Note: Since testhelpers doesn't have Greenplum-specific functions,
 		// we'll need to implement the exists check using generic provider methods
@@ -289,7 +290,7 @@ func testAccCheckYandexMdbGreenplumClusterV2Exists(n string, name string) resour
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+		config := testhelpers.ProviderConfig(t)
 		cluster, err := greenplumsdk.NewClusterClient(config.SDKv2).Get(context.Background(), &greenplum.GetClusterRequest{
 			ClusterId: rs.Primary.ID,
 		})
@@ -305,7 +306,7 @@ func testAccCheckYandexMdbGreenplumClusterV2Exists(n string, name string) resour
 	}
 }
 
-func testAccCheckYandexMdbGreenplumClusterV2HasCloudStorage(n string, enabled bool) resource.TestCheckFunc {
+func testAccCheckYandexMdbGreenplumClusterV2HasCloudStorage(t *testing.T, n string, enabled bool) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		// Note: Since testhelpers doesn't have Greenplum-specific functions,
 		// we'll need to implement the cloud storage check using generic provider methods
@@ -319,7 +320,7 @@ func testAccCheckYandexMdbGreenplumClusterV2HasCloudStorage(n string, enabled bo
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+		config := testhelpers.ProviderConfig(t)
 		cluster, err := greenplumsdk.NewClusterClient(config.SDKv2).Get(context.Background(), &greenplum.GetClusterRequest{
 			ClusterId: rs.Primary.ID,
 		})

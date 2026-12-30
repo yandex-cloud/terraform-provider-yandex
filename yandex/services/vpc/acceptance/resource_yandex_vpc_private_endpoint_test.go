@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -12,11 +13,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1/privatelink"
 	privatelinksdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1/privatelink"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccVPCPrivateEndpoint_Basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := acctest.RandomWithPrefix("tf-network")
@@ -28,7 +28,7 @@ func TestAccVPCPrivateEndpoint_Basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCPrivateEndpointDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -68,7 +68,7 @@ func TestAccVPCPrivateEndpoint_Basic(t *testing.T) {
 }
 
 func TestAccVPCPrivateEndpoint_SpecificAddress(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := acctest.RandomWithPrefix("tf-network")
@@ -79,7 +79,7 @@ func TestAccVPCPrivateEndpoint_SpecificAddress(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCPrivateEndpointDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -115,7 +115,7 @@ func testAccCheckVPCPrivateEndpointContainsLabel(pe *privatelink.PrivateEndpoint
 }
 
 func (suite testSuite) testAccCheckVPCPrivateEndpointDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -149,7 +149,7 @@ func (suite testSuite) testAccCheckVPCPrivateEndpointExists(name string, pe *pri
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -247,7 +247,7 @@ resource "yandex_vpc_private_endpoint" "pe" {
 }
 
 func TestAccVPCPrivateEndpoint_DnsRecords(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := acctest.RandomWithPrefix("tf-network")
@@ -258,7 +258,7 @@ func TestAccVPCPrivateEndpoint_DnsRecords(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCPrivateEndpointDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -276,7 +276,7 @@ func TestAccVPCPrivateEndpoint_DnsRecords(t *testing.T) {
 }
 
 func TestAccVPCPrivateEndpoint_ServiceName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := acctest.RandomWithPrefix("tf-network")
@@ -289,7 +289,7 @@ func TestAccVPCPrivateEndpoint_ServiceName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckVPCPrivateEndpointDestroy,
 		Steps: []resource.TestStep{
 			{

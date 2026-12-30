@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -13,13 +14,12 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/loadbalancer/v1"
 	loadbalancersdk "github.com/yandex-cloud/go-sdk/v2/services/loadbalancer/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 const nlbDataSourceResource = "data.yandex_lb_network_load_balancer.test-nlb-ds"
 
 func TestAccDataSourceLBNetworkLoadBalancer_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	nlbName := acctest.RandomWithPrefix("tf-nlb")
@@ -30,7 +30,7 @@ func TestAccDataSourceLBNetworkLoadBalancer_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBNetworkLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -52,7 +52,7 @@ func TestAccDataSourceLBNetworkLoadBalancer_byID(t *testing.T) {
 }
 
 func TestAccDataSourceLBNetworkLoadBalancer_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	nlbName := acctest.RandomWithPrefix("tf-nlb")
@@ -63,7 +63,7 @@ func TestAccDataSourceLBNetworkLoadBalancer_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBNetworkLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -85,7 +85,7 @@ func TestAccDataSourceLBNetworkLoadBalancer_byName(t *testing.T) {
 }
 
 func TestAccDataSourceLBNetworkLoadBalancer_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var nlb loadbalancer.NetworkLoadBalancer
@@ -96,7 +96,7 @@ func TestAccDataSourceLBNetworkLoadBalancer_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckLBNetworkLoadBalancerDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -222,7 +222,7 @@ func (suite testSuite) testAccDataSourceLBNetworkLoadBalancerExists(n string, nl
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

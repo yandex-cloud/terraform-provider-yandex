@@ -16,7 +16,6 @@ func TestAccSmartwebsecuritySecurityProfile_bodyRoundTrip(t *testing.T) {
 		{"exact", "exact_match", "php2shell"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			suite := testSuite{acceptance.New(t)}
 			name := acctest.RandomWithPrefix("tf-yc-sws-body")
 			matcherPath := "security_rule.0.rule_condition.0.condition.0.body.0.body_matcher.0." + tc.field
 			check := resource.ComposeTestCheckFunc(
@@ -25,7 +24,7 @@ func TestAccSmartwebsecuritySecurityProfile_bodyRoundTrip(t *testing.T) {
 			)
 			resource.Test(t, resource.TestCase{
 				PreCheck:                 func() { acceptance.PreCheck(t) },
-				ProtoV6ProviderFactories: suite.Protocol6Factories(),
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Steps: []resource.TestStep{
 					{
 						Config: testAccSecurityProfileBody(name, 352, tc.field, tc.value),

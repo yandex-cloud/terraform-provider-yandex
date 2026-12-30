@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	vpcfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/vpc/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -15,11 +16,10 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	vpcsdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccDataSourceVPCNetwork_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := acctest.RandomWithPrefix("tf-network")
@@ -30,8 +30,8 @@ func TestAccDataSourceVPCNetwork_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: vpcfixtures.CheckNetworkDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceVPCNetworkConfig(networkName, networkDesc, true),
@@ -50,7 +50,7 @@ func TestAccDataSourceVPCNetwork_byID(t *testing.T) {
 }
 
 func TestAccDataSourceVPCNetwork_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := acctest.RandomWithPrefix("tf-network")
@@ -61,8 +61,8 @@ func TestAccDataSourceVPCNetwork_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: vpcfixtures.CheckNetworkDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceVPCNetworkConfig(networkName, networkDesc, false),
@@ -81,7 +81,7 @@ func TestAccDataSourceVPCNetwork_byName(t *testing.T) {
 }
 
 func TestAccDataSourceVPCNetworkWithSubnets(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := acctest.RandomWithPrefix("tf-network")
@@ -92,8 +92,8 @@ func TestAccDataSourceVPCNetworkWithSubnets(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: vpcfixtures.CheckNetworkDestroy(suite.Config),
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: vpcfixtures.CheckNetworkDestroy(acceptance.PluginSDKConfigFunc(t)),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceVPCNetworkConfigWithSubnets(networkName, networkDesc),
@@ -127,7 +127,7 @@ func (suite testSuite) testAccDataSourceVPCNetworkExists(n string, network *vpc.
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

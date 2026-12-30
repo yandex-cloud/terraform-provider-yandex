@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/fatih/structs"
@@ -17,7 +18,6 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
 	k8ssdk "github.com/yandex-cloud/go-sdk/v2/services/k8s/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	svc_managed_kubernetes "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/k8s/pluginsdk"
 )
@@ -38,7 +38,7 @@ func k8sClusterImportStep(clusterResourceFullName string, ignored ...string) res
 
 //revive:disable:var-naming
 func TestAccKubernetesClusterZonal_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoWithNetworkPolicy("testAccKubernetesClusterZonalConfig_basic", true)
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
 
@@ -46,7 +46,7 @@ func TestAccKubernetesClusterZonal_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -63,7 +63,7 @@ func TestAccKubernetesClusterZonal_basic(t *testing.T) {
 }
 
 func TestAccKubernetesClusterZonalScalePolicy_autoScale(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResourceAutoScaled := clusterInfoAutoscaled("TestAccKubernetesClusterZonal_basic", true)
 	clusterResourceFullName := clusterResourceAutoScaled.ResourceFullName(true)
 
@@ -71,7 +71,7 @@ func TestAccKubernetesClusterZonalScalePolicy_autoScale(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -88,7 +88,7 @@ func TestAccKubernetesClusterZonalScalePolicy_autoScale(t *testing.T) {
 }
 
 func TestAccKubernetesClusterZonal_clusterIpv4Ranges(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccKubernetesClusterZonal_clusterIpv4Ranges", true)
 	clusterResource.ServiceIPv4Range = "10.21.0.0/16"
 	clusterResource.ClusterIPv4Ranges = []string{"10.20.0.0/16", "10.22.0.0/16"}
@@ -98,7 +98,7 @@ func TestAccKubernetesClusterZonal_clusterIpv4Ranges(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -114,7 +114,7 @@ func TestAccKubernetesClusterZonal_clusterIpv4Ranges(t *testing.T) {
 }
 
 func TestAccKubernetesClusterZonalWLI_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoWLI("testAccKubernetesClusterZonalWLI_basic", true)
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
 
@@ -122,7 +122,7 @@ func TestAccKubernetesClusterZonalWLI_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -138,7 +138,7 @@ func TestAccKubernetesClusterZonalWLI_basic(t *testing.T) {
 }
 
 func TestAccKubernetesClusterZonalNoVersion_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccKubernetesClusterZonalNoVersion_basic", true)
 	clusterResource.MasterVersion = ""
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
@@ -147,7 +147,7 @@ func TestAccKubernetesClusterZonalNoVersion_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -163,7 +163,7 @@ func TestAccKubernetesClusterZonalNoVersion_basic(t *testing.T) {
 }
 
 func TestAccKubernetesClusterZonalSecurityGroups_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoWithSecurityGroups("TestAccKubernetesClusterZonalSecurityGroups_basic", true)
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
 
@@ -176,7 +176,7 @@ func TestAccKubernetesClusterZonalSecurityGroups_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -201,7 +201,7 @@ func TestAccKubernetesClusterZonalSecurityGroups_basic(t *testing.T) {
 }
 
 func TestAccKubernetesClusterZonalDailyMaintenance_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoWithMaintenance("TestAccKubernetesClusterZonalDailyMaintenance_basic",
 		true, true, dailyMaintenancePolicy)
 
@@ -211,7 +211,7 @@ func TestAccKubernetesClusterZonalDailyMaintenance_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -227,7 +227,7 @@ func TestAccKubernetesClusterZonalDailyMaintenance_basic(t *testing.T) {
 }
 
 func TestAccKubernetesClusterZonalWeeklyMaintenance_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoWithMaintenance("TestAccKubernetesClusterZonalWeeklyMaintenance_basic",
 		true, false, weeklyMaintenancePolicy)
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
@@ -236,7 +236,7 @@ func TestAccKubernetesClusterZonalWeeklyMaintenance_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -252,7 +252,7 @@ func TestAccKubernetesClusterZonalWeeklyMaintenance_basic(t *testing.T) {
 }
 
 func TestAccKubernetesClusterRegional_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoWithNetworkPolicy("testAccKubernetesClusterRegionalConfig_basic", false)
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
 
@@ -260,7 +260,7 @@ func TestAccKubernetesClusterRegional_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -277,7 +277,7 @@ func TestAccKubernetesClusterRegional_basic(t *testing.T) {
 }
 
 func TestAccKubernetesClusterRegional_externalIPv6Address(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoExternalIPv6Address("testAccKubernetesClusterRegional_externalIPv6Address")
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
 
@@ -293,7 +293,7 @@ func TestAccKubernetesClusterRegional_externalIPv6Address(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -310,7 +310,7 @@ func TestAccKubernetesClusterRegional_externalIPv6Address(t *testing.T) {
 }
 
 func TestAccKubernetesClusterZonal_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("testAccKubernetesClusterZonalConfig_basic", true)
 	clusterResource.ClusterIPv4Ranges = []string{"10.20.0.0/16"}
 	clusterResource.ServiceIPv4Range = "10.21.0.0/16"
@@ -363,7 +363,7 @@ func TestAccKubernetesClusterZonal_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -459,7 +459,7 @@ func TestAccKubernetesClusterZonal_update(t *testing.T) {
 }
 
 func TestAccKubernetesClusterRegional_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("testAccKubernetesClusterRegionalConfig_basic", false)
 	clusterResource.ClusterIPv4Ranges = []string{"10.20.0.0/16"}
 	clusterResource.ServiceIPv4Range = "10.21.0.0/16"
@@ -490,7 +490,7 @@ func TestAccKubernetesClusterRegional_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -538,12 +538,11 @@ func TestAccKubernetesClusterRegional_update(t *testing.T) {
 }
 
 func TestAccKubernetesCluster_wrong(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccKubernetesClusterConfig_wrong(),
@@ -554,7 +553,7 @@ func TestAccKubernetesCluster_wrong(t *testing.T) {
 }
 
 func TestAccKubernetesClusterZonal_networkImplementationCilium(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccKubernetesClusterZonal_networkImplementationCilium", true)
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
 	clusterResource.NetworkImplementationCilium = true
@@ -564,7 +563,7 @@ func TestAccKubernetesClusterZonal_networkImplementationCilium(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -581,7 +580,7 @@ func TestAccKubernetesClusterZonal_networkImplementationCilium(t *testing.T) {
 }
 
 func TestAccKubernetesClusterZonal_masterLogging_defaultDestination(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccKubernetesClusterZonal_masterLogging_defaultDestination", true)
 	clusterResource.constructMasterLoggingField(masterLoggingParams{})
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
@@ -590,7 +589,7 @@ func TestAccKubernetesClusterZonal_masterLogging_defaultDestination(t *testing.T
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -606,7 +605,7 @@ func TestAccKubernetesClusterZonal_masterLogging_defaultDestination(t *testing.T
 }
 
 func TestAccKubernetesClusterZonal_masterLogging_toPrecreatedLogGroup(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccKubernetesClusterZonal_masterLogging_toPrecreatedLogGroup", true)
 	clusterResource.constructMasterLoggingField(masterLoggingParams{LogToPrecreatedLogGroup: true})
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
@@ -615,7 +614,7 @@ func TestAccKubernetesClusterZonal_masterLogging_toPrecreatedLogGroup(t *testing
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -631,7 +630,7 @@ func TestAccKubernetesClusterZonal_masterLogging_toPrecreatedLogGroup(t *testing
 }
 
 func TestAccKubernetesClusterRegional_masterLogging_defaultDestination(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccKubernetesClusterRegional_masterLogging_defaultDestination", false)
 	clusterResource.constructMasterLoggingField(masterLoggingParams{})
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
@@ -640,7 +639,7 @@ func TestAccKubernetesClusterRegional_masterLogging_defaultDestination(t *testin
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -656,7 +655,7 @@ func TestAccKubernetesClusterRegional_masterLogging_defaultDestination(t *testin
 }
 
 func TestAccKubernetesClusterRegional_masterLogging_toPrecreatedLogGroup(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccKubernetesClusterRegional_masterLogging_toPrecreatedLogGroup", false)
 	clusterResource.constructMasterLoggingField(masterLoggingParams{LogToPrecreatedLogGroup: true})
 	clusterResourceFullName := clusterResource.ResourceFullName(true)
@@ -665,7 +664,7 @@ func TestAccKubernetesClusterRegional_masterLogging_toPrecreatedLogGroup(t *test
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -682,12 +681,11 @@ func TestAccKubernetesClusterRegional_masterLogging_toPrecreatedLogGroup(t *test
 
 // log_group_id and folder_id must not be set simultaneously
 func TestAccKubernetesCluster_masterLogging_wrong(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccKubernetesClusterConfig_masterLogging_wrong(),
@@ -1844,7 +1842,7 @@ resource "yandex_kubernetes_cluster" "this" {
 }
 
 func (suite testSuite) testAccCheckKubernetesClusterDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -1878,7 +1876,7 @@ func (suite testSuite) testAccCheckKubernetesClusterExists(n string, cluster *k8
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -9,7 +9,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 	"golang.org/x/net/context"
@@ -37,19 +38,19 @@ func TestAccComputeDisk_createDiskPlacementGroupIamMember(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeDiskPlacementGroupDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeDiskPlacementGroupDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDiskPlacementGroupWithIAMMember(diskPlacementName, role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeDiskPlacementGroupExists(
+					testAccCheckComputeDiskPlacementGroupExists(t,
 						"yandex_compute_disk_placement_group.pg",
 						&placement,
 						timeout,
 					),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := test.ProviderConfig(t)
 						return computesdk.NewDiskPlacementGroupClient(cfg.SDKv2), nil
 					}, &placement, role, []string{"system:" + userID}),
 				),
@@ -74,8 +75,8 @@ resource "yandex_compute_disk_placement_group_iam_binding" "test-diskplacement-b
 `, diskPlacementName, role, userID)
 }
 
-func testAccCheckComputeDiskPlacementGroupDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckComputeDiskPlacementGroupDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 	return checkDiskPlacementGroupDestroy(s, computesdk.NewDiskPlacementGroupClient(config.SDKv2))
 }
 

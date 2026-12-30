@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -15,11 +16,10 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccComputeDisk_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	diskName := acctest.RandomWithPrefix("tf-test")
@@ -27,7 +27,7 @@ func TestAccComputeDisk_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeDiskDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -53,12 +53,11 @@ func TestAccComputeDisk_basic(t *testing.T) {
 }
 
 func TestAccComputeDisk_timeout(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccComputeDisk_timeout(),
@@ -69,7 +68,7 @@ func TestAccComputeDisk_timeout(t *testing.T) {
 }
 
 func TestAccComputeDisk_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	diskName := acctest.RandomWithPrefix("tf-test")
@@ -77,7 +76,7 @@ func TestAccComputeDisk_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccComputeDisk_basic(diskName),
@@ -105,7 +104,7 @@ func TestAccComputeDisk_update(t *testing.T) {
 }
 
 func TestAccComputeDisk_fromSnapshot(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	diskName := acctest.RandomWithPrefix("tf-test")
@@ -116,7 +115,7 @@ func TestAccComputeDisk_fromSnapshot(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeDiskDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -134,7 +133,7 @@ func TestAccComputeDisk_fromSnapshot(t *testing.T) {
 }
 
 func TestAccComputeDisk_deleteDetach(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	diskName := acctest.RandomWithPrefix("tf-test")
@@ -143,7 +142,7 @@ func TestAccComputeDisk_deleteDetach(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeDiskDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -169,7 +168,7 @@ func TestAccComputeDisk_deleteDetach(t *testing.T) {
 }
 
 func TestAccComputeDisk_move(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	targetFolderID := os.Getenv("COMPUTE_TARGET_FOLDER")
@@ -183,7 +182,7 @@ func TestAccComputeDisk_move(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckComputeDiskDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -212,7 +211,7 @@ func TestAccComputeDisk_move(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckComputeDiskDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -245,7 +244,7 @@ func (suite testSuite) testAccCheckComputeDiskExists(n string, disk *compute.Dis
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

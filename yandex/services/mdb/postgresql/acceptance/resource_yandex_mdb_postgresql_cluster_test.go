@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -24,8 +25,6 @@ import (
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	postgresqlsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/postgresql/v1"
-
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 
@@ -205,7 +204,7 @@ func testAccPGSaveHostAttrs(resourceName string, savedHosts *map[string]map[stri
 
 // Test that a PostgreSQL Cluster can be created, updated and destroyed
 func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	version := postgresql_versions[rand.Intn(len(postgresql_versions))]
@@ -221,7 +220,7 @@ func TestAccMDBPostgreSQLCluster_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBPGClusterDestroy,
 		Steps: []resource.TestStep{
 			// 1. Create PostgreSQL Cluster
@@ -421,7 +420,7 @@ func (suite testSuite) testAccPGGetHostNames(resource string, hostNames *[]strin
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -450,7 +449,7 @@ func (suite testSuite) testAccPGCompareHostNames(resource string, oldHosts *[]st
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -483,7 +482,7 @@ func (suite testSuite) testAccPGCompareHostNames(resource string, oldHosts *[]st
 
 // Test that a PostgreSQL HA Cluster can be created, updated and destroyed
 func TestAccMDBPostgreSQLCluster_HAWithoutNames_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	version := postgresql_versions[rand.Intn(len(postgresql_versions))]
@@ -500,7 +499,7 @@ func TestAccMDBPostgreSQLCluster_HAWithoutNames_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBPGClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -547,7 +546,7 @@ func TestAccMDBPostgreSQLCluster_HAWithoutNames_update(t *testing.T) {
 
 // Test that a PostgreSQL HA named Cluster can be created, updated and destroyed
 func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	version := postgresql_versions[rand.Intn(len(postgresql_versions))]
@@ -583,7 +582,7 @@ func TestAccMDBPostgreSQLCluster_HAWithNames_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBPGClusterDestroy,
 		Steps: []resource.TestStep{
 			// 1. Create PostgreSQL Cluster
@@ -692,7 +691,7 @@ func (suite testSuite) testAccPGCheckMaster(resourceName, master string) resourc
 		if rs == nil || rs.Primary == nil || rs.Primary.ID == "" {
 			return fmt.Errorf("missing cluster ID for %s", resourceName)
 		}
-		config, err := suite.Config()
+		config, err := acceptance.PluginSDKConfig(suite.t)
 		if err != nil {
 			return err
 		}
@@ -714,7 +713,7 @@ func (suite testSuite) testAccPGCheckMaster(resourceName, master string) resourc
 
 // Test that PostgreSQL cluster can be restored
 func TestAccMDBPostgreSQLCluster_restore(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var cluster postgresql.Cluster
@@ -724,7 +723,7 @@ func TestAccMDBPostgreSQLCluster_restore(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBPGClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -767,7 +766,7 @@ func TestAccMDBPostgreSQLCluster_restore(t *testing.T) {
 
 // Test that encrypted PostgreSQL Cluster can be created and destroyed
 func TestAccMDBPostgreSQLCluster_diskEncryption_create(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	version := postgresql_versions[rand.Intn(len(postgresql_versions))]
@@ -778,9 +777,9 @@ func TestAccMDBPostgreSQLCluster_diskEncryption_create(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBPGClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}
@@ -801,7 +800,7 @@ func TestAccMDBPostgreSQLCluster_diskEncryption_create(t *testing.T) {
 
 // Test that encrypted PostgreSQL Cluster can restore and remove encryption
 func TestAccMDBPostgreSQLCluster_dropDiskEncryption(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	version := postgresql_versions[rand.Intn(len(postgresql_versions))]
@@ -811,9 +810,9 @@ func TestAccMDBPostgreSQLCluster_dropDiskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBPGClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}
@@ -833,7 +832,7 @@ func TestAccMDBPostgreSQLCluster_dropDiskEncryption(t *testing.T) {
 
 // Test that encrypted PostgreSQL Cluster can be restored with encryption
 func TestAccMDBPostgreSQLCluster_addDiskEncryption(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	version := postgresql_versions[rand.Intn(len(postgresql_versions))]
@@ -843,9 +842,9 @@ func TestAccMDBPostgreSQLCluster_addDiskEncryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(suite.testAccCheckMDBPGClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config, err := suite.Config()
+			config, err := acceptance.PluginSDKConfig(t)
 			if err != nil {
 				return nil, err
 			}
@@ -864,7 +863,7 @@ func TestAccMDBPostgreSQLCluster_addDiskEncryption(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckMDBPGClusterDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -897,7 +896,7 @@ func (suite testSuite) testAccCheckMDBPGClusterExists(n string, r *postgresql.Cl
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -977,7 +976,7 @@ func (suite testSuite) testAccCheckMDBPGClusterHasUsers(r string, perms map[stri
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1028,7 +1027,7 @@ func (suite testSuite) testAccCheckClusterSettingsAccessWebSQL(r string) resourc
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1060,7 +1059,7 @@ func (suite testSuite) testAccCheckClusterSettingsPerformanceDiagnostics(r strin
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1115,7 +1114,7 @@ func (suite testSuite) testAccCheckConnLimitUpdateUserSettings(r string) resourc
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1161,7 +1160,7 @@ func (suite testSuite) testAccCheckSettingsUpdateUserSettings(r string) resource
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1202,7 +1201,7 @@ func (suite testSuite) testAccCheckPostgresqlConfigUpdate(r, version string) res
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1419,7 +1418,7 @@ func (suite testSuite) testAccCheckMDBPGClusterHasDatabases(r string, databases 
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -2465,7 +2464,7 @@ func testAccMDBPGClusterConfigRestoreAddEncryption(clusterName string) string {
 }
 
 func TestAccMDBPostgreSQLCluster_priority(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var cluster postgresql.Cluster
@@ -2475,7 +2474,7 @@ func TestAccMDBPostgreSQLCluster_priority(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBPGClusterDestroy,
 		Steps: []resource.TestStep{
 			// Check host priority
@@ -2585,7 +2584,7 @@ resource "yandex_mdb_postgresql_cluster" "test_priority" {
 }
 
 func TestAccMDBPostgreSQLCluster_connectionManager(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var cluster postgresql.Cluster
@@ -2595,7 +2594,7 @@ func TestAccMDBPostgreSQLCluster_connectionManager(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckMDBPGClusterDestroy,
 		Steps: []resource.TestStep{
 			// Create with connection_manager enabled

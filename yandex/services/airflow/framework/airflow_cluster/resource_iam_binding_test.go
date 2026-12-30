@@ -1,5 +1,7 @@
 package airflow_cluster_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"context"
 	"fmt"
@@ -8,10 +10,11 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	afv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/airflow/v1"
 	airflowsdk "github.com/yandex-cloud/go-sdk/v2/services/airflow/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
@@ -42,15 +45,15 @@ func TestAccMDBAirflowClusterIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckAirflowClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckAirflowClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccAirflowClusterIamBindingConfig(t, randSuffix, role, member),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckAirflowExists(airflowResourceFoo, &cluster),
+					testAccCheckAirflowExists(t, airflowResourceFoo, &cluster),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return airflowsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, role, []string{member}),
 				),
@@ -74,16 +77,16 @@ func TestAccMDBAirflowClusterIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckAirflowClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckAirflowClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// cluster only, no IAM
 			{
 				Config: testAccAirflowClusterConfigOnly(t, randSuffix),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckAirflowExists(airflowResourceFoo, &cluster),
+					testAccCheckAirflowExists(t, airflowResourceFoo, &cluster),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return airflowsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 				),
@@ -92,7 +95,7 @@ func TestAccMDBAirflowClusterIamBinding_multiple(t *testing.T) {
 			{
 				Config: testAccAirflowClusterIamBindingConfig(t, randSuffix, roleFoo, member),
 				Check: iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-					cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+					cfg := testhelpers.ProviderConfig(t)
 					return airflowsdk.NewClusterClient(cfg.SDKv2), nil
 				}, &cluster, roleFoo, []string{member}),
 			},
@@ -102,11 +105,11 @@ func TestAccMDBAirflowClusterIamBinding_multiple(t *testing.T) {
 				Config: testAccAirflowClusterIamBindingMultipleConfig(t, randSuffix, roleFoo, roleBar, member),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return airflowsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo, []string{member}),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return airflowsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar, []string{member}),
 				),
@@ -118,11 +121,11 @@ func TestAccMDBAirflowClusterIamBinding_multiple(t *testing.T) {
 				Config: testAccAirflowClusterConfigOnly(t, randSuffix),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return airflowsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return airflowsdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar),
 				),

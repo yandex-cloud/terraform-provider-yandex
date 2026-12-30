@@ -24,7 +24,6 @@ import (
 )
 
 func TestAccStorageObject_source(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	var obj awsS3.GetObjectOutput
 	resourceName := "yandex_storage_object.test"
 	rInt := acctest.RandInt()
@@ -41,9 +40,10 @@ func TestAccStorageObject_source(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			suite := testSuite{t: t}
 			resource.Test(t, resource.TestCase{
 				PreCheck:                 func() { acceptance.PreCheck(t) },
-				ProtoV6ProviderFactories: suite.Protocol6Factories(),
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				CheckDestroy:             suite.testAccCheckStorageObjectDestroy,
 				Steps: []resource.TestStep{
 					{
@@ -60,7 +60,7 @@ func TestAccStorageObject_source(t *testing.T) {
 }
 
 func TestAccStorageObject_sourceHash(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var obj awsS3.GetObjectOutput
 	resourceName := "yandex_storage_object.test"
 	rInt := acctest.RandInt()
@@ -70,7 +70,7 @@ func TestAccStorageObject_sourceHash(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageObjectDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -98,14 +98,14 @@ func TestAccStorageObject_sourceHash(t *testing.T) {
 }
 
 func TestAccStorageObject_content(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var obj awsS3.GetObjectOutput
 	resourceName := "yandex_storage_object.test"
 	rInt := acctest.RandInt()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageObjectDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -120,14 +120,14 @@ func TestAccStorageObject_content(t *testing.T) {
 }
 
 func TestAccStorageObject_contentBase64(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var obj awsS3.GetObjectOutput
 	resourceName := "yandex_storage_object.test"
 	rInt := acctest.RandInt()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageObjectDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -145,14 +145,14 @@ func TestAccStorageObject_contentBase64(t *testing.T) {
 }
 
 func TestAccStorageObject_contentTypeEmpty(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var obj awsS3.GetObjectOutput
 	resourceName := "yandex_storage_object.test"
 	rInt := acctest.RandInt()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageObjectDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -167,14 +167,14 @@ func TestAccStorageObject_contentTypeEmpty(t *testing.T) {
 }
 
 func TestAccStorageObject_contentTypeText(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var obj awsS3.GetObjectOutput
 	resourceName := "yandex_storage_object.test"
 	rInt := acctest.RandInt()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageObjectDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -189,14 +189,14 @@ func TestAccStorageObject_contentTypeText(t *testing.T) {
 }
 
 func TestAccStorageObject_updateAcl(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var obj awsS3.GetObjectOutput
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_object.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageObjectDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -218,14 +218,14 @@ func TestAccStorageObject_updateAcl(t *testing.T) {
 }
 
 func TestAccStorageObject_ObjectLockNone(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var obj awsS3.GetObjectOutput
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_object.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageObjectDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -241,14 +241,14 @@ func TestAccStorageObject_ObjectLockNone(t *testing.T) {
 }
 
 func TestAccStorageObject_LegalHoldOn(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var obj awsS3.GetObjectOutput
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_object.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageObjectDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -272,14 +272,14 @@ func TestAccStorageObject_LegalHoldOn(t *testing.T) {
 }
 
 func TestAccStorageObject_LegalHoldOff(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var obj awsS3.GetObjectOutput
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_object.test"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageObjectDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -295,7 +295,7 @@ func TestAccStorageObject_LegalHoldOff(t *testing.T) {
 }
 
 func TestAccStorageObject_Tagging(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var obj awsS3.GetObjectOutput
 	rInt := acctest.RandInt()
 	resourceName := "yandex_storage_object.test"
@@ -313,7 +313,7 @@ func TestAccStorageObject_Tagging(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckStorageObjectDestroy,
 		ErrorCheck:               checkErrorSkipNotImplemented(t),
 		Steps: []resource.TestStep{
@@ -338,7 +338,7 @@ func TestAccStorageObject_Tagging(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckStorageObjectDestroy(s *terraform.State) error {
-	return testAccCheckStorageObjectDestroyWithProvider(s, suite.Provider())
+	return testAccCheckStorageObjectDestroyWithProvider(s, acceptance.PluginSDKProvider(suite.t))
 }
 
 func testAccCheckStorageObjectDestroyWithProvider(s *terraform.State, provider *schema.Provider) error {
@@ -377,7 +377,7 @@ func (suite testSuite) testAccCheckStorageObjectExists(n string, obj *awsS3.GetO
 			return fmt.Errorf("no storage object ID is set")
 		}
 
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -486,7 +486,7 @@ func (suite testSuite) testAccCheckStorageObjectTagging(
 			return fmt.Errorf("no storage object ID is set")
 		}
 
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -10,7 +10,7 @@ import (
 )
 
 func TestAccDataSourceContainerRegistryIPPermission(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	const dataContainerRegistryIPPermissionName = "data.yandex_container_registry_ip_permission.my_ip_permission"
@@ -23,7 +23,7 @@ func TestAccDataSourceContainerRegistryIPPermission(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			suite.testAccCheckContainerRegistryDestroy,
 			suite.testAccCheckContainerRegistryIPPermissionDestroy,

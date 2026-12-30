@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/datacatalog/v1"
 	datacatalogv1sdk "github.com/yandex-cloud/go-sdk/v2/services/datacatalog/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc"
 
@@ -30,13 +31,13 @@ func TestAccDataSourceDatacatalogCatalog(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             AccCheckCatalogDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return AccCheckCatalogDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testCatalogDataConfig(folderId, catalogName, catalogDescription, labelKey, labelValue),
 				Check: resource.ComposeTestCheckFunc(
-					CatalogExists(testCatalogDataSourceName),
+					CatalogExists(t, testCatalogDataSourceName),
 					resource.TestCheckResourceAttr(testCatalogDataSourceName, "folder_id", folderId),
 					resource.TestCheckResourceAttr(testCatalogDataSourceName, "name", catalogName),
 					resource.TestCheckResourceAttr(testCatalogDataSourceName, "description", catalogDescription),
@@ -67,9 +68,9 @@ resource "yandex_datacatalog_catalog" "test-catalog" {
 `, folderID, name, description, labelKey, labelValue)
 }
 
-func CatalogExists(name string) resource.TestCheckFunc {
+func CatalogExists(t *testing.T, name string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := testhelpers.ProviderConfig(t)
 		a := s.RootModule().Resources
 		fmt.Printf("%s", a)
 		rs, ok := s.RootModule().Resources[name]
@@ -101,8 +102,8 @@ func CatalogExists(name string) resource.TestCheckFunc {
 	}
 }
 
-func AccCheckCatalogDestroy(s *terraform.State) error {
-	config := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+func AccCheckCatalogDestroy(t *testing.T, s *terraform.State) error {
+	config := testhelpers.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_datacatalog_catalog" {

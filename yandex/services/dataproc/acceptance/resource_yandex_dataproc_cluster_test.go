@@ -20,11 +20,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/dataproc/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	mdbsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/sdkcommon"
 
 	dataprocsdk "github.com/yandex-cloud/go-sdk/v2/services/dataproc/v1"
-
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
@@ -557,7 +556,7 @@ func defaultDataprocConfigParams(t *testing.T) dataprocTFConfigParams {
 }
 
 func TestAccDataprocCluster(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var cluster dataproc.Cluster
 	templateParams := defaultDataprocConfigParams(t)
 	clusterName := templateParams.Name
@@ -573,7 +572,7 @@ func TestAccDataprocCluster(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataprocClusterDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -997,7 +996,7 @@ func (suite testSuite) testAccCheckDataprocClusterExists(resourceName string, cl
 			return err
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1028,7 +1027,7 @@ func (suite testSuite) testAccCheckDataprocSubclusters(resource string, expected
 			return err
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -1141,7 +1140,7 @@ func dataprocClusterImportStep(name string) resource.TestStep {
 }
 
 func (suite testSuite) testAccCheckDataprocClusterDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

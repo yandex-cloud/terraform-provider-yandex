@@ -3,18 +3,18 @@ package acceptance
 import (
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	k8s "github.com/yandex-cloud/go-genproto/yandex/cloud/k8s/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 )
 
 //revive:disable:var-naming
 func TestAccDataSourceKubernetesNodeGroupDailyMaintenance_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccDataSourceKubernetesNodeGroupDailyMaintenance_basic", true)
 	nodeResource := nodeGroupInfoWithMaintenance(clusterResource.ClusterResourceName, true, false, dailyMaintenancePolicy)
 	nodeResourceFullName := nodeResource.ResourceFullName(false)
@@ -23,7 +23,7 @@ func TestAccDataSourceKubernetesNodeGroupDailyMaintenance_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesNodeGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -40,7 +40,7 @@ func TestAccDataSourceKubernetesNodeGroupDailyMaintenance_basic(t *testing.T) {
 }
 
 func TestAccDataSourceKubernetesNodeGroupWeeklyMaintenance_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccDataSourceKubernetesNodeGroupWeeklyMaintenance_basic", true)
 	nodeResource := nodeGroupInfoWithMaintenance(clusterResource.ClusterResourceName, false, true, weeklyMaintenancePolicy)
 	nodeResourceFullName := nodeResource.ResourceFullName(false)
@@ -49,7 +49,7 @@ func TestAccDataSourceKubernetesNodeGroupWeeklyMaintenance_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesNodeGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -66,7 +66,7 @@ func TestAccDataSourceKubernetesNodeGroupWeeklyMaintenance_basic(t *testing.T) {
 }
 
 func TestAccDataSourceKubernetesNodeGroupNetworkInterfaces_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoWithSecurityGroups("TestAccDataSourceKubernetesNodeGroupNetworkInterfaces_basic", true)
 	nodeResource := nodeGroupInfo(clusterResource.ClusterResourceName)
 	nodeResource.constructNetworkInterfaces(clusterResource.SubnetResourceNameA, clusterResource.SecurityGroupName)
@@ -76,7 +76,7 @@ func TestAccDataSourceKubernetesNodeGroupNetworkInterfaces_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesNodeGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -91,7 +91,7 @@ func TestAccDataSourceKubernetesNodeGroupNetworkInterfaces_basic(t *testing.T) {
 }
 
 func TestAccDataSourceKubernetesNodeGroup_autoscaled(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccDataSourceKubernetesNodeGroup_autoscaled", true)
 
 	nodeResource := nodeGroupInfoAutoscaled(clusterResource.ClusterResourceName)
@@ -101,7 +101,7 @@ func TestAccDataSourceKubernetesNodeGroup_autoscaled(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesNodeGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -116,7 +116,7 @@ func TestAccDataSourceKubernetesNodeGroup_autoscaled(t *testing.T) {
 }
 
 func TestAccDataSourceKubernetesNodeGroupDailyMaintenance_placementGroup(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccDataSourceKubernetesNodeGroupDailyMaintenance_basic", true)
 	nodeResource := nodeGroupInfoWithMaintenance(clusterResource.ClusterResourceName, true, false, dailyMaintenancePolicy)
 	nodeResource.PlacementGroupId = "yandex_compute_placement_group.pg.id"
@@ -126,7 +126,7 @@ func TestAccDataSourceKubernetesNodeGroupDailyMaintenance_placementGroup(t *test
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesNodeGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -143,7 +143,7 @@ func TestAccDataSourceKubernetesNodeGroupDailyMaintenance_placementGroup(t *test
 }
 
 func TestAccDataSourceKubernetesNodeGroup_dualStack(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoDualStack("TestAccDataSourceKubernetesNodeGroup_dualStack", true)
 	nodeResource := nodeGroupInfoDualStack(clusterResource.ClusterResourceName)
 
@@ -158,7 +158,7 @@ func TestAccDataSourceKubernetesNodeGroup_dualStack(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesNodeGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -175,7 +175,7 @@ func TestAccDataSourceKubernetesNodeGroup_dualStack(t *testing.T) {
 }
 
 func TestAccDataSourceKubernetesNodeGroup_networkSettingsSoftwareAccelerated(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccDataSourceKubernetesNodeGroup_networkSettingsSoftwareAccelerated", true)
 	nodeResource := nodeGroupInfo(clusterResource.ClusterResourceName)
 	nodeResourceFullName := nodeResource.ResourceFullName(false)
@@ -185,7 +185,7 @@ func TestAccDataSourceKubernetesNodeGroup_networkSettingsSoftwareAccelerated(t *
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesNodeGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -202,7 +202,7 @@ func TestAccDataSourceKubernetesNodeGroup_networkSettingsSoftwareAccelerated(t *
 }
 
 func TestAccDataSourceKubernetesNodeGroup_containerRuntimeContainerd(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccDataSourceKubernetesNodeGroup_containerRuntimeContainerd", true)
 	nodeResource := nodeGroupInfo(clusterResource.ClusterResourceName)
 	nodeResourceFullName := nodeResource.ResourceFullName(false)
@@ -211,7 +211,7 @@ func TestAccDataSourceKubernetesNodeGroup_containerRuntimeContainerd(t *testing.
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesNodeGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -228,7 +228,7 @@ func TestAccDataSourceKubernetesNodeGroup_containerRuntimeContainerd(t *testing.
 }
 
 func TestAccDataSourceKubernetesNodeGroupIPv4DNSFQDN_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfoWithSecurityGroups("TestAccDataSourceKubernetesNodeGroupIPv4DNSFQDN_basic", true)
 	nodeResource := nodeGroupInfoIPv4DNSFQDN(clusterResource.ClusterResourceName)
 	nodeResource.constructNetworkInterfaces(clusterResource.SubnetResourceNameA, clusterResource.SecurityGroupName)
@@ -238,7 +238,7 @@ func TestAccDataSourceKubernetesNodeGroupIPv4DNSFQDN_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesNodeGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -253,7 +253,7 @@ func TestAccDataSourceKubernetesNodeGroupIPv4DNSFQDN_basic(t *testing.T) {
 }
 
 func TestAccDataSourceKubernetesNodeGroupContainerNetwork_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	clusterResource := clusterInfo("TestAccDataSourceKubernetesNodeGroupContainerNetwork_basic", true)
 	nodeResource := nodeGroupInfo(clusterResource.ClusterResourceName)
 	nodeResourceFullName := nodeResource.ResourceFullName(true)
@@ -263,7 +263,7 @@ func TestAccDataSourceKubernetesNodeGroupContainerNetwork_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckKubernetesNodeGroupDestroy,
 		Steps: []resource.TestStep{
 			{

@@ -4,19 +4,19 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 const ydbDatabaseDedicatedDataSource = "data.yandex_ydb_database_dedicated.test-ydb-database-dedicated"
 
 func TestAccDataSourceYandexYDBDatabaseDedicated_byID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var database ydb.Database
 	databaseName := acctest.RandomWithPrefix("tf-ydb-database-dedicated")
 	databaseDesc := acctest.RandomWithPrefix("tf-ydb-database-dedicated-desc")
@@ -24,7 +24,7 @@ func TestAccDataSourceYandexYDBDatabaseDedicated_byID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexYDBDatabaseDedicatedDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -43,7 +43,7 @@ func TestAccDataSourceYandexYDBDatabaseDedicated_byID(t *testing.T) {
 }
 
 func TestAccDataSourceYandexYDBDatabaseDedicated_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var database ydb.Database
 	databaseName := acctest.RandomWithPrefix("tf-ydb-database-dedicated")
 	databaseDesc := acctest.RandomWithPrefix("tf-ydb-database-dedicated-desc")
@@ -51,7 +51,7 @@ func TestAccDataSourceYandexYDBDatabaseDedicated_byName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexYDBDatabaseDedicatedDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -70,7 +70,7 @@ func TestAccDataSourceYandexYDBDatabaseDedicated_byName(t *testing.T) {
 }
 
 func TestAccDataSourceYandexYDBDatabaseDedicated_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var database ydb.Database
 	params := testYandexYDBDatabaseDedicatedParameters{}
 	params.name = acctest.RandomWithPrefix("tf-ydb-database-dedicated")
@@ -81,7 +81,7 @@ func TestAccDataSourceYandexYDBDatabaseDedicated_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexYDBDatabaseDedicatedDestroy,
 		Steps: []resource.TestStep{
 			{

@@ -17,10 +17,10 @@ import (
 )
 
 func TestAccContainerRepositoryLifecyclePolicy(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	t.Run("test everything step by step", func(t *testing.T) {
+		suite := testSuite{t: t}
 		var (
 			registryName        = acctest.RandomWithPrefix("tf-registry")
 			repositoryName      = acctest.RandomWithPrefix("tf-repository")
@@ -31,7 +31,7 @@ func TestAccContainerRepositoryLifecyclePolicy(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
 				suite.testAccCheckContainerRegistryDestroy,
 				suite.testAccCheckContainerRepositoryDestroy,
@@ -384,7 +384,7 @@ func getAccResourceContainerRepositoryLifecyclePolicyConfigWithThreeRulesShuffle
 }
 
 func (suite testSuite) testAccCheckContainerRepositoryLifecyclePolicyDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

@@ -17,7 +17,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/metastore/v1"
 	metastoresdk "github.com/yandex-cloud/go-sdk/v2/services/metastore/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -240,8 +241,8 @@ resource "yandex_metastore_cluster" "metastore_cluster" {
 	return fmt.Sprintf("%s\n%s", infraResources(t, params.RandSuffix, params.SubnetIDVar == "yandex_vpc_subnet.metastore-a.id"), b.String())
 }
 
-func testAccCheckMetastoreClusterDestroy(s *terraform.State) error {
-	sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+func testAccCheckMetastoreClusterDestroy(t *testing.T, s *terraform.State) error {
+	sdk := testhelpers.ProviderConfig(t).SDKv2
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != metastoreResourceType {
@@ -268,7 +269,7 @@ func metastoreClusterImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccCheckMetastoreExists(name string, cluster *metastore.Cluster) resource.TestCheckFunc {
+func testAccCheckMetastoreExists(t *testing.T, name string, cluster *metastore.Cluster) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -279,7 +280,7 @@ func testAccCheckMetastoreExists(name string, cluster *metastore.Cluster) resour
 			return fmt.Errorf("ID is not set")
 		}
 
-		sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+		sdk := testhelpers.ProviderConfig(t).SDKv2
 		found, err := metastoresdk.NewClusterClient(sdk).Get(context.Background(), &metastore.GetClusterRequest{
 			ClusterId: rs.Primary.ID,
 		})
@@ -338,14 +339,14 @@ resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckMetastoreClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMetastoreClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config:            withoutLogging,
 				ConfigStateChecks: []statecheck.StateCheck{disabledLogging},
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMetastoreExists("yandex_metastore_cluster.metastore_cluster", &cluster),
+					testAccCheckMetastoreExists(t, "yandex_metastore_cluster.metastore_cluster", &cluster),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "name", fmt.Sprintf("metastore-%s", randSuffix)),
 					resource.TestCheckResourceAttrSet("yandex_metastore_cluster.metastore_cluster", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_metastore_cluster.metastore_cluster", "subnet_ids.0"),
@@ -391,7 +392,7 @@ resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
 				}),
 				ConfigStateChecks: []statecheck.StateCheck{disabledLogging},
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMetastoreExists("yandex_metastore_cluster.metastore_cluster", &cluster),
+					testAccCheckMetastoreExists(t, "yandex_metastore_cluster.metastore_cluster", &cluster),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "name", fmt.Sprintf("metastore-%s", anotherRandSuffix)),
 					resource.TestCheckResourceAttrSet("yandex_metastore_cluster.metastore_cluster", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_metastore_cluster.metastore_cluster", "subnet_ids.0"),
@@ -425,7 +426,7 @@ resource "yandex_resourcemanager_folder_iam_member" "monium-writer" {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMetastoreExists("yandex_metastore_cluster.metastore_cluster", &cluster),
+					testAccCheckMetastoreExists(t, "yandex_metastore_cluster.metastore_cluster", &cluster),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "name", fmt.Sprintf("metastore-%s", randSuffix)),
 					resource.TestCheckResourceAttrSet("yandex_metastore_cluster.metastore_cluster", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_metastore_cluster.metastore_cluster", "subnet_ids.0"),
@@ -456,8 +457,8 @@ func TestAccMDBMetastoreCluster_warehouse(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckMetastoreClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMetastoreClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Step 1: Create cluster with warehouse_config
 			{
@@ -473,7 +474,7 @@ func TestAccMDBMetastoreCluster_warehouse(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMetastoreExists("yandex_metastore_cluster.metastore_cluster", &cluster),
+					testAccCheckMetastoreExists(t, "yandex_metastore_cluster.metastore_cluster", &cluster),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "cluster_config.resource_preset_id", "c2-m8"),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "cluster_config.warehouse_config.s3.bucket", bucketName),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "cluster_config.warehouse_config.s3.path", "warehouse/data"),
@@ -495,7 +496,7 @@ func TestAccMDBMetastoreCluster_warehouse(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMetastoreExists("yandex_metastore_cluster.metastore_cluster", &cluster),
+					testAccCheckMetastoreExists(t, "yandex_metastore_cluster.metastore_cluster", &cluster),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "cluster_config.warehouse_config.s3.bucket", bucketName),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "cluster_config.warehouse_config.s3.path", "warehouse/updated"),
 				),
@@ -514,8 +515,8 @@ func TestAccMDBMetastoreCluster_recreate(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckMetastoreClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMetastoreClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: metastoreClusterConfig(t, metastoreClusterConfigParams{
@@ -529,7 +530,7 @@ func TestAccMDBMetastoreCluster_recreate(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMetastoreExists("yandex_metastore_cluster.metastore_cluster", &cluster),
+					testAccCheckMetastoreExists(t, "yandex_metastore_cluster.metastore_cluster", &cluster),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "name", fmt.Sprintf("metastore-%s", randSuffix)),
 					resource.TestCheckResourceAttrSet("yandex_metastore_cluster.metastore_cluster", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_metastore_cluster.metastore_cluster", "subnet_ids.0"),
@@ -557,7 +558,7 @@ func TestAccMDBMetastoreCluster_recreate(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMetastoreExists("yandex_metastore_cluster.metastore_cluster", &cluster),
+					testAccCheckMetastoreExists(t, "yandex_metastore_cluster.metastore_cluster", &cluster),
 					resource.TestCheckResourceAttr("yandex_metastore_cluster.metastore_cluster", "name", fmt.Sprintf("metastore-%s", randSuffix)),
 					resource.TestCheckResourceAttrSet("yandex_metastore_cluster.metastore_cluster", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_metastore_cluster.metastore_cluster", "subnet_ids.0"),

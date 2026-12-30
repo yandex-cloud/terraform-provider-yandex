@@ -26,7 +26,7 @@ func importLockboxSecretIDFunc(lockboxSecret *lockbox.Secret, role string) func(
 }
 
 func TestAccLockboxSecretIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var lockboxSecret lockbox.Secret
 	lockboxSecretName := acctest.RandomWithPrefix("tf-lockbox-secret")
 
@@ -35,7 +35,7 @@ func TestAccLockboxSecretIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccLockboxSecretIamBindingBasic(lockboxSecretName, role, userID),
@@ -55,7 +55,7 @@ func TestAccLockboxSecretIamBinding_basic(t *testing.T) {
 }
 
 func TestAccLockboxSecretIamBinding_remove(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var lockboxSecret lockbox.Secret
 	secretName := acctest.RandomWithPrefix("tf-lockbox-secret")
 
@@ -64,7 +64,7 @@ func TestAccLockboxSecretIamBinding_remove(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare data source
 			{
@@ -155,7 +155,7 @@ func (suite testSuite) testAccCheckLockboxSecretIam(resourceName, role string, m
 }
 
 func (suite testSuite) getLockboxSecretResourceAccessBindings(s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return nil, configErr
 	}
@@ -179,7 +179,7 @@ func (suite testSuite) testAccCheckLockboxSecretExists(name string, lockboxSecre
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

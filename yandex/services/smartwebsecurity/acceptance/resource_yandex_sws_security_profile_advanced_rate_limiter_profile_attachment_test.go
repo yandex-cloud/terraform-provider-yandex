@@ -1,6 +1,7 @@
 package acceptance
 
 import (
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sweep "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sweep"
 
 	"fmt"
@@ -11,15 +12,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	smartwebsecurity "github.com/yandex-cloud/go-genproto/yandex/cloud/smartwebsecurity/v1"
 	smartwebsecuritysdk "github.com/yandex-cloud/go-sdk/v2/services/smartwebsecurity/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccSmartwebsecuritySecurityProfileARLAttachment_deleteBeforeProfiles(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	name := acctest.RandomWithPrefix("tf-yc-sws-arl-attachment")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSmartwebsecuritySecurityProfileARLAttachment(name, true),
@@ -34,12 +33,11 @@ func TestAccSmartwebsecuritySecurityProfileARLAttachment_deleteBeforeProfiles(t 
 }
 
 func TestAccSmartwebsecuritySecurityProfileARLAttachment_inlineCompatibility(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	name := acctest.RandomWithPrefix("tf-yc-sws-arl-inline")
 	config := testAccSmartwebsecuritySecurityProfileARLInline(name)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: config,
@@ -55,12 +53,11 @@ func TestAccSmartwebsecuritySecurityProfileARLAttachment_inlineCompatibility(t *
 }
 
 func TestAccSmartwebsecuritySecurityProfileARLAttachment_migrateFromInline(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	name := acctest.RandomWithPrefix("tf-yc-sws-arl-migrate")
 	var securityProfileID, arlProfileID string
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSmartwebsecuritySecurityProfileARLInline(name),

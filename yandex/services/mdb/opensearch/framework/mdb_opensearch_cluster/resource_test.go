@@ -10,6 +10,7 @@ import (
 	"time"
 
 	kmssdk "github.com/yandex-cloud/go-sdk/v2/services/kms/v1"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	frameworkresource "github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -25,7 +26,6 @@ import (
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
 
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	opensearchcluster "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster"
 	pc "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/mdb/opensearch/framework/mdb_opensearch_cluster/plancheck"
 )
@@ -114,14 +114,14 @@ func TestAccMDBOpenSearchCluster_single(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBOpenSearchClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create OpenSearch Cluster
 			{
 				Config: testSingleAccMDBOpenSearchClusterConfig(openSearchName, openSearchDesc, "PRESTABLE", randInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 1),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 1),
 					resource.TestCheckResourceAttr(openSearchResource, "name", openSearchName),
 					resource.TestCheckResourceAttr(openSearchResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(openSearchResource, "description", openSearchDesc),
@@ -143,7 +143,7 @@ func TestAccMDBOpenSearchCluster_single(t *testing.T) {
 			{
 				Config: testSamlAccMDBOpenSearchClusterConfig(openSearchName, openSearchDesc, "PRESTABLE", randInt, true),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 2),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 2),
 					resource.TestCheckResourceAttr(openSearchResource, "name", openSearchName),
 					resource.TestCheckResourceAttr(openSearchResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(openSearchResource, "description", openSearchDesc),
@@ -187,13 +187,13 @@ func TestAccMDBOpenSearchCluster_diskSizeGb(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBOpenSearchClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testSingleAccMDBOpenSearchClusterConfigDiskGb(openSearchName, openSearchDesc, "PRESTABLE", randInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 1),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 1),
 					resource.TestCheckResourceAttr(openSearchResource, "name", openSearchName),
 					resource.TestCheckResourceAttr(openSearchResource, "folder_id", folderID),
 					testAccCheckMDBOpenSearchClusterDataNodeHasResources(&r, "s2.micro", "network-ssd", 10*1024*1024*1024),
@@ -213,14 +213,14 @@ func TestAccMDBOpenSearchCluster_simple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBOpenSearchClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create OpenSearch Cluster
 			{
 				Config: testSimpleAccMDBOpenSearchClusterConfig(openSearchName, openSearchDesc, "PRESTABLE", randInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 5),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 5),
 					resource.TestCheckResourceAttr(openSearchResource, "name", openSearchName),
 					resource.TestCheckResourceAttr(openSearchResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(openSearchResource, "description", openSearchDesc),
@@ -256,14 +256,14 @@ func TestAccMDBOpenSearchCluster_saml(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBOpenSearchClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create OpenSearch Cluster with enabled saml auth
 			{
 				Config: testSamlAccMDBOpenSearchClusterConfig(openSearchName, openSearchDesc, "PRESTABLE", randInt, true),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 2),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 2),
 					resource.TestCheckResourceAttr(openSearchResource, "name", openSearchName),
 					resource.TestCheckResourceAttr(openSearchResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(openSearchResource, "description", openSearchDesc),
@@ -293,7 +293,7 @@ func TestAccMDBOpenSearchCluster_saml(t *testing.T) {
 			{
 				Config: testSamlAccMDBOpenSearchClusterConfig(openSearchName, openSearchDesc, "PRESTABLE", randInt, false),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 2),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 2),
 					resource.TestCheckResourceAttr(openSearchResource, "name", openSearchName),
 					resource.TestCheckResourceAttr(openSearchResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(openSearchResource, "description", openSearchDesc),
@@ -328,7 +328,7 @@ func TestAccMDBOpenSearchCluster_saml(t *testing.T) {
 			{
 				Config: testSamlDashboardFlavorAccMDBOpenSearchClusterConfig(openSearchName, openSearchDesc, "PRESTABLE", randInt, false),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 2),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 2),
 					resource.TestCheckResourceAttr(openSearchResource, "name", openSearchName),
 					resource.TestCheckResourceAttr(openSearchResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(openSearchResource, "description", openSearchDesc),
@@ -374,15 +374,15 @@ func TestAccMDBOpenSearchCluster_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBOpenSearchClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create OpenSearch Cluster
 			{
 				//Config: testAccMDBOpenSearchClusterConfig(openSearchName, openSearchDesc, "PRESTABLE", false, randInt, true),
 				Config: testAccMDBOpenSearchClusterConfig(openSearchName, openSearchDesc, "PRESTABLE", true, randInt, true),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 2),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 2),
 					resource.TestCheckResourceAttr(openSearchResource, "name", openSearchName),
 					resource.TestCheckResourceAttr(openSearchResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(openSearchResource, "description", openSearchDesc),
@@ -408,7 +408,7 @@ func TestAccMDBOpenSearchCluster_basic(t *testing.T) {
 			{
 				Config: testAccMDBOpenSearchClusterConfig(openSearchName, openSearchDesc, "PRESTABLE", false, randInt, true),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 2),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 2),
 					resource.TestCheckResourceAttr(openSearchResource, "deletion_protection", "false"),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -422,7 +422,7 @@ func TestAccMDBOpenSearchCluster_basic(t *testing.T) {
 			{
 				Config: testAccMDBOpenSearchClusterConfig(openSearchName, openSearchDesc, "PRESTABLE", true, randInt, true),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 2),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 2),
 					resource.TestCheckResourceAttr(openSearchResource, "deletion_protection", "true"),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -441,7 +441,7 @@ func TestAccMDBOpenSearchCluster_basic(t *testing.T) {
 			{
 				Config: testAccMDBOpenSearchClusterConfig(openSearchName, openSearchDesc, "PRESTABLE", false, randInt, true),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 2),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 2),
 					resource.TestCheckResourceAttr(openSearchResource, "deletion_protection", "false"),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -455,7 +455,7 @@ func TestAccMDBOpenSearchCluster_basic(t *testing.T) {
 			{
 				Config: testAccMDBOpenSearchClusterConfigNetworksRemove(openSearchName, openSearchDesc2, randInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 2),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 2),
 					testAccCheckMDBOpenSearchSubnetsAndZonesCount(&r, 1),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -469,7 +469,7 @@ func TestAccMDBOpenSearchCluster_basic(t *testing.T) {
 			{
 				Config: testAccMDBOpenSearchClusterConfigUpdated(openSearchName, openSearchDesc2, randInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 5),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 5),
 					resource.TestCheckResourceAttr(openSearchResource, "name", openSearchName),
 					resource.TestCheckResourceAttr(openSearchResource, "folder_id", folderID),
 					resource.TestCheckResourceAttr(openSearchResource, "description", openSearchDesc2),
@@ -502,7 +502,7 @@ func TestAccMDBOpenSearchCluster_basic(t *testing.T) {
 			{
 				Config: testAccMDBOpenSearchClusterConfigWithManagerGroup(openSearchName, openSearchDesc2, randInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 12),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 12),
 					resource.TestCheckResourceAttr(openSearchResource, "hosts.#", "12"),
 					test.AccCheckCreatedAtAttr(openSearchResource),
 					func(s *terraform.State) error {
@@ -521,7 +521,7 @@ func TestAccMDBOpenSearchCluster_basic(t *testing.T) {
 			{
 				Config: testAccMDBOpenSearchClusterConfigRemoveGroup(openSearchName, openSearchDesc2, randInt),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 11),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 11),
 					resource.TestCheckResourceAttr(openSearchResource, "hosts.#", "11"),
 					// check role "manager" was removed
 					func(s *terraform.State) error {
@@ -559,9 +559,9 @@ func TestAccMDBOpenSearchCluster_encryption(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy: resource.ComposeTestCheckFunc(testAccCheckMDBOpenSearchClusterDestroy, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
-			config := test.AccProvider.(*provider.Provider).GetConfig()
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy: resource.ComposeTestCheckFunc(func(s *terraform.State) error { return testAccCheckMDBOpenSearchClusterDestroy(t, s) }, kmsfixtures.CheckSymmetricKeysDestroy(func() (kmsfixtures.SymmetricKeyGetter, error) {
+			config := test.ProviderConfig(t)
 			return kmssdk.NewSymmetricKeyClient(config.SDKv2), nil
 		})),
 		Steps: []resource.TestStep{
@@ -572,7 +572,7 @@ func TestAccMDBOpenSearchCluster_encryption(t *testing.T) {
 					statecheck.ExpectKnownValue(openSearchResource, tfjsonpath.New("disk_encryption_key_id"), knownvalue.NotNull()),
 				},
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBOpenSearchClusterExists(openSearchResource, &r, 1),
+					testAccCheckMDBOpenSearchClusterExists(t, openSearchResource, &r, 1),
 					resource.TestCheckResourceAttrSet(openSearchResource, "disk_encryption_key_id"),
 				),
 			},
@@ -580,7 +580,7 @@ func TestAccMDBOpenSearchCluster_encryption(t *testing.T) {
 	})
 }
 
-func testAccCheckMDBOpenSearchClusterExists(n string, r *opensearch.Cluster, hosts int) resource.TestCheckFunc {
+func testAccCheckMDBOpenSearchClusterExists(t *testing.T, n string, r *opensearch.Cluster, hosts int) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -591,7 +591,7 @@ func testAccCheckMDBOpenSearchClusterExists(n string, r *opensearch.Cluster, hos
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*provider.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := opensearchsdk.NewClusterClient(config.SDKv2).Get(context.Background(), &opensearch.GetClusterRequest{
 			ClusterId: rs.Primary.ID,
@@ -654,8 +654,8 @@ func testAccCheckMDBOpenSearchClusterDashboardsHasResources(r *opensearch.Cluste
 	}
 }
 
-func testAccCheckMDBOpenSearchClusterDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*provider.Provider).GetConfig()
+func testAccCheckMDBOpenSearchClusterDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != openSearchResourceType {

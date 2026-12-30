@@ -13,13 +13,13 @@ import (
 )
 
 func TestAccResourceBackupPolicyBindingsBasic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	config, resourceName := testAccBackupPolicyBindingsBasicConfig()
 
 	var application backuppb.PolicyApplication
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckBackupPolicyBindingsDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -176,7 +176,7 @@ resource %q %q {
 }
 
 func (suite testSuite) testAccCheckBackupPolicyBindingsDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -216,7 +216,7 @@ func (suite testSuite) testBackupPolicyBindingsExists(resourceName string, appli
 			return err
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

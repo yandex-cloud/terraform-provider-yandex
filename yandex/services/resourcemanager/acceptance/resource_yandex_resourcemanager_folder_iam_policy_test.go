@@ -10,19 +10,18 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 	iamsdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/sdkcommon"
 
 	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
-
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	svc_resource_manager "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/pluginsdk"
 )
 
 // revive:disable:var-naming
 func TestAccFolderIamPolicy_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	cloudID := acceptanceenv.CloudID()
 	folderID := acceptanceenv.FolderID()
 	userID1 := acceptanceenv.UserID2()
@@ -41,7 +40,7 @@ func TestAccFolderIamPolicy_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexResourceManagerFolderIamPolicyDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -53,7 +52,7 @@ func TestAccFolderIamPolicy_basic(t *testing.T) {
 }
 
 func TestAccFolderIamPolicy_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	cloudID := acceptanceenv.CloudID()
 	folderID := acceptanceenv.FolderID()
 	userID1 := acceptanceenv.UserID1()
@@ -90,7 +89,7 @@ func TestAccFolderIamPolicy_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckYandexResourceManagerFolderIamPolicyDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -106,7 +105,7 @@ func TestAccFolderIamPolicy_update(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckYandexResourceManagerFolderIamPolicyDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -137,7 +136,7 @@ func (suite testSuite) testAccCheckYandexResourceManagerFolderIamPolicy(n string
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

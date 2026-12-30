@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -22,13 +23,13 @@ func TestAccDataSourceMDBMySQLUserV2_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLUserV2Destroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLUserV2Destroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceMDBMySQLUserV2Config(clusterName, userName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLUserV2Exists(mysqlUserV2ResourceName),
+					testAccCheckMDBMySQLUserV2Exists(t, mysqlUserV2ResourceName),
 					testAccCheckMDBMySQLUserV2ResourceIDField(mysqlUserV2ResourceName),
 					testAccDataSourceMDBMySQLUserV2AttributesCheck(
 						mysqlUserV2DataSourceName,
@@ -60,13 +61,13 @@ func TestAccDataSourceMDBMySQLUserV2_withDeletionProtection(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckMDBMySQLUserV2Destroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckMDBMySQLUserV2Destroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDataSourceMDBMySQLUserV2WithDeletionProtectionConfig(clusterName, userName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLUserV2Exists(mysqlUserV2ResourceName),
+					testAccCheckMDBMySQLUserV2Exists(t, mysqlUserV2ResourceName),
 					testAccDataSourceMDBMySQLUserV2AttributesCheck(
 						mysqlUserV2DataSourceName,
 						mysqlUserV2ResourceName,
@@ -81,7 +82,7 @@ func TestAccDataSourceMDBMySQLUserV2_withDeletionProtection(t *testing.T) {
 			{
 				Config: testAccDataSourceMDBMySQLUserV2Config(clusterName, userName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMDBMySQLUserV2Exists(mysqlUserV2ResourceName),
+					testAccCheckMDBMySQLUserV2Exists(t, mysqlUserV2ResourceName),
 					resource.TestCheckResourceAttr(
 						mysqlUserV2DataSourceName,
 						"deletion_protection_mode",

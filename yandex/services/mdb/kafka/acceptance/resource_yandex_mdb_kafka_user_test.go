@@ -86,12 +86,12 @@ func TestBuildKafkaUserSpec(t *testing.T) {
 }
 
 func TestAccMDBKafkaUser(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-kafka")
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBKafkaUserConfigStep1(clusterName),
@@ -255,7 +255,7 @@ func (suite testSuite) testAccLoadKafkaUser(s *terraform.State, userName string)
 		return nil, fmt.Errorf("no ID is set")
 	}
 
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return nil, configErr
 	}

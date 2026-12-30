@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/stretchr/testify/require"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 
@@ -38,19 +39,19 @@ func TestAccCloudRegistry_basic(t *testing.T) {
 		registryName := "tf-test-" + randomString(10)
 		return resource.TestCase{
 			PreCheck:                 func() { test.AccPreCheck(t) },
-			ProtoV6ProviderFactories: test.AccProviderFactories,
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: func(s *terraform.State) error {
 				id := registry.GetId()
 				if id == "" {
 					return fmt.Errorf("Registry CheckDestroy requires the created ID")
 				}
-				return checkCloudRegistryDestroyed(s, id)
+				return checkCloudRegistryDestroyed(t, s, id)
 			},
 			Steps: []resource.TestStep{
 				{
 					Config: testAccCloudRegistry_basic(registryName, test.GetExampleFolderID(), cloudregistry.Registry_Kind_name[3], cloudregistry.Registry_Type_name[1], "my-value-for-tag"),
 					Check: resource.ComposeTestCheckFunc(
-						testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+						testAccCheckCloudRegistryExists(t, "yandex_cloudregistry_registry.foobar", &registry),
 						test.AccCheckCreatedAtAttr("yandex_cloudregistry_registry.foobar"),
 						testAccCheckCloudRegistryName(&registry, registryName),
 						testAccCheckCloudRegistryContainsLabel(&registry, "test-label", "my-value-for-tag"),
@@ -72,13 +73,13 @@ func TestAccCloudRegistry_updateNameAndLabels(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistry_basic(registryName, folderID, "DOCKER", "LOCAL", "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+					testAccCheckCloudRegistryExists(t, "yandex_cloudregistry_registry.foobar", &registry),
 					func(s *terraform.State) error {
 						registryID = registry.Id
 						return nil
@@ -89,7 +90,7 @@ func TestAccCloudRegistry_updateNameAndLabels(t *testing.T) {
 				Config: testAccCloudRegistry_update("new-registry-name", folderID, "DOCKER", "LOCAL"),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("yandex_cloudregistry_registry.foobar", "id", &registry.Id),
-					testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+					testAccCheckCloudRegistryExists(t, "yandex_cloudregistry_registry.foobar", &registry),
 					resource.TestCheckResourceAttr("yandex_cloudregistry_registry.foobar", "name", "new-registry-name"),
 					testAccCheckCloudRegistryName(&registry, "new-registry-name"),
 					testAccCheckCloudRegistryContainsLabel(&registry, "empty-label", "oh-look-theres-a-label-now"),
@@ -125,13 +126,13 @@ func TestAccCloudRegistry_updateOnlyName(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistry_basic(registryName, folderID, "DOCKER", "LOCAL", "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+					testAccCheckCloudRegistryExists(t, "yandex_cloudregistry_registry.foobar", &registry),
 					testAccCheckCloudRegistryLabel(&registry, "test-label", "my-init-value"),
 					func(s *terraform.State) error {
 						registryID = registry.Id
@@ -143,7 +144,7 @@ func TestAccCloudRegistry_updateOnlyName(t *testing.T) {
 				Config: testAccCloudRegistry_basic("new-registry-name", folderID, "DOCKER", "LOCAL", "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("yandex_cloudregistry_registry.foobar", "id", &registry.Id),
-					testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+					testAccCheckCloudRegistryExists(t, "yandex_cloudregistry_registry.foobar", &registry),
 					resource.TestCheckResourceAttr("yandex_cloudregistry_registry.foobar", "name", "new-registry-name"),
 					testAccCheckCloudRegistryContainsLabel(&registry, "test-label", "my-init-value"),
 					testAccCheckCloudRegistryName(&registry, "new-registry-name"),
@@ -171,20 +172,20 @@ func TestAccCloudRegistry_updateOnlyLabels(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistry_basic(registryName, folderID, "DOCKER", "LOCAL", "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+					testAccCheckCloudRegistryExists(t, "yandex_cloudregistry_registry.foobar", &registry),
 				),
 			},
 			{
 				Config: testAccCloudRegistry_update(registryName, folderID, "DOCKER", "LOCAL"),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("yandex_cloudregistry_registry.foobar", "id", &registry.Id),
-					testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+					testAccCheckCloudRegistryExists(t, "yandex_cloudregistry_registry.foobar", &registry),
 					testAccCheckCloudRegistryContainsLabel(&registry, "empty-label", "oh-look-theres-a-label-now"),
 					testAccCheckCloudRegistryContainsLabel(&registry, "new-field", "only-shows-up-when-updated"),
 					testAccCheckCloudRegistryDoesNotContainLabel(&registry, "test-label"),
@@ -213,13 +214,13 @@ func TestAccCloudRegistry_updateOnlyDescription(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistry_basic(registryName, folderID, "DOCKER", "LOCAL", "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+					testAccCheckCloudRegistryExists(t, "yandex_cloudregistry_registry.foobar", &registry),
 					testAccCheckCloudRegistryLabel(&registry, "test-label", "my-init-value"),
 				),
 			},
@@ -227,7 +228,7 @@ func TestAccCloudRegistry_updateOnlyDescription(t *testing.T) {
 				Config: testAccCloudRegistry_updateDescription(registryName, folderID, "DOCKER", "LOCAL", "new-description"),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("yandex_cloudregistry_registry.foobar", "id", &registry.Id),
-					testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+					testAccCheckCloudRegistryExists(t, "yandex_cloudregistry_registry.foobar", &registry),
 					resource.TestCheckResourceAttr("yandex_cloudregistry_registry.foobar", "description", "new-description"),
 					testAccCheckCloudRegistryDescription(&registry, "new-description"),
 					testAccCheckCloudRegistyIdsEqual(&registryID, &afterUpdateRegistryID),
@@ -249,20 +250,20 @@ func TestAccCloudRegistry_updateLabelValue(t *testing.T) {
 	folderID := test.GetExampleFolderID()
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistry_basic(registryName, folderID, "DOCKER", "LOCAL", "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+					testAccCheckCloudRegistryExists(t, "yandex_cloudregistry_registry.foobar", &registry),
 				),
 			},
 			{
 				Config: testAccCloudRegistry_basic(registryName, folderID, "DOCKER", "LOCAL", "my-new-value"),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("yandex_cloudregistry_registry.foobar", "id", &registry.Id),
-					testAccCheckCloudRegistryExists("yandex_cloudregistry_registry.foobar", &registry),
+					testAccCheckCloudRegistryExists(t, "yandex_cloudregistry_registry.foobar", &registry),
 					testAccCheckCloudRegistryContainsLabel(&registry, "test-label", "my-new-value"),
 					resource.TestCheckResourceAttr("yandex_cloudregistry_registry.foobar",
 						"labels.test-label", "my-new-value"),
@@ -294,13 +295,13 @@ func TestAccCloudRegistry_createWithPropertyWithDefaultValue(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: config,
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists(cloudRegistryResourceAddr, &registry),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResourceAddr, &registry),
 					resource.TestCheckResourceAttr(cloudRegistryResourceAddr,
 						"properties."+cloudRegistryDefaultPropertyKey, cloudRegistryDefaultPropertyValue),
 					testAccCheckCloudRegistryPropertyOmittedByAPI(&registry, cloudRegistryDefaultPropertyKey),
@@ -330,13 +331,13 @@ func TestAccCloudRegistry_addPropertyWithDefaultValue(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistry_basic(registryName, folderID, "DOCKER", "LOCAL", "my-init-value"),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists(cloudRegistryResourceAddr, &registry),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResourceAddr, &registry),
 					resource.TestCheckNoResourceAttr(cloudRegistryResourceAddr,
 						"properties."+cloudRegistryDefaultPropertyKey),
 				),
@@ -345,7 +346,7 @@ func TestAccCloudRegistry_addPropertyWithDefaultValue(t *testing.T) {
 				Config: withProperty,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr(cloudRegistryResourceAddr, "id", &registry.Id),
-					testAccCheckCloudRegistryExists(cloudRegistryResourceAddr, &registry),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResourceAddr, &registry),
 					resource.TestCheckResourceAttr(cloudRegistryResourceAddr,
 						"properties."+cloudRegistryDefaultPropertyKey, cloudRegistryDefaultPropertyValue),
 					testAccCheckCloudRegistryPropertyOmittedByAPI(&registry, cloudRegistryDefaultPropertyKey),
@@ -374,14 +375,14 @@ func TestAccCloudRegistry_removePropertyWithDefaultValue(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistry_properties(registryName, folderID, "DOCKER", "LOCAL",
 					cloudRegistryDefaultPropertyKey, cloudRegistryDefaultPropertyValue),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists(cloudRegistryResourceAddr, &registry),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResourceAddr, &registry),
 					resource.TestCheckResourceAttr(cloudRegistryResourceAddr,
 						"properties."+cloudRegistryDefaultPropertyKey, cloudRegistryDefaultPropertyValue),
 				),
@@ -393,7 +394,7 @@ func TestAccCloudRegistry_removePropertyWithDefaultValue(t *testing.T) {
 			{
 				Config: emptyProperties,
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists(cloudRegistryResourceAddr, &registry),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResourceAddr, &registry),
 					resource.TestCheckNoResourceAttr(cloudRegistryResourceAddr,
 						"properties."+cloudRegistryDefaultPropertyKey),
 				),
@@ -416,13 +417,13 @@ func TestAccCloudRegistry_importPropertyWithDefaultValue(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckCloudRegistryDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckCloudRegistryDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: config,
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists(cloudRegistryResourceAddr, &registry),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResourceAddr, &registry),
 					resource.TestCheckResourceAttr(cloudRegistryResourceAddr,
 						"properties."+cloudRegistryDefaultPropertyKey, cloudRegistryDefaultPropertyValue),
 				),
@@ -439,7 +440,7 @@ func TestAccCloudRegistry_importPropertyWithDefaultValue(t *testing.T) {
 			{
 				Config: config,
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryExists(cloudRegistryResourceAddr, &registry),
+					testAccCheckCloudRegistryExists(t, cloudRegistryResourceAddr, &registry),
 					resource.TestCheckResourceAttr(cloudRegistryResourceAddr,
 						"properties."+cloudRegistryDefaultPropertyKey, cloudRegistryDefaultPropertyValue),
 					testAccCheckCloudRegistryPropertyOmittedByAPI(&registry, cloudRegistryDefaultPropertyKey),
@@ -470,11 +471,11 @@ func testAccCheckImportedCloudRegistryHasNoProperty(key string) resource.ImportS
 	}
 }
 
-func testAccCheckCloudRegistryDestroy(s *terraform.State) error {
-	return checkCloudRegistryDestroyed(s, "")
+func testAccCheckCloudRegistryDestroy(t *testing.T, s *terraform.State) error {
+	return checkCloudRegistryDestroyed(t, s, "")
 }
 
-func checkCloudRegistryDestroyed(s *terraform.State, expectedID string) error {
+func checkCloudRegistryDestroyed(t *testing.T, s *terraform.State, expectedID string) error {
 	var root *terraform.ModuleState
 	if s != nil {
 		for _, module := range s.Modules {
@@ -492,7 +493,7 @@ func checkCloudRegistryDestroyed(s *terraform.State, expectedID string) error {
 			rs.Primary.ID == "" || (expectedID != "" && rs.Primary.ID != expectedID) {
 			continue
 		}
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		if config.SDKv2 == nil {
 			return fmt.Errorf("Registry provider SDK was not configured")
 		}
@@ -512,7 +513,7 @@ func checkCloudRegistryDestroyed(s *terraform.State, expectedID string) error {
 	return nil
 }
 
-func testAccCheckCloudRegistryExists(n string, registry *cloudregistry.Registry) resource.TestCheckFunc {
+func testAccCheckCloudRegistryExists(t *testing.T, n string, registry *cloudregistry.Registry) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -523,7 +524,7 @@ func testAccCheckCloudRegistryExists(n string, registry *cloudregistry.Registry)
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 		if config.SDKv2 == nil {
 			return fmt.Errorf("Registry provider SDK was not configured")
 		}

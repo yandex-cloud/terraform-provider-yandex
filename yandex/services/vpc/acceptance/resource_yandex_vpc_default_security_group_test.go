@@ -4,16 +4,16 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func TestAccVPCDefaultSecurityGroup_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := statecheck.RandomResourceName()
@@ -24,7 +24,7 @@ func TestAccVPCDefaultSecurityGroup_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCDefaultSecurityGroupBasic(networkName),
@@ -55,7 +55,7 @@ func TestAccVPCDefaultSecurityGroup_basic(t *testing.T) {
 }
 
 func TestAccVPCDefaultSecurityGroup_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	networkName := statecheck.RandomResourceName()
@@ -66,7 +66,7 @@ func TestAccVPCDefaultSecurityGroup_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVPCDefaultSecurityGroupBasic(networkName),
@@ -117,14 +117,13 @@ func TestAccVPCDefaultSecurityGroup_update(t *testing.T) {
 }
 
 func TestAccVPCDefaultSecurityGroup_repeating(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	networkName := statecheck.RandomResourceName()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config:             testAccVPCDefaultSecurityGroupRepeating(networkName),

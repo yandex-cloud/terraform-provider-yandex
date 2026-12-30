@@ -12,7 +12,8 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/vpc/v1"
 	dnsv1sdk "github.com/yandex-cloud/go-sdk/v2/services/dns/v1"
 	vpcv1sdk "github.com/yandex-cloud/go-sdk/v2/services/vpc/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
@@ -37,21 +38,21 @@ func TestAccDNSInboundEndpoint_basicIamMember(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckDnsInboundEndpointDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDnsInboundEndpointDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDnsInboundEndpointVPCOnly(endpointName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCNetworkExists("yandex_vpc_network.test", &vpc.Network{}),
+					testAccCheckVPCNetworkExists(t, "yandex_vpc_network.test", &vpc.Network{}),
 				),
 			},
 			{
 				Config: testAccDnsInboundEndpointWithIAMMember_basic(endpointName, role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsInboundEndpointExists("yandex_dns_inbound_endpoint.foobar", &endpoint),
+					testAccCheckDnsInboundEndpointExists(t, "yandex_dns_inbound_endpoint.foobar", &endpoint),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := test.ProviderConfig(t)
 						return dnsv1sdk.NewDnsInboundEndpointClient(cfg.SDKv2), nil
 					}, &endpoint, role, []string{"system:" + userID}),
 				),
@@ -60,7 +61,7 @@ func TestAccDNSInboundEndpoint_basicIamMember(t *testing.T) {
 	})
 }
 
-func testAccCheckDnsInboundEndpointExists(n string, endpoint *dns.DnsInboundEndpoint) resource.TestCheckFunc {
+func testAccCheckDnsInboundEndpointExists(t *testing.T, n string, endpoint *dns.DnsInboundEndpoint) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -71,7 +72,7 @@ func testAccCheckDnsInboundEndpointExists(n string, endpoint *dns.DnsInboundEndp
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := dnsv1sdk.NewDnsInboundEndpointClient(config.SDKv2).Get(context.Background(), &dns.GetDnsInboundEndpointRequest{
 			DnsInboundEndpointId: rs.Primary.ID,
@@ -105,7 +106,7 @@ resource "yandex_vpc_subnet" "test" {
 `, name)
 }
 
-func testAccCheckVPCNetworkExists(n string, network *vpc.Network) resource.TestCheckFunc {
+func testAccCheckVPCNetworkExists(t *testing.T, n string, network *vpc.Network) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -116,7 +117,7 @@ func testAccCheckVPCNetworkExists(n string, network *vpc.Network) resource.TestC
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := vpcv1sdk.NewNetworkClient(config.SDKv2).Get(context.Background(), &vpc.GetNetworkRequest{
 			NetworkId: rs.Primary.ID,
@@ -172,8 +173,8 @@ resource "yandex_dns_inbound_endpoint_iam_binding" "test-endpoint-binding" {
 `, name, role, userID)
 }
 
-func testAccCheckDnsInboundEndpointDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckDnsInboundEndpointDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_dns_inbound_endpoint" {

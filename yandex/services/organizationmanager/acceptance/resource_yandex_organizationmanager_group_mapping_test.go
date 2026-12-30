@@ -17,14 +17,14 @@ import (
 )
 
 func TestAccOrganizationManagerGroupMapping(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	info := newSamlFederationInfo()
 	federationName := info.getResourceName(true)
 	resourceName := "yandex_organizationmanager_group_mapping.acceptance"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccOrganizationManagerGroupMappingCheckDestroy(federationName),
 		Steps: []resource.TestStep{
 			{
@@ -55,7 +55,7 @@ func testAccOrganizationManagerGroupMapping(federationName, enabled string) stri
 
 func (suite testSuite) testAccCheckOrganizationManagerGroupMappingExists(federationName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}
@@ -74,7 +74,7 @@ func (suite testSuite) testAccCheckOrganizationManagerGroupMappingExists(federat
 
 func (suite testSuite) testAccOrganizationManagerGroupMappingCheckDestroy(federationName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	cloudregistryv1sdk "github.com/yandex-cloud/go-sdk/v2/services/cloudregistry/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -32,13 +33,13 @@ func TestAccCloudRegistryFolderIamMember_lifecycle(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudRegistryFolderIamMemberConfig(registryName, cloudRegistryArtifactIamRole, firstMember, secondMember),
 				Check: resource.ComposeTestCheckFunc(
 					captureCloudRegistryArtifactID(cloudRegistryFolderResource, &artifactID),
-					testAccCheckCloudRegistryArtifactIam(cloudRegistryFolderResource, cloudRegistryArtifactIamRole, []string{firstMember, secondMember}),
+					testAccCheckCloudRegistryArtifactIam(t, cloudRegistryFolderResource, cloudRegistryArtifactIamRole, []string{firstMember, secondMember}),
 				),
 			},
 			{
@@ -52,13 +53,13 @@ func TestAccCloudRegistryFolderIamMember_lifecycle(t *testing.T) {
 			{
 				Config: testAccCloudRegistryFolderIamMemberConfig(registryName, cloudRegistryArtifactIamRole, firstMember, secondMember),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryArtifactIam(cloudRegistryFolderResource, cloudRegistryArtifactIamRole, []string{firstMember, secondMember}),
+					testAccCheckCloudRegistryArtifactIam(t, cloudRegistryFolderResource, cloudRegistryArtifactIamRole, []string{firstMember, secondMember}),
 				),
 			},
 			{
 				Config: testAccCloudRegistryFolderIamMemberConfig(registryName, cloudRegistryArtifactIamRole, secondMember),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryArtifactIam(cloudRegistryFolderResource, cloudRegistryArtifactIamRole, []string{secondMember}),
+					testAccCheckCloudRegistryArtifactIam(t, cloudRegistryFolderResource, cloudRegistryArtifactIamRole, []string{secondMember}),
 				),
 			},
 			{
@@ -72,7 +73,7 @@ func TestAccCloudRegistryFolderIamMember_lifecycle(t *testing.T) {
 			{
 				Config: testAccCloudRegistryFolder(registryName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudRegistryArtifactEmptyIam(cloudRegistryFolderResource),
+					testAccCheckCloudRegistryArtifactEmptyIam(t, cloudRegistryFolderResource),
 				),
 			},
 		},
@@ -119,9 +120,9 @@ resource "yandex_cloudregistry_folder_iam_member" "puller_%d" {
 	return config
 }
 
-func testAccCheckCloudRegistryArtifactEmptyIam(resourceName string) resource.TestCheckFunc {
+func testAccCheckCloudRegistryArtifactEmptyIam(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		bindings, err := getCloudRegistryArtifactAccessBindings(s, resourceName)
+		bindings, err := getCloudRegistryArtifactAccessBindings(t, s, resourceName)
 		if err != nil {
 			return err
 		}
@@ -134,9 +135,9 @@ func testAccCheckCloudRegistryArtifactEmptyIam(resourceName string) resource.Tes
 	}
 }
 
-func testAccCheckCloudRegistryArtifactIam(resourceName, role string, members []string) resource.TestCheckFunc {
+func testAccCheckCloudRegistryArtifactIam(t *testing.T, resourceName, role string, members []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		bindings, err := getCloudRegistryArtifactAccessBindings(s, resourceName)
+		bindings, err := getCloudRegistryArtifactAccessBindings(t, s, resourceName)
 		if err != nil {
 			return err
 		}
@@ -159,8 +160,8 @@ func testAccCheckCloudRegistryArtifactIam(resourceName, role string, members []s
 	}
 }
 
-func getCloudRegistryArtifactAccessBindings(s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func getCloudRegistryArtifactAccessBindings(t *testing.T, s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
+	config := test.ProviderConfig(t)
 
 	rs, ok := s.RootModule().Resources[resourceName]
 	if !ok {
@@ -211,7 +212,7 @@ func removeCloudRegistryFolderIamMember(t *testing.T, artifactID, role, member s
 		t.Fatalf("invalid member %q", member)
 	}
 
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+	config := test.ProviderConfig(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
 

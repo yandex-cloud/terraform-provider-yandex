@@ -14,7 +14,8 @@ import (
 	"github.com/stretchr/testify/require"
 	afv1 "github.com/yandex-cloud/go-genproto/yandex/cloud/airflow/v1"
 	airflowsdk "github.com/yandex-cloud/go-sdk/v2/services/airflow/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -200,8 +201,8 @@ resource "yandex_airflow_cluster" {{ .ResourceName }} {
 	return fmt.Sprintf("%s\n%s", infraResources(t, params.RandSuffix), b.String())
 }
 
-func testAccCheckAirflowClusterDestroy(s *terraform.State) error {
-	sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+func testAccCheckAirflowClusterDestroy(t *testing.T, s *terraform.State) error {
+	sdk := testhelpers.ProviderConfig(t).SDKv2
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != airflowResourceType {
@@ -229,7 +230,7 @@ func airflowClusterImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccCheckAirflowExists(name string, cluster *afv1.Cluster) resource.TestCheckFunc {
+func testAccCheckAirflowExists(t *testing.T, name string, cluster *afv1.Cluster) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -240,7 +241,7 @@ func testAccCheckAirflowExists(name string, cluster *afv1.Cluster) resource.Test
 			return fmt.Errorf("ID is not set")
 		}
 
-		sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+		sdk := testhelpers.ProviderConfig(t).SDKv2
 		found, err := airflowsdk.NewClusterClient(sdk).Get(context.Background(), &afv1.GetClusterRequest{
 			ClusterId: rs.Primary.ID,
 		})
@@ -269,8 +270,8 @@ func TestAccMDBAirflow3Cluster_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckAirflowClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckAirflowClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: airflowClusterConfig(t, airflowClusterConfigParams{
@@ -298,7 +299,7 @@ func TestAccMDBAirflow3Cluster_basic(t *testing.T) {
 					ResourceName:   "airflow_cluster3",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckAirflowExists("yandex_airflow_cluster.airflow_cluster3", &cluster),
+					testAccCheckAirflowExists(t, "yandex_airflow_cluster.airflow_cluster3", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster3", "admin_password"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster3", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster3", "subnet_ids.0"),
@@ -362,7 +363,7 @@ func TestAccMDBAirflow3Cluster_basic(t *testing.T) {
 					ResourceName:       "airflow_cluster3",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckAirflowExists("yandex_airflow_cluster.airflow_cluster3", &cluster),
+					testAccCheckAirflowExists(t, "yandex_airflow_cluster.airflow_cluster3", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster3", "admin_password"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster3", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster3", "subnet_ids.0"),
@@ -433,7 +434,7 @@ func TestAccMDBAirflow3Cluster_basic(t *testing.T) {
 					ResourceName:       "airflow_cluster3",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckAirflowExists("yandex_airflow_cluster.airflow_cluster3", &cluster),
+					testAccCheckAirflowExists(t, "yandex_airflow_cluster.airflow_cluster3", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster3", "admin_password"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster3", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster3", "subnet_ids.0"),
@@ -470,8 +471,8 @@ func TestAccMDBAirflowCluster_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckAirflowClusterDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckAirflowClusterDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: airflowClusterConfig(t, airflowClusterConfigParams{
@@ -499,7 +500,7 @@ func TestAccMDBAirflowCluster_basic(t *testing.T) {
 					ResourceName:   "airflow_cluster2",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckAirflowExists("yandex_airflow_cluster.airflow_cluster2", &cluster),
+					testAccCheckAirflowExists(t, "yandex_airflow_cluster.airflow_cluster2", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster2", "admin_password"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster2", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster2", "subnet_ids.0"),
@@ -563,7 +564,7 @@ func TestAccMDBAirflowCluster_basic(t *testing.T) {
 					ResourceName:       "airflow_cluster2",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckAirflowExists("yandex_airflow_cluster.airflow_cluster2", &cluster),
+					testAccCheckAirflowExists(t, "yandex_airflow_cluster.airflow_cluster2", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster2", "admin_password"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster2", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster2", "subnet_ids.0"),
@@ -634,7 +635,7 @@ func TestAccMDBAirflowCluster_basic(t *testing.T) {
 					ResourceName:       "airflow_cluster2",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckAirflowExists("yandex_airflow_cluster.airflow_cluster2", &cluster),
+					testAccCheckAirflowExists(t, "yandex_airflow_cluster.airflow_cluster2", &cluster),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster2", "admin_password"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster2", "service_account_id"),
 					resource.TestCheckResourceAttrSet("yandex_airflow_cluster.airflow_cluster2", "subnet_ids.0"),

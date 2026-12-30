@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 	rmfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/resourcemanager/testfixtures"
 
@@ -12,12 +13,11 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 //revive:disable:var-naming
 func TestAccDataSourceYandexResourceManagerCloud_byIDNotFound(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	notExistCloudID := acctest.RandString(18)
 
 	CustomProvidersTest(t, suite.defaultAndEmptyFolderProviders(t), resource.TestCase{
@@ -33,7 +33,7 @@ func TestAccDataSourceYandexResourceManagerCloud_byIDNotFound(t *testing.T) {
 }
 
 func TestAccDataSourceYandexResourceManagerCloud_byDefaultID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	defaultCloudID := acceptanceenv.CloudID()
 	defaultCloudName := acceptanceenv.CloudName()
 
@@ -54,7 +54,7 @@ func TestAccDataSourceYandexResourceManagerCloud_byDefaultID(t *testing.T) {
 }
 
 func TestAccDataSourceYandexResourceManagerCloud_byDefaultCloudName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	defaultCloudName := acceptanceenv.CloudName()
 
 	CustomProvidersTest(t, suite.defaultAndEmptyFolderProviders(t), resource.TestCase{
@@ -75,7 +75,7 @@ func TestAccDataSourceYandexResourceManagerCloud_byDefaultCloudName(t *testing.T
 }
 
 func TestAccDataSourceYandexResourceManagerCloud_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	cloudName := acctest.RandString(10)
 
 	CustomProvidersTest(t, suite.defaultAndEmptyFolderProviders(t), resource.TestCase{

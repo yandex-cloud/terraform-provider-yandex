@@ -17,7 +17,7 @@ const (
 )
 
 func TestAccDataSourceMonitoringDashboard_byId(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	str := `data yandex_monitoring_dashboard "this" {
@@ -27,7 +27,7 @@ func TestAccDataSourceMonitoringDashboard_byId(t *testing.T) {
 }
 
 func TestAccDataSourceMonitoringDashboard_byName(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	str := `data yandex_monitoring_dashboard "this" {
@@ -39,7 +39,7 @@ func TestAccDataSourceMonitoringDashboard_byName(t *testing.T) {
 func (suite testSuite) testAccDataSourceMonitoringDashboardWithDataSpecified(t *testing.T, dataString string, name string) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(suite.t),
 		CheckDestroy: suite.testAccCheckMonitoringDashboardDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -271,7 +271,7 @@ func testAccDataSourceMonitoringDashboard(data string, name string) string {
 }
 
 func (suite testSuite) testAccCheckMonitoringDashboardDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

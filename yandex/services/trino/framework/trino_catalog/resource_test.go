@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/stretchr/testify/require"
 	trinov1 "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/resourceid"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
@@ -457,8 +458,8 @@ resource "yandex_trino_catalog" "trino_catalog" {
 	return fmt.Sprintf("%s\n%s", infraResources(t, params.RandSuffix), b.String())
 }
 
-func testAccCheckTrinoCatalogDestroy(s *terraform.State) error {
-	sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+func testAccCheckTrinoCatalogDestroy(t *testing.T, s *terraform.State) error {
+	sdk := testhelpers.ProviderConfig(t).SDKv2
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_trino_catalog" {
@@ -513,7 +514,7 @@ func trinoCatalogImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccCheckTrinoCatalogExists(name string, catalog *trinov1.Catalog) resource.TestCheckFunc {
+func testAccCheckTrinoCatalogExists(t *testing.T, name string, catalog *trinov1.Catalog) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -524,7 +525,7 @@ func testAccCheckTrinoCatalogExists(name string, catalog *trinov1.Catalog) resou
 			return fmt.Errorf("ID is not set")
 		}
 
-		sdk := testhelpers.AccProvider.(*provider.Provider).GetConfig().SDKv2
+		sdk := testhelpers.ProviderConfig(t).SDKv2
 		clusterID := rs.Primary.Attributes["cluster_id"]
 		found, err := trinosdk.NewCatalogClient(sdk).Get(context.Background(), &trinov1.GetCatalogRequest{
 			ClusterId: clusterID,
@@ -555,8 +556,8 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckTrinoCatalogDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckTrinoCatalogDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: trinoCatalogConfig(t, trinoCatalogConfigParams{
@@ -566,7 +567,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					ConnectorType: "tpch",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttrSet("yandex_trino_catalog.trino_catalog", "cluster_id"),
 					resource.TestCheckResourceAttrSet("yandex_trino_catalog.trino_catalog", "id"),
@@ -601,7 +602,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("pg-catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "PostgreSQL catalog"),
 					resource.TestCheckResourceAttrSet("yandex_trino_catalog.trino_catalog", "cluster_id"),
@@ -634,7 +635,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("pg-catalog-%s", randSuffix)),
 					resource.TestCheckNoResourceAttr("yandex_trino_catalog.trino_catalog", "description"),
 					resource.TestCheckResourceAttrSet("yandex_trino_catalog.trino_catalog", "cluster_id"),
@@ -660,7 +661,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("hive-catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "new-description"),
 					resource.TestCheckResourceAttrSet("yandex_trino_catalog.trino_catalog", "cluster_id"),
@@ -695,7 +696,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("greenplum-catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "Greenplum catalog"),
 					resource.TestCheckResourceAttrSet("yandex_trino_catalog.trino_catalog", "cluster_id"),
@@ -730,7 +731,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("clickhouse-catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "Clickhouse catalog"),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "clickhouse.on_premise.connection_url", "jdbc:clickhouse://localhost:8123/testdb"),
@@ -760,7 +761,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("oracle-catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "Oracle catalog"),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "oracle.on_premise.connection_url", "jdbc:oracle:thin:@example.net:1521:XE"),
@@ -790,7 +791,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("sqlserver-catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "SQL Server catalog"),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "sqlserver.on_premise.connection_url", "jdbc:sqlserver://sqlserver.trino.internal:1433;databaseName=trino;encrypt=false;trustServerCertificate=true"),
@@ -820,7 +821,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("mysql-catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "MySQL catalog"),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "mysql.on_premise.connection_url", "jdbc:mysql://localhost:3306/"),
@@ -840,7 +841,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					ConnectorType: "tpcds",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("tpcds-catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "TPCDS catalog"),
 					resource.TestCheckResourceAttrSet("yandex_trino_catalog.trino_catalog", "tpcds.%"),
@@ -864,7 +865,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("deltalake-catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "Delta Lake catalog"),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "delta_lake.metastore.uri", "thrift://10.10.0.15:9083"),
@@ -892,7 +893,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("deltalake-external-s3-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "Delta Lake with External S3"),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "delta_lake.metastore.uri", "thrift://10.10.0.20:9083"),
@@ -920,7 +921,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("iceberg-catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "Iceberg catalog"),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "iceberg.metastore.uri", "thrift://10.10.0.15:9083"),
@@ -948,7 +949,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("iceberg-updated-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "Iceberg catalog updated"),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "iceberg.metastore.uri", "thrift://10.10.0.30:9083"),
@@ -976,7 +977,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("hudi-catalog-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "Hudi catalog"),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "hudi.metastore.uri", "thrift://10.10.0.15:9083"),
@@ -1004,7 +1005,7 @@ func TestAccMDBTrinoCatalog_basic(t *testing.T) {
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoCatalogExists("yandex_trino_catalog.trino_catalog", &catalog),
+					testAccCheckTrinoCatalogExists(t, "yandex_trino_catalog.trino_catalog", &catalog),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "name", fmt.Sprintf("hudi-updated-%s", randSuffix)),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "description", "Hudi catalog updated"),
 					resource.TestCheckResourceAttr("yandex_trino_catalog.trino_catalog", "hudi.metastore.uri", "thrift://10.10.0.30:9083"),

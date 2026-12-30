@@ -18,7 +18,6 @@ import (
 )
 
 func TestAccContainerRegistryIPPermission(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
 	var (
@@ -28,6 +27,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 	t.Run("test update from only push to only pull", func(t *testing.T) {
 		t.Parallel()
+		suite := testSuite{t: t}
 
 		var (
 			push = []string{"10.0.0.0/16"}
@@ -36,7 +36,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
 				suite.testAccCheckContainerRegistryDestroy,
 				suite.testAccCheckContainerRegistryIPPermissionDestroy,
@@ -66,6 +66,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 	t.Run("test update from only pull to only push", func(t *testing.T) {
 		t.Parallel()
+		suite := testSuite{t: t}
 
 		var (
 			push = []string{"10.0.0.0/16"}
@@ -74,7 +75,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
 				suite.testAccCheckContainerRegistryDestroy,
 				suite.testAccCheckContainerRegistryIPPermissionDestroy,
@@ -104,6 +105,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 	t.Run("test update from only push to push + pull", func(t *testing.T) {
 		t.Parallel()
+		suite := testSuite{t: t}
 
 		var (
 			push = []string{"10.0.0.0/16"}
@@ -112,7 +114,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
 				suite.testAccCheckContainerRegistryDestroy,
 				suite.testAccCheckContainerRegistryIPPermissionDestroy,
@@ -143,6 +145,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 	t.Run("test update from only pull to push + pull", func(t *testing.T) {
 		t.Parallel()
+		suite := testSuite{t: t}
 
 		var (
 			push = []string{"10.0.0.0/16"}
@@ -151,7 +154,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
 				suite.testAccCheckContainerRegistryDestroy,
 				suite.testAccCheckContainerRegistryIPPermissionDestroy,
@@ -182,6 +185,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 	t.Run("test update from push + pull to only push", func(t *testing.T) {
 		t.Parallel()
+		suite := testSuite{t: t}
 
 		var (
 			push = []string{"10.0.0.0/16"}
@@ -190,7 +194,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
 				suite.testAccCheckContainerRegistryDestroy,
 				suite.testAccCheckContainerRegistryIPPermissionDestroy,
@@ -221,6 +225,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 	t.Run("test update from push + pull to only pull", func(t *testing.T) {
 		t.Parallel()
+		suite := testSuite{t: t}
 
 		var (
 			push = []string{"10.0.0.0/16"}
@@ -229,7 +234,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
 				suite.testAccCheckContainerRegistryDestroy,
 				suite.testAccCheckContainerRegistryIPPermissionDestroy,
@@ -260,6 +265,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 	t.Run("taints and import", func(t *testing.T) {
 		t.Parallel()
+		suite := testSuite{t: t}
 
 		var (
 			push = []string{"10.0.0.0/16", "10.0.1.0/16", "10.0.2.0/16"}
@@ -268,7 +274,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { acceptance.PreCheck(t) },
-			ProtoV6ProviderFactories: suite.Protocol6Factories(),
+			ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 			CheckDestroy: resource.ComposeTestCheckFunc(
 				suite.testAccCheckContainerRegistryDestroy,
 				suite.testAccCheckContainerRegistryIPPermissionDestroy,
@@ -302,7 +308,7 @@ func TestAccContainerRegistryIPPermission(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckContainerRegistryIPPermissionDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}

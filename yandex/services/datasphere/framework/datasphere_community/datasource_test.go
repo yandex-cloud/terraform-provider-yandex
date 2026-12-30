@@ -6,6 +6,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	fixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/datasphere/testfixtures"
 )
@@ -22,13 +23,13 @@ func TestAccDatasphereCommunityDataSource(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckCommunityDestroy(communityClient),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckCommunityDestroy(func() fixtures.CommunityClient { return communityClient(t) }),
 		Steps: []resource.TestStep{
 			{
 				Config: testCommunityDataConfig(communityName, communityDesc, labelKey, labelValue),
 				Check: resource.ComposeTestCheckFunc(
-					fixtures.CommunityExists(communityClient, testCommunityDataSourceName),
+					fixtures.CommunityExists(func() fixtures.CommunityClient { return communityClient(t) }, testCommunityDataSourceName),
 					resource.TestCheckResourceAttr(testCommunityDataSourceName, "name", communityName),
 					resource.TestCheckResourceAttr(testCommunityDataSourceName, "description", communityDesc),
 					resource.TestCheckResourceAttr(testCommunityDataSourceName, fmt.Sprintf("labels.%s", labelKey), labelValue),

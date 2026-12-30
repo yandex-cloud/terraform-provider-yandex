@@ -7,7 +7,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	fixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/storage/testfixtures"
 )
@@ -28,14 +29,14 @@ func TestAccStorageBucketResourcePolicy(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckBucketDestroy(bucketClient, bucketName),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckBucketDestroy(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccStorageBucketPolicyConfig(bucketName, test.GetExampleFolderID(), testPolicy),
 				Check: resource.ComposeTestCheckFunc(
-					fixtures.BucketExists(bucketClient, bucketName),
-					testAccStorageBucketPolicyExists(policyResourceName, bucketName),
+					fixtures.BucketExists(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
+					testAccStorageBucketPolicyExists(t, policyResourceName, bucketName),
 					resource.TestCheckResourceAttr(policyResourceName, "bucket", bucketName),
 					resource.TestCheckResourceAttrSet(policyResourceName, "policy"),
 				),
@@ -43,8 +44,8 @@ func TestAccStorageBucketResourcePolicy(t *testing.T) {
 			{
 				Config: testAccStorageBucketPolicyConfig(bucketName, test.GetExampleFolderID(), updatedTestPolicy),
 				Check: resource.ComposeTestCheckFunc(
-					fixtures.BucketExists(bucketClient, bucketName),
-					testAccStorageBucketPolicyExists(policyResourceName, bucketName),
+					fixtures.BucketExists(func() fixtures.BucketClient { return bucketClient(t) }, bucketName),
+					testAccStorageBucketPolicyExists(t, policyResourceName, bucketName),
 					resource.TestCheckResourceAttr(policyResourceName, "bucket", bucketName),
 					resource.TestCheckResourceAttrSet(policyResourceName, "policy"),
 				),
@@ -69,9 +70,9 @@ POLICY
 `, bucketName, folderID, policy)
 }
 
-func testAccStorageBucketPolicyExists(resourceName, bucketName string) resource.TestCheckFunc {
+func testAccStorageBucketPolicyExists(t *testing.T, resourceName, bucketName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {

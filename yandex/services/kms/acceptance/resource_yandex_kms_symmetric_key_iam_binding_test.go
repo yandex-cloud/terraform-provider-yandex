@@ -6,6 +6,7 @@ import (
 	"sort"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	kmsfixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/testfixtures"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -14,7 +15,6 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/kms/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	svc_kms "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/kms/pluginsdk"
 )
 
@@ -27,7 +27,7 @@ func importKMSSymmetricKeyIDFunc(symmetricKey *kms.SymmetricKey, role string) fu
 }
 
 func TestAccKMSSymmetricKeyIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var symmetricKey kms.SymmetricKey
 	symmetricKeyName := acctest.RandomWithPrefix("tf-kms-symmetric-key")
 
@@ -36,12 +36,12 @@ func TestAccKMSSymmetricKeyIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccKMSSymmetricKeyIamBindingBasic(symmetricKeyName, role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					kmsfixtures.CheckSymmetricKeyExists(suite.Config, kmsSymmetricKeyResource, &symmetricKey),
+					kmsfixtures.CheckSymmetricKeyExists(acceptance.PluginSDKConfigFunc(t), kmsSymmetricKeyResource, &symmetricKey),
 					suite.testAccCheckKMSSymmetricKeyIam(kmsSymmetricKeyResource, role, []string{userID}),
 				),
 			},
@@ -56,7 +56,7 @@ func TestAccKMSSymmetricKeyIamBinding_basic(t *testing.T) {
 }
 
 func TestAccKMSSymmetricKeyIamBinding_remove(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var symmetricKey kms.SymmetricKey
 	symmetricKeyName := acctest.RandomWithPrefix("tf-kms-symmetric-key")
 
@@ -65,13 +65,13 @@ func TestAccKMSSymmetricKeyIamBinding_remove(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare data source
 			{
 				Config: testAccKMSSymmetricKey(symmetricKeyName),
 				Check: resource.ComposeTestCheckFunc(
-					kmsfixtures.CheckSymmetricKeyExists(suite.Config, kmsSymmetricKeyResource, &symmetricKey),
+					kmsfixtures.CheckSymmetricKeyExists(acceptance.PluginSDKConfigFunc(t), kmsSymmetricKeyResource, &symmetricKey),
 					suite.testAccCheckKMSSymmetricKeyEmptyIam(kmsSymmetricKeyResource),
 				),
 			},
@@ -156,7 +156,7 @@ func (suite testSuite) testAccCheckKMSSymmetricKeyIam(resourceName, role string,
 }
 
 func (suite testSuite) getKMSSymmetricKeyResourceAccessBindings(s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return nil, configErr
 	}

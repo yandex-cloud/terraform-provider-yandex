@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/stretchr/testify/assert"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/mongodb/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 
 	"golang.org/x/exp/slices"
@@ -52,7 +53,7 @@ func TestAccMDBMongoDBUser_full(t *testing.T) {
 	clusterName := acctest.RandomWithPrefix("tf-mongodb-user")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBMongoDBUserConfigStep1(clusterName),
@@ -112,7 +113,7 @@ func TestAccMDBMongoDBUser_iam(t *testing.T) {
 	clusterName := acctest.RandomWithPrefix("tf-mongodb-iam-user")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBMongoDBUserConfigIam(clusterName),
@@ -134,7 +135,7 @@ func TestAccMDBMongoDBUser_iam(t *testing.T) {
 
 func testAccCheckMDBMongoDBUserDeletionProtection(t *testing.T, username string, expected bool) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		user, err := testAccLoadMongoDBUser(s, username)
+		user, err := testAccLoadMongoDBUser(t, s, username)
 		if err != nil {
 			return err
 		}
@@ -155,7 +156,7 @@ func mdbMongoDBUserImportStep(name string) resource.TestStep {
 	}
 }
 
-func testAccLoadMongoDBUser(s *terraform.State, username string) (*mongodb.User, error) {
+func testAccLoadMongoDBUser(t *testing.T, s *terraform.State, username string) (*mongodb.User, error) {
 	rs, ok := s.RootModule().Resources[mgClusterResourceName]
 
 	if !ok {
@@ -165,7 +166,7 @@ func testAccLoadMongoDBUser(s *terraform.State, username string) (*mongodb.User,
 		return nil, fmt.Errorf("no ID is set")
 	}
 
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+	config := test.ProviderConfig(t)
 	return mongodbsdk.NewUserClient(config.SDKv2).Get(context.Background(), &mongodb.GetUserRequest{
 		ClusterId: rs.Primary.ID,
 		UserName:  username,
@@ -174,7 +175,7 @@ func testAccLoadMongoDBUser(s *terraform.State, username string) (*mongodb.User,
 
 func testAccCheckMDBMongoDBUserHasPermission(t *testing.T, username string, expected []Permission) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		user, err := testAccLoadMongoDBUser(s, username)
+		user, err := testAccLoadMongoDBUser(t, s, username)
 		if err != nil {
 			return err
 		}
@@ -211,7 +212,7 @@ func testAccCheckMDBMongoDBUserHasAuthType(t *testing.T, resourceName string, ex
 			return fmt.Errorf("resource %q not found", resourceName)
 		}
 		username := rs.Primary.Attributes["name"]
-		user, err := testAccLoadMongoDBUser(s, username)
+		user, err := testAccLoadMongoDBUser(t, s, username)
 		if err != nil {
 			return err
 		}

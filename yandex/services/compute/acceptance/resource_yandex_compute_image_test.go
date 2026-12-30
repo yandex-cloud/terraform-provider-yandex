@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	computefixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/compute/testfixtures"
 
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
@@ -15,21 +16,20 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 //revive:disable:var-naming
 func TestAccComputeImage_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var image compute.Image
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: func(s *terraform.State) error {
-			providerConfig, configErr := suite.Config()
+			providerConfig, configErr := acceptance.PluginSDKConfig(t)
 			if configErr != nil {
 				return configErr
 			}
@@ -53,16 +53,16 @@ func TestAccComputeImage_basic(t *testing.T) {
 }
 
 func TestAccComputeImage_productID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	t.Skip("broken test")
 	var image compute.Image
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: func(s *terraform.State) error {
-			providerConfig, configErr := suite.Config()
+			providerConfig, configErr := acceptance.PluginSDKConfig(t)
 			if configErr != nil {
 				return configErr
 			}
@@ -88,7 +88,7 @@ func TestAccComputeImage_productID(t *testing.T) {
 }
 
 func TestAccComputeImage_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var image compute.Image
@@ -97,9 +97,9 @@ func TestAccComputeImage_update(t *testing.T) {
 	// Only labels supports an update
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: func(s *terraform.State) error {
-			providerConfig, configErr := suite.Config()
+			providerConfig, configErr := acceptance.PluginSDKConfig(t)
 			if configErr != nil {
 				return configErr
 			}
@@ -138,16 +138,16 @@ func TestAccComputeImage_update(t *testing.T) {
 }
 
 func TestAccComputeImage_basedondisk(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var image compute.Image
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: func(s *terraform.State) error {
-			providerConfig, configErr := suite.Config()
+			providerConfig, configErr := acceptance.PluginSDKConfig(t)
 			if configErr != nil {
 				return configErr
 			}
@@ -176,16 +176,16 @@ func TestAccComputeImage_basedondisk(t *testing.T) {
 }
 
 func TestAccComputeImage_osType(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var imageLinux, imageWindows compute.Image
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		CheckDestroy: func(s *terraform.State) error {
-			providerConfig, configErr := suite.Config()
+			providerConfig, configErr := acceptance.PluginSDKConfig(t)
 			if configErr != nil {
 				return configErr
 			}
@@ -223,7 +223,7 @@ func (suite testSuite) testAccCheckComputeImageExists(n string, image *compute.I
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

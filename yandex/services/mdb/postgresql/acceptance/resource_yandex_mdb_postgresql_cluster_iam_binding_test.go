@@ -8,10 +8,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/postgresql/v1"
 	postgresqlsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/postgresql/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
 
@@ -28,7 +28,7 @@ const (
 )
 
 func TestAccMDBPostgreSQLClusterIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	var (
 		cluster     postgresql.Cluster
@@ -44,7 +44,7 @@ func TestAccMDBPostgreSQLClusterIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBPostgreSQLClusterIamBindingConfig(
@@ -53,7 +53,7 @@ func TestAccMDBPostgreSQLClusterIamBinding_basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					suite.testAccCheckMDBPGClusterExists(pgResourceFoo, &cluster, 1),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -68,7 +68,7 @@ func TestAccMDBPostgreSQLClusterIamBinding_basic(t *testing.T) {
 }
 
 func TestAccMDBPostgreSQLClusterIamBinding_multiple(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	var (
 		cluster     postgresql.Cluster
@@ -85,7 +85,7 @@ func TestAccMDBPostgreSQLClusterIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare data source
 			{
@@ -95,7 +95,7 @@ func TestAccMDBPostgreSQLClusterIamBinding_multiple(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					suite.testAccCheckMDBPGClusterExists(pgResourceFoo, &cluster, 1),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -111,7 +111,7 @@ func TestAccMDBPostgreSQLClusterIamBinding_multiple(t *testing.T) {
 				),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -128,7 +128,7 @@ func TestAccMDBPostgreSQLClusterIamBinding_multiple(t *testing.T) {
 				),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -136,7 +136,7 @@ func TestAccMDBPostgreSQLClusterIamBinding_multiple(t *testing.T) {
 						return postgresqlsdk.NewClusterClient(cfg.SDK), nil
 					}, &cluster, roleFoo, []string{userID}),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -154,7 +154,7 @@ func TestAccMDBPostgreSQLClusterIamBinding_multiple(t *testing.T) {
 				),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}
@@ -162,7 +162,7 @@ func TestAccMDBPostgreSQLClusterIamBinding_multiple(t *testing.T) {
 						return postgresqlsdk.NewClusterClient(cfg.SDK), nil
 					}, &cluster, roleFoo),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg, configErr := suite.Config()
+						cfg, configErr := acceptance.PluginSDKConfig(t)
 						if configErr != nil {
 							return nil, configErr
 						}

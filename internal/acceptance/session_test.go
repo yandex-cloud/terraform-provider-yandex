@@ -10,6 +10,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
+	"github.com/yandex-cloud/go-sdk/v2"
+	"github.com/yandex-cloud/go-sdk/v2/credentials"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/options"
+	replayConfig "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex"
 )
 
@@ -27,13 +31,12 @@ func TestConfigRequiresConfiguredProvider(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			provider := &schema.Provider{ConfigureContextFunc: func(context.Context, *schema.ResourceData) (interface{}, diag.Diagnostics) { return tt.meta, nil }}
-			session := &Session{provider: provider}
 			if tt.configure {
 				if diagnostics := provider.Configure(context.Background(), terraform.NewResourceConfigRaw(nil)); diagnostics.HasError() {
 					t.Fatal(diagnostics)
 				}
 			}
-			config, err := session.Config()
+			config, err := sdkConfig(provider)
 			if config != nil || err == nil || !strings.Contains(err.Error(), tt.want) {
 				t.Fatalf("Config() = %v, %v; want error containing %q", config, err, tt.want)
 			}
@@ -42,6 +45,23 @@ func TestConfigRequiresConfiguredProvider(t *testing.T) {
 }
 
 func TestConfigThroughProtocol(t *testing.T) {
+	// The test checks the SDKv2 provider's configured state. Supply the
+	// companion Framework provider with an SDK that needs no discovery.
+	client, err := sdk.Build(t.Context(),
+		options.WithCredentials(&credentials.NoCredentials{}),
+		options.WithEndpointsResolver(sdk.NewServiceEndpointsResolver(map[string]string{"iam": "127.0.0.1:1"})),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previous := replayConfig.AcceptanceSDK
+	replayConfig.AcceptanceSDK = client
+	t.Cleanup(func() {
+		replayConfig.AcceptanceSDK = previous
+		if err := client.Shutdown(context.Background()); err != nil {
+			t.Error(err)
+		}
+	})
 	session := New(t)
 	expected := &yandex.Config{FolderID: "test-session-folder"}
 	session.Provider().ConfigureContextFunc = func(context.Context, *schema.ResourceData) (interface{}, diag.Diagnostics) { return expected, nil }
@@ -93,7 +113,7 @@ func TestConfigThroughProtocol(t *testing.T) {
 }
 
 func TestSessionsHaveIndependentProviders(t *testing.T) {
-	first, second := New(t), New(t)
+	first, second := newSession(t), newSession(t)
 	if first.Provider() == second.Provider() {
 		t.Fatal("sessions share a provider")
 	}

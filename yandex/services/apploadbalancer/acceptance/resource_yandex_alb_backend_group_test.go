@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -16,7 +17,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/apploadbalancer/v1"
 	albsdk "github.com/yandex-cloud/go-sdk/v2/services/apploadbalancer/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	sdkcommon "github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/sdkcommon"
 	svc_alb "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/apploadbalancer/pluginsdk"
 	"google.golang.org/grpc/codes"
@@ -574,7 +574,7 @@ func albBackendGroupImportStep() resource.TestStep {
 }
 
 func TestAccALBBackendGroup_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var bg apploadbalancer.BackendGroup
@@ -583,7 +583,7 @@ func TestAccALBBackendGroup_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -605,7 +605,7 @@ func TestAccALBBackendGroup_basic(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_fullWithEmptyTLS(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -617,7 +617,7 @@ func TestAccALBBackendGroup_fullWithEmptyTLS(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -651,7 +651,7 @@ func TestAccALBBackendGroup_fullWithEmptyTLS(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_sessionAffinityHeader(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -663,7 +663,7 @@ func TestAccALBBackendGroup_sessionAffinityHeader(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -686,7 +686,7 @@ func TestAccALBBackendGroup_sessionAffinityHeader(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_sessionAffinityCookie(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -698,7 +698,7 @@ func TestAccALBBackendGroup_sessionAffinityCookie(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -724,7 +724,7 @@ func TestAccALBBackendGroup_sessionAffinityCookie(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_fullWithHTTPBackend(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -735,7 +735,7 @@ func TestAccALBBackendGroup_fullWithHTTPBackend(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -779,7 +779,7 @@ func TestAccALBBackendGroup_fullWithHTTPBackend(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_fullWithGRPCBackend(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -790,7 +790,7 @@ func TestAccALBBackendGroup_fullWithGRPCBackend(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -831,7 +831,7 @@ func TestAccALBBackendGroup_fullWithGRPCBackend(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_httpBackendWithHttpHealthCheck(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -843,7 +843,7 @@ func TestAccALBBackendGroup_httpBackendWithHttpHealthCheck(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -877,7 +877,7 @@ func TestAccALBBackendGroup_httpBackendWithHttpHealthCheck(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_httpBackendWithGRPCHealthCheck(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -889,7 +889,7 @@ func TestAccALBBackendGroup_httpBackendWithGRPCHealthCheck(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -917,7 +917,7 @@ func TestAccALBBackendGroup_httpBackendWithGRPCHealthCheck(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_streamBackend(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -929,7 +929,7 @@ func TestAccALBBackendGroup_streamBackend(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -960,7 +960,7 @@ func TestAccALBBackendGroup_streamBackend(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_streamBackendWithProxyProtocol(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	proxyProtocol := "true"
@@ -974,7 +974,7 @@ func TestAccALBBackendGroup_streamBackendWithProxyProtocol(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1005,7 +1005,7 @@ func TestAccALBBackendGroup_streamBackendWithProxyProtocol(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_httpBackendWithStreamHealthCheck(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -1017,7 +1017,7 @@ func TestAccALBBackendGroup_httpBackendWithStreamHealthCheck(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1048,7 +1048,7 @@ func TestAccALBBackendGroup_httpBackendWithStreamHealthCheck(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_grpcBackendWithHttpHealthCheck(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -1060,7 +1060,7 @@ func TestAccALBBackendGroup_grpcBackendWithHttpHealthCheck(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1094,7 +1094,7 @@ func TestAccALBBackendGroup_grpcBackendWithHttpHealthCheck(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_grpcBackendWithGRPCHealthCheck(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -1106,7 +1106,7 @@ func TestAccALBBackendGroup_grpcBackendWithGRPCHealthCheck(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1134,7 +1134,7 @@ func TestAccALBBackendGroup_grpcBackendWithGRPCHealthCheck(t *testing.T) {
 }
 
 func TestAccALBBackendGroup_grpcBackendWithEmptyStreamHealthCheck(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	BGResource := albBackendGroupInfo()
@@ -1148,7 +1148,7 @@ func TestAccALBBackendGroup_grpcBackendWithEmptyStreamHealthCheck(t *testing.T) 
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1173,137 +1173,116 @@ func TestAccALBBackendGroup_grpcBackendWithEmptyStreamHealthCheck(t *testing.T) 
 }
 
 func TestAcceptanceALBBackendGroup_HTTPBackend(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
-	backendPath := ""
-	var bg apploadbalancer.BackendGroup
-
 	testsTable := []struct {
-		name             string
-		resourceTestCase resource.TestCase
+		name   string
+		config string
+		check  func(testSuite) resource.TestCheckFunc
 	}{
 		{
 			name: "use custom hc expected statuses: set expected statuses as empty array",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBBackendGroupConfig_basic(func() resourceALBBackendGroupInfo {
-							result := albBackendGroupInfo()
+			config: testALBBackendGroupConfig_basic(func() resourceALBBackendGroupInfo {
+				result := albBackendGroupInfo()
 
-							result.IsHTTPBackend = true
-							result.IsHTTPCheck = true
-							result.Timeout = "1s"
-							result.Interval = "1s"
-							result.Path = "/"
-							result.ExpectedStatuses = "[]"
+				result.IsHTTPBackend = true
+				result.IsHTTPCheck = true
+				result.Timeout = "1s"
+				result.Interval = "1s"
+				result.Path = "/"
+				result.ExpectedStatuses = "[]"
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBBackendGroupExists(albBGResource, &bg),
-							testAccCheckALBBackendGroupValues(&bg, true, false, false),
-							statecheck.ExistsFirstElementWithAttr(
-								albBGResource, "http_backend", "name", &backendPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.#", "0", &backendPath,
-							),
-						),
-					},
-					albBackendGroupImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var bg apploadbalancer.BackendGroup
+				var backendPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBBackendGroupExists(albBGResource, &bg),
+					testAccCheckALBBackendGroupValues(&bg, true, false, false),
+					statecheck.ExistsFirstElementWithAttr(
+						albBGResource, "http_backend", "name", &backendPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.#", "0", &backendPath,
+					),
+				)
 			},
 		},
 		{
 			name: "use custom hc expected statuses: set single expected statuses",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBBackendGroupConfig_basic(func() resourceALBBackendGroupInfo {
-							result := albBackendGroupInfo()
+			config: testALBBackendGroupConfig_basic(func() resourceALBBackendGroupInfo {
+				result := albBackendGroupInfo()
 
-							result.IsHTTPBackend = true
-							result.IsHTTPCheck = true
-							result.Timeout = "1s"
-							result.Interval = "1s"
-							result.Path = "/"
-							result.ExpectedStatuses = "[201]"
+				result.IsHTTPBackend = true
+				result.IsHTTPCheck = true
+				result.Timeout = "1s"
+				result.Interval = "1s"
+				result.Path = "/"
+				result.ExpectedStatuses = "[201]"
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBBackendGroupExists(albBGResource, &bg),
-							testAccCheckALBBackendGroupValues(&bg, true, false, false),
-							statecheck.ExistsFirstElementWithAttr(
-								albBGResource, "http_backend", "name", &backendPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.#", "1", &backendPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.0", "201", &backendPath,
-							),
-						),
-					},
-					albBackendGroupImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var bg apploadbalancer.BackendGroup
+				var backendPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBBackendGroupExists(albBGResource, &bg),
+					testAccCheckALBBackendGroupValues(&bg, true, false, false),
+					statecheck.ExistsFirstElementWithAttr(
+						albBGResource, "http_backend", "name", &backendPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.#", "1", &backendPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.0", "201", &backendPath,
+					),
+				)
 			},
 		},
 		{
 			name: "use custom hc expected statuses: set multiple expected statuses",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBBackendGroupConfig_basic(func() resourceALBBackendGroupInfo {
-							result := albBackendGroupInfo()
+			config: testALBBackendGroupConfig_basic(func() resourceALBBackendGroupInfo {
+				result := albBackendGroupInfo()
 
-							result.IsHTTPBackend = true
-							result.IsHTTPCheck = true
-							result.Timeout = "1s"
-							result.Interval = "1s"
-							result.Path = "/"
-							result.ExpectedStatuses = "[100, 201, 302, 403, 504]"
+				result.IsHTTPBackend = true
+				result.IsHTTPCheck = true
+				result.Timeout = "1s"
+				result.Interval = "1s"
+				result.Path = "/"
+				result.ExpectedStatuses = "[100, 201, 302, 403, 504]"
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBBackendGroupExists(albBGResource, &bg),
-							testAccCheckALBBackendGroupValues(&bg, true, false, false),
-							statecheck.ExistsFirstElementWithAttr(
-								albBGResource, "http_backend", "name", &backendPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.#", "5", &backendPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.0", "100", &backendPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.1", "201", &backendPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.2", "302", &backendPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.3", "403", &backendPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.4", "504", &backendPath,
-							),
-						),
-					},
-					albBackendGroupImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var bg apploadbalancer.BackendGroup
+				var backendPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBBackendGroupExists(albBGResource, &bg),
+					testAccCheckALBBackendGroupValues(&bg, true, false, false),
+					statecheck.ExistsFirstElementWithAttr(
+						albBGResource, "http_backend", "name", &backendPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.#", "5", &backendPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.0", "100", &backendPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.1", "201", &backendPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.2", "302", &backendPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.3", "403", &backendPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albBGResource, "http_backend.0.healthcheck.0.http_healthcheck", "expected_statuses.4", "504", &backendPath,
+					),
+				)
 			},
 		},
 	}
@@ -1314,81 +1293,75 @@ func TestAcceptanceALBBackendGroup_HTTPBackend(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			resource.Test(t, testCase.resourceTestCase)
+			suite := testSuite{t: t}
+			resource.Test(t, resource.TestCase{
+				PreCheck:     func() { acceptance.PreCheck(t) },
+				Providers:    acceptance.PluginSDKProviders(t),
+				CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
+				Steps: []resource.TestStep{
+					{Config: testCase.config, Check: testCase.check(suite)},
+					albBackendGroupImportStep(),
+				},
+			})
 		})
 	}
 }
 
 func TestAcceptanceALBBackendGroup_StreamBackend(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
 	t.Parallel()
 
-	backendPath := ""
-	var bg apploadbalancer.BackendGroup
-
 	testsTable := []struct {
-		name             string
-		resourceTestCase resource.TestCase
+		name   string
+		config string
+		check  func(testSuite) resource.TestCheckFunc
 	}{
 		{
 			name: "keep_connections_on_host_health_failure set to false",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBBackendGroupConfig_basic(func() resourceALBBackendGroupInfo {
-							result := albBackendGroupInfo()
+			config: testALBBackendGroupConfig_basic(func() resourceALBBackendGroupInfo {
+				result := albBackendGroupInfo()
 
-							result.IsStreamBackend = true
+				result.IsStreamBackend = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBBackendGroupExists(albBGResource, &bg),
-							testAccCheckALBBackendGroupValues(&bg, false, false, true),
-							statecheck.ExistsFirstElementWithAttr(
-								albBGResource, "stream_backend", "name", &backendPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albBGResource, "stream_backend", svc_alb.KeepConnectionsOnHostHealthFailureSchemaKey, "false", &backendPath,
-							),
-						),
-					},
-					albBackendGroupImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var bg apploadbalancer.BackendGroup
+				var backendPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBBackendGroupExists(albBGResource, &bg),
+					testAccCheckALBBackendGroupValues(&bg, false, false, true),
+					statecheck.ExistsFirstElementWithAttr(
+						albBGResource, "stream_backend", "name", &backendPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albBGResource, "stream_backend", svc_alb.KeepConnectionsOnHostHealthFailureSchemaKey, "false", &backendPath,
+					),
+				)
 			},
 		},
 		{
 			name: "keep_connections_on_host_health_failure set to true",
-			resourceTestCase: resource.TestCase{
-				PreCheck:     func() { acceptance.PreCheck(t) },
-				Providers:    suite.Providers(),
-				CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
-				Steps: []resource.TestStep{
-					{
-						Config: testALBBackendGroupConfig_basic(func() resourceALBBackendGroupInfo {
-							result := albBackendGroupInfo()
+			config: testALBBackendGroupConfig_basic(func() resourceALBBackendGroupInfo {
+				result := albBackendGroupInfo()
 
-							result.IsStreamBackend = true
-							result.KeepConnectionsOnHostHealthFailure = true
+				result.IsStreamBackend = true
+				result.KeepConnectionsOnHostHealthFailure = true
 
-							return result
-						}()),
-						Check: resource.ComposeTestCheckFunc(
-							suite.testAccCheckALBBackendGroupExists(albBGResource, &bg),
-							testAccCheckALBBackendGroupValues(&bg, false, false, true),
-							statecheck.ExistsFirstElementWithAttr(
-								albBGResource, "stream_backend", "name", &backendPath,
-							),
-							statecheck.TestExistsElementWithAttrValue(
-								albBGResource, "stream_backend", svc_alb.KeepConnectionsOnHostHealthFailureSchemaKey, "true", &backendPath,
-							),
-						),
-					},
-					albBackendGroupImportStep(),
-				},
+				return result
+			}()),
+			check: func(suite testSuite) resource.TestCheckFunc {
+				var bg apploadbalancer.BackendGroup
+				var backendPath string
+				return resource.ComposeTestCheckFunc(
+					suite.testAccCheckALBBackendGroupExists(albBGResource, &bg),
+					testAccCheckALBBackendGroupValues(&bg, false, false, true),
+					statecheck.ExistsFirstElementWithAttr(
+						albBGResource, "stream_backend", "name", &backendPath,
+					),
+					statecheck.TestExistsElementWithAttrValue(
+						albBGResource, "stream_backend", svc_alb.KeepConnectionsOnHostHealthFailureSchemaKey, "true", &backendPath,
+					),
+				)
 			},
 		},
 	}
@@ -1399,7 +1372,16 @@ func TestAcceptanceALBBackendGroup_StreamBackend(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			resource.Test(t, testCase.resourceTestCase)
+			suite := testSuite{t: t}
+			resource.Test(t, resource.TestCase{
+				PreCheck:     func() { acceptance.PreCheck(t) },
+				Providers:    acceptance.PluginSDKProviders(t),
+				CheckDestroy: suite.testAccCheckALBBackendGroupDestroy,
+				Steps: []resource.TestStep{
+					{Config: testCase.config, Check: testCase.check(suite)},
+					albBackendGroupImportStep(),
+				},
+			})
 		})
 	}
 }
@@ -2108,7 +2090,7 @@ func Test_buildALBBackendGroupUpdateRequest(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckALBBackendGroupDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -2142,7 +2124,7 @@ func (suite testSuite) testAccCheckALBBackendGroupExists(bgName string, bg *appl
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

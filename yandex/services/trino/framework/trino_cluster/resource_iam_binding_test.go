@@ -8,10 +8,11 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 
 	trinov1 "github.com/yandex-cloud/go-genproto/yandex/cloud/trino/v1"
 	trinosdk "github.com/yandex-cloud/go-sdk/v2/services/trino/v1"
-	provider "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 )
@@ -40,14 +41,14 @@ func TestAccTrinoClusterIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccTrinoClusterIamBindingConfig(t, role, userID, clusterName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoExists(trinoResourceType+".trino_cluster", &cluster),
+					testAccCheckTrinoExists(t, trinoResourceType+".trino_cluster", &cluster),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return trinosdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, role, []string{userID}),
 				),
@@ -71,7 +72,7 @@ func TestAccTrinoClusterIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			// Prepare cluster
 			{
@@ -90,9 +91,9 @@ func TestAccTrinoClusterIamBinding_multiple(t *testing.T) {
 					Version: "468",
 				}),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckTrinoExists(trinoResourceType+".trino_cluster", &cluster),
+					testAccCheckTrinoExists(t, trinoResourceType+".trino_cluster", &cluster),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return trinosdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 				),
@@ -101,7 +102,7 @@ func TestAccTrinoClusterIamBinding_multiple(t *testing.T) {
 			{
 				Config: testAccTrinoClusterIamBindingConfig(t, roleFoo, userID, clusterName),
 				Check: iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-					cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+					cfg := testhelpers.ProviderConfig(t)
 					return trinosdk.NewClusterClient(cfg.SDKv2), nil
 				}, &cluster, roleFoo, []string{userID}),
 			},
@@ -111,11 +112,11 @@ func TestAccTrinoClusterIamBinding_multiple(t *testing.T) {
 				Config: testAccTrinoClusterIamBindingMultipleConfig(t, roleFoo, roleBar, userID, clusterName),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return trinosdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo, []string{userID}),
 					iam.TestAccCheckIamBindingEqualsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return trinosdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar, []string{userID}),
 				),
@@ -140,11 +141,11 @@ func TestAccTrinoClusterIamBinding_multiple(t *testing.T) {
 				}),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return trinosdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleFoo),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*provider.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return trinosdk.NewClusterClient(cfg.SDKv2), nil
 					}, &cluster, roleBar),
 				),

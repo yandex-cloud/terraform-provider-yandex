@@ -1,11 +1,14 @@
 package datalens_connection_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -19,13 +22,13 @@ func TestAccDatalensConnection_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckDatalensConnectionDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDatalensConnectionDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDatalensConnectionConfig_basic(saName, dbName, connName, connDesc),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDatalensConnectionExists(dlConnectionResource),
+					testAccCheckDatalensConnectionExists(t, dlConnectionResource),
 					resource.TestCheckResourceAttr(dlConnectionResource, "name", connName),
 					resource.TestCheckResourceAttr(dlConnectionResource, "description", connDesc),
 					resource.TestCheckResourceAttr(dlConnectionResource, "type", "ydb"),
@@ -57,14 +60,14 @@ func TestAccDatalensConnection_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckDatalensConnectionDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDatalensConnectionDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Create
 			{
 				Config: testAccDatalensConnectionConfig_basic(saName, dbName, connName, connDesc),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDatalensConnectionExists(dlConnectionResource),
+					testAccCheckDatalensConnectionExists(t, dlConnectionResource),
 					resource.TestCheckResourceAttr(dlConnectionResource, "name", connName),
 					resource.TestCheckResourceAttr(dlConnectionResource, "description", connDesc),
 					resource.TestCheckResourceAttrSet(dlConnectionResource, "ydb.host"),
@@ -75,7 +78,7 @@ func TestAccDatalensConnection_update(t *testing.T) {
 			{
 				Config: testAccDatalensConnectionConfig_basic(saName, dbName, connName, connDescUpdated),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDatalensConnectionExists(dlConnectionResource),
+					testAccCheckDatalensConnectionExists(t, dlConnectionResource),
 					resource.TestCheckResourceAttr(dlConnectionResource, "name", connName),
 					resource.TestCheckResourceAttr(dlConnectionResource, "description", connDescUpdated),
 					resource.TestCheckResourceAttrSet(dlConnectionResource, "ydb.host"),
@@ -95,13 +98,13 @@ func TestAccDatalensConnection_noDescription(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckDatalensConnectionDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDatalensConnectionDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDatalensConnectionConfig_noDescription(saName, dbName, connName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDatalensConnectionExists(dlConnectionResource),
+					testAccCheckDatalensConnectionExists(t, dlConnectionResource),
 					resource.TestCheckResourceAttr(dlConnectionResource, "name", connName),
 					resource.TestCheckResourceAttr(dlConnectionResource, "type", "ydb"),
 					resource.TestCheckResourceAttrSet(dlConnectionResource, "id"),

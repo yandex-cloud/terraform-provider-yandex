@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	saml "github.com/yandex-cloud/go-genproto/yandex/cloud/organizationmanager/v1/idp/application/saml"
 	samlsdk "github.com/yandex-cloud/go-sdk/v2/services/organizationmanager/v1/idp/application/saml"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -22,13 +23,13 @@ func TestAccOrganizationManagerIdpApplicationSamlApplication_basic(t *testing.T)
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpSamlApplicationDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpSamlApplicationDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpSamlApplication_basic(appName, organizationID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpSamlApplicationExists("yandex_organizationmanager_idp_application_saml_application.foobar"),
+					testAccCheckIdpSamlApplicationExists(t, "yandex_organizationmanager_idp_application_saml_application.foobar"),
 					test.AccCheckCreatedAtAttr("yandex_organizationmanager_idp_application_saml_application.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application.foobar", "name", appName),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application.foobar", "organization_id", organizationID),
@@ -46,13 +47,13 @@ func TestAccOrganizationManagerIdpApplicationSamlApplication_update(t *testing.T
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckIdpSamlApplicationDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckIdpSamlApplicationDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdpSamlApplication_full(appName, organizationID, "initial description", "test", "saml-initial", ""),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpSamlApplicationExists("yandex_organizationmanager_idp_application_saml_application.foobar"),
+					testAccCheckIdpSamlApplicationExists(t, "yandex_organizationmanager_idp_application_saml_application.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application.foobar", "name", appName),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application.foobar", "description", "initial description"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application.foobar", "service_provider.entity_id", "https://example-initial.com/saml/metadata"),
@@ -75,7 +76,7 @@ func TestAccOrganizationManagerIdpApplicationSamlApplication_update(t *testing.T
 			{
 				Config: testAccIdpSamlApplication_full(appName+"-updated", organizationID, "updated description", "production", "saml-updated", `    version = "2"`),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIdpSamlApplicationExists("yandex_organizationmanager_idp_application_saml_application.foobar"),
+					testAccCheckIdpSamlApplicationExists(t, "yandex_organizationmanager_idp_application_saml_application.foobar"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application.foobar", "name", appName+"-updated"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application.foobar", "description", "updated description"),
 					resource.TestCheckResourceAttr("yandex_organizationmanager_idp_application_saml_application.foobar", "labels.env", "production"),
@@ -93,8 +94,8 @@ func TestAccOrganizationManagerIdpApplicationSamlApplication_update(t *testing.T
 	})
 }
 
-func testAccCheckIdpSamlApplicationDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckIdpSamlApplicationDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_organizationmanager_idp_application_saml_application" {
@@ -118,7 +119,7 @@ func testAccCheckIdpSamlApplicationDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckIdpSamlApplicationExists(n string) resource.TestCheckFunc {
+func testAccCheckIdpSamlApplicationExists(t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -129,7 +130,7 @@ func testAccCheckIdpSamlApplicationExists(n string) resource.TestCheckFunc {
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := samlsdk.NewApplicationClient(config.SDKv2).Get(context.Background(), &saml.GetApplicationRequest{
 			ApplicationId: rs.Primary.ID,

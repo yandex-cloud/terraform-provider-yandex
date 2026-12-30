@@ -1,11 +1,14 @@
 package yandex_connectionmanager_connection_test
 
+import terraform "github.com/hashicorp/terraform-plugin-testing/terraform"
+
 import (
 	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -26,13 +29,13 @@ func TestConnectionManagerConnectionDataSource(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             AccCheckConnectionDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return AccCheckConnectionDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testConnectionDataConfig(folderId, connectionName, connectionDescription, labelKey, labelValue, params),
 				Check: resource.ComposeTestCheckFunc(
-					ConnectionExists(testConnectionDataSourceName),
+					ConnectionExists(t, testConnectionDataSourceName),
 					resource.TestCheckResourceAttr(testConnectionDataSourceName, "folder_id", folderId),
 					resource.TestCheckResourceAttr(testConnectionDataSourceName, "name", connectionName),
 					resource.TestCheckResourceAttr(testConnectionDataSourceName, "description", connectionDescription),

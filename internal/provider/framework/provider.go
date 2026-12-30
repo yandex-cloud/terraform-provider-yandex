@@ -49,13 +49,18 @@ func (v saKeyValidator) ValidateString(ctx context.Context, req validator.String
 }
 
 type Provider struct {
-	emptyFolder bool
-	config      *configuration.Config
-	configOnce  sync.Once
+	emptyFolder       bool
+	config            *configuration.Config
+	configOnce        sync.Once
+	discoverEndpoints provider_config.DiscoverEndpoints
 }
 
 func NewFrameworkProvider() provider.Provider {
 	return &Provider{}
+}
+
+func NewFrameworkProviderWithDiscovery(discover provider_config.DiscoverEndpoints) *Provider {
+	return &Provider{discoverEndpoints: discover}
 }
 
 func (p *Provider) ConfigValidators(ctx context.Context) []provider.ConfigValidator {
@@ -177,6 +182,18 @@ func (p *Provider) Configure(ctx context.Context, req provider.ConfigureRequest,
 		var state configuration.State
 		resp.Diagnostics.Append(req.Config.Get(ctx, &state)...)
 		p.config.UserAgent = types.StringValue(req.TerraformVersion)
+		if p.discoverEndpoints != nil && provider_config.AcceptanceSDK == nil {
+			p.config.DiscoverEndpoints = p.discoverEndpoints
+			// An explicit Terraform value takes precedence over the environment.
+			if state.Insecure.IsNull() || state.Insecure.IsUnknown() {
+				value, _ := strconv.ParseBool(os.Getenv("YC_INSECURE"))
+				state.Insecure = types.BoolValue(value)
+			}
+			if state.Plaintext.IsNull() || state.Plaintext.IsUnknown() {
+				value, _ := strconv.ParseBool(os.Getenv("YC_PLAINTEXT"))
+				state.Plaintext = types.BoolValue(value)
+			}
+		}
 		state.State = setDefaults(state.State)
 		state.ApplyDefaults()
 		if p.emptyFolder {

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	fixtures "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/datasphere/testfixtures"
 )
@@ -20,13 +21,13 @@ func TestAccDatasphereProjectDataSource(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             fixtures.AccCheckProjectDestroy(projectClient),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             fixtures.AccCheckProjectDestroy(func() fixtures.ProjectClient { return projectClient(t) }),
 		Steps: []resource.TestStep{
 			{
 				Config: testDatasphereProjectDataSourceConfig(communityName, projectName),
 				Check: resource.ComposeTestCheckFunc(
-					fixtures.ProjectExists(projectClient, testProjectDataSourceName),
+					fixtures.ProjectExists(func() fixtures.ProjectClient { return projectClient(t) }, testProjectDataSourceName),
 					resource.TestCheckResourceAttr(testProjectDataSourceName, "name", projectName),
 					resource.TestCheckResourceAttrSet(testProjectDataSourceName, "created_at"),
 					resource.TestCheckResourceAttrSet(testProjectDataSourceName, "created_by"),

@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 	computesdk "github.com/yandex-cloud/go-sdk/v2/services/compute/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
@@ -23,7 +24,7 @@ func TestAccComputeDisk_UpgradeFromSDKv2(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { test.AccPreCheck(t) },
-		CheckDestroy: testAccCheckComputeDiskDestroy,
+		CheckDestroy: func(s *terraform.State) error { return testAccCheckComputeDiskDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -35,7 +36,7 @@ func TestAccComputeDisk_UpgradeFromSDKv2(t *testing.T) {
 				Config: testAccDiskPlacementGroup(diskName),
 			},
 			{
-				ProtoV6ProviderFactories: test.AccProviderFactories,
+				ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 				Config:                   testAccDiskPlacementGroup(diskName),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -53,13 +54,13 @@ func TestAccComputeDisk_createDiskPlacementGroup(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeDiskDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeDiskDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDiskPlacementGroup(diskName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeDiskExists(
+					testAccCheckComputeDiskExists(t,
 						"yandex_compute_disk.foobar", &disk),
 					testAccCheckNonEmptyDiskPlacementGroup(&disk),
 				),
@@ -74,8 +75,8 @@ func TestAccComputeDisk_createAndEraseDiskPlacementGroup(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeDiskDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeDiskDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDiskPlacementGroup(diskName),
@@ -83,7 +84,7 @@ func TestAccComputeDisk_createAndEraseDiskPlacementGroup(t *testing.T) {
 			{
 				Config: testAccDiskNoPlacementGroup(diskName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeDiskExists(
+					testAccCheckComputeDiskExists(t,
 						"yandex_compute_disk.foobar", &disk),
 					testAccCheckEmptyDiskPlacementGroup(&disk),
 				),
@@ -98,13 +99,13 @@ func TestAccComputeDisk_createEmptyDiskPlacementGroupAndAssignLater(t *testing.T
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
-		ProtoV6ProviderFactories: test.AccProviderFactories,
-		CheckDestroy:             testAccCheckComputeDiskDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckComputeDiskDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDiskNoPlacementGroup(diskName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeDiskExists(
+					testAccCheckComputeDiskExists(t,
 						"yandex_compute_disk.foobar", &disk),
 					testAccCheckEmptyDiskPlacementGroup(&disk),
 				),
@@ -112,7 +113,7 @@ func TestAccComputeDisk_createEmptyDiskPlacementGroupAndAssignLater(t *testing.T
 			{
 				Config: testAccDiskPlacementGroup(diskName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckComputeDiskExists(
+					testAccCheckComputeDiskExists(t,
 						"yandex_compute_disk.foobar", &disk),
 					testAccCheckNonEmptyDiskPlacementGroup(&disk),
 				),
@@ -139,8 +140,8 @@ func testAccCheckEmptyDiskPlacementGroup(disk *compute.Disk) resource.TestCheckF
 	}
 }
 
-func testAccCheckComputeDiskDestroy(s *terraform.State) error {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckComputeDiskDestroy(t *testing.T, s *terraform.State) error {
+	config := test.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_compute_disk" {
@@ -158,7 +159,7 @@ func testAccCheckComputeDiskDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckComputeDiskExists(n string, disk *compute.Disk) resource.TestCheckFunc {
+func testAccCheckComputeDiskExists(t *testing.T, n string, disk *compute.Disk) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		//p := getTestProjectFromEnv()
 		rs, ok := s.RootModule().Resources[n]
@@ -170,7 +171,7 @@ func testAccCheckComputeDiskExists(n string, disk *compute.Disk) resource.TestCh
 			return fmt.Errorf("No ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := computesdk.NewDiskClient(config.SDKv2).Get(context.Background(), &compute.GetDiskRequest{
 			DiskId: rs.Primary.ID,

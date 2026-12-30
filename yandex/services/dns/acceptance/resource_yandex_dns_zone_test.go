@@ -16,7 +16,6 @@ import (
 )
 
 func TestAccDNSZone_basic(t *testing.T) {
-	suite := acceptance.New(t)
 	t.Parallel()
 
 	var zone dns.DnsZone
@@ -26,16 +25,16 @@ func TestAccDNSZone_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: func(state *terraform.State) error { return testAccCheckDnsZoneDestroy(suite, state) },
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: func(state *terraform.State) error { return testAccCheckDnsZoneDestroy(t, state) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDNSZoneBasic(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneExists(suite, "yandex_dns_zone.zone1", &zone),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net1", &net1),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net2", &net2),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net3", &net3),
+					testAccCheckDNSZoneExists(t, "yandex_dns_zone.zone1", &zone),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net1", &net1),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net2", &net2),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net3", &net3),
 					resource.TestCheckResourceAttrSet("yandex_dns_zone.zone1", "folder_id"),
 					resource.TestCheckResourceAttr("yandex_dns_zone.zone1", "zone", fqdn),
 					resource.TestCheckResourceAttr("yandex_dns_zone.zone1", "name", zoneName),
@@ -56,7 +55,6 @@ func TestAccDNSZone_basic(t *testing.T) {
 }
 
 func TestAccDNSZone_update(t *testing.T) {
-	suite := acceptance.New(t)
 	t.Parallel()
 
 	var zone dns.DnsZone
@@ -66,16 +64,16 @@ func TestAccDNSZone_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: func(state *terraform.State) error { return testAccCheckDnsZoneDestroy(suite, state) },
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: func(state *terraform.State) error { return testAccCheckDnsZoneDestroy(t, state) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDNSZoneBasic(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneExists(suite, "yandex_dns_zone.zone1", &zone),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net1", &net1),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net2", &net2),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net3", &net3),
+					testAccCheckDNSZoneExists(t, "yandex_dns_zone.zone1", &zone),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net1", &net1),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net2", &net2),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net3", &net3),
 					resource.TestCheckResourceAttrSet("yandex_dns_zone.zone1", "folder_id"),
 					resource.TestCheckResourceAttr("yandex_dns_zone.zone1", "zone", fqdn),
 					resource.TestCheckResourceAttr("yandex_dns_zone.zone1", "name", zoneName),
@@ -89,10 +87,10 @@ func TestAccDNSZone_update(t *testing.T) {
 			{
 				Config: testAccDNSZoneUpdate1(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneExists(suite, "yandex_dns_zone.zone1", &zone),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net1", &net1),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net2", &net2),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net3", &net3),
+					testAccCheckDNSZoneExists(t, "yandex_dns_zone.zone1", &zone),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net1", &net1),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net2", &net2),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net3", &net3),
 					resource.TestCheckResourceAttrSet("yandex_dns_zone.zone1", "folder_id"),
 					resource.TestCheckResourceAttr("yandex_dns_zone.zone1", "zone", fqdn),
 					resource.TestCheckResourceAttr("yandex_dns_zone.zone1", "name", zoneName),
@@ -113,7 +111,6 @@ func TestAccDNSZone_update(t *testing.T) {
 }
 
 func TestAccDNSZoneVisibility_update(t *testing.T) {
-	suite := acceptance.New(t)
 	t.Parallel()
 
 	var zone dns.DnsZone
@@ -124,24 +121,24 @@ func TestAccDNSZoneVisibility_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: func(state *terraform.State) error { return testAccCheckDnsZoneDestroy(suite, state) },
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: func(state *terraform.State) error { return testAccCheckDnsZoneDestroy(t, state) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDNSZoneBasicPublic(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneExists(suite, "yandex_dns_zone.zone1", &zone),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net1", &net1),
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSZoneExists(t, "yandex_dns_zone.zone1", &zone),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net1", &net1),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					testAccCheckDnsZoneIsPublic(&zone),
 				),
 			},
 			{
 				Config: testAccDNSZoneBasicPrivate(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneExists(suite, "yandex_dns_zone.zone1", &zone),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net1", &net1),
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSZoneExists(t, "yandex_dns_zone.zone1", &zone),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net1", &net1),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					testAccCheckDnsZoneIsPrivate(&zone),
 					testAccCheckDnsZoneNetwork(&zone, &net1, true),
 				),
@@ -149,9 +146,9 @@ func TestAccDNSZoneVisibility_update(t *testing.T) {
 			{
 				Config: testAccDNSZoneBasicPublicPrivate(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneExists(suite, "yandex_dns_zone.zone1", &zone),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net1", &net1),
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSZoneExists(t, "yandex_dns_zone.zone1", &zone),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net1", &net1),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					testAccCheckDnsZoneIsPublicPrivate(&zone),
 					testAccCheckDnsZoneNetwork(&zone, &net1, true),
 				),
@@ -159,9 +156,9 @@ func TestAccDNSZoneVisibility_update(t *testing.T) {
 			{
 				Config: testAccDNSZoneBasicPrivate(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneExists(suite, "yandex_dns_zone.zone1", &zone),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net1", &net1),
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSZoneExists(t, "yandex_dns_zone.zone1", &zone),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net1", &net1),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					testAccCheckDnsZoneIsPrivate(&zone),
 					testAccCheckDnsZoneNetwork(&zone, &net1, true),
 				),
@@ -169,18 +166,18 @@ func TestAccDNSZoneVisibility_update(t *testing.T) {
 			{
 				Config: testAccDNSZoneBasicPublic(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneExists(suite, "yandex_dns_zone.zone1", &zone),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net1", &net1),
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSZoneExists(t, "yandex_dns_zone.zone1", &zone),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net1", &net1),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					testAccCheckDnsZoneIsPublic(&zone),
 				),
 			},
 			{
 				Config: testAccDNSZoneBasicPublicPrivate(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneExists(suite, "yandex_dns_zone.zone1", &zone),
-					testfixtures.CheckNetworkExists(suite.Config, "yandex_vpc_network.net1", &net1),
-					testAccCheckDNSRecordSetExists(suite, "yandex_dns_recordset.rs1", &rs),
+					testAccCheckDNSZoneExists(t, "yandex_dns_zone.zone1", &zone),
+					testfixtures.CheckNetworkExists(acceptance.PluginSDKConfigFunc(t), "yandex_vpc_network.net1", &net1),
+					testAccCheckDNSRecordSetExists(t, "yandex_dns_recordset.rs1", &rs),
 					testAccCheckDnsZoneIsPublicPrivate(&zone),
 					testAccCheckDnsZoneNetwork(&zone, &net1, true),
 				),
@@ -195,7 +192,6 @@ func TestAccDNSZoneVisibility_update(t *testing.T) {
 }
 
 func TestAccDNSZone_deletionProtection(t *testing.T) {
-	suite := acceptance.New(t)
 	t.Parallel()
 
 	var zone dns.DnsZone
@@ -204,20 +200,20 @@ func TestAccDNSZone_deletionProtection(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
-		CheckDestroy: func(state *terraform.State) error { return testAccCheckDnsZoneDestroy(suite, state) },
+		Providers:    acceptance.PluginSDKProviders(t),
+		CheckDestroy: func(state *terraform.State) error { return testAccCheckDnsZoneDestroy(t, state) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDNSZoneDeletionProtectionOn(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneExists(suite, "yandex_dns_zone.zone1", &zone),
+					testAccCheckDNSZoneExists(t, "yandex_dns_zone.zone1", &zone),
 					resource.TestCheckResourceAttr("yandex_dns_zone.zone1", "deletion_protection", "true"),
 				),
 			},
 			{
 				Config: testAccDNSZoneDeletionProtectionOff(zoneName, fqdn),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDNSZoneExists(suite, "yandex_dns_zone.zone1", &zone),
+					testAccCheckDNSZoneExists(t, "yandex_dns_zone.zone1", &zone),
 					resource.TestCheckResourceAttr("yandex_dns_zone.zone1", "deletion_protection", "false"),
 				),
 			},
@@ -230,7 +226,7 @@ func TestAccDNSZone_deletionProtection(t *testing.T) {
 	})
 }
 
-func testAccCheckDNSZoneExists(suite *acceptance.Session, name string, zone *dns.DnsZone) resource.TestCheckFunc {
+func testAccCheckDNSZoneExists(t *testing.T, name string, zone *dns.DnsZone) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -241,7 +237,7 @@ func testAccCheckDNSZoneExists(suite *acceptance.Session, name string, zone *dns
 			return fmt.Errorf("no ID is set")
 		}
 
-		providerConfig, configErr := suite.Config()
+		providerConfig, configErr := acceptance.PluginSDKConfig(t)
 		if configErr != nil {
 			return configErr
 		}
@@ -497,8 +493,8 @@ resource "yandex_dns_zone" "zone1" {
 `, name, fqdn)
 }
 
-func testAccCheckDnsZoneDestroy(suite *acceptance.Session, s *terraform.State) error {
-	providerConfig, configErr := suite.Config()
+func testAccCheckDnsZoneDestroy(t *testing.T, s *terraform.State) error {
+	providerConfig, configErr := acceptance.PluginSDKConfig(t)
 	if configErr != nil {
 		return configErr
 	}
@@ -520,7 +516,7 @@ func testAccCheckDnsZoneDestroy(suite *acceptance.Session, s *terraform.State) e
 	return nil
 }
 
-func testAccCheckDnsZoneExists(suite *acceptance.Session, name string, dnsZone *dns.DnsZone) resource.TestCheckFunc {
+func testAccCheckDnsZoneExists(t *testing.T, name string, dnsZone *dns.DnsZone) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
@@ -531,7 +527,7 @@ func testAccCheckDnsZoneExists(suite *acceptance.Session, name string, dnsZone *
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(t)
 		if configErr != nil {
 			return configErr
 		}

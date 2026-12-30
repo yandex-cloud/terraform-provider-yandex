@@ -298,12 +298,12 @@ func TestBuildKafka3xTopicSpec(t *testing.T) {
 }
 
 func TestAccMDBKafkaTopic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	clusterName := acctest.RandomWithPrefix("tf-kafka")
 	resource.Test(t, resource.TestCase{
 		PreCheck:  func() { acceptance.PreCheck(t) },
-		Providers: suite.Providers(),
+		Providers: acceptance.PluginSDKProviders(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccMDBKafkaTopicConfigStep1(clusterName),
@@ -418,7 +418,7 @@ func (suite testSuite) testAccLoadKafkaTopic(s *terraform.State, topicName strin
 		return nil, fmt.Errorf("no ID is set")
 	}
 
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return nil, configErr
 	}

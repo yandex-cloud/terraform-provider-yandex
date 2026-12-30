@@ -63,12 +63,12 @@ func dataTransferTransferImportStep() resource.TestStep {
 
 // Test that a DataTransfer Transfer can be created, updated and destroyed along with the endpoints
 func TestAccDataTransferTransfer_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			//Create DataTransfer transfer and two endpoints
@@ -158,7 +158,7 @@ func TestAccDataTransferTransfer_full(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckDataTransferDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -316,13 +316,13 @@ func testAccDataTransferConfigMain(templateParams dataTransferTerraformTemplateP
 }
 
 func TestAccDataTransferKafkaSourceEndpoint(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	const kafkaSourceEndpointResourceName = "kafka-source"
 	const fullResourceName = "yandex_datatransfer_endpoint.kafka_source"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -399,13 +399,13 @@ func testAccDataTransferConfigKafkaSource(name, description string) string {
 }
 
 func TestAccDataTransferKafkaTargetEndpoint(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	const kafkaTargetEndpointResourceName = "kafka-target"
 	const fullResourceName = "yandex_datatransfer_endpoint.kafka_target"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -479,13 +479,13 @@ func testAccDataTransferConfigKafkaTarget(name, description string) string {
 }
 
 func TestAccDataTransferYDBSourceEndpoint(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	const ydbSourceEndpointResourceName = "ydb-source"
 	const fullResourceName = "yandex_datatransfer_endpoint.ydb_source"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -547,12 +547,12 @@ resource "yandex_datatransfer_endpoint" "ydb_source" {
 }
 
 func TestAccDataTransferYdbTargetEndpoint(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	const ydbTargetEndpointResourceName = "ydb-target"
 	const fullResourceName = "yandex_datatransfer_endpoint.ydb_target"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -613,7 +613,7 @@ resource "yandex_datatransfer_endpoint" "ydb_target" {
 }
 
 func TestAccDataTransferTransferWithTransformation(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	const pgTargetEndpointResourceName = "pg-target-with-transformation"
 	const mysqlSourceEndpointResourceName = "mysql-source-with-transformation"
@@ -621,7 +621,7 @@ func TestAccDataTransferTransferWithTransformation(t *testing.T) {
 	const fullTransferResourceName = "yandex_datatransfer_transfer.transfer_with_transformation"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -676,7 +676,7 @@ func TestAccDataTransferTransferWithTransformation(t *testing.T) {
 }
 
 func TestAccDataTransferTransferWithNewFields(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	const pgTargetEndpointResourceName = "pg-target-with-new-fields"
 	const mysqlSourceEndpointResourceName = "mysql-source-with-new-fields"
@@ -684,7 +684,7 @@ func TestAccDataTransferTransferWithNewFields(t *testing.T) {
 	const fullTransferResourceName = "yandex_datatransfer_transfer.transfer_with_new_fields"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -966,12 +966,12 @@ resource "yandex_datatransfer_transfer" "transfer_with_new_fields" {
 }
 
 func TestAccDataTransferYDSSourceEndpoint(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	const ydsSourceEndpointResourceName = "yds-source"
 	const fullResourceName = "yandex_datatransfer_endpoint.yds_source"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1039,12 +1039,12 @@ resource "yandex_datatransfer_endpoint" "yds_source" {
 }
 
 func TestAccDataTransferYdsTargetEndpoint(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	const ydsTargetEndpointResourceName = "yds-target"
 	const fullResourceName = "yandex_datatransfer_endpoint.yds_target"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1110,13 +1110,13 @@ resource "yandex_datatransfer_endpoint" "yds_target" {
 }
 
 func TestAccDataTransferMetrikaSourceEndpoint(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	const metrikaSourceEndpointResourceName = "metrika-source"
 	const fullResourceName = "yandex_datatransfer_endpoint.metrika_source"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1176,13 +1176,13 @@ resource "yandex_datatransfer_endpoint" "metrika_source" {
 }
 
 func TestAccDataTransferClickHouseSourceEndpoint(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	const clickhouseSourceEndpointResourceName = "clickhouse-source"
 	const fullResourceName = "yandex_datatransfer_endpoint.clickhouse_source"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1251,13 +1251,13 @@ resource "yandex_datatransfer_endpoint" "clickhouse_source" {
 }
 
 func TestAccDataTransferClickHouseTargetEndpoint(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	const clickhouseTargetEndpointResourceName = "clickhouse-target"
 	const fullResourceName = "yandex_datatransfer_endpoint.clickhouse_target"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1351,13 +1351,13 @@ resource "yandex_datatransfer_endpoint" "clickhouse_target" {
 }
 
 func TestAccDataTransferMongoSourceEndpoint(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	const mongoSourceEndpointResourceName = "mongo-source"
 	const fullResourceName = "yandex_datatransfer_endpoint.mongo_source"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -1426,13 +1426,13 @@ resource "yandex_datatransfer_endpoint" "mongo_source" {
 }
 
 func TestAccDataTransferMongoTargetEndpoint(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	const mongoTargetEndpointResourceName = "mongo-target"
 	const fullResourceName = "yandex_datatransfer_endpoint.mongo_target"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		CheckDestroy:             suite.testAccCheckDataTransferDestroy,
 		Steps: []resource.TestStep{
 			{

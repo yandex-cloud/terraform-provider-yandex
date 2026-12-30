@@ -19,7 +19,7 @@ import (
 )
 
 func TestAccCMCertificateIamBinding_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	var certificate certificatemanager.Certificate
 	certificateName := acctest.RandomWithPrefix("tf-cm-certificate")
 	certificateContent, privateKey, err := getSelfSignedCertificate()
@@ -32,7 +32,7 @@ func TestAccCMCertificateIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
-		ProtoV6ProviderFactories: suite.Protocol6Factories(),
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCMCertificateIamBindingBasic(certificateName, certificateContent, privateKey, "", ""),
@@ -138,7 +138,7 @@ func (suite testSuite) testAccCheckCMCertificateIam(resourceName, role string, m
 }
 
 func (suite testSuite) getCMCertificateResourceAccessBindings(s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return nil, configErr
 	}
@@ -162,7 +162,7 @@ func (suite testSuite) testAccCheckCMCertificateExists(name string, certificate 
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	"github.com/yandex-cloud/terraform-provider-yandex/yandex/internal/acceptanceenv"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -14,7 +15,6 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	cdnsdk "github.com/yandex-cloud/go-sdk/v2/services/cdn/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 )
 
 func testAccCDNOriginsContainsSources(originGroup *cdn.OriginGroup, sources ...string) resource.TestCheckFunc {
@@ -46,7 +46,7 @@ func testAccCDNOriginsContainsSources(originGroup *cdn.OriginGroup, sources ...s
 }
 
 func TestAccCDNOriginGroup_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	groupName := fmt.Sprintf("tf-test-cdn-origin-group-basic-%s", acctest.RandString(10))
 	var originGroup cdn.OriginGroup
 
@@ -58,7 +58,7 @@ func TestAccCDNOriginGroup_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNOriginGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -90,7 +90,7 @@ func TestAccCDNOriginGroup_basic(t *testing.T) {
 }
 
 func TestAccCDNOriginGroup_basicWithFolderID(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	groupName := fmt.Sprintf("tf-test-cdn-origin-group-basic-%s", acctest.RandString(10))
 	var originGroup cdn.OriginGroup
 
@@ -102,7 +102,7 @@ func TestAccCDNOriginGroup_basicWithFolderID(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNOriginGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -134,7 +134,7 @@ func TestAccCDNOriginGroup_basicWithFolderID(t *testing.T) {
 }
 
 func TestAccCDNOriginGroup_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	groupName := fmt.Sprintf("tf-test-cdn-origin-group-source-%s", acctest.RandString(10))
 	groupNameUpdated := fmt.Sprintf("tf-test-cdn-origin-group-target-%s", acctest.RandString(10))
 
@@ -144,7 +144,7 @@ func TestAccCDNOriginGroup_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testAccCheckCDNOriginGroupDestroy,
 		Steps: []resource.TestStep{
 			{
@@ -179,7 +179,7 @@ func TestAccCDNOriginGroup_update(t *testing.T) {
 }
 
 func (suite testSuite) testAccCheckCDNOriginGroupDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -219,7 +219,7 @@ func (suite testSuite) testOriginGroupExists(resourceName string, originGroup *c
 			return fmt.Errorf("no ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

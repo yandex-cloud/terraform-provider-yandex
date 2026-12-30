@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	dns "github.com/yandex-cloud/go-genproto/yandex/cloud/dns/v1"
 	dnsv1sdk "github.com/yandex-cloud/go-sdk/v2/services/dns/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
+
 	"github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 	iam "github.com/yandex-cloud/terraform-provider-yandex/yandex/services/iam/testhelpers"
 	"google.golang.org/grpc"
@@ -41,15 +42,15 @@ func TestAccDNSFirewallIamBinding_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckDnsFirewallDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDnsFirewallDestroy(t, s) },
 		Steps: []resource.TestStep{
 			{
 				Config: testAccDnsFirewallIamBindingConfig(folderID, name, role, userID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsFirewallExistsWithObj("yandex_dns_firewall.test", &firewall),
+					testAccCheckDnsFirewallExistsWithObj(t, "yandex_dns_firewall.test", &firewall),
 					iam.TestAccCheckIamBindingContainsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return dnsv1sdk.NewDnsFirewallClient(cfg.SDKv2), nil
 					}, &firewall, role, []string{userID}),
 				),
@@ -72,16 +73,16 @@ func TestAccDNSFirewallIamBinding_multiple(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testhelpers.AccPreCheck(t) },
-		ProtoV6ProviderFactories: testhelpers.AccProviderFactories,
-		CheckDestroy:             testAccCheckDnsFirewallDestroy,
+		ProtoV6ProviderFactories: acceptance.ProtoV6ProviderFactories(t),
+		CheckDestroy:             func(s *terraform.State) error { return testAccCheckDnsFirewallDestroy(t, s) },
 		Steps: []resource.TestStep{
 			// Prepare firewall without bindings
 			{
 				Config: testAccDnsFirewallBasic(folderID, name),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDnsFirewallExistsWithObj("yandex_dns_firewall.test", &firewall),
+					testAccCheckDnsFirewallExistsWithObj(t, "yandex_dns_firewall.test", &firewall),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return dnsv1sdk.NewDnsFirewallClient(cfg.SDKv2), nil
 					}, &firewall, roleFoo),
 				),
@@ -90,7 +91,7 @@ func TestAccDNSFirewallIamBinding_multiple(t *testing.T) {
 			{
 				Config: testAccDnsFirewallIamBindingConfig(folderID, name, roleFoo, userID),
 				Check: iam.TestAccCheckIamBindingContainsMembers(ctx, func() (iam.BindingsGetter, error) {
-					cfg := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+					cfg := testhelpers.ProviderConfig(t)
 					return dnsv1sdk.NewDnsFirewallClient(cfg.SDKv2), nil
 				}, &firewall, roleFoo, []string{userID}),
 			},
@@ -100,11 +101,11 @@ func TestAccDNSFirewallIamBinding_multiple(t *testing.T) {
 				Config: testAccDnsFirewallIamBindingMultipleConfig(folderID, name, roleFoo, roleBar, userID),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingContainsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return dnsv1sdk.NewDnsFirewallClient(cfg.SDKv2), nil
 					}, &firewall, roleFoo, []string{userID}),
 					iam.TestAccCheckIamBindingContainsMembers(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return dnsv1sdk.NewDnsFirewallClient(cfg.SDKv2), nil
 					}, &firewall, roleBar, []string{userID}),
 				),
@@ -116,11 +117,11 @@ func TestAccDNSFirewallIamBinding_multiple(t *testing.T) {
 				Config: testAccDnsFirewallBasic(folderID, name),
 				Check: resource.ComposeTestCheckFunc(
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return dnsv1sdk.NewDnsFirewallClient(cfg.SDKv2), nil
 					}, &firewall, roleFoo),
 					iam.TestAccCheckIamBindingEmpty(ctx, func() (iam.BindingsGetter, error) {
-						cfg := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+						cfg := testhelpers.ProviderConfig(t)
 						return dnsv1sdk.NewDnsFirewallClient(cfg.SDKv2), nil
 					}, &firewall, roleBar),
 				),
@@ -129,8 +130,8 @@ func TestAccDNSFirewallIamBinding_multiple(t *testing.T) {
 	})
 }
 
-func testAccCheckDnsFirewallDestroy(s *terraform.State) error {
-	config := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+func testAccCheckDnsFirewallDestroy(t *testing.T, s *terraform.State) error {
+	config := testhelpers.ProviderConfig(t)
 
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type != "yandex_dns_firewall" {
@@ -152,7 +153,7 @@ func testAccCheckDnsFirewallDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckDnsFirewallExistsWithObj(resourceName string, firewall *dns.DnsFirewall) resource.TestCheckFunc {
+func testAccCheckDnsFirewallExistsWithObj(t *testing.T, resourceName string, firewall *dns.DnsFirewall) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
@@ -163,7 +164,7 @@ func testAccCheckDnsFirewallExistsWithObj(resourceName string, firewall *dns.Dns
 			return fmt.Errorf("no ID is set for %s", resourceName)
 		}
 
-		config := testhelpers.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := testhelpers.ProviderConfig(t)
 
 		md := new(metadata.MD)
 		found, err := dnsv1sdk.NewDnsFirewallClient(config.SDKv2).Get(

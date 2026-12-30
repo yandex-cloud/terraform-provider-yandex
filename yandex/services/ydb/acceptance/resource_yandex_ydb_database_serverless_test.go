@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	statecheck "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance/statecheck"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -13,12 +14,11 @@ import (
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/ydb/v1"
 	ydbsdk "github.com/yandex-cloud/go-sdk/v2/services/ydb/v1"
-	acceptance "github.com/yandex-cloud/terraform-provider-yandex/internal/acceptance"
 	providerconfig "github.com/yandex-cloud/terraform-provider-yandex/yandex/providerconfig"
 )
 
 func TestAccYandexYDBDatabaseServerless_basic(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	var database ydb.Database
 	databaseName := acctest.RandomWithPrefix("tf-ydb-database-serverless")
@@ -31,7 +31,7 @@ func TestAccYandexYDBDatabaseServerless_basic(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexYDBDatabaseServerlessDestroy,
 		Steps: []resource.TestStep{
 			suite.basicYandexYDBDatabaseServerlessTestStep(databaseName, databaseDesc, deletionProtection, labelKey, labelValue, &database, ydbResourceName, ydbLocationId),
@@ -40,7 +40,7 @@ func TestAccYandexYDBDatabaseServerless_basic(t *testing.T) {
 }
 
 func TestAccYandexYDBDatabaseServerless_update(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 	var database ydb.Database
 	databaseName := acctest.RandomWithPrefix("tf-ydb-database-serverless")
@@ -59,7 +59,7 @@ func TestAccYandexYDBDatabaseServerless_update(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexYDBDatabaseServerlessDestroy,
 		Steps: []resource.TestStep{
 			suite.basicYandexYDBDatabaseServerlessTestStep(databaseName, databaseDesc, deletionProtection, labelKey, labelValue, &database, ydbResourceName, ydbLocationId),
@@ -69,7 +69,7 @@ func TestAccYandexYDBDatabaseServerless_update(t *testing.T) {
 }
 
 func TestAccYandexYDBDatabaseServerless_full(t *testing.T) {
-	suite := testSuite{acceptance.New(t)}
+	suite := testSuite{t: t}
 	t.Parallel()
 
 	var database ydb.Database
@@ -113,7 +113,7 @@ func TestAccYandexYDBDatabaseServerless_full(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
-		Providers:    suite.Providers(),
+		Providers:    acceptance.PluginSDKProviders(t),
 		CheckDestroy: suite.testYandexYDBDatabaseServerlessDestroy,
 		Steps: []resource.TestStep{
 			testConfigFunc(params),
@@ -149,7 +149,7 @@ func (suite testSuite) basicYandexYDBDatabaseServerlessTestStep(
 }
 
 func (suite testSuite) testYandexYDBDatabaseServerlessDestroy(s *terraform.State) error {
-	config, configErr := suite.Config()
+	config, configErr := acceptance.PluginSDKConfig(suite.t)
 	if configErr != nil {
 		return configErr
 	}
@@ -179,7 +179,7 @@ func (suite testSuite) testYandexYDBDatabaseServerlessExists(name string, databa
 			return fmt.Errorf("No ID is set")
 		}
 
-		config, configErr := suite.Config()
+		config, configErr := acceptance.PluginSDKConfig(suite.t)
 		if configErr != nil {
 			return configErr
 		}

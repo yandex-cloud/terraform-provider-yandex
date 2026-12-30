@@ -1,5 +1,7 @@
 package yandex_cm_certificate_iam_member_test
 
+import "testing"
+
 import (
 	"context"
 	"fmt"
@@ -12,11 +14,11 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/access"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/certificatemanager/v1"
 	cm1sdk "github.com/yandex-cloud/go-sdk/v2/services/certificatemanager/v1"
-	yandex_framework "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework"
+
 	test "github.com/yandex-cloud/terraform-provider-yandex/pkg/testhelpers"
 )
 
-func testAccCheckCMCertificateExists(name string, certificate *certificatemanager.Certificate) resource.TestCheckFunc {
+func testAccCheckCMCertificateExists(t *testing.T, name string, certificate *certificatemanager.Certificate) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 		defer cancel()
@@ -30,7 +32,7 @@ func testAccCheckCMCertificateExists(name string, certificate *certificatemanage
 			return fmt.Errorf("no ID is set")
 		}
 
-		config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+		config := test.ProviderConfig(t)
 
 		found, err := cm1sdk.NewCertificateClient(config.SDKv2).Get(ctx, &certificatemanager.GetCertificateRequest{
 			CertificateId: rs.Primary.ID,
@@ -49,12 +51,12 @@ func testAccCheckCMCertificateExists(name string, certificate *certificatemanage
 	}
 }
 
-func testAccCheckCMCertificateIam(resourceName, role string, members []string) resource.TestCheckFunc {
+func testAccCheckCMCertificateIam(t *testing.T, resourceName, role string, members []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 		defer cancel()
 
-		bindings, err := getCMResourceAccessBindings(ctx, s, resourceName)
+		bindings, err := getCMResourceAccessBindings(t, ctx, s, resourceName)
 		if err != nil {
 			return err
 		}
@@ -77,12 +79,12 @@ func testAccCheckCMCertificateIam(resourceName, role string, members []string) r
 	}
 }
 
-func testAccCheckCMEmptyIam(resourceName string) resource.TestCheckFunc {
+func testAccCheckCMEmptyIam(t *testing.T, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 		defer cancel()
 
-		bindings, err := getCMResourceAccessBindings(ctx, s, resourceName)
+		bindings, err := getCMResourceAccessBindings(t, ctx, s, resourceName)
 		if err != nil {
 			return err
 		}
@@ -95,8 +97,8 @@ func testAccCheckCMEmptyIam(resourceName string) resource.TestCheckFunc {
 	}
 }
 
-func getCMResourceAccessBindings(ctx context.Context, s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
-	config := test.AccProvider.(*yandex_framework.Provider).GetConfig()
+func getCMResourceAccessBindings(t *testing.T, ctx context.Context, s *terraform.State, resourceName string) ([]*access.AccessBinding, error) {
+	config := test.ProviderConfig(t)
 
 	rs, ok := s.RootModule().Resources[resourceName]
 	if !ok {
