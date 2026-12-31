@@ -1,0 +1,3 @@
+kind: FEATURES
+body: 'cdn: add `yandex_cdn_raw_logs` resource for managing Cloud CDN raw log export to Object Storage'
+time: 2026-12-28T15:46:42.181152884+06:00
