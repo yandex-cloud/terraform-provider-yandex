@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"sort"
 	"strings"
 	"time"
 
@@ -265,6 +266,7 @@ func resourceYandexMDBKafkaTopicUpdate(d *schema.ResourceData, meta interface{})
 			updatePath = append(updatePath, strings.Replace(path, "{version}", versionPath, -1))
 		}
 	}
+	sort.Strings(updatePath)
 	request.UpdateMask = &field_mask.FieldMask{Paths: updatePath}
 	if len(updatePath) == 0 {
 		return nil

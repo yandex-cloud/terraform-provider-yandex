@@ -317,6 +317,7 @@ func resourceYandexOrganizationManagerSamlFederationUpdate(d *schema.ResourceDat
 			updatePath = append(updatePath, path)
 		}
 	}
+	sort.Strings(updatePath)
 
 	req.UpdateMask = &field_mask.FieldMask{Paths: updatePath}
 	if len(req.UpdateMask.Paths) == 0 {

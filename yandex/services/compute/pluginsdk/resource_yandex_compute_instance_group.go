@@ -1589,16 +1589,14 @@ func prepareUpdateInstanceGroupRequest(d *schema.ResourceData, meta *providercon
 
 	var updatePath = getStaticUpdatePath()
 
-	var instanceGroupTemplateFieldsMap = map[string]string{
-		"instance_template.0.secondary_disk":    "instance_template.secondary_disk_specs",
-		"instance_template.0.network_interface": "instance_template.network_interface_specs",
-		"instance_template.0.filesystem":        "instance_template.filesystem_specs",
+	if d.HasChange("instance_template.0.secondary_disk") {
+		updatePath = append(updatePath, "instance_template.secondary_disk_specs")
 	}
-
-	for field, path := range instanceGroupTemplateFieldsMap {
-		if d.HasChange(field) {
-			updatePath = append(updatePath, path)
-		}
+	if d.HasChange("instance_template.0.network_interface") {
+		updatePath = append(updatePath, "instance_template.network_interface_specs")
+	}
+	if d.HasChange("instance_template.0.filesystem") {
+		updatePath = append(updatePath, "instance_template.filesystem_specs")
 	}
 
 	req := &instancegroup.UpdateInstanceGroupRequest{

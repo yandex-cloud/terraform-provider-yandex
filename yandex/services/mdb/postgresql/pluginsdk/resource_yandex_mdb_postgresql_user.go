@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"slices"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -473,6 +474,7 @@ func resourceYandexMDBPostgreSQLUserUpdate(d *schema.ResourceData, meta any) err
 			updatePath = append(updatePath, mask)
 		}
 	}
+	slices.Sort(updatePath)
 
 	if len(updatePath) == 0 {
 		return nil

@@ -3,6 +3,8 @@ package kubernetes_marketplace_helm_release
 import (
 	"context"
 	"fmt"
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
@@ -400,11 +402,11 @@ func userValuesFromPlan(ctx context.Context, plan helmReleaseResourceModel) ([]*
 
 	values := make([]*marketplace.ValueWithKey, 0, len(planValues))
 
-	for k, v := range planValues {
+	for _, k := range slices.Sorted(maps.Keys(planValues)) {
 		value := &marketplace.Value{}
 		value.SetValue(
 			&marketplace.Value_TypedValue{
-				TypedValue: v,
+				TypedValue: planValues[k],
 			},
 		)
 		values = append(values, &marketplace.ValueWithKey{

@@ -195,6 +195,26 @@ func TestMySQL97ResetSettings(t *testing.T) {
 	}
 }
 
+func TestMySQLClusterUpdateMaskOrder(t *testing.T) {
+	previous := mysql97TestConfig("9.7", map[string]interface{}{"max_connections": "100"})
+	planned := mysql97TestConfig("9.7", map[string]interface{}{"replica_parallel_workers": "4"})
+	planned["name"] = "changed"
+	planned["connection_manager"] = []interface{}{map[string]interface{}{
+		"enabled": true, "connections_folder_id": "connections", "secrets_folder_id": "secrets",
+	}}
+
+	data := mysqlUpdateData(t, previous, planned)
+	req, err := prepareMySQLClusterUpdateRequest(data, &providerconfig.Config{})
+	require.NoError(t, err)
+	require.Equal(t, []string{
+		"config_spec.connection_manager.connections_folder_id",
+		"config_spec.connection_manager.secrets_folder_id",
+		"config_spec.mysql_config_9_7.max_connections",
+		"config_spec.mysql_config_9_7.replica_parallel_workers",
+		"name",
+	}, req.UpdateMask.Paths)
+}
+
 func mysqlUpdateData(t *testing.T, previous, planned map[string]interface{}) *schema.ResourceData {
 	t.Helper()
 	r := ResourceYandexMDBMySQLCluster()

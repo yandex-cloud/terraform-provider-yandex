@@ -667,6 +667,7 @@ func resourceYandexKubernetesClusterUpdate(d *schema.ResourceData, meta interfac
 			updatePath = append(updatePath, path)
 		}
 	}
+	sort.Strings(updatePath)
 
 	if len(updatePath) == 0 {
 		return fmt.Errorf("error while updating Kubernetes cluster, didn't detect any changes")

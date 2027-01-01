@@ -1700,6 +1700,7 @@ func kafkaTopicUpdateMask(oldTopic, newTopic map[string]interface{}, version str
 		}
 	}
 
+	sort.Strings(paths)
 	return paths
 }
 

@@ -100,12 +100,25 @@ func TestExpandInstanceGroupVariables(t *testing.T) {
 	cases := []struct {
 		name     string
 		v        interface{}
-		expected *instancegroup.Variable
+		expected []*instancegroup.Variable
 	}{
 		{
-			name:     "soft",
-			v:        map[string]interface{}{"test_key": "test_value"},
-			expected: &instancegroup.Variable{Key: "test_key", Value: "test_value"},
+			name: "multiple variables in key order",
+			v:    map[string]interface{}{"z": "last", "a": "first", "m": ""},
+			expected: []*instancegroup.Variable{
+				{Key: "a", Value: "first"},
+				{Key: "m", Value: ""},
+				{Key: "z", Value: "last"},
+			},
+		},
+		{
+			name:     "nil input",
+			expected: []*instancegroup.Variable{},
+		},
+		{
+			name:     "empty map",
+			v:        map[string]interface{}{},
+			expected: []*instancegroup.Variable{},
 		},
 	}
 
@@ -115,7 +128,7 @@ func TestExpandInstanceGroupVariables(t *testing.T) {
 			if err != nil {
 				t.Fatalf("bad: %#v", err)
 			}
-			if !reflect.DeepEqual(result[0], tc.expected) {
+			if !reflect.DeepEqual(result, tc.expected) {
 				t.Fatalf("Got:\n\n%#v\n\nExpected:\n\n%#v\n", result, tc.expected)
 			}
 		})

@@ -3,6 +3,7 @@ package pluginsdk
 import (
 	"context"
 	"fmt"
+	"sort"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -240,6 +241,7 @@ func resourceYandexMDBKafkaUserUpdate(d *schema.ResourceData, meta interface{}) 
 	if len(updatePaths) == 0 {
 		return nil
 	}
+	sort.Strings(updatePaths)
 	request.UpdateMask = &field_mask.FieldMask{Paths: updatePaths}
 
 	if err = updateKafkaUser(ctx, config, request); err != nil {

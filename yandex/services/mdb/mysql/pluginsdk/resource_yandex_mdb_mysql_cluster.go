@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"slices"
 	"time"
 
 	"github.com/golang/protobuf/ptypes/timestamp"
@@ -1119,6 +1120,7 @@ func prepareMySQLClusterUpdateRequest(d *schema.ResourceData, config *providerco
 		}
 	}
 
+	slices.Sort(updatePaths)
 	return &mysql.UpdateClusterRequest{
 		ClusterId:          d.Id(),
 		Name:               d.Get("name").(string),

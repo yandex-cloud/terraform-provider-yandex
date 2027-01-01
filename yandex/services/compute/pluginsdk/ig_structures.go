@@ -848,6 +848,9 @@ func ExpandInstanceGroupVariables(v interface{}) ([]*instancegroup.Variable, err
 			Value: val.(string),
 		})
 	}
+	sort.Slice(variables, func(i, j int) bool {
+		return variables[i].Key < variables[j].Key
+	})
 	return variables, nil
 }
 

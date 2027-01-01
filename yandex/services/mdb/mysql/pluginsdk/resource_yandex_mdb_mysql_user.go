@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"slices"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -389,6 +390,7 @@ func resourceYandexMDBMySQLUserUpdate(d *schema.ResourceData, meta interface{}) 
 			updatePath = append(updatePath, mask)
 		}
 	}
+	slices.Sort(updatePath)
 
 	if len(updatePath) == 0 {
 		return nil

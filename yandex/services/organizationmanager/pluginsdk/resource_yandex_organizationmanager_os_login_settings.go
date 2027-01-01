@@ -2,6 +2,7 @@ package pluginsdk
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -127,6 +128,7 @@ func resourceYandexOrganizationManagerOsLoginSettingsUpdate(context context.Cont
 			updatePath = append(updatePath, path)
 		}
 	}
+	slices.Sort(updatePath)
 
 	req.UpdateMask = &field_mask.FieldMask{Paths: updatePath}
 	if len(req.UpdateMask.Paths) == 0 {

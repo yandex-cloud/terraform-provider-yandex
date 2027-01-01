@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"sort"
 	"strings"
 	"time"
 
@@ -270,6 +271,7 @@ func resourceYandexALBHTTPRouterUpdate(d *schema.ResourceData, meta interface{})
 		}
 	}
 
+	sort.Strings(updatePath)
 	req.UpdateMask = &field_mask.FieldMask{Paths: updatePath}
 
 	ctx, cancel := context.WithTimeout(config.Context(), d.Timeout(schema.TimeoutUpdate))

@@ -11792,6 +11792,7 @@
   "yandex/services/mdb/kafka/pluginsdk/data_source_yandex_mdb_kafka_connector.go":"opensource/terraform-provider-yandex-mirror/yandex/services/mdb/kafka/pluginsdk/data_source_yandex_mdb_kafka_connector.go",
   "yandex/services/mdb/kafka/pluginsdk/data_source_yandex_mdb_kafka_topic.go":"opensource/terraform-provider-yandex-mirror/yandex/services/mdb/kafka/pluginsdk/data_source_yandex_mdb_kafka_topic.go",
   "yandex/services/mdb/kafka/pluginsdk/data_source_yandex_mdb_kafka_user.go":"opensource/terraform-provider-yandex-mirror/yandex/services/mdb/kafka/pluginsdk/data_source_yandex_mdb_kafka_user.go",
+  "yandex/services/mdb/kafka/pluginsdk/kafka_topic_mask_test.go":"opensource/terraform-provider-yandex-mirror/yandex/services/mdb/kafka/pluginsdk/kafka_topic_mask_test.go",
   "yandex/services/mdb/kafka/pluginsdk/kafka_utils.go":"opensource/terraform-provider-yandex-mirror/yandex/services/mdb/kafka/pluginsdk/kafka_utils.go",
   "yandex/services/mdb/kafka/pluginsdk/mdb_kafka_structures.go":"opensource/terraform-provider-yandex-mirror/yandex/services/mdb/kafka/pluginsdk/mdb_kafka_structures.go",
   "yandex/services/mdb/kafka/pluginsdk/mdb_kafka_structures_test.go":"opensource/terraform-provider-yandex-mirror/yandex/services/mdb/kafka/pluginsdk/mdb_kafka_structures_test.go",

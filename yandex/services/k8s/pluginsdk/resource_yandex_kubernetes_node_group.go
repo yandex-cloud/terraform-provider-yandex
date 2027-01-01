@@ -3,6 +3,7 @@ package pluginsdk
 import (
 	"fmt"
 	"log"
+	"slices"
 	"strings"
 	"time"
 
@@ -1329,6 +1330,7 @@ func resourceYandexKubernetesNodeGroupUpdate(d *schema.ResourceData, meta interf
 			updatePath = append(updatePath, path)
 		}
 	}
+	slices.Sort(updatePath)
 
 	if len(updatePath) == 0 {
 		return fmt.Errorf("error while updating Kubernetes node group, didn't detect any changes")
